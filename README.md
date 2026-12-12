@@ -4,7 +4,7 @@
 
 **Finds live jobs you'd never spot and shows how well each one fits you.**
 
-Job Elf is a Fetch.ai uAgent for the Merry Shipmas hackathon. Message it in ASI:One with one line, such as "Data analyst jobs in Manchester, SQL and Python", and it replies with your top 3 live UK jobs. Each one comes with a percentage fit, a one-line reason, the salary, an Apply link and the biggest skill gap to close. Reply "more" for the next 3.
+Job Elf is a Fetch.ai uAgent for the Merry Shipmas hackathon. Message it in ASI:One with one line, such as "Data analyst jobs in Manchester, SQL and Python", and it replies with your top 3 live jobs, in the UK or worldwide. Each one comes with a percentage fit, a one-line reason, the salary, an Apply link and the biggest skill gap to close. Reply "more" for the next 3.
 
 | | |
 |---|---|
@@ -13,12 +13,25 @@ Job Elf is a Fetch.ai uAgent for the Merry Shipmas hackathon. Message it in ASI:
 | **Agentverse profile** | https://agentverse.ai/agents/details/agent1qgzc2v476qalsxh5yf0p3gd4djcv49hdff7h34u6hx0p6nxx4v8p5h9g42a/profile |
 | **Chat on ASI:One** | https://asi1.ai/ai/job-elf (handle pending) |
 
+## 🎄 Merry Shipmas 2026 hackathon
+
+Built for **[Merry Shipmas 2026](https://www.fetch.ai/events/hackathons/merry-shipmas-2026-a-christmas-hackathon-by-nerdconf-x-fetch-ai/hackpack)**, a Christmas hackathon by **NerdConf x Fetch.ai** (London, 12–19 Dec 2026).
+
+| Track | How Job Elf uses it |
+|---|---|
+| 🟢 **Fetch.ai: Get your agent hired** (main challenge) | A uAgent registered on **Agentverse** (mailbox), discoverable and usable in **ASI:One** via the Chat Protocol. It sends an instant acknowledgement, then does a real task: a live multi-source job search, replying in under 15 seconds. |
+| 🟣 **Nebius: run it on open models** (power-up) | Fit scoring and the skill-gap line use an open model on **Nebius Token Factory** (`Qwen3-30B-A3B-Instruct`), with keyword scoring as a backup so the agent never hangs. |
+| 🐚 **Shelled AI** (power-up) | Planned for build week: the Job Elf landing page and skill-gap coaching. |
+
+**Why it qualifies:** it isn't a Q&A wrapper. Every search calls live job APIs, and the agent publishes the AgentChatProtocol manifest, acknowledges every message, and enforces a hard 15s reply deadline. Usage is counted with anonymised, HMAC-hashed sender IDs for Merry Shipmas telemetry.
+
 ## Try it
 
 Open the agent in ASI:One and send one line:
 
 - `Data analyst jobs in Manchester, SQL and Python`
-- `Junior frontend developer, London, React and TypeScript`
+- `Junior graphic designer jobs in London, Figma`
+- `Software engineer jobs in Berlin, Python`
 - `Remote marketing coordinator, social media and analytics`
 - `more` (shows the next 3 matches)
 
@@ -81,9 +94,8 @@ You will need an `AGENT_SEED` (generate one with `python3 -c "import secrets; pr
 - UK visa-sponsor flag on each job
 - Saved searches and "3 new since Tuesday" updates
 - ASI:One Interactive Cards form for role, location and skills
-- More countries beyond the UK
 - Skill-gap coaching with Shelled AI
 
 ## Built for
 
-Merry Shipmas 2026, by NerdConf x Fetch.ai.
+Merry Shipmas 2026, by NerdConf x Fetch.ai. Thanks to the Fetch.ai, Nebius and Shelled AI teams, and to every job board that offers an open API.
