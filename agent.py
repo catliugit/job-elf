@@ -37,7 +37,8 @@ import visa
 from cards import question_card, quick_actions_card, results_card, search_form_card
 from fetch_users_ping import track_shipmas_user
 from llm_client import resolve_llm_config
-from matcher import _biggest_gap, _level_from, _vocab_skills, find_matches, next_unseen, parse_request, results_markdown
+from matcher import (_biggest_gap, _level_from, _vocab_skills, find_matches, jobs_phrase, next_unseen, parse_request,
+                     results_markdown, where_phrase)
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
 LOGGER = logging.getLogger("shipmas.fetch_agent")
@@ -298,7 +299,7 @@ def _extras_reply(kind: str, state: dict, text: str = "") -> dict:
                       f"**{what}** is coming soon 🧝. For now I can rank your top 3 live jobs.",
                       ["Reply **more** for the next 3.", "Send a new one-liner to search another role or city."])
     builder = extras.events_reply if kind == "events" else extras.recruiters_reply
-    kwargs = {"default_role": state.get("role"), "default_city": state.get("location")}
+    kwargs = {"default_role": state.get("role"), "default_city": _home_place(state)}
     if kind == "recruiters":
         kwargs["companies"] = [j.get("company") for j in state.get("ranked", [])[:10] if j.get("company")]
     out = builder(text, **kwargs)
@@ -306,12 +307,40 @@ def _extras_reply(kind: str, state: dict, text: str = "") -> dict:
     return _reply(out["title"], body, ["Send a new one-liner to search jobs."])
 
 
-def _remote_reply(sender: str, state: dict) -> dict:
+def _remote_location(country: str | None) -> str:
+    """Search location for remote jobs open to `country`: 'Remote UK', 'Remote Germany', or 'Remote' (worldwide)."""
+    if not country:
+        return "Remote"
+    return "Remote " + re.sub(r"^the\s+", "", places.country_display(country))
+
+
+def _home_country(state: dict) -> str:
+    """The country the user chose (kept in state), else worked out from the last searched place."""
+    if state.get("country") is not None:
+        return state.get("country") or ""
+    loc = str(state.get("location") or "")
+    if places.is_remote(loc):
+        return places.remote_country(loc) or ""
+    return (places.country_of(loc) or "") if loc else ""
+
+
+def _home_place(state: dict) -> str | None:
+    """Where the user lives/wants to work (for events and people), even while viewing remote results."""
+    loc = state.get("location")
+    if loc and not places.is_remote(loc):
+        return loc
+    return state.get("city") or (places.country_display(state["country"]).replace("the ", "")
+                                 if state.get("country") else None) or loc
+
+
+def _remote_reply(sender: str, state: dict, country: str | None = None) -> dict:
+    """Remote roles open to the user's chosen country (never on-site jobs, never 'UK' for a non-UK user)."""
     if not state.get("role"):
         return _help_reply("Tell me the role first, e.g. *Data analyst, remote*.")
-    request = {"role": state["role"], "location": "Remote UK", "level": state.get("level"),
+    country = _home_country(state) if country is None else country
+    request = {"role": state["role"], "location": _remote_location(country), "level": state.get("level"),
                "skills": list(state.get("skills", [])), "years": None}
-    return _search_reply(sender, request, state)
+    return _place_search(sender, request, state, cv_text=state.get("cv", ""))
 
 
 def _form_search_reply(sender: str, payload: dict, state: dict) -> dict:
@@ -331,7 +360,7 @@ def _auto_extras(state: dict) -> str:
     except ImportError:
         return ""
     out = []
-    role, city = state.get("role"), state.get("location")
+    role, city = state.get("role"), _home_place(state)
     try:
         companies = [j.get("company") for j in (state.get("ranked") or [])[:10] if j.get("company")]
         rec = extras.recruiters_reply("", companies, default_role=role, default_city=city)["markdown"]
@@ -354,7 +383,19 @@ def _auto_extras(state: dict) -> str:
 
 def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: str = "") -> dict:
     strict = request.get("strict_place") if isinstance(request, dict) else None
+    remote_for = request.get("remote_for") if isinstance(request, dict) else None
     result = find_matches(request)
+    if remote_for is not None:  # only remote jobs open to the user's country; never on-site or other countries
+        kept = [j for j in result.get("ranked") or [] if places.remote_open_to(j.get("location", ""), remote_for or None)]
+        result["ranked"], result["matches"] = kept, kept[:3]
+        result["location"], result["widened"] = request.get("location"), False
+        if not kept and not result.get("error"):
+            result["error"] = "no_results"
+    elif not (request.get("location") if isinstance(request, dict) else None) and result.get("ranked"):
+        # anywhere: strong matches first, and among them remote roles anyone can take first
+        result["ranked"] = sorted(result["ranked"], key=lambda j: ((_job_fit(j) or 0) < TOP10_MIN_FIT,
+                                                                   not places.remote_open_to(j.get("location", ""))))
+        result["matches"] = result["ranked"][:3]
     if strict:  # only jobs in the place the user picked; never top up with other cities or countries
         kept = [j for j in result.get("ranked") or [] if _in_place(j, strict, request.get("strict_country"))]
         result["ranked"], result["matches"] = kept, kept[:3]
@@ -381,10 +422,19 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
             status="fallback_source", footer_extra=footer, latency_ms=result["latency_ms"],
         )
     if error == "no_results" or not result["matches"]:
+        if isinstance(request, dict) and (remote_for is None or not state.get("role")):  # remember the search so "remote only" etc. still work
+            for k in ("ranked", "seen"):
+                state.pop(k, None)
+            state.update({"role": result["role"], "location": result.get("requested_location"),
+                          "skills": result.get("skills") or [], "level": result.get("level"),
+                          "city": request.get("home_city", state.get("city")),
+                          "country": request.get("home_country", state.get("country"))})
+            _set_state(sender, state)
         return _reply(
             "Job Elf · No live matches",
-            f"I couldn't find live jobs for **{result['role']}** in **{result['location']}** posted in the last 3 weeks.",
-            ["Try a broader title (e.g. 'analyst' instead of 'junior BI analyst').", "Try another city or 'Remote UK'."],
+            f"I couldn't find any live **{jobs_phrase(result['role'], result['location'])}** posted in the last 3 weeks, "
+            f"and I won't pad your results with jobs you can't take.",
+            ["Try a broader title (e.g. 'analyst' instead of 'junior BI analyst').", "Try another city or **remote only**."],
             status="no_results", footer_extra=footer, latency_ms=result["latency_ms"],
         )
 
@@ -401,6 +451,9 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
         "n_sources": result.get("n_sources", 0),
         "model": model,
         "path": result["path"],
+        # the place the user chose stays in state, even while showing remote results
+        "city": request.get("home_city", state.get("city")) if isinstance(request, dict) else state.get("city"),
+        "country": request.get("home_country", state.get("country")) if isinstance(request, dict) else state.get("country"),
     }
     if cv_text or state.get("cv"):
         new_state["cv"] = (cv_text or state.get("cv", ""))[:_CV_MAX_CHARS]
@@ -409,8 +462,17 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
     if len(picked) >= 3:
         result = {**result, "matches": picked}
         new_state["seen"] = [j["id"] for j in picked]
-        heading = (f"🎯 **Your top {len(picked)} {result['role']} jobs in {result['location']}** · all {TOP10_MIN_FIT}%+ fit"
+        heading = (f"🎯 **Your top {len(picked)} {jobs_phrase(result['role'], result['location'])}** · all {TOP10_MIN_FIT}%+ fit"
                    + ("" if len(picked) == 10 else " · that's every one live right now"))
+    elif picked:  # 1-2 strong matches: show just those, never pad the top list with weaker ones
+        result = {**result, "matches": picked}
+        new_state["seen"] = [j["id"] for j in picked]
+        heading = (f"🎯 **{len(picked)} {jobs_phrase(result['role'], result['location'], len(picked))}** "
+                   f"at {TOP10_MIN_FIT}%+ fit · that's every one live right now")
+    elif result["matches"] and all((_job_fit(j) or 0) < TOP10_MIN_FIT for j in result["matches"]
+                                   if _job_fit(j) is not None) and any(_job_fit(j) is not None for j in result["matches"]):
+        note = ((note + " ") if note else "") + (f"None of these reach {TOP10_MIN_FIT}% fit yet; they're the closest live "
+                                                  f"matches. Paste your CV for a sharper score.")
     _set_state(sender, new_state)
     n_shown = len(result["matches"])
     extras_md = _auto_extras(new_state)
@@ -418,7 +480,8 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
         note = (note + "\n\n" if note else "")  # keep any location note first
 
     return _reply(
-        f"Job Elf · Top {n_shown} {result['role']} jobs in {result['location']}",
+        (f"Job Elf · Top {n_shown} {jobs_phrase(result['role'], result['location'])}" if n_shown != 1 else
+         f"Job Elf · Top match: {jobs_phrase(result['role'], result['location'], 1)}"),
         (f"_{note.strip()}_\n\n" if note.strip() else "") + results_markdown(result, heading=heading) + extras_md,
         SEARCH_ACTIONS,
         model=model,
@@ -482,7 +545,7 @@ def _top10_reply(state: dict) -> dict:
     where = state.get("location") or "anywhere + remote"
     if not picked:
         return _reply(f"Job Elf · No {TOP10_MIN_FIT}%+ matches yet",
-                      f"None of the live **{role}** jobs in **{where}** reach {TOP10_MIN_FIT}% fit right now.",
+                      f"None of the live **{jobs_phrase(role, where)}** reach {TOP10_MIN_FIT}% fit right now.",
                       ["Paste your CV so I can score you properly.",
                        "Try a broader title, a nearby city, or **remote only**."])
     lines = []
@@ -500,8 +563,8 @@ def _top10_reply(state: dict) -> dict:
         link = f" · [Apply ↗]({j['url']})" if j.get("url") else ""
         lines.append(f"{i}. **{j.get('title', 'Job')}** · {' · '.join(bits)}{fit_txt}{sal}{badge}{link}")
     n = len(picked)
-    head = (f"Your top 10 **{role}** jobs in **{where}**, all {TOP10_MIN_FIT}%+ fit:" if n == 10 else
-            f"**{n} {role} job{'s' if n != 1 else ''} in {where}** hit {TOP10_MIN_FIT}%+ fit right now "
+    head = (f"Your top 10 **{jobs_phrase(role, where)}**, all {TOP10_MIN_FIT}%+ fit:" if n == 10 else
+            f"**{n} {jobs_phrase(role, where, n)}** hit{'s' if n == 1 else ''} {TOP10_MIN_FIT}%+ fit right now "
             f"(that's every one; I don't pad the list with weak matches):")
     actions = ["Reply **events** for events near you, or **recruiters** for 10 people to contact."]
     if n < 10:
@@ -511,7 +574,8 @@ def _top10_reply(state: dict) -> dict:
     card = _results_metadata({"role": role, "location": where, "matches": picked,
                               "mode": state.get("mode", "quick match"), "n_jobs": state.get("n_jobs", 0),
                               "n_scanned": state.get("n_scanned", 0), "n_sources": state.get("n_sources", 0)})
-    return _reply(f"Job Elf · Top {n} {role} jobs ({TOP10_MIN_FIT}%+ fit)", head + "\n\n" + "\n".join(lines), actions,
+    return _reply(f"Job Elf · Top {n} {role} jobs ({TOP10_MIN_FIT}%+ fit)" if n != 1 else
+                  f"Job Elf · Your best {role} match ({TOP10_MIN_FIT}%+ fit)", head + "\n\n" + "\n".join(lines), actions,
                   metadata=card)
 
 
@@ -544,7 +608,7 @@ def _sponsors_reply(sender: str, state: dict) -> dict:
     if not visa.search_is_uk(where):
         return _reply("Job Elf · Visa sponsor data covers the UK only",
                       f"My visa sponsor data is the **UK** Home Office register, so it only applies to UK jobs. "
-                      f"It can't tell you which **{role}** jobs in **{where}** sponsor visas.",
+                      f"It can't tell you which **{jobs_phrase(role, where)}** sponsor visas.",
                       ["Search a UK city (e.g. *" + role + " jobs in London*), then tap **Visa sponsors only**."])
     filtered = _cap_per_company(visa.filter_sponsors(ranked))
     if not filtered:
@@ -591,7 +655,7 @@ def _more_reply(sender: str, state: dict) -> dict:
         "n_sources": state.get("n_sources", 0),
         "biggest_gap": _biggest_gap(batch),
     }
-    heading = f"Next {len(batch)} **{result['role']}** jobs in **{result['location']}**:"
+    heading = f"Next {len(batch)} **{jobs_phrase(result['role'], result['location'], len(batch))}**:"
     return _reply(
         f"Job Elf · More {result['role']} jobs",
         results_markdown(result, heading=heading),
@@ -882,8 +946,19 @@ def _place_search(sender: str, request: dict, state: dict, cv_text: str = "", ci
     """Search that stays where the user asked: the city, then the same country with an honest note, never abroad.
     One-liners ("Nurse jobs in Manchester") and the guided flow both come through here."""
     loc = (request.get("location") or "").strip()
-    if not sources.enabled() or not request.get("role") or not loc or _ANYWHERE_RE.search(loc):
+    if request.get("role") and loc and places.is_remote(loc):
+        # remote: only roles open to the chosen country ("Remote" typed at the city step keeps the country)
+        target = country if country else places.remote_country(loc)
+        home_country = country if country is not None else state.get("country", target or "")
+        home_city = city if city is not None and not places.is_remote(city) else state.get("city", "")
+        request = {**request, "location": _remote_location(target), "remote_for": target or "",
+                   "home_city": home_city or "", "home_country": home_country or ""}
         return _search_reply(sender, request, state, cv_text=cv_text)
+    if not sources.enabled() or not request.get("role") or not loc or _ANYWHERE_RE.search(loc):
+        anywhere = not loc or bool(_ANYWHERE_RE.search(loc))
+        home = {"home_city": "" if anywhere or places.is_country(loc) else loc,
+                "home_country": "" if anywhere else (places.country_of(loc) or "")}
+        return _search_reply(sender, {**request, **home}, state, cv_text=cv_text)
     if city is None and country is None:  # one-liner: work out the country from the city
         if places.is_country(loc):
             city, country = "", loc
@@ -895,10 +970,11 @@ def _place_search(sender: str, request: dict, state: dict, cv_text: str = "", ci
         local = (request["role"], city or country, "")  # index not loaded yet: let the live search report why
     if local is None:
         label = f"{city} or anywhere else in {country}" if city and country else None
+        state["city"], state["country"] = city or "", country or ""
         return _intake_none(sender, state, {"role": request["role"]}, city or country, label)
     role, location, note = local
     request = {**request, "role": role, "location": location, "strict_place": location,
-               "strict_country": country or None}
+               "strict_country": country or None, "home_city": city or "", "home_country": country or ""}
     return _search_reply(sender, request, state, cv_text=cv_text, note=note)
 
 
@@ -1060,8 +1136,12 @@ def _route_message(user_text: str, sender: str) -> dict:
             "skills": list(dict.fromkeys(cv_skills + list(state.get("skills", []))))[:8], "years": None,
         }
         return _place_search(sender, request, state, cv_text=text)
+    if not request.get("role") and state.get("role") and places.is_remote(request.get("location") or ""):
+        # "remote only" after a search: remote roles open to the user's chosen country, unless they name one
+        named = places.remote_country(text)
+        return _remote_reply(sender, state, named if named else None)
     if not request.get("role") and state.get("role") and request.get("location"):
-        # "remote only" / "in Leeds" after a search: same role and skills, new location.
+        # "in Leeds" after a search: same role and skills, new location.
         request = {
             "role": state["role"], "location": request["location"], "level": state.get("level"),
             "skills": list(state.get("skills", [])), "years": None,

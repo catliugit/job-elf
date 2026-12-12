@@ -173,9 +173,13 @@ def is_uk(location: str | None) -> bool:
 def search_is_uk(where: str | None) -> bool:
     """Does the UK sponsor register apply to a search for this place? (UK place, remote/anywhere, or none.)"""
     w = str(where or "").strip()
-    if not w or re.search(r"\b(?:remote|anywhere|worldwide|global)\b", w, re.I):
-        return True
     import places
+
+    if not w or re.search(r"\b(?:anywhere|worldwide|global)\b", w, re.I):
+        return True
+    if re.search(r"\bremote\b", w, re.I):  # "Remote UK" / "Remote" -> yes; "Remote India" -> no
+        country = places.remote_country(w)
+        return country is None or country == "united kingdom"
 
     country = places.country_of(w)
     return country is None or country == "united kingdom"

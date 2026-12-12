@@ -712,10 +712,11 @@ def location_filter(jobs: list[dict[str, str]], location: str | None, min_hits: 
     loc = (location or "").strip().lower()
     if not loc:
         return list(jobs)  # no location given: anywhere + remote, no UK bias
-    if "remote" in loc:
-        tier = [j for j in jobs if remote_ok(j)]
-        return tier if len(tier) >= min_hits else tier + [j for j in jobs if remote(j) and j not in tier]
     import places
+
+    if "remote" in loc:  # "Remote UK" / "Remote Germany" / "Remote": only remote jobs open to that country
+        country = places.remote_country(loc)
+        return [j for j in jobs if places.remote_open_to(j.get("location", ""), country)]
 
     if places.is_country(loc):
         city = [j for j in jobs if places.in_country(j.get("location", ""), loc)]

@@ -289,8 +289,13 @@ def in_country(location: str, country: str) -> bool:
         if _compiled(w).search(_masked(low, w, frozenset(COUNTRY_WORDS[c]))):
             return True
     raw = str(location or "")
-    if any(re.search(r",\s*" + code + r"\b(?![a-z])", raw) for code in _REGION_CODES.get(c, ())):
-        return True
+    for code in _REGION_CODES.get(c, ()):
+        if re.search(r",\s*" + code + r"\b(?![a-z])", raw):
+            # 'WA' is Washington and Western Australia: an ambiguous code doesn't count next to the other
+            # country's city ("Seattle, WA" is not in Australia)
+            others = [o for o, codes in _REGION_CODES.items() if o != c and code in codes]
+            if not any(cc in others and city in low for city, cc in CITY_COUNTRY.items()):
+                return True
     return any(in_city(location, city, c) for city, cc in CITY_COUNTRY.items() if cc == c and city in low)
 
 
@@ -301,3 +306,66 @@ def in_place(location: str, place: str, country: str | None = None) -> bool:
     if is_country(place):
         return in_country(location, place)
     return in_city(location, place, country)
+
+
+# ---------- Remote jobs: who can take them ----------
+_REMOTE_WORD_RE = re.compile(r"\b(?:remote(?:ly)?|work from home|wfh|distributed|telecommute)\b", re.I)
+_WORLDWIDE_RE = re.compile(r"\b(?:worldwide|anywhere|global(?:ly)?|world ?wide|international)\b", re.I)
+_EUROPE = ["united kingdom", "ireland", "germany", "france", "netherlands", "spain", "portugal", "italy", "poland",
+           "switzerland", "austria", "belgium", "sweden", "denmark", "norway", "finland", "czech republic"]
+_EU = [c for c in _EUROPE if c not in ("united kingdom", "switzerland", "norway")]
+_MIDDLE_EAST = ["united arab emirates", "saudi arabia", "israel", "qatar", "egypt"]
+_AFRICA = ["south africa", "nigeria", "kenya", "egypt"]
+_LATAM = ["mexico", "brazil", "argentina", "colombia"]
+_ASIA = ["india", "singapore", "japan", "hong kong", "philippines"]
+# Region words in a remote job's location -> the countries it is open to.
+REMOTE_REGIONS = {
+    "europe": _EUROPE, "european": _EUROPE, "eu": _EU, "eea": _EU, "cet": _EUROPE, "cest": _EUROPE,
+    "emea": _EUROPE + _MIDDLE_EAST + _AFRICA, "gmt": ["united kingdom", "ireland", "portugal"],
+    "uk timezone": ["united kingdom", "ireland", "portugal"],
+    "americas": ["united states", "canada"] + _LATAM, "north america": ["united states", "canada", "mexico"],
+    "latam": _LATAM, "latin america": _LATAM, "south america": ["brazil", "argentina", "colombia"],
+    "apac": _ASIA + ["australia", "new zealand"], "asia pacific": _ASIA + ["australia", "new zealand"],
+    "asia": _ASIA, "anz": ["australia", "new zealand"], "oceania": ["australia", "new zealand"],
+    "middle east": _MIDDLE_EAST, "mena": _MIDDLE_EAST + ["egypt"], "africa": _AFRICA,
+}
+# Countries we don't search but that still restrict a remote job ("Remote - Luxembourg" is not open to India).
+_OTHER_COUNTRIES = ["luxembourg", "peru", "chile", "uruguay", "costa rica", "romania", "bulgaria", "hungary",
+                    "greece", "turkey", "ukraine", "serbia", "croatia", "estonia", "latvia", "lithuania",
+                    "slovakia", "slovenia", "cyprus", "malta", "iceland", "pakistan", "bangladesh", "sri lanka",
+                    "vietnam", "thailand", "malaysia", "indonesia", "south korea", "korea", "china", "taiwan",
+                    "ghana", "morocco", "tunisia", "jordan", "lebanon", "armenia", "georgia", "ecuador",
+                    "venezuela", "guatemala", "dominican republic", "puerto rico", "panama", "bolivia", "paraguay"]
+
+
+def is_remote(location: str) -> bool:
+    return bool(_REMOTE_WORD_RE.search(str(location or "")))
+
+
+def remote_open_to(location: str, country: str | None = None) -> bool:
+    """Is this a remote job someone living in `country` can take? With no country: only worldwide/unrestricted.
+
+    'Remote', 'Remote (Worldwide)' -> open to all. 'Remote (Europe)' -> European countries. 'Remote - Mexico',
+    'Remote (US)', 'Ontario - Remote' -> only that country. On-site jobs are never remote."""
+    loc = str(location or "")
+    if not is_remote(loc):
+        return False
+    if _WORLDWIDE_RE.search(loc):
+        return True
+    low = fold(loc)
+    named = {c for c in COUNTRY_WORDS if in_country(loc, c)}
+    regions = [r for r in REMOTE_REGIONS if _compiled(r).search(low)]
+    other = any(_compiled(o).search(low) for o in _OTHER_COUNTRIES)
+    if not named and not regions and not other:
+        return True  # plain "Remote": no restriction named
+    target = canonical_country(country) if country else None
+    if not target:
+        return False
+    return target in named or any(target in REMOTE_REGIONS[r] for r in regions)
+
+
+def remote_country(location: str) -> str | None:
+    """'Remote UK' -> 'united kingdom', 'Remote (Germany)' -> 'germany', 'Remote' -> None."""
+    rest = _REMOTE_WORD_RE.sub(" ", str(location or ""))
+    rest = re.sub(r"[()\-–,·:]|\b(?:only|jobs?|roles?|open to|in)\b", " ", rest, flags=re.I).strip()
+    return country_of(rest) if rest else None

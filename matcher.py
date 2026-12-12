@@ -736,18 +736,51 @@ def score_badge(score: int) -> str:
     return "🟢" if score >= 80 else "🟡"
 
 
+def where_phrase(location: str | None) -> str:
+    """Readable place words: 'in Berlin', 'anywhere (incl. remote)', 'remote, open to Germany', 'remote, worldwide'."""
+    import places
+
+    loc = str(location or "").strip()
+    if not loc or loc.lower() == "anywhere + remote":
+        return "anywhere (incl. remote)"
+    if loc.lower() == "uk-wide + remote":
+        return "UK-wide (incl. remote)"
+    if places.is_remote(loc):
+        country = places.remote_country(loc)
+        return f"remote, open to {places.country_display(country)}" if country else "remote, worldwide"
+    return f"in {loc}"
+
+
+def _where_words(location: str | None) -> str:
+    """where_phrase, bracketed when it doesn't start with a preposition: '(remote, open to the US)'."""
+    w = where_phrase(location)
+    return f"({w})" if w.startswith("remote") else w
+
+
+def jobs_phrase(role: Any, location: str | None, n: int | None = None) -> str:
+    """'Data analyst jobs in Berlin' / 'remote Data analyst jobs open to Germany' / 'Data analyst job anywhere (incl. remote)'."""
+    import places
+
+    noun = "job" if n == 1 else "jobs"
+    loc = str(location or "").strip()
+    if loc and places.is_remote(loc) and loc.lower() not in {"anywhere + remote", "uk-wide + remote"}:
+        country = places.remote_country(loc)
+        return f"remote {role} {noun} " + (f"open to {places.country_display(country)}" if country else "open worldwide")
+    return f"{role} {noun} {where_phrase(loc)}"
+
+
 def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> str:
     """Full plain-text version of a result (also the card narration fallback)."""
     matches = result.get("matches") or []
     lines = [
         heading
-        or (f"Your best **{result.get('role')}** match in **{result.get('location')}** ({result.get('mode')}):"
+        or (f"Your best **{result.get('role')}** match {_where_words(result.get('location'))} ({result.get('mode')}):"
             if len(matches) == 1 else
-            f"Your top {len(matches)} **{result.get('role')}** jobs in **{result.get('location')}** "
+            f"Your top {len(matches)} **{jobs_phrase(result.get('role'), result.get('location'))}** "
             f"({result.get('mode')}):")
     ]
     if result.get("widened"):
-        lines.append(f"_No live results in {result.get('requested_location')}, so I searched more widely._")
+        lines.append(f"_No live results {where_phrase(result.get('requested_location'))}, so I searched more widely._")
     any_visa = False
     for idx, job in enumerate(matches, start=1):
         lines.append("")

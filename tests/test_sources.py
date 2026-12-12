@@ -278,7 +278,9 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
         self.assertTrue(reply["title"].startswith("Job Elf · Top"), reply["title"])
         self.assertNotIn("not connected", reply["title"])
         self.assertIn("via Greenhouse · Monzo", reply["text"])
-        self.assertIn("via Lever · Zopa", reply["text"])
+        # Zopa (Lever) is ranked too; it is below 70% fit, so the top list leaves it for "more" instead of padding
+        ranked = agent._get_state("agent1qmulti")["ranked"]
+        self.assertIn("via Lever · Zopa", " ".join(f"via {j.get('source')}" for j in ranked))
         self.assertNotIn("Who to message ↗", reply["text"])  # per-job link removed; people section instead
         self.assertIn("Scanned 2 live jobs from 2 sources", reply["text"])
         payload = json.dumps(reply["metadata"])

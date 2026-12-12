@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from matcher import results_markdown, scanned_line
+from matcher import results_markdown, scanned_line, where_phrase
 from sources import who_to_message_url
 import visa
 
@@ -137,7 +137,7 @@ def results_card(result: dict[str, Any], *, heading: str | None = None) -> tuple
         children.append({"type": "text", "value": f"💡 Biggest gap: {result['biggest_gap']}", "style": "muted"})
     root = {
         "type": "section",
-        "title": f"Your top {len(matches)} · {result.get('role')} in {result.get('location')}",
+        "title": f"Your top {len(matches)} · {result.get('role')} {where_phrase(result.get('location'))}",
         "subtitle": f"{result.get('mode', 'quick match')} · {scanned_line(result).strip('_.')}",
         "children": children,
     }

@@ -387,12 +387,22 @@ class ResultsTests(Base):
         r = self.say("Data analyst jobs in London")
         self.assertNotIn("Weak", r["text"])
 
-    def test_fewer_than_three_good_falls_back_to_top3(self):
+    def test_fewer_than_three_good_shows_only_the_good_ones(self):
+        # QA: the top list is 70%+ fit; 1-2 strong matches are shown alone, never padded with 40% jobs
         self.ranked[:] = make_jobs(2) + make_jobs(5, score=40)
         for j in self.ranked[2:]:
             j["id"] = "low" + j["id"]
-        self.say("Data analyst jobs in London")
+            j["title"] = "Weak " + j["title"]
+        r = self.say("Data analyst jobs in London")
+        self.assertEqual(len(agent._get_state(S)["seen"]), 2)
+        self.assertNotIn("Weak", r["text"])
+        self.assertIn("70%+ fit", r["text"])
+
+    def test_none_good_shows_closest_with_honest_note(self):
+        self.ranked[:] = make_jobs(5, score=40)
+        r = self.say("Data analyst jobs in London")
         self.assertEqual(len(agent._get_state(S)["seen"]), 3)
+        self.assertIn("None of these reach 70% fit", r["text"])
 
     def test_max_two_per_company(self):
         self.ranked[:] = make_jobs(10, company_fn=lambda i: "Acme" if i < 6 else f"Co{i}")
