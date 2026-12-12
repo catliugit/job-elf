@@ -12,6 +12,7 @@ Never logs user text or CV text.
 from __future__ import annotations
 
 import concurrent.futures
+import datetime
 import json
 import logging
 import os
@@ -45,6 +46,20 @@ UK_CITIES = [
     "Guildford", "Salford", "Bournemouth", "Middlesbrough", "Ipswich", "Chester", "Inverness",
 ]
 
+# Non-UK cities recognised without "in" (Adzuna/sources pick the country from these).
+WORLD_CITIES = {
+    "Berlin": "germany", "Munich": "germany", "Hamburg": "germany", "Paris": "france", "Amsterdam": "netherlands",
+    "Dublin": "ireland", "Madrid": "spain", "Barcelona": "spain", "Lisbon": "portugal", "Milan": "italy",
+    "Stockholm": "sweden", "Copenhagen": "denmark", "Zurich": "switzerland", "New York": "united states",
+    "San Francisco": "united states", "Toronto": "canada", "Sydney": "australia", "Singapore": "singapore",
+}
+_UK_TOKENS = ("united kingdom", "uk", "england", "scotland", "wales", "northern ireland", "gb")
+_REMOTE_JOB_RE = re.compile(r"\b(remote|anywhere|worldwide|work from home|wfh)\b", re.IGNORECASE)
+_SENIOR_TITLE_RE = re.compile(r"\b(senior|sr|snr|lead|principal|head|staff|director|vp)\b", re.IGNORECASE)
+_JUNIOR_TITLE_RE = re.compile(r"\b(junior|jr|graduate|grad|entry[- ]level|trainee|intern|internship|apprentice|werkstudent\w*)\b", re.IGNORECASE)
+_GENERIC_TITLE_RE = re.compile(r"\b(general application|open application|talent (?:pool|community)|various (?:roles|positions)|future opportunities|speculative)\b", re.IGNORECASE)
+_LEGAL_SUFFIX_RE = re.compile(r"\b(ltd|limited|group|inc|plc|llc|uk|gmbh|ag|co|company|holdings|the)\b")
+
 # Lowercase pattern -> display label. Used for skill extraction and gap detection.
 SKILL_VOCAB = {
     "sql": "SQL", "python": "Python", "excel": "Excel", "power bi": "Power BI", "tableau": "Tableau",
@@ -74,6 +89,7 @@ _JOB_NOUNS = {
     "buyer", "planner", "surveyor", "director", "associate", "clerk", "bookkeeper", "copywriter",
     "photographer", "animator", "statistician", "economist", "intern", "apprentice", "midwife",
     "paramedic", "dentist", "veterinary", "pilot", "translator", "journalist", "strategist",
+    "success", "representative",
 }
 
 _ROLE_STOPWORDS = {
@@ -118,6 +134,9 @@ def _find_location(text: str) -> str | None:
     if re.search(r"\bremote(?:ly)?\b|\bwork from home\b|\bwfh\b", lower):
         return "Remote UK"
     for city in UK_CITIES:
+        if _boundary_search(lower, city.lower()):
+            return city
+    for city in WORLD_CITIES:
         if _boundary_search(lower, city.lower()):
             return city
     m = re.search(r"\b(?:in|near|around)\s+([A-Z][a-zA-Z'-]+(?:\s+[A-Z][a-zA-Z'-]+)?)", text)
@@ -247,6 +266,17 @@ def parse_request(inp: Any) -> dict[str, Any]:
             role = candidate
             tail = text[len(head):]
 
+    # "data analyst London SQL Python": words after the last job noun are skills, not part of the role.
+    words = role.split()
+    noun_idx = [i for i, w in enumerate(words) if w.lower().rstrip("s") in _JOB_NOUNS or w.lower() in _JOB_NOUNS]
+    if noun_idx and noun_idx[-1] < len(words) - 1:
+        trailing = " ".join(words[noun_idx[-1] + 1:])
+        role = " ".join(words[:noun_idx[-1] + 1])
+        if all(t.lower() in SKILL_VOCAB for t in trailing.split()):
+            trailing = ", ".join(trailing.split())  # "React TypeScript" -> two skills
+        tail = trailing + (", " + tail if tail.strip() else "")
+        tail = re.sub(r"\b(?:" + "|".join(re.escape(c) for c in WORLD_CITIES) + r")\b", " ", tail, flags=re.I)
+
     # Tail skills: drop the leading "in <city>" fragment, keep comma lists.
     tail = re.sub(r"^\s*(?:in|near|around)\s+[A-Za-z' -]+?(?=,|;|\bwith\b|\busing\b|$)", "", tail, flags=re.I)
     skills = _merge_skills(_split_skills(tail, location) if role else [], _vocab_skills(text))
@@ -279,36 +309,85 @@ def _short_why(text: str, max_words: int = 15) -> str:
     return " ".join(words[:max_words]).strip()
 
 
+def company_stem(name: str) -> str:
+    """'Whalar Group Ltd' -> 'whalar': lowercase, legal suffixes and punctuation removed."""
+    return re.sub(r"[^a-z0-9]+", "", _LEGAL_SUFFIX_RE.sub(" ", str(name or "").lower()))
+
+
+def location_fit(want: str | None, job_location: str) -> tuple[int, str]:
+    """Score adjustment + short note for how the job's location matches the requested one."""
+    if not want:
+        return 0, ""
+    loc = str(job_location or "").lower()
+    is_remote = bool(_REMOTE_JOB_RE.search(loc))
+    if "remote" in want.lower():
+        return (5, "remote") if is_remote else (-12, "")
+    if _boundary_search(loc, want.lower()):
+        return 6, f"in {want}"
+    if is_remote:
+        return 0, "remote"
+    country = WORLD_CITIES.get(want)
+    tokens = (country,) if country else (_UK_TOKENS if want in UK_CITIES else ())
+    if any(t and _boundary_search(loc, t) for t in tokens):
+        return -6, ""
+    return -15, ""
+
+
+def level_fit(level: str | None, title: str) -> tuple[int, str]:
+    """Penalty for a seniority mismatch between the query level and the job title."""
+    if level in {"entry", "junior"}:
+        if _SENIOR_TITLE_RE.search(title) or re.search(r"\bmanager\b", title, re.I):
+            return -20, ""
+        if _JUNIOR_TITLE_RE.search(title):
+            return 5, "junior-friendly" if level == "junior" else "entry level"
+    if level == "senior":
+        if _JUNIOR_TITLE_RE.search(title):
+            return -15, ""
+        if _SENIOR_TITLE_RE.search(title):
+            return 4, "senior level"
+    return 0, ""
+
+
+def _recency_adj(created: str) -> int:
+    """+3 for postings from the last week, -3 for ones older than a month (unknown dates: 0)."""
+    try:
+        posted = datetime.date.fromisoformat(str(created or "")[:10])
+    except ValueError:
+        return 0
+    age = (datetime.date.today() - posted).days
+    return 3 if age <= 7 else (-3 if age > 30 else 0)
+
+
 def keyword_score(profile: dict[str, Any], job: dict[str, str]) -> dict[str, Any]:
+    """Calibrated quick-match fit: strong ~80-92, partial ~55-75, weak <50. Never 99 on title alone."""
     title = job.get("title", "")
     hay = f"{title} {job.get('description', '')}"
     skills = list(profile.get("skills") or [])
     role = str(profile.get("role") or "")
     role_hit = _role_hit(role, title)
     matched = [s for s in skills if text_has_skill(hay, s)]
-    skill_ratio = len(matched) / len(skills) if skills else role_hit
-    score = 30 + 40 * role_hit + 30 * skill_ratio
-
-    level = profile.get("level")
-    tl = title.lower()
-    if level in {"entry", "junior"} and re.search(r"\b(senior|lead|principal|head|director)\b", tl):
-        score -= 15
-    if level == "senior" and re.search(r"\b(junior|graduate|trainee|intern|apprentice)\b", tl):
+    skill_part = 25 * len(matched) / len(skills) if skills else 10 * role_hit
+    score = 20 + 50 * role_hit + skill_part
+    level_adj, level_note = level_fit(profile.get("level"), title)
+    loc_adj, loc_note = location_fit(profile.get("location"), job.get("location", ""))
+    score += level_adj + loc_adj + _recency_adj(job.get("created", ""))
+    if _GENERIC_TITLE_RE.search(title) or len(re.findall(r"[a-z]{3,}", title.lower())) <= 1:
         score -= 10
-    if level and re.search(rf"\b{level}\b", tl):
-        score += 5
+    score = min(92, score)
 
+    parts = []
     if matched:
-        why = "Matches your " + ", ".join(matched[:3])
-        if role_hit >= 0.5:
-            why += f" · title fits {role}"
-    elif role_hit >= 0.5:
-        why = f"Title matches {role}"
-    else:
-        why = "Related role from your search"
+        parts.append("Uses your " + ", ".join(matched[:3]))
+    if role_hit >= 0.99:
+        parts.append(f"title fits {role}")
+    elif role_hit > 0:
+        parts.append(f"partly fits {role}")
+    parts += [n for n in (level_note, loc_note) if n]
+    why = " · ".join(parts) if parts else "Related role from your search"
+    why = why[:1].upper() + why[1:]
     return {
-        "score": int(max(0, min(99, round(score)))),
-        "why": _short_why(why),
+        "score": int(max(5, round(score))),
+        "why": _short_why(why, 20),
         "missing_skills": _gap_skills(skills, hay),
         "matched_skills": matched,
     }
@@ -444,8 +523,21 @@ def _biggest_gap(matches: list[dict[str, Any]]) -> str | None:
 
 
 def next_unseen(ranked: list[dict[str, Any]], seen_ids: Iterable[str], k: int = TOP_K) -> list[dict[str, Any]]:
+    """Next k unseen jobs, one per company stem first ('Whalar' == 'Whalar Group'), then fill."""
     seen = set(seen_ids)
-    return [j for j in ranked if j["id"] not in seen][:k]
+    pool = [j for j in ranked if j["id"] not in seen]
+    picked: list[dict[str, Any]] = []
+    stems: set[str] = set()
+    for job in pool:
+        stem = company_stem(job.get("company", ""))
+        if stem and stem in stems:
+            continue
+        stems.add(stem)
+        picked.append(job)
+        if len(picked) == k:
+            return picked
+    picked_ids = {j["id"] for j in picked}
+    return picked + [j for j in pool if j["id"] not in picked_ids][: k - len(picked)]
 
 
 def _gather_adzuna_only(role: str, location: Any, result: dict[str, Any], t0: float, deadline: float):
@@ -497,9 +589,14 @@ def _gather_all_sources(role: str, location: Any, result: dict[str, Any], t0: fl
     found = sources.merge_jobs(adz, index_hits, live_jobs)
     if not found and location:
         found = sources.search_index(role, None)
+        if found and location in UK_CITIES:  # UK city with no hits: retry UK-wide + remote
+            uk = [j for j in found if sources._is_uk(j.get("location", "")) or "remote" in j.get("location", "").lower()]
+            found = uk or found
+            result["location"] = "UK-wide + remote" if uk else "anywhere + remote"
+        elif found:
+            result["location"] = "anywhere + remote"
         if found:
             result["widened"] = True
-            result["location"] = "UK-wide + remote"
     idx_jobs, idx_feeds = sources.index_stats()
     result["n_jobs"] = len(found)
     result["n_scanned"] = idx_jobs + len(adz) + len(live_jobs)
@@ -526,7 +623,7 @@ def find_matches(
 
     result: dict[str, Any] = {
         "role": profile.get("role"),
-        "location": profile.get("location") or "UK-wide",
+        "location": profile.get("location") or "anywhere + remote",
         "requested_location": profile.get("location"),
         "skills": list(profile.get("skills") or []),
         "level": profile.get("level"),

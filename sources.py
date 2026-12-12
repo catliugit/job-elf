@@ -712,8 +712,7 @@ def location_filter(jobs: list[dict[str, str]], location: str | None, min_hits: 
 
     loc = (location or "").strip().lower()
     if not loc:
-        tier = [j for j in jobs if _is_uk(j.get("location", "")) or remote_ok(j)]
-        return tier if len(tier) >= min_hits else jobs
+        return list(jobs)  # no location given: anywhere + remote, no UK bias
     if "remote" in loc:
         tier = [j for j in jobs if remote_ok(j)]
         return tier if len(tier) >= min_hits else tier + [j for j in jobs if remote(j) and j not in tier]

@@ -188,14 +188,19 @@ def format_structured_reply(
 
 
 HELP_TEXT = (
-    "I'm **Job Elf** 🧝: tell me a role (and a city, if you like) in one line and I'll scan live UK jobs, "
+    "I'm **Job Elf** 🧝: tell me a role (and a city, if you like) in one line and I'll scan live jobs worldwide, "
     "then rank your **top 3** with a fit score, why each one fits, and your biggest skill gap.\n\n"
-    "Try: *Data analyst jobs in Manchester, SQL and Python*"
+    "Try one of these:\n"
+    "- *Data analyst jobs in London, SQL and Python*\n"
+    "- *Junior graphic designer jobs in London, Figma*\n"
+    "- *Software engineer jobs in Berlin, Python*"
 )
+NO_ROLE_PROMPT = "What role are you after? e.g. Data analyst in London"
 SEARCH_ACTIONS = [
-    "Reply **more** for the next 3 matches.",
-    "Send a new one-liner (role, city, skills) to refine.",
-    "Say **delete my data** any time to wipe what I remember.",
+    "Reply **more** for the next 3.",
+    "Paste your CV for a personal % fit (optional).",
+    "Add a city, or say **remote only**.",
+    "Say **delete my data** any time.",
 ]
 HELP_ACTIONS = [
     "Send one line: role + city + skills, e.g. *Junior graphic designer jobs in London, Figma and Adobe*.",
@@ -256,11 +261,11 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "") -> dict:
     footer = f"path: {result['path']} | scanned {result.get('n_scanned') or result['n_jobs']} live jobs"
     model = result.get("model") or ("quick match" if result["path"] == "quick" else "none")
     if error == "no_role":
-        return _help_reply("Which role should I search for? Give me a job title (a city is optional).")
+        return _help_reply(NO_ROLE_PROMPT)
     if error == "missing_keys":
         return _reply(
             "Job Elf · Live job feed not connected yet",
-            "I can't reach the live UK job feed yet: the Adzuna keys (`ADZUNA_APP_ID` / `ADZUNA_APP_KEY`) "
+            "I can't reach the live job feed yet: the Adzuna keys (`ADZUNA_APP_ID` / `ADZUNA_APP_KEY`) "
             "aren't set on this agent. Once they're added, send your one-liner again and I'll rank your top 3.",
             ["Try again in a few minutes."],
             status="needs_setup", footer_extra=footer, latency_ms=result["latency_ms"],
@@ -325,7 +330,7 @@ def _more_reply(sender: str, state: dict) -> dict:
     _set_state(sender, state)
     result = {
         "role": state.get("role"),
-        "location": state.get("location") or "UK-wide",
+        "location": state.get("location") or "anywhere + remote",
         "matches": batch,
         "mode": state.get("mode", "quick match"),
         "n_jobs": state.get("n_jobs", 0),
@@ -397,8 +402,15 @@ def route_message(user_text: str, sender: str) -> dict:
             "skills": list(dict.fromkeys(list(state.get("skills", [])) + cv_skills))[:8], "years": None,
         }
         return _search_reply(sender, request, state, cv_text=text)
+    if not request.get("role") and state.get("role") and request.get("location"):
+        # "remote only" / "in Leeds" after a search: same role and skills, new location.
+        request = {
+            "role": state["role"], "location": request["location"], "level": state.get("level"),
+            "skills": list(state.get("skills", [])), "years": None,
+        }
+        return _search_reply(sender, request, state)
     if not request.get("role"):
-        return _help_reply()
+        return _help_reply(NO_ROLE_PROMPT)
     return _search_reply(sender, request, state)
 
 
