@@ -31,6 +31,7 @@ try:
 except ImportError:
     pass
 
+import places
 import sources
 import visa
 from cards import question_card, quick_actions_card, results_card, search_form_card
@@ -354,11 +355,12 @@ def _auto_extras(state: dict) -> str:
 def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: str = "") -> dict:
     strict = request.get("strict_place") if isinstance(request, dict) else None
     result = find_matches(request)
-    if strict and result.get("ranked"):
-        kept = [j for j in result["ranked"] if _in_place(j, strict)]
-        if kept:  # only jobs in the place the user picked
-            result["ranked"], result["matches"] = kept, kept[:3]
-            result["location"], result["widened"] = strict, False
+    if strict:  # only jobs in the place the user picked; never top up with other cities or countries
+        kept = [j for j in result.get("ranked") or [] if _in_place(j, strict, request.get("strict_country"))]
+        result["ranked"], result["matches"] = kept, kept[:3]
+        result["location"], result["widened"] = strict, False
+        if not kept and not result.get("error"):
+            result["error"] = "no_results"
     error = result.get("error")
     footer = f"path: {result['path']} | scanned {result.get('n_scanned') or result['n_jobs']} live jobs"
     model = result.get("model") or ("quick match" if result["path"] == "quick" else "none")
@@ -491,8 +493,8 @@ def _top10_reply(state: dict) -> dict:
         sal = f" · {j['salary']}" if j.get("salary") else ""
         badge = ""
         try:
-            status = visa.sponsor_status(j.get("company", "")) if visa.is_loaded() else None
-            badge = " · 🛂 sponsor" if status == "licensed" else ""
+            label = visa.badge_for(j, where) if visa.is_loaded() else None
+            badge = f" · {label}" if label else ""
         except Exception:  # noqa: BLE001
             badge = ""
         link = f" · [Apply ↗]({j['url']})" if j.get("url") else ""
@@ -513,6 +515,21 @@ def _top10_reply(state: dict) -> dict:
                   metadata=card)
 
 
+def _cap_per_company(jobs: list, cap: int = 2) -> list:
+    """Max `cap` jobs per company (and no repeated company + title), order kept."""
+    from matcher import company_stem
+    out, per, seen = [], {}, set()
+    for j in jobs:
+        stem = company_stem(j.get("company", ""))
+        key = (stem, re.sub(r"\W+", " ", str(j.get("title", "")).lower()).strip())
+        if key in seen or per.get(stem, 0) >= cap:
+            continue
+        seen.add(key)
+        per[stem] = per.get(stem, 0) + 1
+        out.append(j)
+    return out
+
+
 def _sponsors_reply(sender: str, state: dict) -> dict:
     """Re-filter the last ranked results to UK visa sponsors (licensed first); top 3, 'more' continues."""
     ranked = state.get("ranked") or []
@@ -522,8 +539,14 @@ def _sponsors_reply(sender: str, state: dict) -> dict:
         return _reply("Job Elf · Sponsor register loading",
                       "The UK visa sponsor register is still loading. Try again in a minute.",
                       ["Reply **visa sponsors** again shortly."])
-    filtered = visa.filter_sponsors(ranked)
     role = state.get("role") or "your search"
+    where = state.get("location") or ""
+    if not visa.search_is_uk(where):
+        return _reply("Job Elf · Visa sponsor data covers the UK only",
+                      f"My visa sponsor data is the **UK** Home Office register, so it only applies to UK jobs. "
+                      f"It can't tell you which **{role}** jobs in **{where}** sponsor visas.",
+                      ["Search a UK city (e.g. *" + role + " jobs in London*), then tap **Visa sponsors only**."])
+    filtered = _cap_per_company(visa.filter_sponsors(ranked))
     if not filtered:
         return _reply(f"Job Elf · No visa sponsors in your {role} results",
                       f"None of your current **{role}** matches are at companies on the UK sponsor register.",
@@ -795,31 +818,24 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
     if cv:
         skills = list(dict.fromkeys(skills + _vocab_skills(cv[:4000])))[:8]
         level = level or _level_from(cv[:4000], None)
-    note = ""
-    if sources.enabled() and (it.get("city") or it.get("country")):
-        local = _localize(it["role"], it.get("city") or "", it.get("country") or "")
-        if local is None:
-            return _intake_none(sender, state, it, it.get("city") or it.get("country"))
-        it["role"], location, note = local
-    request = {"role": it["role"], "location": location, "level": level, "skills": skills[:8], "years": None,
-               "strict_place": location}
-    return _search_reply(sender, request, state, cv_text=cv, note=note)
+    request = {"role": it["role"], "location": location, "level": level, "skills": skills[:8], "years": None}
+    return _place_search(sender, request, state, cv_text=cv, city=it.get("city") or "",
+                         country=it.get("country") or "")
 
 
 _UK_NAMES = {"united kingdom", "uk", "england", "scotland", "wales", "great britain", "britain"}
 
 
-def _in_place(job: dict, place: str) -> bool:
-    """Strict location check for the guided flow: the job is in this city/country (no remote top-ups)."""
-    low = str(job.get("location") or "").lower()
-    p = (place or "").strip().lower()
-    if not p:
+def _in_place(job: dict, place: str, country: str | None = None) -> bool:
+    """Strict location check: the job is in this city (inside `country`) or country. No remote top-ups.
+    City aliases and accents fold (Bengaluru = Bangalore, München = Munich); 'Cambridge, MA' is not UK."""
+    loc = str(job.get("location") or "")
+    if not (place or "").strip():
         return True
-    if sources._has_word(low, p):
+    if places.in_place(loc, place, country or None):
         return True
-    if p in _UK_NAMES and sources._is_uk(low):
-        return True
-    return any(sources._has_word(low, c.lower()) for c in CITY_BUTTONS.get(p, []))
+    return places.is_country(place) and any(places.in_city(loc, c, place)
+                                            for c in CITY_BUTTONS.get(place.strip().lower(), []))
 
 
 def _place_known(place: str) -> bool:
@@ -828,45 +844,70 @@ def _place_known(place: str) -> bool:
     if len(p) < 2 or _HELLO_RE.match(p):
         return False
     from matcher import UK_CITIES, WORLD_CITIES
-    known = ({c.lower() for cs in CONTINENT_COUNTRIES.values() for c in cs} | set(CITY_BUTTONS) | _UK_NAMES
-             | {c.lower() for cs in CITY_BUTTONS.values() for c in cs} | {c.lower() for c in UK_CITIES}
-             | {c.lower() for c in WORLD_CITIES})
-    if p in known:
+    known = ({places.fold(c) for cs in CONTINENT_COUNTRIES.values() for c in cs} | set(CITY_BUTTONS) | _UK_NAMES
+             | {places.fold(c) for cs in CITY_BUTTONS.values() for c in cs} | {c.lower() for c in UK_CITIES}
+             | {c.lower() for c in WORLD_CITIES} | places.known_place_names())
+    if places.fold(p) in known:
         return True
     with sources._LOCK:
         pool = [j for f in sources._FEEDS.values() for j in f.get("jobs") or []]
-    return any(sources._has_word(str(j.get("location") or "").lower(), p) for j in pool[:20000])
+    return any(places.in_city(str(j.get("location") or ""), p) for j in pool[:20000])
 
 
 def _localize(role: str, city: str, country: str):
     """Stay where the user chose: city -> country -> broader role in city/country. Never jump abroad.
     Returns (role, location, note) or None when nothing is live there."""
-    places = [p for p in (city, country) if p]
-    if not places:
+    where = [p for p in (city, country) if p]
+    if not where:
         return role, None, ""
     def here(r: str, place: str) -> list:
         hits = sources.search_index(r, place)
-        return [j for j in hits if not isinstance(j, dict) or not j.get("location") or _in_place(j, place)]
+        return [j for j in hits if not isinstance(j, dict) or not j.get("location") or _in_place(j, place, country)]
 
-    for place in places:
+    for place in where:
         if here(role, place):
-            note = "" if place == places[0] else f"No live {role} jobs in {places[0]} right now, so here's all of {place}."
+            note = "" if place == where[0] else f"No live {role} jobs in {where[0]} right now, so here's all of {place}."
             return role, place, note
     words = role.split()
     broader = words[-1] if len(words) > 1 else ""
     if broader and len(broader) > 3:
-        for place in places:
+        for place in where:
             if here(broader, place):
-                return broader, place, f"No live {role} jobs in {places[0]} right now, so here are {broader} jobs in {place}."
+                return broader, place, f"No live {role} jobs in {where[0]} right now, so here are {broader} jobs in {place}."
     return None
 
 
-def _intake_none(sender: str, state: dict, it: dict, where: str) -> dict:
+def _place_search(sender: str, request: dict, state: dict, cv_text: str = "", city: str | None = None,
+                  country: str | None = None) -> dict:
+    """Search that stays where the user asked: the city, then the same country with an honest note, never abroad.
+    One-liners ("Nurse jobs in Manchester") and the guided flow both come through here."""
+    loc = (request.get("location") or "").strip()
+    if not sources.enabled() or not request.get("role") or not loc or _ANYWHERE_RE.search(loc):
+        return _search_reply(sender, request, state, cv_text=cv_text)
+    if city is None and country is None:  # one-liner: work out the country from the city
+        if places.is_country(loc):
+            city, country = "", loc
+        else:
+            inferred = places.country_of(loc)
+            city, country = loc, (places.country_display(inferred) if inferred else "")
+    local = _localize(request["role"], city or "", country or "")
+    if local is None and sources.index_stats()[0] == 0:
+        local = (request["role"], city or country, "")  # index not loaded yet: let the live search report why
+    if local is None:
+        label = f"{city} or anywhere else in {country}" if city and country else None
+        return _intake_none(sender, state, {"role": request["role"]}, city or country, label)
+    role, location, note = local
+    request = {**request, "role": role, "location": location, "strict_place": location,
+               "strict_country": country or None}
+    return _search_reply(sender, request, state, cv_text=cv_text, note=note)
+
+
+def _intake_none(sender: str, state: dict, it: dict, where: str, label: str | None = None) -> dict:
     """Nothing live in the chosen place: say so honestly, keep the answers, offer next steps."""
     state.pop("intake", None)
     state["role"], state["location"] = it.get("role"), where
     _set_state(sender, state)
-    text = (f"I couldn't find any live **{it.get('role')}** jobs in **{where}** right now, and I won't pad your "
+    text = (f"I couldn't find any live **{it.get('role')}** jobs in **{label or where}** right now, and I won't pad your "
             f"results with jobs from places you didn't pick.")
     return _reply(f"Job Elf · No live {it.get('role')} jobs in {where} yet", text,
                   [f"Try a broader role: send e.g. *analyst jobs in {where}*.",
@@ -996,11 +1037,11 @@ def _route_message(user_text: str, sender: str) -> dict:
             text, sponsors_wanted = stripped, True
     request = parse_request(text)
     if top10_wanted:
-        reply = _search_reply(sender, request, state)
+        reply = _place_search(sender, request, state)
         new_state = _get_state(sender)
         return _top10_reply(new_state) if new_state.get("ranked") else reply
     if sponsors_wanted:
-        reply = _search_reply(sender, request, state)
+        reply = _place_search(sender, request, state)
         new_state = _get_state(sender)
         if new_state.get("ranked") and visa.is_loaded():
             return _sponsors_reply(sender, new_state)
@@ -1018,19 +1059,19 @@ def _route_message(user_text: str, sender: str) -> dict:
             "level": request.get("level") or state.get("level"),
             "skills": list(dict.fromkeys(cv_skills + list(state.get("skills", []))))[:8], "years": None,
         }
-        return _search_reply(sender, request, state, cv_text=text)
+        return _place_search(sender, request, state, cv_text=text)
     if not request.get("role") and state.get("role") and request.get("location"):
         # "remote only" / "in Leeds" after a search: same role and skills, new location.
         request = {
             "role": state["role"], "location": request["location"], "level": state.get("level"),
             "skills": list(state.get("skills", [])), "years": None,
         }
-        return _search_reply(sender, request, state)
+        return _place_search(sender, request, state)
     if not request.get("role"):  # off-topic or unclear: start the guided questions (with bubbles)
         return _intake_start(sender, state, {})
     if not request.get("location"):  # role only: ask country -> city -> experience -> CV before searching
         return _intake_start(sender, state, _intake_known_from(request, state))
-    return _search_reply(sender, request, state)
+    return _place_search(sender, request, state)
 
 
 async def run_specialist_task(

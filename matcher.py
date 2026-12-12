@@ -130,17 +130,41 @@ def text_has_skill(hay: str, skill: str) -> bool:
     return len(tokens) > 1 and all(_boundary_search(hay, t) for t in tokens)
 
 
+def _known_city_names() -> list[tuple[str, str]]:
+    """(folded name, display or '') for every city and alias we recognise without 'in', longest first."""
+    global _KNOWN_CITY_NAMES
+    if _KNOWN_CITY_NAMES is None:
+        import places
+
+        names: dict[str, str] = {}
+        for c in list(UK_CITIES) + list(WORLD_CITIES):
+            names[places.fold(c)] = c
+        for n in list(places.CITY_COUNTRY) + [a for al in places.CITY_ALIASES.values() for a in al]:
+            if len(n) > 2:
+                names.setdefault(n, "")
+        _KNOWN_CITY_NAMES = sorted(names.items(), key=lambda kv: len(kv[0]), reverse=True)
+    return _KNOWN_CITY_NAMES
+
+
+_KNOWN_CITY_NAMES: list[tuple[str, str]] | None = None
+
+
 def _find_location(text: str) -> str | None:
     lower = text.lower()
     if re.search(r"\bremote(?:ly)?\b|\bwork from home\b|\bwfh\b", lower):
         return "Remote UK"
-    for city in UK_CITIES:
-        if _boundary_search(lower, city.lower()):
-            return city
-    for city in WORLD_CITIES:
-        if _boundary_search(lower, city.lower()):
-            return city
-    m = re.search(r"\b(?:in|near|around)\s+([A-Z][a-zA-Z'-]+(?:\s+[A-Z][a-zA-Z'-]+)?)", text)
+    import places
+
+    folded = places.fold(text)
+    for name, display in _known_city_names():  # longest first: "New York" wins over "York"
+        m = re.search(r"(?<![a-z0-9])" + re.escape(name) + r"(?![a-z0-9])", folded)
+        if m:
+            if display:
+                return display
+            return text[m.start():m.end()] if len(folded) == len(text) else name.title()
+    m = re.search(r"\b(?:in|near|around)\s+([^\W\d_][\w'-]+(?:\s+[^\W\d_][\w'-]+)?)", text)
+    if m and not m.group(1)[0].isupper():
+        m = None
     if m and not _vocab_skills(m.group(1)):  # "experience in SQL" is a skill, not a place
         return m.group(1).strip()
     return None
@@ -279,7 +303,7 @@ def parse_request(inp: Any) -> dict[str, Any]:
         tail = re.sub(r"\b(?:" + "|".join(re.escape(c) for c in WORLD_CITIES) + r")\b", " ", tail, flags=re.I)
 
     # Tail skills: drop the leading "in <city>" fragment, keep comma lists.
-    tail = re.sub(r"^\s*(?:in|near|around)\s+[A-Za-z' -]+?(?=,|;|\bwith\b|\busing\b|$)", "", tail, flags=re.I)
+    tail = re.sub(r"^\s*(?:in|near|around)\s+[\w' -]+?(?=,|;|\bwith\b|\busing\b|$)", "", tail, flags=re.I)
     skills = _merge_skills(_split_skills(tail, location) if role else [], _vocab_skills(text))
     skills = [s for s in skills if not _boundary_search(role, s)]
 
@@ -323,7 +347,9 @@ def location_fit(want: str | None, job_location: str) -> tuple[int, str]:
     is_remote = bool(_REMOTE_JOB_RE.search(loc))
     if "remote" in want.lower():
         return (5, "remote") if is_remote else (-12, "")
-    if _boundary_search(loc, want.lower()):
+    import places
+
+    if places.in_place(str(job_location or ""), want):
         return 6, f"in {want}"
     if is_remote:
         return 0, "remote"
@@ -730,7 +756,7 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
         bits = [f"{score_badge(int(job.get('score', 0)))} **{job.get('score', 0)}% fit**"]
         if job.get("salary"):
             bits.append(f"💷 {job['salary']}")
-        visa_badge = visa.badge_for(job)
+        visa_badge = visa.badge_for(job, result.get("requested_location") or result.get("location"))
         if visa_badge:
             any_visa = True
             bits.append(visa_badge)

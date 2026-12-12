@@ -161,21 +161,30 @@ def start_background() -> None:
     threading.Thread(target=_refresh_loop, name="visa-sponsors", daemon=True).start()
 
 
-_UK_RE = re.compile(
-    r"\b(uk|u\.k\.|united kingdom|england|scotland|wales|northern ireland|britain|london|manchester|birmingham|"
-    r"leeds|bristol|edinburgh|glasgow|liverpool|sheffield|newcastle|nottingham|cardiff|belfast|cambridge|oxford|"
-    r"reading|brighton|leicester|southampton|aberdeen|york|coventry|milton keynes)\b",
-    re.I,
-)
-
-
 def is_uk(location: str | None) -> bool:
-    return bool(location) and bool(_UK_RE.search(str(location)))
+    """UK-located job? Country-aware: 'New York City, NY' and 'Cambridge, MA' are not UK."""
+    if not location:
+        return False
+    import places
+
+    return places.in_country(str(location), "united kingdom")
 
 
-def badge_for(job: dict) -> str | None:
-    """Badge label for a UK job whose company is on the register, else None."""
-    if not is_uk(job.get("location")):
+def search_is_uk(where: str | None) -> bool:
+    """Does the UK sponsor register apply to a search for this place? (UK place, remote/anywhere, or none.)"""
+    w = str(where or "").strip()
+    if not w or re.search(r"\b(?:remote|anywhere|worldwide|global)\b", w, re.I):
+        return True
+    import places
+
+    country = places.country_of(w)
+    return country is None or country == "united kingdom"
+
+
+def badge_for(job: dict, search_location: str | None = None) -> str | None:
+    """Badge label for a UK job whose company is on the register, else None.
+    No badge at all when the search itself is for a non-UK place (Berlin, New York...)."""
+    if not search_is_uk(search_location) or not is_uk(job.get("location")):
         return None
     status = sponsor_status(str(job.get("company") or ""))
     return BADGES.get(status) if status else None

@@ -693,10 +693,9 @@ def _has_word(hay: str, word: str) -> bool:
 
 
 def _is_uk(loc: str) -> bool:
-    from matcher import UK_CITIES
+    import places
 
-    low = loc.lower()
-    return any(_has_word(low, w) for w in UK_WORDS) or any(_has_word(low, c.lower()) for c in UK_CITIES)
+    return places.in_country(loc or "", "united kingdom")
 
 
 def location_filter(jobs: list[dict[str, str]], location: str | None, min_hits: int = 3) -> list[dict[str, str]]:
@@ -716,7 +715,12 @@ def location_filter(jobs: list[dict[str, str]], location: str | None, min_hits: 
     if "remote" in loc:
         tier = [j for j in jobs if remote_ok(j)]
         return tier if len(tier) >= min_hits else tier + [j for j in jobs if remote(j) and j not in tier]
-    city = [j for j in jobs if _has_word(j.get("location", "").lower(), loc)]
+    import places
+
+    if places.is_country(loc):
+        city = [j for j in jobs if places.in_country(j.get("location", ""), loc)]
+    else:
+        city = [j for j in jobs if places.in_city(j.get("location", ""), loc)]
     if len(city) >= min_hits:
         return city
     uk_city = any(loc == c.lower() for c in UK_CITIES)

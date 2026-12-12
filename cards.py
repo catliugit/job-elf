@@ -82,14 +82,14 @@ def search_form_card(narration: str = "") -> tuple[str, dict[str, str]]:
     return text, _metadata("form", payload)
 
 
-def _job_element(job: dict[str, Any]) -> dict[str, Any]:
+def _job_element(job: dict[str, Any], search_location: str | None = None) -> dict[str, Any]:
     score = int(job.get("score", 0))
     badges: list[dict[str, Any]] = [
         {"type": "badge", "label": f"{score}/100 match", "variant": "success" if score >= 80 else "warning"}
     ]
     if job.get("salary"):
         badges.append({"type": "badge", "label": str(job["salary"]), "variant": "info"})
-    visa_badge = visa.badge_for(job)
+    visa_badge = visa.badge_for(job, search_location)
     if visa_badge:
         badges.append({"type": "badge", "label": visa_badge, "variant": "info"})
     children: list[dict[str, Any]] = [
@@ -113,11 +113,12 @@ def _job_element(job: dict[str, Any]) -> dict[str, Any]:
 
 def results_card(result: dict[str, Any], *, heading: str | None = None) -> tuple[str, dict[str, str]]:
     matches = result.get("matches") or []
+    where = result.get("requested_location") or result.get("location")
     children: list[dict[str, Any]] = []
     for idx, job in enumerate(matches):
         if idx:
             children.append({"type": "divider"})
-        children.append(_job_element(job))
+        children.append(_job_element(job, where))
     children.append(
         {
             "type": "group",
@@ -130,7 +131,7 @@ def results_card(result: dict[str, Any], *, heading: str | None = None) -> tuple
             + [{"type": "button", "label": "Refine search", "action": {"selection": {"action": "refine"}}}],
         }
     )
-    if any(visa.badge_for(j) for j in matches):
+    if any(visa.badge_for(j, where) for j in matches):
         children.append({"type": "text", "value": visa.FOOTNOTE, "style": "muted"})
     if result.get("biggest_gap"):
         children.append({"type": "text", "value": f"💡 Biggest gap: {result['biggest_gap']}", "style": "muted"})
