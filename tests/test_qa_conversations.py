@@ -563,9 +563,12 @@ class CommandTests(Base):
         self.assertTrue(self.requests)
 
     def test_long_cv_with_no_prior_search_asks_role_and_city(self):
+        # CV first: it is saved and the guided questions start (where -> ... -> role), never asking for the CV again
         agent._SENDER_STATE.clear()
         r = self.say("CV: " + "SQL Python Tableau analyst. " * 100)
-        self.assertIn("role and city", r["text"])
+        self.assertIn("saved your CV", r["text"])
+        self.assertEqual(self.step(), "continent")
+        self.assertTrue(agent._get_state(S).get("cv"))
 
     def test_cv_with_no_search_then_hi_keeps_working(self):
         agent._SENDER_STATE.clear()

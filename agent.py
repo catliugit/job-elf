@@ -381,6 +381,15 @@ def _auto_extras(state: dict) -> str:
     return ("\n\n" + "\n\n".join(out)) if out else ""
 
 
+def _keep_cv(new_state: dict, state: dict, cv_text: str = "") -> None:
+    """Carry the CV (short copy) and the skills pulled from the whole CV into the next state."""
+    if cv_text and cv_text[:_CV_MAX_CHARS] != state.get("cv"):
+        new_state["cv"], new_state["cv_skills"] = cv_text[:_CV_MAX_CHARS], _vocab_skills(cv_text[:20000])
+    elif state.get("cv"):
+        new_state["cv"] = state["cv"]
+        new_state["cv_skills"] = state.get("cv_skills") or _vocab_skills(state["cv"])
+
+
 def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: str = "") -> dict:
     strict = request.get("strict_place") if isinstance(request, dict) else None
     remote_for = request.get("remote_for") if isinstance(request, dict) else None
@@ -429,6 +438,7 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
                           "skills": result.get("skills") or [], "level": result.get("level"),
                           "city": request.get("home_city", state.get("city")),
                           "country": request.get("home_country", state.get("country"))})
+            _keep_cv(state, state, cv_text)  # a CV is never thrown away because the place has no jobs
             _set_state(sender, state)
         return _reply(
             "Job Elf · No live matches",
@@ -447,8 +457,7 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
                       "city": request.get("home_city", state.get("city")) if isinstance(request, dict) else state.get("city"),
                       "country": (request.get("home_country", state.get("country")) if isinstance(request, dict)
                                   else state.get("country"))})
-        if cv_text or state.get("cv"):
-            state["cv"] = (cv_text or state.get("cv", ""))[:_CV_MAX_CHARS]
+        _keep_cv(state, state, cv_text)
         _set_state(sender, state)
         return _no_strong_reply(state, note=note, footer=footer, latency_ms=result["latency_ms"])
     result = {**result, "ranked": strong}
@@ -470,8 +479,7 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
         "city": request.get("home_city", state.get("city")) if isinstance(request, dict) else state.get("city"),
         "country": request.get("home_country", state.get("country")) if isinstance(request, dict) else state.get("country"),
     }
-    if cv_text or state.get("cv"):
-        new_state["cv"] = (cv_text or state.get("cv", ""))[:_CV_MAX_CHARS]
+    _keep_cv(new_state, state, cv_text)
     picked = _pick_top10(strong)
     result = {**result, "matches": picked, "biggest_gap": _biggest_gap(picked)}
     # "every one" must stay true: when fewer than 10 show, the rest are repeats (same company + title or a
@@ -684,6 +692,61 @@ def _looks_like_cv(text: str) -> bool:
     return len(text) > 120 and bool(re.match(r"^\s*(?:i am|i'm|im)\b", text, re.I)) and len(_vocab_skills(text)) >= 3
 
 
+def _tidy_role(role: str) -> str:
+    """'Data Analyst' -> 'Data analyst'; acronyms stay ('UX designer')."""
+    words = [w if (w.isupper() and len(w) > 1) else w.lower() for w in role.split()]
+    s = " ".join(words)
+    return s[:1].upper() + s[1:]
+
+
+def _cv_role(text: str) -> str | None:
+    """The job title in a CV header ('Jane Smith - Data Analyst', 'Tom Lee, UX / Product Designer, Berlin'),
+    never the person's name. Only the first few lines count; an 'I'm a data analyst...' about-me works too."""
+    lines = [ln.strip() for ln in str(text or "").splitlines() if ln.strip()][:4]
+    for line in lines:
+        line = re.sub(r"^\s*(?:my\s+)?(?:cv|resume)\s*[:\-]\s*", "", line, flags=re.I)
+        if len(line) > 160:
+            m = _IAM_TITLE_RE.match(line)
+            line = m.group(1) if m else ""
+        for seg in re.split(r"\s+[-–—]\s+|[|•·,;()]|\s[-–—]|[-–—]\s", line):
+            for part in reversed([p.strip(" .:") for p in seg.split("/")]):  # "UX / Product Designer" -> Product Designer
+                if not part or len(part.split()) > 6 or re.search(r"[@\d]", part):
+                    continue
+                role = (parse_request(part).get("role") or "").strip()
+                if role and len(role.split()) <= 5 and not parse_request(part).get("location"):
+                    return _tidy_role(role)
+    return None
+
+
+_IAM_TITLE_RE = re.compile(r"^\s*(?:i am|i'm|im)\s+(?:an?\s+)?(.{3,60}?)(?=\s+(?:with|in|at|based|looking|who)\b|[,.;]|$)", re.I)
+
+
+def _cv_profile(text: str) -> dict:
+    """What a pasted CV tells us: header job title, header city, skills from the WHOLE text, level."""
+    text = str(text or "")
+    header = "\n".join([ln for ln in text.splitlines() if ln.strip()][:4])
+    years = re.search(r"(\d{1,2})\s*\+?\s*(?:years?|yrs?)", text, re.I)
+    return {"role": _cv_role(text),
+            "location": parse_request(header).get("location") if "\n" in text.strip() else None,
+            "skills": _vocab_skills(text[:20000]),  # skills before the text is cut down for storage
+            "level": _level_from(header, int(years.group(1)) if years else None)}
+
+
+def _save_cv(state: dict, text: str) -> dict:
+    """Keep the CV (short copy) and the skills pulled from all of it; returns the CV profile."""
+    profile = _cv_profile(text)
+    state["cv"] = str(text)[:_CV_MAX_CHARS]
+    state["cv_skills"] = profile["skills"]
+    return profile
+
+
+def _same_role_family(a: str, b: str) -> bool:
+    """'Data analyst' ~ 'Senior data analyst' ~ 'BI analyst'; 'Registered nurse' is not 'Data analyst'."""
+    wa = {w for w in re.findall(r"[a-z]+", (a or "").lower()) if len(w) > 2}
+    wb = {w for w in re.findall(r"[a-z]+", (b or "").lower()) if len(w) > 2}
+    return bool(wa & wb) or not wa or not wb
+
+
 
 # ---------- Guided intake: country -> city -> experience -> role -> optional CV, then search ----------
 INTAKE_STEPS = ("continent", "country", "city", "sector", "role", "level", "cv")
@@ -804,12 +867,14 @@ def _intake_question(step: str, it: dict, prefix: str = "", extra_opts=()) -> di
                   metadata=question_card(f"{tag} · {title}", prompt, opts, {o: BUTTON_ICONS.get(o, "🏙️" if step == "city" else "💼") for o in opts}))
 
 
-def _intake_start(sender: str, state: dict, known: dict) -> dict:
+def _intake_start(sender: str, state: dict, known: dict, prefix: str = "", extra=()) -> dict:
     it = {k: v for k, v in known.items() if v is not None}
+    if state.get("cv") and "cv" not in it:  # a CV is already saved: never ask for it again
+        it["cv"] = state["cv"]
     it["_base"] = [s for s in INTAKE_STEPS if s in it]
     state["intake"] = it
     nxt = _intake_next(it)
-    reply = _intake_question(nxt, it)
+    reply = _intake_question(nxt, it, prefix, extra)
     _set_state(sender, state)
     return reply
 
@@ -970,8 +1035,9 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
         _set_state(sender, state)
         return _intake_question(nxt, it, prefix, extra)
 
-    if step != "cv" and _looks_like_cv(a) and len(_vocab_skills(a[:4000])) >= 2:
-        it["_cv"] = a[:_CV_MAX_CHARS]  # a CV pasted early: keep it for the % fit, then carry on with this question
+    if step != "cv" and _looks_like_cv(a) and len(_vocab_skills(a[:20000])) >= 2:
+        _save_cv(state, a)  # a CV pasted early: keep it for the % fit (no CV step later), carry on with this question
+        it["cv"] = state["cv"]
         return ask("📝 Thanks, I've saved your CV for your personal % fit. ")
     if step == "level":  # "two years" -> "2 years"
         nums = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
@@ -1047,9 +1113,11 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
         it["role"] = role
         it["skills"] = list(dict.fromkeys(list(it.get("skills") or []) + list(parse_request(a).get("skills") or [])))
     elif step == "cv":
-        it["cv"] = "" if (skip or len(a) < 40) else a[:_CV_MAX_CHARS]
-    if _intake_next(it) == "cv" and it.get("_cv"):
-        it["cv"] = it["_cv"]
+        if skip or len(a) < 40:
+            it["cv"] = ""
+        else:  # the chosen role, place and level stay; the CV only adds skills (pulled from all of it)
+            _save_cv(state, a)
+            it["cv"] = state["cv"]
     nxt = _intake_next(it)
     if nxt:
         state["intake"] = it
@@ -1062,8 +1130,9 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
     skills = list(it.get("skills") or [])
     level = it.get("level") or None
     if cv:
-        skills = list(dict.fromkeys(skills + _vocab_skills(cv[:4000])))[:8]
-        level = level or _level_from(cv[:4000], None)
+        cv_skills = state.get("cv_skills") if state.get("cv") == cv else None
+        skills = list(dict.fromkeys(skills + list(cv_skills or _vocab_skills(cv))))[:8]
+        level = level or _level_from(cv, None)
     request = {"role": it["role"], "location": location, "level": level, "skills": skills[:8], "years": None}
     return _place_search(sender, request, state, cv_text=cv, city=it.get("city") or "",
                          country=it.get("country") or "")
@@ -1144,7 +1213,7 @@ def _broader_roles(role: str) -> list:
 
 
 def _place_search(sender: str, request: dict, state: dict, cv_text: str = "", city: str | None = None,
-                  country: str | None = None) -> dict:
+                  country: str | None = None, note: str = "") -> dict:
     """Search that stays where the user asked: the city, then the same country with an honest note, never abroad.
     One-liners ("Nurse jobs in Manchester") and the guided flow both come through here."""
     loc = (request.get("location") or "").strip()
@@ -1155,12 +1224,12 @@ def _place_search(sender: str, request: dict, state: dict, cv_text: str = "", ci
         home_city = city if city is not None and not places.is_remote(city) else state.get("city", "")
         request = {**request, "location": _remote_location(target), "remote_for": target or "",
                    "home_city": home_city or "", "home_country": home_country or ""}
-        return _search_reply(sender, request, state, cv_text=cv_text)
+        return _search_reply(sender, request, state, cv_text=cv_text, note=note)
     if not sources.enabled() or not request.get("role") or not loc or _ANYWHERE_RE.search(loc):
         anywhere = not loc or bool(_ANYWHERE_RE.search(loc))
         home = {"home_city": "" if anywhere or places.is_country(loc) else loc,
                 "home_country": "" if anywhere else (places.country_of(loc) or "")}
-        return _search_reply(sender, {**request, **home}, state, cv_text=cv_text)
+        return _search_reply(sender, {**request, **home}, state, cv_text=cv_text, note=note)
     if city is None and country is None:  # one-liner: work out the country from the city
         if places.is_country(loc):
             city, country = "", loc
@@ -1173,11 +1242,44 @@ def _place_search(sender: str, request: dict, state: dict, cv_text: str = "", ci
     if local is None:
         label = f"{city} or anywhere else in {country}" if city and country else None
         state["city"], state["country"] = city or "", country or ""
+        _keep_cv(state, state, cv_text)
         return _intake_none(sender, state, {"role": request["role"]}, city or country, label)
-    role, location, note = local
+    role, location, place_note = local
     request = {**request, "role": role, "location": location, "strict_place": location,
                "strict_country": country or None, "home_city": city or "", "home_country": country or ""}
-    return _search_reply(sender, request, state, cv_text=cv_text, note=note)
+    return _search_reply(sender, request, state, cv_text=cv_text, note=" ".join(n for n in (note, place_note) if n))
+
+
+def _cv_reply(sender: str, state: dict, text: str) -> dict:
+    """A pasted CV. Only its extracted skills/level/title are used, never the raw text in a job search.
+    - after a search: same role and the place the user chose, re-ranked with the CV's skills;
+    - no search yet: the title comes from the CV header (not the person's name), then we ask where."""
+    profile = _save_cv(state, text)
+    cv_role = profile["role"]
+    if not state.get("role"):
+        known = {"cv": state["cv"], "skills": list(profile["skills"])}
+        if cv_role:
+            known.update({"sector": "", "role": cv_role})
+        if profile["level"]:
+            known["level"] = profile["level"]
+        city = profile["location"] if profile["location"] and _resolve_place(profile["location"]) else None
+        got = f"Thanks, I've saved your CV" + (f": you look like a **{cv_role}**" if cv_role else "") + ". "
+        return _intake_start(sender, state, known, "📝 " + got, [city] if city else ())
+    role = state["role"]
+    skills = list(state.get("skills") or [])
+    note = ""
+    if cv_role and not _same_role_family(cv_role, role):  # a nursing CV is no help ranking data analyst jobs
+        where = _home_place(state) or "your area"
+        note = (f"Your CV reads like a {cv_role} CV, so I kept your {role} search and didn't mix its skills in. "
+                f"For {cv_role} roles, send: {cv_role} jobs in {where}.")
+    else:
+        skills = list(dict.fromkeys(list(profile["skills"]) + skills))[:8]
+    request = {"role": role, "location": state.get("location"), "level": state.get("level") or profile["level"],
+               "skills": skills, "years": None}
+    city, country = state.get("city"), state.get("country")
+    if not (city or country):  # older state without the chosen place: work it out from the last location
+        city = country = None
+    return _place_search(sender, request, state, cv_text=text, city=city, country=country, note=note)
 
 
 def _intake_none(sender: str, state: dict, it: dict, where: str, label: str | None = None) -> dict:
@@ -1189,7 +1291,8 @@ def _intake_none(sender: str, state: dict, it: dict, where: str, label: str | No
             f"results with jobs from places you didn't pick.")
     return _reply(f"Job Elf · No live {it.get('role')} jobs in {where} yet", text,
                   [f"Try a broader role: send e.g. *analyst jobs in {where}*.",
-                   f"Or say **remote only** to see remote roles you can do from {where}."])
+                   f"Or say **remote only** to see remote roles you can do from {where}."],
+                  metadata=quick_actions_card("🧝 What next?"))
 
 
 def _intake_known_from(request: dict, state: dict) -> dict:
@@ -1201,8 +1304,6 @@ def _intake_known_from(request: dict, state: dict) -> dict:
         known["continent"], known["country"], known["city"] = "", request["location"], ""
     if request.get("level"):
         known["level"] = request["level"]
-    if state.get("cv"):
-        known["cv"] = ""
     return known
 
 
@@ -1271,7 +1372,8 @@ def _route_message(user_text: str, sender: str) -> dict:
         if _HELP_MID_RE.match(text) and step:
             return _intake_question(step, state["intake"], INTAKE_HELP)
         # A one-liner ("Nurse jobs in Leeds") jumps straight to a search; a long sentence stays an answer.
-        if is_command or (one.get("role") and one.get("location") and len(text.split()) <= 8):
+        if is_command or (one.get("role") and one.get("location") and len(text.split()) <= 8
+                          and not _looks_like_cv(text)):  # a CV header ("Jane Smith - Data Analyst, London") is not a search
             state.pop("intake", None)
             _set_state(sender, state)
         else:
@@ -1335,20 +1437,8 @@ def _route_message(user_text: str, sender: str) -> dict:
         if new_state.get("ranked") and visa.is_loaded():
             return _sponsors_reply(sender, new_state)
         return reply
-    if _looks_like_cv(text) and (state.get("role") or not request.get("role")):
-        # CV text: only extracted skills are used for ranking; never sent to the job search query.
-        cv_skills = _vocab_skills(text[:4000])
-        if not state.get("role"):
-            state["cv"] = text[:_CV_MAX_CHARS]
-            _set_state(sender, state)
-            return _help_reply("Thanks, I've noted your CV skills. Which role and city should I search?")
-        request = {
-            "role": request.get("role") or state["role"],  # "I'm a data analyst..." beats the last search's role
-            "location": request.get("location") or state.get("location"),
-            "level": request.get("level") or state.get("level"),
-            "skills": list(dict.fromkeys(cv_skills + list(state.get("skills", []))))[:8], "years": None,
-        }
-        return _place_search(sender, request, state, cv_text=text)
+    if _looks_like_cv(text):
+        return _cv_reply(sender, state, text)
     if not request.get("role") and state.get("role") and places.is_remote(request.get("location") or ""):
         # "remote only" after a search: remote roles open to the user's chosen country, unless they name one
         named = places.remote_country(text)
