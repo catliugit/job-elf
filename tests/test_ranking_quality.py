@@ -121,7 +121,8 @@ class NoLocationTests(unittest.TestCase):
 
     def test_no_role_prompt_and_examples(self) -> None:
         reply = agent.route_message("in the city please", "no-role-tester")
-        self.assertIn("What role are you after? e.g. Data analyst in London", reply["text"])
+        self.assertIn("where", reply["text"])  # no role: guided questions with bubbles
+        self.assertIsNotNone(reply["metadata"])
         self.assertIn("Software engineer jobs in Berlin, Python", reply["text"])
         self.assertIn("live jobs worldwide", reply["text"])
 

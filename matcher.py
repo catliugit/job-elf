@@ -141,7 +141,7 @@ def _find_location(text: str) -> str | None:
         if _boundary_search(lower, city.lower()):
             return city
     m = re.search(r"\b(?:in|near|around)\s+([A-Z][a-zA-Z'-]+(?:\s+[A-Z][a-zA-Z'-]+)?)", text)
-    if m:
+    if m and not _vocab_skills(m.group(1)):  # "experience in SQL" is a skill, not a place
         return m.group(1).strip()
     return None
 
@@ -712,8 +712,10 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
     matches = result.get("matches") or []
     lines = [
         heading
-        or f"Your top {len(matches)} **{result.get('role')}** jobs in **{result.get('location')}** "
-        f"({result.get('mode')}):"
+        or (f"Your best **{result.get('role')}** match in **{result.get('location')}** ({result.get('mode')}):"
+            if len(matches) == 1 else
+            f"Your top {len(matches)} **{result.get('role')}** jobs in **{result.get('location')}** "
+            f"({result.get('mode')}):")
     ]
     if result.get("widened"):
         lines.append(f"_No live results in {result.get('requested_location')}, so I searched more widely._")

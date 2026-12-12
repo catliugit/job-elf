@@ -252,7 +252,7 @@ def _reply(title: str, text: str, actions=(), *, model: str = "none", status: st
 
 def _help_reply(prefix: str = "") -> dict:
     text = f"{prefix}\n\n{HELP_TEXT}" if prefix else HELP_TEXT
-    return _reply("Job Elf · Find my top 3 jobs", text, HELP_ACTIONS, metadata=_form_metadata())
+    return _reply("Job Elf · Find jobs that fit you", text, HELP_ACTIONS, metadata=_form_metadata())
 
 
 def _form_metadata() -> dict:
@@ -463,7 +463,11 @@ def _top10_reply(state: dict) -> dict:
         actions.insert(0, "For more, say **remote only**, try a nearby city, or paste your CV.")
     else:
         actions.append("Send a new one-liner to search another role or city.")
-    return _reply(f"Job Elf · Top {n} {role} jobs ({TOP10_MIN_FIT}%+ fit)", head + "\n\n" + "\n".join(lines), actions)
+    card = _results_metadata({"role": role, "location": where, "matches": picked,
+                              "mode": state.get("mode", "quick match"), "n_jobs": state.get("n_jobs", 0),
+                              "n_scanned": state.get("n_scanned", 0), "n_sources": state.get("n_sources", 0)})
+    return _reply(f"Job Elf · Top {n} {role} jobs ({TOP10_MIN_FIT}%+ fit)", head + "\n\n" + "\n".join(lines), actions,
+                  metadata=card)
 
 
 def _sponsors_reply(sender: str, state: dict) -> dict:
@@ -534,7 +538,10 @@ def _more_reply(sender: str, state: dict) -> dict:
 
 
 def _looks_like_cv(text: str) -> bool:
-    return len(text) > 350 or bool(re.match(r"^\s*(?:my\s+)?(?:cv|resume)\s*[:\-]", text, re.I))
+    if len(text) > 350 or re.match(r"^\s*(?:my\s+)?(?:cv|resume)\s*[:\-]", text, re.I):
+        return True
+    # a short "about me": "I'm a data analyst with 3 years in SQL, Python, Tableau..."
+    return len(text) > 120 and bool(re.match(r"^\s*(?:i am|i'm|im)\b", text, re.I)) and len(_vocab_skills(text)) >= 3
 
 
 
@@ -605,8 +612,9 @@ def _intake_question(step: str, it: dict) -> dict:
     country = it.get("country") or ""
     if step == "continent":
         title = "Where do you want to work?"
-        prompt = ("👋 Hi, I'm **Job Elf**. I find live jobs that fit you. First, **where** do you want to work? "
-                  "Tap a region, or type any country or city.")
+        prompt = ("👋 Hi, I'm **Job Elf**. I search live jobs worldwide and find the ones that fit you. "
+                  "First, **where** do you want to work? Tap a region, or type any country or city. "
+                  "(In a hurry? Send one line, e.g. *Software engineer jobs in Berlin, Python*.)")
         opts = CONTINENT_BUTTONS
     elif step == "country":
         opts = CONTINENT_COUNTRIES.get((it.get("continent") or "").lower(), [])
@@ -835,7 +843,7 @@ def route_message(user_text: str, sender: str) -> dict:
         if new_state.get("ranked") and visa.is_loaded():
             return _sponsors_reply(sender, new_state)
         return reply
-    if not request.get("role") and _looks_like_cv(text):
+    if _looks_like_cv(text) and (state.get("role") or not request.get("role")):
         # CV text: only extracted skills are used for ranking; never sent to the job search query.
         cv_skills = _vocab_skills(text[:4000])
         if not state.get("role"):
@@ -843,8 +851,10 @@ def route_message(user_text: str, sender: str) -> dict:
             _set_state(sender, state)
             return _help_reply("Thanks, I've noted your CV skills. Which role and city should I search?")
         request = {
-            "role": state["role"], "location": state.get("location"), "level": state.get("level"),
-            "skills": list(dict.fromkeys(list(state.get("skills", [])) + cv_skills))[:8], "years": None,
+            "role": request.get("role") or state["role"],  # "I'm a data analyst..." beats the last search's role
+            "location": request.get("location") or state.get("location"),
+            "level": request.get("level") or state.get("level"),
+            "skills": list(dict.fromkeys(cv_skills + list(state.get("skills", []))))[:8], "years": None,
         }
         return _search_reply(sender, request, state, cv_text=text)
     if not request.get("role") and state.get("role") and request.get("location"):
@@ -854,8 +864,8 @@ def route_message(user_text: str, sender: str) -> dict:
             "skills": list(state.get("skills", [])), "years": None,
         }
         return _search_reply(sender, request, state)
-    if not request.get("role"):
-        return _help_reply(NO_ROLE_PROMPT)
+    if not request.get("role"):  # off-topic or unclear: start the guided questions (with bubbles)
+        return _intake_start(sender, state, {})
     if not request.get("location"):  # role only: ask country -> city -> experience -> CV before searching
         return _intake_start(sender, state, _intake_known_from(request, state))
     return _search_reply(sender, request, state)
