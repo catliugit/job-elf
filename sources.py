@@ -800,5 +800,5 @@ def who_to_message_url(job_title: str, company: str) -> str:
     company = re.split(r"\s+/\s+|\s+\|\s+", (company or "").strip())[0][:40].strip()
     if not company:
         return ""
-    keywords = f"{hiring_title(job_title)} {company}"
+    keywords = f'{hiring_title(job_title)} "{company}"'  # quoted so LinkedIn keeps people at this company
     return "https://www.linkedin.com/search/results/people/?keywords=" + urllib.parse.quote(keywords)

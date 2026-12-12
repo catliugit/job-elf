@@ -363,7 +363,8 @@ def recruiters_reply(text: str, companies: list[str] | None = None, *, default_r
     generic = [f"{recruiter} {short}{loc}", f"Talent Acquisition {role}{loc}", f"{short} Recruitment Consultant{loc}"]
     managers = [f"{t}{loc}" for t in hm]
     company_q: list[str] = []
-    for c in [str(c).strip() for c in (companies or []) if str(c or "").strip()][:3]:
+    company_names = [str(c).strip() for c in (companies or []) if str(c or "").strip()][:3]
+    for c in company_names:
         company_q += [f"{hm[0]} {c}", f"Recruiter {c}"]
     fillers = [f"Hiring Manager {role}{loc}", f"Talent Partner {short}{loc}", f"Recruitment Agency {short}{loc}",
                f"Team Lead {role}{loc}", f"{recruiter} {role}{loc}", f"Head of {short.title()}{loc}"]
@@ -375,7 +376,12 @@ def recruiters_reply(text: str, companies: list[str] | None = None, *, default_r
         q = re.sub(r"\s+", " ", q).strip()
         if q and q.lower() not in seen:
             seen.add(q.lower())
-            items.append({"kind": "linkedin_search", "name": q, "link": linkedin_people_url(q)})
+            link_q = q
+            for c in company_names:  # quote the company in the URL so LinkedIn keeps people who work there
+                if c and c in link_q:
+                    link_q = link_q.replace(c, f'"{c}"')
+                    break
+            items.append({"kind": "linkedin_search", "name": q, "link": linkedin_people_url(link_q)})
     items = items[:MAX_PEOPLE]
 
     title = f"Job Elf · {len(items)} people to contact · {role}{' · ' + city if city else ''}"

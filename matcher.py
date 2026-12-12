@@ -738,9 +738,6 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
             bits.append(f"_{job['why']}_")
         if job.get("url"):
             bits.append(f"[Apply ↗]({job['url']})")
-        contact = sources.who_to_message_url(str(job.get("title", "")), str(job.get("company", "")))
-        if contact:
-            bits.append(f"[Who to message ↗]({contact})")
         if job.get("source"):
             bits.append(f"via {job['source']}")
         lines.append(" · ".join(bits))

@@ -352,7 +352,13 @@ def _auto_extras(state: dict) -> str:
 
 
 def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: str = "") -> dict:
+    strict = request.get("strict_place") if isinstance(request, dict) else None
     result = find_matches(request)
+    if strict and result.get("ranked"):
+        kept = [j for j in result["ranked"] if _in_place(j, strict)]
+        if kept:  # only jobs in the place the user picked
+            result["ranked"], result["matches"] = kept, kept[:3]
+            result["location"], result["widened"] = strict, False
     error = result.get("error")
     footer = f"path: {result['path']} | scanned {result.get('n_scanned') or result['n_jobs']} live jobs"
     model = result.get("model") or ("quick match" if result["path"] == "quick" else "none")
@@ -722,6 +728,11 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
     def _nice(x: str) -> str:
         return x.title() if x.islower() else x
 
+    if step in ("continent", "country", "city") and not skip and not _ANYWHERE_RE.search(a) \
+            and a.lower() not in CONTINENT_COUNTRIES and not _place_known(a):
+        reply = _intake_question(step, it)
+        reply["text"] = f"Sorry, I don't know **{a}** as a place. " + reply["text"]
+        return reply
     if step == "continent":
         if skip or _ANYWHERE_RE.search(a):
             it["continent"], it["country"], it["city"] = "", "", ""
@@ -790,8 +801,41 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
         if local is None:
             return _intake_none(sender, state, it, it.get("city") or it.get("country"))
         it["role"], location, note = local
-    request = {"role": it["role"], "location": location, "level": level, "skills": skills[:8], "years": None}
+    request = {"role": it["role"], "location": location, "level": level, "skills": skills[:8], "years": None,
+               "strict_place": location}
     return _search_reply(sender, request, state, cv_text=cv, note=note)
+
+
+_UK_NAMES = {"united kingdom", "uk", "england", "scotland", "wales", "great britain", "britain"}
+
+
+def _in_place(job: dict, place: str) -> bool:
+    """Strict location check for the guided flow: the job is in this city/country (no remote top-ups)."""
+    low = str(job.get("location") or "").lower()
+    p = (place or "").strip().lower()
+    if not p:
+        return True
+    if sources._has_word(low, p):
+        return True
+    if p in _UK_NAMES and sources._is_uk(low):
+        return True
+    return any(sources._has_word(low, c.lower()) for c in CITY_BUTTONS.get(p, []))
+
+
+def _place_known(place: str) -> bool:
+    """Is this a real place we can search? Known lists first, then any live job located there."""
+    p = (place or "").strip().lower()
+    if len(p) < 2 or _HELLO_RE.match(p):
+        return False
+    from matcher import UK_CITIES, WORLD_CITIES
+    known = ({c.lower() for cs in CONTINENT_COUNTRIES.values() for c in cs} | set(CITY_BUTTONS) | _UK_NAMES
+             | {c.lower() for cs in CITY_BUTTONS.values() for c in cs} | {c.lower() for c in UK_CITIES}
+             | {c.lower() for c in WORLD_CITIES})
+    if p in known:
+        return True
+    with sources._LOCK:
+        pool = [j for f in sources._FEEDS.values() for j in f.get("jobs") or []]
+    return any(sources._has_word(str(j.get("location") or "").lower(), p) for j in pool[:20000])
 
 
 def _localize(role: str, city: str, country: str):
@@ -800,15 +844,19 @@ def _localize(role: str, city: str, country: str):
     places = [p for p in (city, country) if p]
     if not places:
         return role, None, ""
+    def here(r: str, place: str) -> list:
+        hits = sources.search_index(r, place)
+        return [j for j in hits if not isinstance(j, dict) or not j.get("location") or _in_place(j, place)]
+
     for place in places:
-        if sources.search_index(role, place):
+        if here(role, place):
             note = "" if place == places[0] else f"No live {role} jobs in {places[0]} right now, so here's all of {place}."
             return role, place, note
     words = role.split()
     broader = words[-1] if len(words) > 1 else ""
     if broader and len(broader) > 3:
         for place in places:
-            if sources.search_index(broader, place):
+            if here(broader, place):
                 return broader, place, f"No live {role} jobs in {places[0]} right now, so here are {broader} jobs in {place}."
     return None
 
@@ -892,6 +940,9 @@ def _route_message(user_text: str, sender: str) -> dict:
         one = parse_request(text)
         is_command = bool(_DELETE_RE.search(text) or _MORE_RE.match(text) or _TOP10_RE.match(text)
                           or visa.SPONSOR_CMD_RE.match(text) or _EVENTS_RE.match(text) or _RECRUITERS_RE.match(text))
+        if _HELLO_RE.match(text):
+            state.pop("intake", None)
+            return _intake_start(sender, state, {})
         if is_command or (one.get("role") and one.get("location")):
             state.pop("intake", None)
             _set_state(sender, state)

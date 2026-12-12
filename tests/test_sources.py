@@ -236,9 +236,9 @@ class IndexTests(unittest.TestCase):
 class WhoToMessageTests(unittest.TestCase):
     def test_link(self) -> None:
         url = sources.who_to_message_url("Senior Data Analyst", "Monzo")
-        self.assertEqual(url, "https://www.linkedin.com/search/results/people/?keywords=Head%20of%20Data%20Monzo")
+        self.assertEqual(url, "https://www.linkedin.com/search/results/people/?keywords=Head%20of%20Data%20%22Monzo%22")
         self.assertIn("Engineering%20Manager", sources.who_to_message_url("Backend Engineer", "Wise"))
-        self.assertIn("Recruiter%20Acme", sources.who_to_message_url("Warehouse Operative", "Acme"))
+        self.assertIn("Recruiter%20%22Acme%22", sources.who_to_message_url("Warehouse Operative", "Acme"))
         self.assertEqual(sources.who_to_message_url("Data Analyst", ""), "")
 
     def test_head_noun_wins(self) -> None:
@@ -279,10 +279,10 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
         self.assertNotIn("not connected", reply["title"])
         self.assertIn("via Greenhouse · Monzo", reply["text"])
         self.assertIn("via Lever · Zopa", reply["text"])
-        self.assertIn("Who to message ↗", reply["text"])
+        self.assertNotIn("Who to message ↗", reply["text"])  # per-job link removed; people section instead
         self.assertIn("Scanned 2 live jobs from 2 sources", reply["text"])
         payload = json.dumps(reply["metadata"])
-        self.assertIn("Who to message", payload)
+        self.assertNotIn("Who to message", payload)
 
     def test_adzuna_and_live_sources_merge(self) -> None:
         adz = [{"id": "a1", "title": "Data Analyst", "company": "Monzo", "location": "London", "salary": "",
@@ -312,7 +312,7 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
         text, meta = cards.results_card(result)
         self.assertIn("Scanned 100 live jobs from 5 sources", text)
         self.assertIn("via Greenhouse · Monzo", meta["card_payload"])
-        self.assertIn("linkedin.com/search/results/people", meta["card_payload"])
+        self.assertNotIn("linkedin.com/search/results/people", meta["card_payload"])  # per-job link removed
 
 
 if __name__ == "__main__":

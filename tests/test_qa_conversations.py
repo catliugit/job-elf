@@ -193,17 +193,16 @@ class TypedAnswerTests(Base):
     def test_unknown_country_narnia_does_not_crash_and_continues(self):
         self.say("hi")
         self.say("Europe")
-        r = self.say("Narnia")
-        self.assertIn("city", r["text"].lower())
-        self.assertEqual(agent._get_state(S)["intake"]["country"], "Narnia")
+        r = self.say("Narnia")  # unknown place: re-ask instead of searching "Narnia" (the "Hey" bug)
+        self.assertIn("don't know **Narnia** as a place", r["text"])
+        self.assertNotIn("country", agent._get_state(S)["intake"])
 
     def test_narnia_with_no_live_jobs_says_so_and_never_jumps_abroad(self):
         self.search_index.return_value = []
         self.say("hi")
-        for a in ("Narnia", "Any city", "Data & AI", "Data analyst", "2-4 years", "skip"):
-            r = self.say(a)
+        r = self.say("Narnia")
         self.assertIn("Narnia", r["text"])
-        self.assertIn("couldn't find", r["text"])
+        self.assertIn("don't know", r["text"])
         self.assertFalse(self.requests)
 
     def test_empty_string_input_does_not_crash(self):
@@ -657,3 +656,12 @@ class IsolationTests(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class HeyBugTests(Base):
+    def test_greeting_mid_flow_restarts_instead_of_becoming_a_place(self):
+        self.say("hi")
+        r = self.say("Hey")
+        self.assertIn("where", r["text"])
+        self.assertNotIn("country", agent._get_state(S)["intake"])

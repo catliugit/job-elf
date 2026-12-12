@@ -108,9 +108,6 @@ def _job_element(job: dict[str, Any]) -> dict[str, Any]:
     url = str(job.get("url", ""))
     if url.startswith(("http://", "https://")):
         children.append({"type": "button", "label": "Apply ↗", "primary": True, "action": {"redirect": url}})
-    contact = who_to_message_url(str(job.get("title", "")), str(job.get("company", "")))
-    if contact:
-        children.append({"type": "button", "label": "Who to message ↗", "action": {"redirect": contact}})
     return {"type": "group", "direction": "column", "gap": 1, "children": children}
 
 
