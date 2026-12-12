@@ -146,13 +146,15 @@ def results_card(result: dict[str, Any], *, heading: str | None = None) -> tuple
     return results_markdown(result, heading=heading), _metadata("custom", {"root": root})
 
 
-def question_card(title: str, prompt: str, options: list[str]) -> dict[str, str]:
-    """One guided-intake question: prompt text + one button per option (selection action 'intake')."""
-    children: list[dict[str, Any]] = [{"type": "text", "value": prompt}]
+def question_card(title: str, prompt: str, options: list[str], icons: dict[str, str] | None = None) -> dict[str, str]:
+    """One guided-intake question: prompt text + one button per option (selection action 'intake').
+    Card text is plain (no markdown), so ** is stripped; button labels get an emoji, the value stays plain."""
+    icons = icons or {}
+    children: list[dict[str, Any]] = [{"type": "text", "value": prompt.replace("**", "").replace("*", "")}]
     if options:
         children.append({
             "type": "group", "direction": "row", "gap": 1,
-            "children": [{"type": "button", "label": o, "action": {"selection": {"action": "intake", "value": o}}}
-                         for o in options],
+            "children": [{"type": "button", "label": f"{icons[o]} {o}" if icons.get(o) else o,
+                          "action": {"selection": {"action": "intake", "value": o}}} for o in options],
         })
     return _metadata("custom", {"root": {"type": "section", "title": title, "children": children}})

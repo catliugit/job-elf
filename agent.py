@@ -600,6 +600,21 @@ _HELLO_RE = re.compile(r"^\s*(?:hi|hello|hey|hiya|yo|howdy|good (?:morning|after
 _CANCEL_RE = re.compile(r"^\s*(?:cancel|stop|restart|start over|reset)\s*[.!]*\s*$", re.I)
 
 
+BUTTON_ICONS = {
+    "Europe": "🇪🇺", "North America": "🌎", "Asia": "🌏", "Oceania": "🦘", "Latin America": "🌴", "Africa": "🌍",
+    "Middle East": "🕌", "Remote / anywhere": "🏠",
+    "United Kingdom": "🇬🇧", "Germany": "🇩🇪", "Netherlands": "🇳🇱", "France": "🇫🇷", "Ireland": "🇮🇪", "Spain": "🇪🇸",
+    "Poland": "🇵🇱", "United States": "🇺🇸", "Canada": "🇨🇦", "Mexico": "🇲🇽", "India": "🇮🇳", "Singapore": "🇸🇬",
+    "Japan": "🇯🇵", "Hong Kong": "🇭🇰", "Philippines": "🇵🇭", "Australia": "🇦🇺", "New Zealand": "🇳🇿", "Brazil": "🇧🇷",
+    "Argentina": "🇦🇷", "Colombia": "🇨🇴", "South Africa": "🇿🇦", "Nigeria": "🇳🇬", "Kenya": "🇰🇪", "Egypt": "🇪🇬",
+    "United Arab Emirates": "🇦🇪", "Saudi Arabia": "🇸🇦", "Israel": "🇮🇱", "Qatar": "🇶🇦",
+    "Any city": "📍",
+    "Tech & engineering": "💻", "Data & AI": "📊", "Design & creative": "🎨", "Product": "🧩", "Marketing & sales": "📣",
+    "Finance": "💰", "Healthcare": "🩺", "Education": "🎓", "Operations & HR": "🗂️", "Retail & hospitality": "🛍️",
+    "0-1 years": "🌱", "2-4 years": "🌿", "5+ years": "🌳", "Skip, show my jobs": "🚀",
+}
+
+
 def _intake_next(it: dict):
     return next((s for s in INTAKE_STEPS if s not in it), None)
 
@@ -643,7 +658,7 @@ def _intake_question(step: str, it: dict) -> dict:
     it["_asked_" + step] = True
     text = f"**{tag}** · {prompt}\n\n" + " · ".join(f"**{o}**" for o in opts)
     return _reply(f"Job Elf · {title}", text, ["Type **cancel** to stop, or send a full one-liner any time."],
-                  metadata=question_card(f"{tag} · {title}", prompt, opts))
+                  metadata=question_card(f"{tag} · {title}", prompt, opts, {o: BUTTON_ICONS.get(o, "🏙️" if step == "city" else "💼") for o in opts}))
 
 
 def _intake_start(sender: str, state: dict, known: dict) -> dict:
@@ -658,7 +673,7 @@ def _intake_start(sender: str, state: dict, known: dict) -> dict:
 def _intake_answer(sender: str, state: dict, answer: str) -> dict:
     it = state.get("intake") or {}
     step = _intake_next(it)
-    a = (answer or "").strip()
+    a = re.sub(r"^[^\w(]+", "", (answer or "").strip())  # drop a leading emoji/flag if the label text comes back
     skip = bool(_SKIP_RE.match(a))
     def _nice(x: str) -> str:
         return x.title() if x.islower() else x
