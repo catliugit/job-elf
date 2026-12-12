@@ -32,6 +32,7 @@ except ImportError:
     pass
 
 import sources
+import visa
 from cards import results_card, search_form_card
 from fetch_users_ping import track_shipmas_user
 from llm_client import resolve_llm_config
@@ -405,6 +406,36 @@ def _top10_reply(state: dict) -> dict:
                    "Send a new one-liner to search another role or city."])
 
 
+def _sponsors_reply(sender: str, state: dict) -> dict:
+    """Re-filter the last ranked results to UK visa sponsors (licensed first); top 3, 'more' continues."""
+    ranked = state.get("ranked") or []
+    if not ranked:
+        return _help_reply("Search first, then tap **Visa sponsors only**, e.g. *Data analyst jobs in London*.")
+    if not visa.is_loaded():
+        return _reply("Job Elf · Sponsor register loading",
+                      "The UK visa sponsor register is still loading. Try again in a minute.",
+                      ["Reply **visa sponsors** again shortly."])
+    filtered = visa.filter_sponsors(ranked)
+    role = state.get("role") or "your search"
+    if not filtered:
+        return _reply(f"Job Elf · No visa sponsors in your {role} results",
+                      f"None of your current **{role}** matches are at companies on the UK sponsor register.",
+                      ["Try a broader role or another UK city, then tap **Visa sponsors only**."])
+    state["ranked"] = filtered
+    batch = filtered[:3]
+    state["seen"] = [j["id"] for j in batch]
+    _set_state(sender, state)
+    result = {
+        "role": role, "location": state.get("location") or "UK", "matches": batch,
+        "mode": state.get("mode", "quick match"), "n_jobs": state.get("n_jobs", 0),
+        "n_scanned": state.get("n_scanned", 0), "n_sources": state.get("n_sources", 0),
+        "biggest_gap": _biggest_gap(batch),
+    }
+    heading = f"Top {len(batch)} of {len(filtered)} **{role}** jobs at UK visa sponsors:"
+    return _reply(f"Job Elf · {role} jobs at visa sponsors", results_markdown(result, heading=heading),
+                  SEARCH_ACTIONS, model=state.get("model", "none"), metadata=_results_metadata(result))
+
+
 def _more_reply(sender: str, state: dict) -> dict:
     started = time.perf_counter()
     if not state.get("ranked"):
@@ -462,6 +493,8 @@ def route_message(user_text: str, sender: str) -> dict:
             return _help_reply()
         if action == "remote":
             return _remote_reply(sender, state)
+        if action == "sponsors":
+            return _sponsors_reply(sender, state)
         if action == "cv":
             return _help_reply(CV_PROMPT)
         if action in {"events", "recruiters"}:
@@ -488,6 +521,8 @@ def route_message(user_text: str, sender: str) -> dict:
         return _more_reply(sender, state)
     if _TOP10_RE.match(text):
         return _top10_reply(state)
+    if visa.SPONSOR_CMD_RE.match(text):
+        return _sponsors_reply(sender, state)
     if _GREETING_RE.match(text):
         return _help_reply()
     if _CV_ASK_RE.match(text):
@@ -509,7 +544,18 @@ def route_message(user_text: str, sender: str) -> dict:
         return _reply("Job Elf · I can't open LinkedIn links", LINKEDIN_STEPS,
                       ["Paste your CV or About + Experience text here.", "Or send a role and city to search now."])
 
+    sponsors_wanted = False
+    if not _looks_like_cv(text) and visa.SPONSOR_QUERY_RE.search(text):
+        stripped = visa.SPONSOR_QUERY_RE.sub("", text).strip(" ,.")
+        if stripped and parse_request(stripped).get("role"):
+            text, sponsors_wanted = stripped, True
     request = parse_request(text)
+    if sponsors_wanted:
+        reply = _search_reply(sender, request, state)
+        new_state = _get_state(sender)
+        if new_state.get("ranked") and visa.is_loaded():
+            return _sponsors_reply(sender, new_state)
+        return reply
     if not request.get("role") and _looks_like_cv(text):
         # CV text: only extracted skills are used for ranking; never sent to the job search query.
         cv_skills = _vocab_skills(text[:4000])
@@ -662,6 +708,7 @@ def create_uagent():
         mailbox=os.getenv("AGENT_MAILBOX", "true").lower() == "true",
     )
 
+    visa.start_background()  # cached sponsor register now, daily refresh in a daemon thread
     sources.start_background_index()  # daemon thread: ATS boards + HN index, refreshed every 30 min
 
     chat_proto = Protocol(spec=chat_protocol_spec)
@@ -730,6 +777,8 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.local_test is not None:
+        if os.path.exists(visa.CACHE_PATH):
+            visa.load_csv()
         sources.warm_up(cap_seconds=8.0)
         output, card_metadata = asyncio.run(handle_user_query_with_card(args.local_test, track_usage=False))
         print(output)

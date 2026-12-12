@@ -16,6 +16,7 @@ from typing import Any
 
 from matcher import results_markdown, scanned_line
 from sources import who_to_message_url
+import visa
 
 CARD_PROTOCOL_VERSION = "1"
 MAX_PAYLOAD_BYTES = 64 * 1024
@@ -28,6 +29,7 @@ CV_FIELD_LABEL = "Paste your CV or LinkedIn 'About + Experience' (optional)"
 QUICK_ACTIONS = [
     ("More matches", "more"),
     ("Top 10", "top10"),
+    ("Visa sponsors only", "sponsors"),
     ("Remote only", "remote"),
     ("Paste my CV", "cv"),
     ("Events near me", "events"),
@@ -87,6 +89,9 @@ def _job_element(job: dict[str, Any]) -> dict[str, Any]:
     ]
     if job.get("salary"):
         badges.append({"type": "badge", "label": str(job["salary"]), "variant": "info"})
+    visa_badge = visa.badge_for(job)
+    if visa_badge:
+        badges.append({"type": "badge", "label": visa_badge, "variant": "info"})
     children: list[dict[str, Any]] = [
         {"type": "heading", "value": str(job.get("title", "")), "level": 3},
         {
@@ -128,6 +133,8 @@ def results_card(result: dict[str, Any], *, heading: str | None = None) -> tuple
             + [{"type": "button", "label": "Refine search", "action": {"selection": {"action": "refine"}}}],
         }
     )
+    if any(visa.badge_for(j) for j in matches):
+        children.append({"type": "text", "value": visa.FOOTNOTE, "style": "muted"})
     if result.get("biggest_gap"):
         children.append({"type": "text", "value": f"💡 Biggest gap: {result['biggest_gap']}", "style": "muted"})
     root = {

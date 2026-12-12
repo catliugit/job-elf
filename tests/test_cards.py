@@ -128,10 +128,10 @@ class ResultsCardTests(CardShapeMixin, unittest.TestCase):
         selections = [b["action"]["selection"] for b in buttons if "selection" in b["action"]]
         self.assertIn({"action": "more"}, selections)
         self.assertIn({"action": "refine"}, selections)
-        for action in ("top10", "remote", "cv", "events", "recruiters"):
+        for action in ("top10", "sponsors", "remote", "cv", "events", "recruiters"):
             self.assertIn({"action": action}, selections)
         labels = {b["label"] for b in buttons}
-        self.assertTrue({"More matches", "Remote only", "Paste my CV", "Events near me", "10 people to contact"} <= labels)
+        self.assertTrue({"More matches", "Visa sponsors only", "Remote only", "Paste my CV", "Events near me", "10 people to contact"} <= labels)
         badges = [el for el in elements if el["type"] == "badge"]
         self.assertEqual(badges[0]["variant"], "success")  # 85
         self.assertTrue(any(b["variant"] == "warning" for b in badges))  # 75 / 65

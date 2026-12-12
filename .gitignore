@@ -10,3 +10,5 @@ agent.log
 agent.prev.log
 .omc/
 HANDOFF.md
+data/visa_sponsors.csv
+data/visa_sponsors.csv.tmp

@@ -22,6 +22,7 @@ from collections import Counter
 from typing import Any, Iterable
 
 import sources
+import visa
 from jobs import AdzunaConfigError, adzuna_search
 from llm_client import complete_sync, resolve_llm_config
 
@@ -716,6 +717,7 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
     ]
     if result.get("widened"):
         lines.append(f"_No live results in {result.get('requested_location')}, so I searched UK-wide._")
+    any_visa = False
     for idx, job in enumerate(matches, start=1):
         lines.append("")
         meta = " · ".join(x for x in [job.get("company"), job.get("location")] if x)
@@ -723,6 +725,10 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
         detail = f"   {score_badge(int(job.get('score', 0)))} {job.get('score', 0)}/100"
         if job.get("salary"):
             detail += f" · {job['salary']}"
+        visa_badge = visa.badge_for(job)
+        if visa_badge:
+            any_visa = True
+            detail += f" · {visa_badge}"
         lines.append(detail)
         if job.get("why"):
             lines.append(f"   Why: {job['why']}")
@@ -737,6 +743,9 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
     if result.get("biggest_gap"):
         lines.append("")
         lines.append(f"💡 Biggest gap: **{result['biggest_gap']}** (shows up in these roles; worth adding to your CV).")
+    if any_visa:
+        lines.append("")
+        lines.append(visa.FOOTNOTE)
     lines.append("")
     lines.append(scanned_line(result))
     return "\n".join(lines)

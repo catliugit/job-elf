@@ -1,0 +1,204 @@
+"""UK visa-sponsor flag from the GOV.UK "Register of licensed sponsors: workers".
+
+Contains public sector information licensed under the Open Government Licence v3.0.
+
+Stdlib only. The register CSV is downloaded in a background thread (daily) and cached to
+data/visa_sponsors.csv; if no index is loaded, sponsor_status() returns None (feature off).
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import logging
+import os
+import re
+import threading
+import time
+import urllib.request
+from typing import Iterable
+
+log = logging.getLogger(__name__)
+
+CONTENT_API = "https://www.gov.uk/api/content/government/publications/register-of-licensed-sponsors-workers"
+CACHE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "visa_sponsors.csv")
+REFRESH_SECONDS = 24 * 3600
+TIMEOUT = 30
+KEEP_ROUTES = ("skilled worker", "global business mobility", "scale-up")
+FOOTNOTE = "🛂 = company is on the UK Home Office sponsor register (not a guarantee this role sponsors)."
+BADGES = {"licensed": "🛂 Visa sponsor", "possible": "🛂 Possible visa sponsor"}
+
+_SUFFIXES = {
+    "ltd", "limited", "plc", "llp", "lp", "uk", "group", "holdings", "holding", "inc", "incorporated",
+    "co", "company", "corp", "corporation", "llc", "gmbh", "the", "services", "international",
+}
+_GENERIC = {
+    "london", "british", "united", "global", "first", "best", "care", "data", "tech", "digital", "smart",
+    "home", "health", "solutions", "consulting", "software", "systems", "management", "people", "recruitment",
+    "royal", "national", "city", "north", "south", "east", "west", "new", "great", "green", "blue", "star",
+}
+_TA_RE = re.compile(r"\s+(?:t/a|ta|trading as|t\.a\.)\s+", re.I)
+
+_index: dict[str, set[str]] = {}
+_prefix: dict[str, set[str]] = {}  # first token / first two tokens -> full normalised names
+_lock = threading.Lock()
+
+
+def normalise(name: str) -> str:
+    s = (name or "").lower().replace("&", " and ").replace("'", "")
+    s = re.sub(r"[^a-z0-9]+", " ", s)
+    tokens = s.split()
+    while tokens and tokens[-1] in _SUFFIXES:
+        tokens.pop()
+    while tokens and tokens[0] == "the":
+        tokens.pop(0)
+    return " ".join(tokens)
+
+
+def _names(org: str) -> list[str]:
+    parts = _TA_RE.split(org or "")
+    return [n for n in (normalise(p) for p in parts) if n]
+
+
+def build_index(rows: Iterable[dict[str, str]]) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    index: dict[str, set[str]] = {}
+    prefix: dict[str, set[str]] = {}
+    for row in rows:
+        route = (row.get("Route") or "").strip()
+        if not any(k in route.lower() for k in KEEP_ROUTES):
+            continue
+        for name in _names(row.get("Organisation Name") or ""):
+            index.setdefault(name, set()).add(route)
+            toks = name.split()
+            for n in (1, 2):
+                if len(toks) >= n:
+                    prefix.setdefault(" ".join(toks[:n]), set()).add(name)
+    return index, prefix
+
+
+def load_csv(path: str = CACHE_PATH) -> int:
+    """Load the cached register into the in-memory index. Returns the number of names indexed."""
+    global _index, _prefix
+    with open(path, newline="", encoding="utf-8-sig", errors="replace") as fh:
+        index, prefix = build_index(csv.DictReader(fh))
+    with _lock:
+        _index, _prefix = index, prefix
+    return len(index)
+
+
+def set_index(index: dict[str, set[str]], prefix: dict[str, set[str]]) -> None:
+    global _index, _prefix
+    with _lock:
+        _index, _prefix = index, prefix
+
+
+def is_loaded() -> bool:
+    return bool(_index)
+
+
+def sponsor_status(company: str) -> str | None:
+    """'licensed' (exact normalised match), 'possible' (conservative prefix match) or None."""
+    if not _index or not company:
+        return None
+    names = _names(company)
+    if any(n in _index for n in names):
+        return "licensed"
+    for stem in names:
+        if len(stem) < 4 or stem in _GENERIC:
+            continue
+        toks = stem.split()
+        if len(toks) > 2:
+            continue
+        if _prefix.get(stem):  # stem equals the first 1-2 tokens of a register name
+            return "possible"
+    return None
+
+
+def find_csv_url(timeout: int = TIMEOUT) -> str | None:
+    req = urllib.request.Request(CONTENT_API, headers={"User-Agent": "job-elf/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.load(resp)
+    details = data.get("details") or {}
+    for att in details.get("attachments") or []:
+        url = str(att.get("url") or "")
+        if url.lower().endswith(".csv") or "csv" in str(att.get("content_type") or ""):
+            return url
+    m = re.search(r'href="([^"]+\.csv)"', json.dumps(details.get("documents") or []).replace('\\"', '"'))
+    return m.group(1) if m else None
+
+
+def download(path: str = CACHE_PATH, timeout: int = TIMEOUT) -> bool:
+    url = find_csv_url(timeout)
+    if not url:
+        return False
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    req = urllib.request.Request(url, headers={"User-Agent": "job-elf/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp, open(tmp, "wb") as fh:
+        while chunk := resp.read(1 << 16):
+            fh.write(chunk)
+    os.replace(tmp, path)
+    return True
+
+
+def _refresh_loop() -> None:
+    while True:
+        try:
+            if download():
+                log.info("visa sponsor register: %d names", load_csv())
+        except Exception as exc:  # network/CSV issues: keep the cached index
+            log.warning("visa sponsor register refresh failed: %s", exc)
+        time.sleep(REFRESH_SECONDS)
+
+
+def start_background() -> None:
+    """Load the cached CSV now (instant restart), then refresh daily in a daemon thread."""
+    if os.path.exists(CACHE_PATH):
+        try:
+            load_csv()
+        except Exception as exc:
+            log.warning("visa sponsor cache unreadable: %s", exc)
+    threading.Thread(target=_refresh_loop, name="visa-sponsors", daemon=True).start()
+
+
+_UK_RE = re.compile(
+    r"\b(uk|u\.k\.|united kingdom|england|scotland|wales|northern ireland|britain|london|manchester|birmingham|"
+    r"leeds|bristol|edinburgh|glasgow|liverpool|sheffield|newcastle|nottingham|cardiff|belfast|cambridge|oxford|"
+    r"reading|brighton|leicester|southampton|aberdeen|york|coventry|milton keynes)\b",
+    re.I,
+)
+
+
+def is_uk(location: str | None) -> bool:
+    return bool(location) and bool(_UK_RE.search(str(location)))
+
+
+def badge_for(job: dict) -> str | None:
+    """Badge label for a UK job whose company is on the register, else None."""
+    if not is_uk(job.get("location")):
+        return None
+    status = sponsor_status(str(job.get("company") or ""))
+    return BADGES.get(status) if status else None
+
+
+def filter_sponsors(jobs: list[dict]) -> list[dict]:
+    """UK jobs at licensed then possible sponsors (stable order within each group)."""
+    licensed, possible = [], []
+    for j in jobs:
+        if not is_uk(j.get("location")):
+            continue
+        s = sponsor_status(str(j.get("company") or ""))
+        (licensed if s == "licensed" else possible if s == "possible" else []).append(j)
+    return licensed + possible
+
+
+SPONSOR_CMD_RE = re.compile(
+    r"^\s*(?:show\s+)?(?:only\s+)?(?:visa\s+)?sponsors?(?:\s+only)?\s*[.!]?\s*$|"
+    r"^\s*(?:only\s+)?visa\s+sponsors?(?:\s+only)?\s*$|^\s*(?:show\s+)?jobs\s+that\s+sponsor\s+visas?\s*[.!]?\s*$",
+    re.I,
+)
+SPONSOR_QUERY_RE = re.compile(
+    r"[,\s]*\b(?:(?:that|which|who)\s+)?(?:offer(?:s|ing)?\s+|with\s+)?"
+    r"(?:visa\s+sponsorship|sponsor(?:s|ing)?\s+(?:a\s+)?visas?|visa\s+sponsors?|sponsorship|sponsors?)\b",
+    re.I,
+)
