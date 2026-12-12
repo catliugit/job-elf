@@ -711,6 +711,12 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
     step = _intake_next(it)
     a = re.sub(r"^[^\w(]+", "", (answer or "").strip())  # drop a leading emoji/flag if the label text comes back
     skip = bool(_SKIP_RE.match(a))
+    if not a and step:
+        return _intake_question(step, it)
+    if step == "level":  # "two years" -> "2 years"
+        nums = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+        a = re.sub(r"\b(" + "|".join(nums) + r")\b", lambda m: str(nums.index(m.group(1).lower()) + 1), a, flags=re.I)
+
     def _nice(x: str) -> str:
         return x.title() if x.islower() else x
 
@@ -722,7 +728,9 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
         else:  # typed a country or city straight away
             it["continent"] = ""
             it["country"] = _nice(a)
-            all_cities = {c.lower() for cs in CITY_BUTTONS.values() for c in cs}
+            from matcher import UK_CITIES, WORLD_CITIES
+            all_cities = ({c.lower() for cs in CITY_BUTTONS.values() for c in cs}
+                          | {c.lower() for c in UK_CITIES} | {c.lower() for c in WORLD_CITIES})
             if a.lower() in all_cities:
                 it["city"] = ""  # a city: search there directly
     elif step == "country":
@@ -737,6 +745,12 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
             it["sector"] = ""
         elif a.lower() in SECTOR_ROLES:
             it["sector"] = a
+        elif not parse_request(a).get("role") and parse_request(a).get("location"):
+            it["city"] = parse_request(a)["location"]  # "jobs in Paris": new place, ask industry again
+            state["intake"] = it
+            reply = _intake_question("sector", it)
+            _set_state(sender, state)
+            return reply
         else:  # typed a job title instead of an industry
             parsed = parse_request(a)
             it["sector"] = ""
