@@ -735,6 +735,7 @@ SECTOR_ROLES = {
 }
 _SKIP_RE = re.compile(r"^\s*(?:skip|no|none|nope|n/?a|any|any city|anywhere|next|no thanks|"
                       r"skip[,\s-]*show (?:me )?(?:my )?jobs|show (?:me )?(?:my )?jobs)\s*[.!]*\s*$", re.I)
+_SHOW_JOBS_RE = re.compile(r"^\s*(?:skip|skip[,\s-]*show (?:me )?(?:my )?jobs|show (?:me )?(?:my )?jobs)\s*[.!]*\s*$", re.I)
 _ANYWHERE_RE = re.compile(r"\b(?:remote|anywhere|worldwide|any country|global)\b", re.I)
 _HELLO_RE = re.compile(r"^\s*(?:hi|hello|hey|hiya|yo|howdy|good (?:morning|afternoon|evening)|start)\b[\s!?.]*$", re.I)
 _CANCEL_RE = re.compile(r"^\s*(?:cancel|stop|restart|start over|reset)\s*[.!]*\s*$", re.I)
@@ -759,10 +760,11 @@ def _intake_next(it: dict):
     return next((s for s in INTAKE_STEPS if s not in it), None)
 
 
-def _intake_question(step: str, it: dict) -> dict:
-    todo = [s for s in INTAKE_STEPS if s not in it]
-    total = len(todo) + sum(1 for s in INTAKE_STEPS if s in it and it.get("_asked_" + s))
-    n = total - len(todo) + 1
+def _intake_question(step: str, it: dict, prefix: str = "", extra_opts=()) -> dict:
+    # The total is fixed when the questions start, so it never shrinks mid-flow; steps answered early just get skipped.
+    base = set(it.get("_base") or ())
+    total = len(INTAKE_STEPS) - len(base)
+    n = 1 + sum(1 for s in INTAKE_STEPS[:INTAKE_STEPS.index(step)] if s not in base)
     tag = f"Step {n} of {total}"
     country = it.get("country") or ""
     if step == "continent":
@@ -795,20 +797,163 @@ def _intake_question(step: str, it: dict) -> dict:
         prompt = ("📝 **Optional:** paste your CV, or your LinkedIn *About + Experience* text, for a personal % fit "
                   "and skill gap. Or tap **Skip, show my jobs**.")
         opts = ["Skip, show my jobs"]
-    it["_asked_" + step] = True
+    opts = list(dict.fromkeys(list(extra_opts) + list(opts)))
     # The card shows the bubbles; the text is just the question (options listed only as a plain fallback line).
-    text = f"**{tag}** · {prompt}" + (f"\n\n_Options: {', '.join(opts)}_" if opts else "")
+    text = prefix + f"**{tag}** · {prompt}" + (f"\n\n_Options: {', '.join(opts)}_" if opts else "")
     return _reply(f"Job Elf · {title}", text, [],
                   metadata=question_card(f"{tag} · {title}", prompt, opts, {o: BUTTON_ICONS.get(o, "🏙️" if step == "city" else "💼") for o in opts}))
 
 
 def _intake_start(sender: str, state: dict, known: dict) -> dict:
     it = {k: v for k, v in known.items() if v is not None}
+    it["_base"] = [s for s in INTAKE_STEPS if s in it]
     state["intake"] = it
     nxt = _intake_next(it)
     reply = _intake_question(nxt, it)
     _set_state(sender, state)
     return reply
+
+
+# Short words people type for an industry: "tech" -> Tech & engineering, "hospitality" -> Retail & hospitality.
+_SECTOR_WORDS = {
+    "tech & engineering": {"tech", "technology", "engineering", "software", "it", "coding", "programming", "dev",
+                           "development", "computing", "developer"},
+    "data & ai": {"data", "ai", "analytics", "data science", "machine learning", "ml"},
+    "design & creative": {"design", "creative", "ux", "arts", "art", "media"},
+    "product": {"product", "product management"},
+    "marketing & sales": {"marketing", "sales", "advertising", "growth", "pr", "communications", "comms"},
+    "finance": {"finance", "banking", "accounting", "fintech", "insurance", "financial"},
+    "healthcare": {"healthcare", "health", "medical", "medicine", "nursing", "care", "nhs", "pharma"},
+    "education": {"education", "teaching", "schools", "academia", "edtech"},
+    "operations & hr": {"operations", "ops", "hr", "human resources", "people", "admin", "logistics", "recruitment"},
+    "retail & hospitality": {"retail", "hospitality", "hotels", "restaurants", "food", "shops", "tourism"},
+}
+_SECTOR_FILLER_RE = re.compile(r"\b(?:jobs?|roles?|industry|sector|field|in|the|work|working|please|i like)\b", re.I)
+_HELP_MID_RE = re.compile(r"^\s*(?:help|help me|\?+|what can you do|how does (?:this|it) work|what do i do)\s*[!?.]*\s*$",
+                          re.I)
+_NOT_PLACE_WORDS = {"remote", "hybrid", "onsite", "on-site", "office", "home", "job", "jobs", "work", "role", "tech",
+                    "help", "skip", "years", "year", "experience", "senior", "junior"}
+INTAKE_HELP = ("I'm **Job Elf** 🧝: answer a few quick questions and I'll show your best-fit live jobs. "
+               "Tap a button or type your answer. Say **cancel** to stop, or send one line any time, "
+               "e.g. *Software engineer jobs in Berlin*.\n\n")
+
+
+def _short(text: str, n: int = 40) -> str:
+    """Echo-safe snippet of user text: one line, at most ~n characters."""
+    s = " ".join(str(text or "").split())
+    return s if len(s) <= n else s[:n].rstrip() + "…"
+
+
+def _sector_of(text: str) -> str | None:
+    """'tech', 'Marketing', 'retail jobs', 'Tech & engineering' -> the industry button label."""
+    low = places.fold(text).strip(" .!?")
+    for label in ROLE_BUTTONS:
+        if low == label.lower():
+            return label
+    low = " ".join(_SECTOR_FILLER_RE.sub(" ", low).split())
+    parts = [p.strip() for p in re.split(r"\s*(?:&|/|,|\band\b|\+)\s*", low) if p.strip()]
+    if not parts:
+        return None
+    for label in ROLE_BUTTONS:
+        words = _SECTOR_WORDS[label.lower()]
+        if all(p in words for p in parts):
+            return label
+    return None
+
+
+def _role_from(text: str, raw_ok: bool = True) -> str | None:
+    """A job title from typed text, or None when there isn't a believable one (sentences, numbers, places)."""
+    a = text.strip(" .!?")
+    if not a or len(a.split()) > 10 or "\n" in a:
+        return None
+    parsed = parse_request(a)
+    role = (parsed.get("role") or "").strip()
+    if role:
+        return role if len(role.split()) <= 6 else None
+    if raw_ok and not parsed.get("location") and len(a.split()) <= 4 and re.search(r"[^\W\d_]", a) \
+            and not re.search(r"\d", a) and not _SKIP_RE.match(a) and not _resolve_place(a):
+        return a
+    return None
+
+
+def _country_name(country: str) -> str:
+    """Full country name for display: 'uk' -> 'United Kingdom', 'usa' -> 'United States'."""
+    c = places.canonical_country(country) or places.fold(country)
+    for name in (n for ns in CONTINENT_COUNTRIES.values() for n in ns):
+        if places.fold(name) == c:
+            return name
+    return c.title()
+
+
+def _city_display(text: str) -> str | None:
+    """Known city (any alias or accent) -> its display name: 'nyc' -> 'New York', 'München' -> 'Munich'."""
+    from matcher import UK_CITIES, WORLD_CITIES
+    canon = places.canonical_city(text)
+    names = ([c for cs in CITY_BUTTONS.values() for c in cs] + [c for cs in places._CITY_COUNTRY_LISTS.values() for c in cs]
+             + list(UK_CITIES) + list(WORLD_CITIES))
+    return next((n for n in names if places.fold(n) == canon), None)
+
+
+def _city_country(city: str) -> str:
+    from matcher import WORLD_CITIES
+    c = places.country_of(city) or WORLD_CITIES.get(city) or ""
+    return _country_name(c) if c else ""
+
+
+def _live_city(text: str) -> bool:
+    """A place we don't list but live jobs are located in. Only a whole location segment counts ("Leeds" in
+    "Leeds, UK"), never a word inside one, and never job words or numbers ("Manager", "10", "Remote")."""
+    p = places.fold(text).strip(" .")
+    if len(p) < 3 or re.search(r"\d", p) or len(p.split()) > 4:
+        return False
+    if set(re.findall(r"[a-z-]+", p)) & (_GENERIC_HEADS | _NOT_PLACE_WORDS) or _sector_of(p) \
+            or parse_request(text).get("role"):
+        return False
+    with sources._LOCK:
+        pool = [j for f in sources._FEEDS.values() for j in f.get("jobs") or []]
+    for j in pool[:20000]:
+        loc = places.fold(str(j.get("location") or ""))
+        if p in loc and p in (s.strip() for s in re.split(r"[,|;/()\n\-–]", loc)):
+            return True
+    return False
+
+
+def _resolve_place(text: str) -> dict | None:
+    """Typed place -> {"city": str | None, "country": str}. city None means a country. None when unknown."""
+    a = re.sub(r"^\s*(?:in|at|near)\s+", "", str(text or ""), flags=re.I).strip(" .!?")
+    if not a or len(a) > 60 or _HELLO_RE.match(a):
+        return None
+    if "," in a:  # "Munich, Germany"
+        head, tail = a.split(",", 1)[0].strip(), a.rsplit(",", 1)[1].strip()
+        if places.is_country(tail):
+            country = _country_name(tail)
+            city = _city_display(head) or ((head.title() if head.islower() else head) if _live_city(head) else None)
+            return {"city": city, "country": country}
+        whole = _resolve_place(head)
+        return whole if whole and whole["city"] else None
+    if places.is_country(a):
+        return {"city": None, "country": _country_name(a)}
+    city = _city_display(a)
+    if city:
+        return {"city": city, "country": _city_country(city)}
+    if _live_city(a):
+        return {"city": a.title() if a.islower() else a, "country": ""}
+    return None
+
+
+def _suggest_place(text: str) -> str | None:
+    """Closest known country or city for a typo: 'germny' -> 'Germany', 'londn' -> 'London'."""
+    import difflib
+    p = places.fold(text).strip(" .!?")
+    if len(p) < 4 or len(p) > 30:
+        return None
+    countries = {places.fold(n): n for ns in CONTINENT_COUNTRIES.values() for n in ns}
+    countries.update({c: _country_name(c) for c in places.COUNTRY_WORDS})
+    cities = {c: _city_display(c) for c in places.CITY_COUNTRY}
+    cities.update({places.fold(c): c for cs in CITY_BUTTONS.values() for c in cs})
+    names = {**cities, **countries}
+    hit = difflib.get_close_matches(p, list(names), n=1, cutoff=0.8)
+    return names[hit[0]] if hit and names[hit[0]] else None
 
 
 def _intake_answer(sender: str, state: dict, answer: str) -> dict:
@@ -818,66 +963,93 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
     skip = bool(_SKIP_RE.match(a))
     if not a and step:
         return _intake_question(step, it)
+
+    def ask(prefix: str = "", extra=()) -> dict:
+        nxt = _intake_next(it)
+        state["intake"] = it
+        _set_state(sender, state)
+        return _intake_question(nxt, it, prefix, extra)
+
+    if step != "cv" and _looks_like_cv(a) and len(_vocab_skills(a[:4000])) >= 2:
+        it["_cv"] = a[:_CV_MAX_CHARS]  # a CV pasted early: keep it for the % fit, then carry on with this question
+        return ask("📝 Thanks, I've saved your CV for your personal % fit. ")
     if step == "level":  # "two years" -> "2 years"
         nums = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
         a = re.sub(r"\b(" + "|".join(nums) + r")\b", lambda m: str(nums.index(m.group(1).lower()) + 1), a, flags=re.I)
 
-    def _nice(x: str) -> str:
-        return x.title() if x.islower() else x
-
-    if step in ("continent", "country", "city") and not skip and not _ANYWHERE_RE.search(a) \
-            and a.lower() not in CONTINENT_COUNTRIES and not _place_known(a):
-        reply = _intake_question(step, it)
-        reply["text"] = f"Sorry, I don't know **{a}** as a place. " + reply["text"]
-        return reply
-    if step == "continent":
+    if step in ("continent", "country", "city"):
         if skip or _ANYWHERE_RE.search(a):
-            it["continent"], it["country"], it["city"] = "", "", ""
-        elif a.lower() in CONTINENT_COUNTRIES:
+            if step == "continent":
+                it["continent"], it["country"], it["city"] = "", "", ""
+            elif step == "country":
+                it["country"], it["city"] = (it.get("continent") or ""), ""
+            else:
+                it["city"] = "" if skip else a.title() if a.islower() else a  # "Remote" keeps the country
+        elif step != "city" and a.lower() in CONTINENT_COUNTRIES:
             it["continent"] = a
-        else:  # typed a country or city straight away
-            it["continent"] = ""
-            it["country"] = _nice(a)
-            from matcher import UK_CITIES, WORLD_CITIES
-            all_cities = ({c.lower() for cs in CITY_BUTTONS.values() for c in cs}
-                          | {c.lower() for c in UK_CITIES} | {c.lower() for c in WORLD_CITIES})
-            if a.lower() in all_cities:
-                it["city"] = ""  # a city: search there directly
-    elif step == "country":
-        if skip or _ANYWHERE_RE.search(a):
-            it["country"], it["city"] = (it.get("continent") or ""), ""
+            it.pop("country", None)
         else:
-            it["country"] = _nice(a)
-    elif step == "city":
-        it["city"] = "" if skip else _nice(a)
+            place = _resolve_place(a)
+            if place is None:
+                sector, role = _sector_of(a), _role_from(a, raw_ok=False)
+                if (sector or role) and "role" not in it:  # "product manager" at "where?": note it, ask again
+                    if sector:
+                        it["sector"] = sector
+                    else:
+                        it["sector"], it["role"] = "", role
+                    return ask(f"Noted: **{_short(sector or role)}**. ")
+                guess = _suggest_place(a)
+                if guess:
+                    return ask(f"Sorry, I don't know **{_short(a)}** as a place. Did you mean **{guess}**? ", [guess])
+                return ask(f"Sorry, I don't know **{_short(a)}** as a place. ")
+            it.setdefault("continent", "")
+            if place["city"] is None:  # a country (at the city step: a new country, so ask its city)
+                it["country"] = place["country"]
+                it.pop("city", None)
+            else:
+                keep = it.get("country") if step == "city" and not place["country"] else ""
+                it["country"], it["city"] = place["country"] or keep or "", place["city"]
     elif step == "sector":
+        sector = _sector_of(a)
         if skip:
             it["sector"] = ""
-        elif a.lower() in SECTOR_ROLES:
-            it["sector"] = a
+        elif sector:
+            it["sector"] = sector
         elif not parse_request(a).get("role") and parse_request(a).get("location"):
-            it["city"] = parse_request(a)["location"]  # "jobs in Paris": new place, ask industry again
-            state["intake"] = it
-            reply = _intake_question("sector", it)
-            _set_state(sender, state)
-            return reply
+            loc = parse_request(a)["location"]  # "jobs in Paris": new place, ask industry again
+            place = _resolve_place(loc) or {"city": loc, "country": ""}
+            it["city"], it["country"] = place["city"] or "", place["country"] or ""
         else:  # typed a job title instead of an industry
-            parsed = parse_request(a)
-            it["sector"] = ""
-            it["role"] = parsed.get("role") or a.strip(" .")
-            it["skills"] = list(dict.fromkeys(list(it.get("skills") or []) + list(parsed.get("skills") or [])))
+            role = _role_from(a)
+            if not role:
+                return ask(f"Sorry, I couldn't spot a job title in **{_short(a)}**. ")
+            it["sector"], it["role"] = "", role
+            it["skills"] = list(dict.fromkeys(list(it.get("skills") or []) + list(parse_request(a).get("skills") or [])))
     elif step == "level":
         m = re.search(r"(\d+)", a)
         years = int(m.group(1)) if m else None
-        it["level"] = "" if skip else (_level_from(a, years) or "")
+        level = _level_from(a, years)
+        role = None if (skip or level) else _role_from(a, raw_ok=False)
+        if role:  # a job title typed at the years step: it updates the role, then we ask the years again
+            it["role"] = role
+            return ask(f"Got it: **{_short(role)}**. ")
+        it["level"] = "" if skip else (level or "")
     elif step == "role":
+        sector = _sector_of(a)
         if skip or not a:
             return _intake_question("role", it)
-        parsed = parse_request(a)
-        it["role"] = parsed.get("role") or a.strip(" .")
-        it["skills"] = list(dict.fromkeys(list(it.get("skills") or []) + list(parsed.get("skills") or [])))
+        if sector and sector != it.get("sector"):
+            it["sector"] = sector
+            return ask()
+        role = _role_from(a)
+        if not role:
+            return ask(f"Sorry, I couldn't spot a job title in **{_short(a)}**. ")
+        it["role"] = role
+        it["skills"] = list(dict.fromkeys(list(it.get("skills") or []) + list(parse_request(a).get("skills") or [])))
     elif step == "cv":
         it["cv"] = "" if (skip or len(a) < 40) else a[:_CV_MAX_CHARS]
+    if _intake_next(it) == "cv" and it.get("_cv"):
+        it["cv"] = it["_cv"]
     nxt = _intake_next(it)
     if nxt:
         state["intake"] = it
@@ -897,9 +1069,6 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
                          country=it.get("country") or "")
 
 
-_UK_NAMES = {"united kingdom", "uk", "england", "scotland", "wales", "great britain", "britain"}
-
-
 def _in_place(job: dict, place: str, country: str | None = None) -> bool:
     """Strict location check: the job is in this city (inside `country`) or country. No remote top-ups.
     City aliases and accents fold (Bengaluru = Bangalore, München = Munich); 'Cambridge, MA' is not UK."""
@@ -913,19 +1082,8 @@ def _in_place(job: dict, place: str, country: str | None = None) -> bool:
 
 
 def _place_known(place: str) -> bool:
-    """Is this a real place we can search? Known lists first, then any live job located there."""
-    p = (place or "").strip().lower()
-    if len(p) < 2 or _HELLO_RE.match(p):
-        return False
-    from matcher import UK_CITIES, WORLD_CITIES
-    known = ({places.fold(c) for cs in CONTINENT_COUNTRIES.values() for c in cs} | set(CITY_BUTTONS) | _UK_NAMES
-             | {places.fold(c) for cs in CITY_BUTTONS.values() for c in cs} | {c.lower() for c in UK_CITIES}
-             | {c.lower() for c in WORLD_CITIES} | places.known_place_names())
-    if places.fold(p) in known:
-        return True
-    with sources._LOCK:
-        pool = [j for f in sources._FEEDS.values() for j in f.get("jobs") or []]
-    return any(places.in_city(str(j.get("location") or ""), p) for j in pool[:20000])
+    """Is this a real place we can search? Known countries/cities, or a whole location segment of a live job."""
+    return _resolve_place(place) is not None
 
 
 def _localize(role: str, city: str, country: str):
@@ -1102,10 +1260,18 @@ def _route_message(user_text: str, sender: str) -> dict:
         one = parse_request(text)
         is_command = bool(_DELETE_RE.search(text) or _MORE_RE.match(text) or _TOP10_RE.match(text)
                           or visa.SPONSOR_CMD_RE.match(text) or _EVENTS_RE.match(text) or _RECRUITERS_RE.match(text))
-        if _HELLO_RE.match(text):
-            state.pop("intake", None)
-            return _intake_start(sender, state, {})
-        if is_command or (one.get("role") and one.get("location")):
+        step = _intake_next(state["intake"])
+        if _HELLO_RE.match(text) and step:
+            if re.match(r"^\s*start\b", text, re.I):  # "start" begins again; a greeting keeps the answers so far
+                state.pop("intake", None)
+                return _intake_start(sender, state, {})
+            kept = any(state["intake"].get(s) for s in INTAKE_STEPS)
+            return _intake_question(step, state["intake"],
+                                    "👋 Hi again! I've kept your answers so far. " if kept else "👋 Hi again! ")
+        if _HELP_MID_RE.match(text) and step:
+            return _intake_question(step, state["intake"], INTAKE_HELP)
+        # A one-liner ("Nurse jobs in Leeds") jumps straight to a search; a long sentence stays an answer.
+        if is_command or (one.get("role") and one.get("location") and len(text.split()) <= 8):
             state.pop("intake", None)
             _set_state(sender, state)
         else:
@@ -1127,6 +1293,8 @@ def _route_message(user_text: str, sender: str) -> dict:
         if _HELLO_RE.match(text):
             return _intake_start(sender, state, {})
         return _help_reply()
+    if _SHOW_JOBS_RE.match(text):  # a late "Skip, show my jobs" tap: show the jobs we have, never search for "Skip"
+        return _top10_reply(state) if state.get("ranked") else _intake_start(sender, state, {})
     if _CV_ASK_RE.match(text):
         return _help_reply(CV_PROMPT)
     if _EVENTS_RE.match(text):

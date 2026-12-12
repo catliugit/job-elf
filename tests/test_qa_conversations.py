@@ -133,8 +133,10 @@ class TypedAnswerTests(Base):
     def test_typed_city_at_country_step(self):
         self.say("hi")
         self.say("Europe")
-        self.say("Paris")
-        self.assertEqual(self.step(), "city")
+        self.say("Paris")  # a city typed at the country step fills city + country and skips the city question
+        self.assertEqual(self.step(), "sector")
+        it = agent._get_state(S)["intake"]
+        self.assertEqual((it["city"], it["country"]), ("Paris", "France"))
 
     def test_typed_years_number_maps_level(self):
         self.say("hi")
