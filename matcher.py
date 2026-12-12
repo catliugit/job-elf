@@ -392,7 +392,7 @@ def keyword_score(profile: dict[str, Any], job: dict[str, str]) -> dict[str, Any
     return {
         "score": int(max(5, round(score))),
         "why": _short_why(why, 20),
-        "missing_skills": _gap_skills(skills, hay),
+        "missing_skills": _gap_skills(skills + [role], hay),  # never "gap: UX" for a UX designer,
         "matched_skills": matched,
     }
 

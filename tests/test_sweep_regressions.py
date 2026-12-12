@@ -55,3 +55,17 @@ class StayLocalTests(unittest.TestCase):
         from unittest.mock import patch
         with patch.object(agent.sources, "search_index", return_value=[]):
             self.assertIsNone(agent._localize("Nurse", "", "United Kingdom"))
+
+
+class GapTests(unittest.TestCase):
+    def test_role_word_is_never_the_gap(self):
+        s = matcher.keyword_score({"role": "UX designer", "skills": [], "location": None, "level": None},
+                                  {"title": "UX Designer", "description": "UX research and Figma prototypes", "location": "Toronto"})
+        self.assertNotIn("UX", s["missing_skills"])
+
+    def test_cv_skills_never_lower_the_score(self):
+        job = {"title": "Data Analyst", "description": "Join our team in London.", "location": "London"}
+        base = matcher.keyword_score({"role": "Data analyst", "skills": [], "location": "London", "level": None}, job)
+        cv = matcher.keyword_score({"role": "Data analyst", "skills": ["SQL", "Python", "Tableau", "dbt"],
+                                    "location": "London", "level": None}, job)
+        self.assertGreaterEqual(cv["score"], base["score"])
