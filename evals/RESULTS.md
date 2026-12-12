@@ -1,6 +1,6 @@
 # Ranking evals: quick-match path (Nebius LLM out of credits, so keyword ranking is what users see)
 
-Run: `.venv/bin/python evals/run_evals.py` (12 queries in `evals/queries.txt`, real sources plus the cached index in `data/`, same `parse_request -> find_matches` path as the agent; Adzuna keys are not set locally).
+Run: `.venv/bin/python evals/run_evals.py` (12 queries in `evals/queries.txt`, real sources plus the cached index in `data/`, same `parse_request -> find_matches` path as the agent).
 The numbers count failures in the top 3 across all 12 queries. Lower is better.
 
 | check        | run 0 (HEAD) | run 1: parse + location + calibration | run 2: React/TS split, no-UK-bias, widen | run 3: "snr" + recency |
@@ -29,4 +29,4 @@ The numbers count failures in the top 3 across all 12 queries. Lower is better.
 8. **Recency**: +3 for jobs posted in the last 7 days, -3 for jobs older than 30 days. **Generic titles** ("general application", one-word titles) take -10.
 
 ## What's left (limited by the candidate pool, not the ranking)
-The remaining failures happen because the source pool has no better candidate. For example, "nurse London" has only a US nurse role in the index. Retail assistant jobs in Manchester come from only two companies, so the list falls back to repeats. "Graduate finance analyst London" has just 3 London hits, so the senior one ranks 3rd with a -20 penalty. With Adzuna keys set, the pool, and these numbers, should improve.
+The remaining failures happen because the source pool has no better candidate. For example, "nurse London" has only a US nurse role in the index. Retail assistant jobs in Manchester come from only two companies, so the list falls back to repeats. "Graduate finance analyst London" has just 3 London hits, so the senior one ranks 3rd with a -20 penalty. Adding more free job feeds will grow the pool and improve these numbers.

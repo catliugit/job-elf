@@ -4,7 +4,7 @@
 
 **Finds live jobs you'd never spot and shows how well each one fits you.**
 
-Job Elf is a Fetch.ai uAgent for the Merry Shipmas hackathon. Message it in ASI:One with one line, such as "Data analyst jobs in Manchester, SQL and Python", and it replies with your top 3 live jobs, in the UK or worldwide. Each one comes with a percentage fit, a one-line reason, the salary, an Apply link and the biggest skill gap to close. Reply "more" for the next 3.
+Job Elf is a Fetch.ai uAgent for the Merry Shipmas hackathon. Say **hi** in ASI:One and it asks a few quick questions with tap-to-answer bubbles: where you want to work (region → country → city), your industry and role, your years of experience, and an optional CV. Then it shows **every live job at 70%+ fit (up to 10)** in the place you chose, plus **10 people to contact** and **events near you**, all in one reply. Each job comes with a percentage fit, a one-line reason, the salary, an Apply link, a "who to message" link, a 🛂 UK visa sponsor badge and your biggest skill gap. It never shows jobs from somewhere you didn't pick. If nothing matches in your city, it widens to your country, then to a broader role.
 
 | | |
 |---|---|
@@ -26,13 +26,16 @@ Built for **[Merry Shipmas 2026](https://www.fetch.ai/events/hackathons/merry-sh
 
 ## Try it
 
-Open the agent in ASI:One and send one line:
+Open the agent in ASI:One and send `hi`, then tap through: **🇪🇺 Europe → 🇬🇧 United Kingdom → London → 📊 Data & AI → Data analyst → 🌿 2-4 years → 🚀 Skip, show my jobs**.
+
+Or skip the questions with one line:
 
 - `Data analyst jobs in Manchester, SQL and Python`
 - `Junior graphic designer jobs in London, Figma`
 - `Software engineer jobs in Berlin, Python`
 - `Remote marketing coordinator, social media and analytics`
-- `more` (shows the next 3 matches)
+- `Software engineer jobs in London that sponsor visas`
+- `top 10` · `more` · `visa sponsors` · `events` · `recruiters` · `delete my data`
 
 ## The problem
 
