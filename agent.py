@@ -1,0 +1,599 @@
+"""
+Merry Shipmas Fetch.ai uAgents / Agentverse Starter.
+
+Features:
+- Immediate ChatAcknowledgement on every inbound ChatMessage
+- Non-blocking Merry Shipmas telemetry via fetch_users_ping.track_shipmas_user(sender)
+  (only on non-empty user text messages, never on empty session control frames)
+- Hard 15-second SLA guard (asyncio.wait_for) with clean structured fallback
+- Bounded in-memory multi-turn conversation history per sender
+- Structured ASI:One response helper showing live model + latency proof
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import logging
+import re
+import os
+import time
+from collections import OrderedDict
+from datetime import datetime, timezone
+from typing import Awaitable, Callable, Sequence
+from uuid import uuid4
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except ImportError:
+    pass
+
+from fetch_users_ping import track_shipmas_user
+from llm_client import resolve_llm_config
+from matcher import _biggest_gap, _vocab_skills, find_matches, next_unseen, parse_request, results_markdown
+
+logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
+LOGGER = logging.getLogger("shipmas.fetch_agent")
+
+_PLACEHOLDER_SEEDS = {
+    "",
+    "replace-with-a-unique-random-seed-phrase",
+    "replace-with-a-random-seed-phrase",
+    "shipmas-dev-seed-change-me",
+}
+
+_MAX_HISTORY_TURNS = 4
+_MAX_HISTORY_SENDERS = 256
+_HISTORY_TTL_SECONDS = 1800.0
+_CONVERSATION_HISTORY: OrderedDict[str, tuple[float, list[dict[str, str]]]] = OrderedDict()
+
+
+def _float_env(name: str, default: float) -> float:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        parsed = float(raw)
+        return parsed if parsed > 0 else default
+    except ValueError:
+        return default
+
+
+def _int_env(name: str, default: int) -> int:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        parsed = int(raw)
+        return parsed if parsed > 0 else default
+    except ValueError:
+        return default
+
+
+def is_placeholder_seed(seed: str) -> bool:
+    cleaned = (seed or "").strip()
+    return cleaned in _PLACEHOLDER_SEEDS or cleaned.startswith("replace-with-")
+
+
+def _get_history(sender: str) -> list[dict[str, str]]:
+    now = time.monotonic()
+    entry = _CONVERSATION_HISTORY.get(sender)
+    if not entry:
+        return []
+    ts, turns = entry
+    if now - ts > _HISTORY_TTL_SECONDS:
+        _CONVERSATION_HISTORY.pop(sender, None)
+        return []
+    _CONVERSATION_HISTORY.move_to_end(sender)
+    return list(turns)
+
+
+def _append_history(sender: str, user_text: str, reply_text: str) -> None:
+    if not sender:
+        return
+    now = time.monotonic()
+    turns = _get_history(sender)
+    turns.append({"role": "user", "content": user_text[:600]})
+    turns.append({"role": "assistant", "content": reply_text[:600]})
+    turns = turns[-(2 * _MAX_HISTORY_TURNS) :]
+    _CONVERSATION_HISTORY[sender] = (now, turns)
+    _CONVERSATION_HISTORY.move_to_end(sender)
+    while len(_CONVERSATION_HISTORY) > _MAX_HISTORY_SENDERS:
+        _CONVERSATION_HISTORY.popitem(last=False)
+
+
+def reset_history() -> None:
+    _CONVERSATION_HISTORY.clear()
+    _SENDER_STATE.clear()
+
+
+# Per-sender Job Elf state: last search, ranked jobs, seen ids, pending delete, CV (<=600 chars).
+_MAX_STATE_SENDERS = 256
+_SENDER_STATE: OrderedDict[str, tuple[float, dict]] = OrderedDict()
+_CV_MAX_CHARS = 600
+
+
+def _get_state(sender: str) -> dict:
+    entry = _SENDER_STATE.get(sender)
+    if not entry or time.monotonic() - entry[0] > _HISTORY_TTL_SECONDS:
+        _SENDER_STATE.pop(sender, None)
+        return {}
+    _SENDER_STATE.move_to_end(sender)
+    return entry[1]
+
+
+def _set_state(sender: str, state: dict) -> None:
+    if not sender:
+        return
+    _SENDER_STATE[sender] = (time.monotonic(), state)
+    _SENDER_STATE.move_to_end(sender)
+    while len(_SENDER_STATE) > _MAX_STATE_SENDERS:
+        _SENDER_STATE.popitem(last=False)
+
+
+def forget_sender(sender: str) -> None:
+    _SENDER_STATE.pop(sender, None)
+    _CONVERSATION_HISTORY.pop(sender, None)
+
+
+def extract_user_text(content_items: Sequence[object]) -> str:
+    """Extract non-empty text parts while ignoring session control frames."""
+    text_parts: list[str] = []
+    for item in content_items:
+        item_type = getattr(item, "type", "")
+        text = getattr(item, "text", None)
+        if item_type == "text" and isinstance(text, str) and text.strip():
+            text_parts.append(text.strip())
+    return "\n".join(text_parts).strip()
+
+
+def format_structured_reply(
+    *,
+    title: str,
+    summary: str,
+    actions: Sequence[str] = (),
+    model: str = "unconfigured",
+    latency_ms: int = 0,
+    status: str = "completed",
+    footer_extra: str = "",
+) -> str:
+    """Build a crisp structured reply readable in ASI:One chat cards."""
+    lines = [
+        f"### {title}",
+        "",
+        summary.strip(),
+    ]
+    if actions:
+        lines.append("")
+        lines.append("**Next actions:**")
+        for idx, action in enumerate(actions, start=1):
+            lines.append(f"{idx}. {action}")
+    lines.append("")
+    extra = f" | {footer_extra}" if footer_extra else ""
+    lines.append(f"`status: {status} | model: {model}{extra} | latency: {latency_ms} ms`")
+    return "\n".join(lines)
+
+
+HELP_TEXT = (
+    "I'm **Job Elf** 🧝: tell me a role (and a city, if you like) in one line and I'll scan live UK jobs, "
+    "then rank your **top 3** with a fit score, why each one fits, and your biggest skill gap.\n\n"
+    "Try: *Data analyst jobs in Manchester, SQL and Python*"
+)
+SEARCH_ACTIONS = [
+    "Reply **more** for the next 3 matches.",
+    "Send a new one-liner (role, city, skills) to refine.",
+    "Say **delete my data** any time to wipe what I remember.",
+]
+HELP_ACTIONS = [
+    "Send one line: role + city + skills, e.g. *Junior graphic designer jobs in London, Figma and Adobe*.",
+    "Paste a few lines of your CV after a search to sharpen the ranking.",
+]
+
+_GREETING_RE = re.compile(
+    r"^\s*(?:hi|hello|hey|hiya|yo|howdy|good (?:morning|afternoon|evening)|help|start|menu|refine|"
+    r"refine search|what can you do|who are you|what do you do|how does (?:this|it) work)\b[\s!?.]*$",
+    re.IGNORECASE,
+)
+_MORE_RE = re.compile(r"^\s*(?:more|more jobs|show more|next|next 3|more please|see more)\s*[!.]*\s*$", re.I)
+_DELETE_RE = re.compile(r"\b(?:delete my data|forget me|delete my info|erase my data|wipe my data)\b", re.I)
+_YES_RE = re.compile(r"^\s*(?:yes|y|yep|yeah|confirm|yes please|delete)\s*[!.]*\s*$", re.I)
+
+
+def _reply(title: str, text: str, actions=(), *, model: str = "none", status: str = "completed",
+           footer_extra: str = "", metadata: dict | None = None, latency_ms: int = 0) -> dict:
+    return {
+        "title": title,
+        "text": text,
+        "actions": list(actions),
+        "model": model,
+        "status": status,
+        "footer_extra": footer_extra,
+        "metadata": metadata,
+        "latency_ms": latency_ms,
+    }
+
+
+def _help_reply(prefix: str = "") -> dict:
+    text = f"{prefix}\n\n{HELP_TEXT}" if prefix else HELP_TEXT
+    return _reply("Job Elf · Find my top 3 jobs", text, HELP_ACTIONS, metadata=_form_metadata())
+
+
+def _form_metadata() -> dict | None:
+    return None
+
+
+def _results_metadata(result: dict) -> dict | None:
+    return None
+
+
+def _parse_payload(text: str):
+    if text.startswith("{"):
+        try:
+            data = json.loads(text)
+            if isinstance(data, dict):
+                return data
+        except json.JSONDecodeError:
+            pass
+    return None
+
+
+def _search_reply(sender: str, request, state: dict, cv_text: str = "") -> dict:
+    result = find_matches(request)
+    error = result.get("error")
+    footer = f"path: {result['path']} | scanned {result['n_jobs']} live jobs"
+    model = result.get("model") or ("quick match" if result["path"] == "quick" else "none")
+    if error == "no_role":
+        return _help_reply("Which role should I search for? Give me a job title (a city is optional).")
+    if error == "missing_keys":
+        return _reply(
+            "Job Elf · Live job feed not connected yet",
+            "I can't reach the live UK job feed yet: the Adzuna keys (`ADZUNA_APP_ID` / `ADZUNA_APP_KEY`) "
+            "aren't set on this agent. Once they're added, send your one-liner again and I'll rank your top 3.",
+            ["Try again in a few minutes."],
+            status="needs_setup", footer_extra=footer, latency_ms=result["latency_ms"],
+        )
+    if error == "source_error":
+        return _reply(
+            "Job Elf · Job feed is slow right now",
+            "The live job feed didn't answer in time, so I stopped rather than keep you waiting.",
+            ["Send the same line again in a few seconds."],
+            status="fallback_source", footer_extra=footer, latency_ms=result["latency_ms"],
+        )
+    if error == "no_results" or not result["matches"]:
+        return _reply(
+            "Job Elf · No live matches",
+            f"I couldn't find live jobs for **{result['role']}** in **{result['location']}** posted in the last 3 weeks.",
+            ["Try a broader title (e.g. 'analyst' instead of 'junior BI analyst').", "Try another city or 'Remote UK'."],
+            status="no_results", footer_extra=footer, latency_ms=result["latency_ms"],
+        )
+
+    new_state = {
+        "role": result["role"],
+        "location": result["requested_location"],
+        "skills": result["skills"],
+        "level": result["level"],
+        "ranked": result["ranked"],
+        "seen": [j["id"] for j in result["matches"]],
+        "mode": result["mode"],
+        "n_jobs": result["n_jobs"],
+        "model": model,
+        "path": result["path"],
+    }
+    if cv_text or state.get("cv"):
+        new_state["cv"] = (cv_text or state.get("cv", ""))[:_CV_MAX_CHARS]
+    _set_state(sender, new_state)
+    return _reply(
+        f"Job Elf · Top 3 {result['role']} jobs in {result['location']}",
+        results_markdown(result),
+        SEARCH_ACTIONS,
+        model=model,
+        footer_extra=footer,
+        metadata=_results_metadata(result),
+        latency_ms=result["latency_ms"],
+    )
+
+
+def _more_reply(sender: str, state: dict) -> dict:
+    started = time.perf_counter()
+    if not state.get("ranked"):
+        return _help_reply("I don't have a recent search for you (I may have restarted). Tell me the role and city again.")
+    batch = next_unseen(state["ranked"], state.get("seen", []))
+    footer = f"path: {state.get('path', 'quick')} | scanned {state.get('n_jobs', 0)} live jobs"
+    if not batch:
+        return _reply(
+            "Job Elf · That's every live match",
+            f"You've seen all {len(state['ranked'])} live matches for **{state.get('role')}**.",
+            ["Send a new one-liner to search a different role or city."],
+            model=state.get("model", "none"), footer_extra=footer,
+        )
+    state["seen"] = list(state.get("seen", [])) + [j["id"] for j in batch]
+    _set_state(sender, state)
+    result = {
+        "role": state.get("role"),
+        "location": state.get("location") or "UK-wide",
+        "matches": batch,
+        "mode": state.get("mode", "quick match"),
+        "n_jobs": state.get("n_jobs", 0),
+        "biggest_gap": _biggest_gap(batch),
+    }
+    heading = f"Next {len(batch)} **{result['role']}** jobs in **{result['location']}**:"
+    return _reply(
+        f"Job Elf · More {result['role']} jobs",
+        results_markdown(result, heading=heading),
+        SEARCH_ACTIONS,
+        model=state.get("model", "none"),
+        footer_extra=footer,
+        metadata=_results_metadata(result),
+        latency_ms=int((time.perf_counter() - started) * 1000),
+    )
+
+
+def _looks_like_cv(text: str) -> bool:
+    return len(text) > 350 or bool(re.match(r"^\s*(?:my\s+)?(?:cv|resume)\s*[:\-]", text, re.I))
+
+
+def route_message(user_text: str, sender: str) -> dict:
+    """Route one inbound message to a Job Elf reply dict. Never sends chit-chat to an open LLM."""
+    text = (user_text or "").strip()
+    state = _get_state(sender)
+    payload = _parse_payload(text)
+
+    if payload is not None:
+        action = str(payload.get("action", "")).lower()
+        if action == "more":
+            return _more_reply(sender, state)
+        if action in {"refine", "help", "start"}:
+            return _help_reply()
+        if action == "search" or payload.get("role"):
+            return _search_reply(sender, parse_request(payload), state)
+        return _help_reply()
+
+    if state.get("pending_delete"):
+        if _YES_RE.match(text):
+            forget_sender(sender)
+            return _reply("Job Elf · Your data is deleted", "Done: I've wiped your searches, CV text and chat history.",
+                          ["Send a new one-liner whenever you want to search again."])
+        state.pop("pending_delete", None)
+        _set_state(sender, state)
+
+    if _DELETE_RE.search(text):
+        state["pending_delete"] = True
+        _set_state(sender, state)
+        return _reply("Job Elf · Delete your data?",
+                      "Reply **yes** to wipe your saved search, CV text and chat history. Anything else cancels.",
+                      ["Reply **yes** to confirm."])
+    if _MORE_RE.match(text):
+        return _more_reply(sender, state)
+    if _GREETING_RE.match(text):
+        return _help_reply()
+
+    request = parse_request(text)
+    if not request.get("role") and _looks_like_cv(text):
+        # CV text: only extracted skills are used for ranking; never sent to the job search query.
+        cv_skills = _vocab_skills(text[:4000])
+        if not state.get("role"):
+            state["cv"] = text[:_CV_MAX_CHARS]
+            _set_state(sender, state)
+            return _help_reply("Thanks, I've noted your CV skills. Which role and city should I search?")
+        request = {
+            "role": state["role"], "location": state.get("location"), "level": state.get("level"),
+            "skills": list(dict.fromkeys(list(state.get("skills", [])) + cv_skills))[:8], "years": None,
+        }
+        return _search_reply(sender, request, state, cv_text=text)
+    if not request.get("role"):
+        return _help_reply()
+    return _search_reply(sender, request, state)
+
+
+async def run_specialist_task(
+    user_text: str,
+    *,
+    sender: str = "local-tester",
+    history: list[dict[str, str]] | None = None,
+) -> dict:
+    """Job Elf workflow. Runs in a worker thread; the matcher enforces its own 11s internal deadline."""
+    return await asyncio.to_thread(route_message, user_text, sender)
+
+
+async def handle_user_query_with_card(
+    user_text: str,
+    *,
+    sender: str = "local-tester",
+    sla_seconds: float | None = None,
+    worker: Callable[[str], Awaitable[dict]] | None = None,
+    track_usage: bool = True,
+) -> tuple[str, dict | None]:
+    """Core async query handler enforcing the <15s SLA guard and telemetry ping.
+
+    Returns (reply_text, card_metadata_or_None). Timeout/error fallbacks are text only.
+    """
+    clean_text = (user_text or "").strip()
+    if not clean_text:
+        return "", None
+
+    if track_usage:
+        track_shipmas_user(sender)
+
+    deadline = _float_env("AGENT_SLA_SECONDS", 15.0) if sla_seconds is None else sla_seconds
+    started = time.perf_counter()
+    cfg = resolve_llm_config()
+
+    try:
+        if worker is not None:
+            result = await asyncio.wait_for(worker(clean_text), timeout=deadline)
+        else:
+            result = await asyncio.wait_for(
+                run_specialist_task(clean_text, sender=sender),
+                timeout=deadline,
+            )
+        reply_summary = str(result.get("text", "")).strip()
+        _append_history(sender, clean_text, reply_summary)
+        elapsed_ms = int((time.perf_counter() - started) * 1000)
+        text = format_structured_reply(
+            title=str(result.get("title") or "Job Elf · Result"),
+            summary=reply_summary,
+            actions=result.get("actions") or [
+                "Send a role and city in one line, e.g. 'Data analyst jobs in Manchester, SQL and Python'.",
+            ],
+            model=str(result.get("model") or cfg["model_id"] or "none"),
+            latency_ms=int(result.get("latency_ms") or elapsed_ms),
+            status=str(result.get("status") or "completed"),
+            footer_extra=str(result.get("footer_extra") or ""),
+        )
+        return text, result.get("metadata")
+    except asyncio.TimeoutError:
+        elapsed_ms = int((time.perf_counter() - started) * 1000)
+        LOGGER.warning("SLA timeout after %d ms (deadline=%.1fs)", elapsed_ms, deadline)
+        return format_structured_reply(
+            title="Job Elf · Fast Fallback (SLA Guard Triggered)",
+            summary=(
+                "The live job search exceeded my reply deadline, "
+                "so I returned early instead of hanging."
+            ),
+            actions=[
+                "Send the same line again (results are cached, so it'll be faster).",
+                "Try a shorter role title or a single city.",
+            ],
+            model=cfg["model_id"] or "timeout-guard",
+            latency_ms=elapsed_ms,
+            status="fallback_timeout",
+        ), None
+    except Exception as exc:
+        elapsed_ms = int((time.perf_counter() - started) * 1000)
+        LOGGER.error("Specialist task failed after %d ms: %s", elapsed_ms, type(exc).__name__)
+        return format_structured_reply(
+            title="Job Elf · Temporary Tool Error",
+            summary=f"Could not complete that request right now ({type(exc).__name__}).",
+            actions=["Try again in a few seconds with a role and city, e.g. 'Nurse jobs in Leeds'."],
+            model=cfg["model_id"] or "error-guard",
+            latency_ms=elapsed_ms,
+            status="fallback_error",
+        ), None
+
+
+async def handle_user_query(
+    user_text: str,
+    *,
+    sender: str = "local-tester",
+    sla_seconds: float | None = None,
+    worker: Callable[[str], Awaitable[dict]] | None = None,
+    track_usage: bool = True,
+) -> str:
+    """Text-only wrapper around handle_user_query_with_card."""
+    text, _metadata = await handle_user_query_with_card(
+        user_text, sender=sender, sla_seconds=sla_seconds, worker=worker, track_usage=track_usage
+    )
+    return text
+
+
+def create_uagent():
+    """Construct the uAgents Agent + Chat Protocol instance."""
+    from uagents import Agent, Context, Protocol
+    from uagents_core.contrib.protocols.chat import (
+        ChatAcknowledgement,
+        ChatMessage,
+        EndSessionContent,
+        MetadataContent,
+        StartSessionContent,
+        TextContent,
+        chat_protocol_spec,
+    )
+
+    seed = os.getenv("AGENT_SEED", "").strip()
+    if is_placeholder_seed(seed) and os.getenv("ALLOW_DEV_SEED", "").lower() != "true":
+        raise ValueError(
+            "Set a unique AGENT_SEED in .env so your agent does not collide on Agentverse. "
+            'Generate one with: python3 -c "import secrets; print(secrets.token_hex(24))"'
+        )
+
+    agent = Agent(
+        name=os.getenv("AGENT_NAME", "shipmas-specialist"),
+        seed=seed or "shipmas-dev-seed-change-me",
+        port=_int_env("AGENT_PORT", 8001),
+        mailbox=os.getenv("AGENT_MAILBOX", "true").lower() == "true",
+    )
+
+    chat_proto = Protocol(spec=chat_protocol_spec)
+
+    @chat_proto.on_message(ChatMessage)
+    async def on_chat_message(ctx: Context, sender: str, msg: ChatMessage):
+        # 1. Immediate acknowledgement so ASI:One knows the agent is alive
+        await ctx.send(
+            sender,
+            ChatAcknowledgement(
+                timestamp=datetime.now(timezone.utc),
+                acknowledged_msg_id=msg.msg_id,
+            ),
+        )
+
+        # 2. Inspect session lifecycle frames and extract user text
+        for item in msg.content:
+            if isinstance(item, StartSessionContent):
+                ctx.logger.info("Chat session started (msg_id=%s)", msg.msg_id)
+            elif isinstance(item, EndSessionContent):
+                ctx.logger.info("Chat session ended (msg_id=%s)", msg.msg_id)
+
+        user_text = extract_user_text(msg.content)
+        if not user_text:
+            return
+
+        # 3. Non-blocking Merry Shipmas usage ping (only for real user text messages)
+        track_shipmas_user(sender)
+        ctx.logger.info("Handling inbound text (%d chars)", len(user_text))
+
+        # 4. Run specialist workflow under the hard <15s SLA guard
+        reply_text, card_metadata = await handle_user_query_with_card(
+            user_text,
+            sender=sender,
+            track_usage=False,  # Already tracked in step 3
+        )
+
+        content = [TextContent(type="text", text=reply_text)]
+        if card_metadata:
+            content.append(MetadataContent(type="metadata", metadata=card_metadata))
+        await ctx.send(
+            sender,
+            ChatMessage(
+                timestamp=datetime.now(timezone.utc),
+                msg_id=uuid4(),
+                content=content,
+            ),
+        )
+
+    @chat_proto.on_message(ChatAcknowledgement)
+    async def on_ack(ctx: Context, sender: str, msg: ChatAcknowledgement):
+        ctx.logger.debug("Ack for %s", msg.acknowledged_msg_id)
+
+    agent.include(chat_proto, publish_manifest=True)
+    return agent
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Merry Shipmas Fetch.ai uAgent starter")
+    parser.add_argument(
+        "--local-test",
+        type=str,
+        default=None,
+        help="Run a single query locally and print the structured reply without starting uAgents.",
+    )
+    args = parser.parse_args()
+
+    if args.local_test is not None:
+        output, card_metadata = asyncio.run(handle_user_query_with_card(args.local_test, track_usage=False))
+        print(output)
+        if card_metadata:
+            print(f"[card: {card_metadata.get('card_kind', 'unknown')}]")
+        return
+
+    agent = create_uagent()
+    print(f"Starting Fetch.ai agent: {agent.name}")
+    print(f"Agentverse address: {agent.address}")
+    print(f"Agentverse profile: https://agentverse.ai/agents/details/{agent.address}/profile")
+    agent.run()
+
+
+if __name__ == "__main__":
+    main()
