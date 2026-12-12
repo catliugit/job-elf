@@ -317,7 +317,7 @@ def _form_search_reply(sender: str, payload: dict, state: dict) -> dict:
     return _search_reply(sender, request, state, cv_text=cv_text if request.get("role") else "")
 
 
-def _search_reply(sender: str, request, state: dict, cv_text: str = "") -> dict:
+def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: str = "") -> dict:
     result = find_matches(request)
     error = result.get("error")
     footer = f"path: {result['path']} | scanned {result.get('n_scanned') or result['n_jobs']} live jobs"
@@ -374,7 +374,7 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "") -> dict:
     n_shown = len(result["matches"])
     return _reply(
         f"Job Elf · Top {n_shown} {result['role']} jobs in {result['location']}",
-        results_markdown(result, heading=heading),
+        (f"_{note}_\n\n" if note else "") + results_markdown(result, heading=heading),
         SEARCH_ACTIONS,
         model=model,
         footer_extra=footer,
@@ -732,8 +732,45 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
     if cv:
         skills = list(dict.fromkeys(skills + _vocab_skills(cv[:4000])))[:8]
         level = level or _level_from(cv[:4000], None)
+    note = ""
+    if sources.enabled() and (it.get("city") or it.get("country")):
+        local = _localize(it["role"], it.get("city") or "", it.get("country") or "")
+        if local is None:
+            return _intake_none(sender, state, it, it.get("city") or it.get("country"))
+        it["role"], location, note = local
     request = {"role": it["role"], "location": location, "level": level, "skills": skills[:8], "years": None}
-    return _search_reply(sender, request, state, cv_text=cv)
+    return _search_reply(sender, request, state, cv_text=cv, note=note)
+
+
+def _localize(role: str, city: str, country: str):
+    """Stay where the user chose: city -> country -> broader role in city/country. Never jump abroad.
+    Returns (role, location, note) or None when nothing is live there."""
+    places = [p for p in (city, country) if p]
+    if not places:
+        return role, None, ""
+    for place in places:
+        if sources.search_index(role, place):
+            note = "" if place == places[0] else f"No live {role} jobs in {places[0]} right now, so here's all of {place}."
+            return role, place, note
+    words = role.split()
+    broader = words[-1] if len(words) > 1 else ""
+    if broader and len(broader) > 3:
+        for place in places:
+            if sources.search_index(broader, place):
+                return broader, place, f"No live {role} jobs in {places[0]} right now, so here are {broader} jobs in {place}."
+    return None
+
+
+def _intake_none(sender: str, state: dict, it: dict, where: str) -> dict:
+    """Nothing live in the chosen place: say so honestly, keep the answers, offer next steps."""
+    state.pop("intake", None)
+    state["role"], state["location"] = it.get("role"), where
+    _set_state(sender, state)
+    text = (f"I couldn't find any live **{it.get('role')}** jobs in **{where}** right now, and I won't pad your "
+            f"results with jobs from places you didn't pick.")
+    return _reply(f"Job Elf · No live {it.get('role')} jobs in {where} yet", text,
+                  [f"Try a broader role: send e.g. *analyst jobs in {where}*.",
+                   f"Or say **remote only** to see remote roles you can do from {where}."])
 
 
 def _intake_known_from(request: dict, state: dict) -> dict:

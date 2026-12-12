@@ -39,3 +39,19 @@ class SweepRegressionTests(unittest.TestCase):
         r = agent.route_message("tell me a joke", "sweep-junk")
         self.assertIn("where", r["text"])
         self.assertIn("Europe", r["metadata"]["card_payload"])
+
+
+class StayLocalTests(unittest.TestCase):
+    def test_city_then_country_then_broader_never_abroad(self):
+        from unittest.mock import patch
+        live = {("BI analyst", "London"): [], ("BI analyst", "United Kingdom"): [],
+                ("analyst", "London"): [{"id": "1"}]}
+        with patch.object(agent.sources, "search_index", side_effect=lambda r, p: live.get((r, p), [])):
+            role, place, note = agent._localize("BI analyst", "London", "United Kingdom")
+        self.assertEqual((role, place), ("analyst", "London"))
+        self.assertIn("No live BI analyst jobs in London", note)
+
+    def test_nothing_local_returns_none(self):
+        from unittest.mock import patch
+        with patch.object(agent.sources, "search_index", return_value=[]):
+            self.assertIsNone(agent._localize("Nurse", "", "United Kingdom"))
