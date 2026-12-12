@@ -35,7 +35,11 @@ ASI:One
 uAgent chat protocol  --> instant acknowledgement
    |
    v
-Adzuna live search (20-min cache, UK-wide retry if the city is empty)
+Live job search across 100+ sources, all official public APIs:
+  - background index (refreshed every 30 min): 100+ startups via
+    Greenhouse, Lever and Ashby + Hacker News "Who is hiring?"
+  - live at query time: Adzuna, Remotive, Arbeitnow, The Muse
+  (de-duplicated; UK-wide retry if the city is empty)
    |
    v
 Keyword pre-rank
@@ -45,14 +49,16 @@ Nebius open model re-ranks the top 8 (~11s deadline,
 keyword scoring is the backup if the model is slow)
    |
    v
-Top 3 jobs: % fit, why, salary, Apply link, biggest skill gap
+Top 3 jobs: % fit, why, salary, Apply link, source,
+"Who to message" link, biggest skill gap
 ```
 
 ## Tech
 
 - **Fetch.ai uAgents**, **Agentverse mailbox** and the **ASI:One chat protocol** for discovery and conversation.
 - **Nebius Token Factory** (OpenAI-compatible open model) for fit scoring and the skill-gap line.
-- **Adzuna API** for live UK job listings.
+- **Job data (official public APIs only, no scraping):** Greenhouse, Lever and Ashby job boards for 100+ startups (`data/companies.json`), Hacker News "Who is hiring?" (Algolia API), Adzuna, Remotive, Arbeitnow and The Muse.
+- **"Who to message"** is a plain LinkedIn search link the user opens themselves. Job Elf never calls or scrapes LinkedIn.
 
 ## Privacy
 
