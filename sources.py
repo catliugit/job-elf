@@ -672,11 +672,66 @@ def _tokens(text: str) -> list[str]:
     return [t for t in re.findall(r"[a-z0-9+#]+", (text or "").lower()) if t not in _STOP]
 
 
-def _tok_match(a: str, b: str) -> bool:
+# Short forms and word families that should count as the same title word.
+_WORD_FAMILIES = [
+    {"admin", "administrator", "administrative", "administration"},
+    {"physio", "physiotherapist", "physiotherapy"},
+    {"accountant", "accounting", "accountancy"},
+    {"nurse", "nursing"},
+    {"dev", "developer"},
+    {"exec", "executive"},
+    {"mgr", "manager"},
+    {"carer", "caring"},
+]
+_FAMILY_OF = {w: i for i, fam in enumerate(_WORD_FAMILIES) for w in fam}
+# -er words whose bare stem is a different thing: 'officer' is not 'office', 'marketer' is not 'market'.
+_EXACT_BASES = {"market", "account", "engine", "office", "corn", "count"}
+
+
+def _singular(w: str) -> str:
+    if len(w) > 4 and w.endswith("ies"):
+        return w[:-3] + "y"
+    if len(w) > 4 and w.endswith("es") and w[:-2].endswith(("ss", "x", "ch", "sh")):
+        return w[:-2]
+    if len(w) > 3 and w.endswith("s") and not w.endswith(("ss", "us", "is")):
+        return w[:-1]
+    return w
+
+
+def _stems(base: str) -> set:
+    return {base, base + "e"} | ({base[:-1]} if base[-1] == base[-2] else set())
+
+
+def _word_forms(w: str) -> set:
+    """Forms a title word can match on. Plurals; -er and -ing share a stem (teacher ~ teaching, planner ~
+    planning); an -er word matches its bare verb (designer ~ design); -ing matches the -er noun it names
+    (engineering ~ engineer). A bare word never matches an -ing word ('market' is not 'marketing', 'shop'
+    is not 'shopping') and there are no loose prefixes ('team' is not 'teacher', 'development' is not
+    'developer', 'softwaretester' is not 'software')."""
+    w = _singular(w)
+    forms = {w}
+    if w in _FAMILY_OF:
+        forms.add(f"#fam{_FAMILY_OF[w]}")
+    if w.endswith("er") and not w.endswith("eer") and len(w) >= 6:
+        stems = _stems(w[:-2])
+        forms |= {"#" + c for c in stems} | {c for c in stems if c not in _EXACT_BASES}
+    elif w.endswith("ing") and len(w) >= 7:
+        base = w[:-3]
+        forms |= {"#" + c for c in _stems(base)}
+        if base.endswith("er"):
+            forms.add(base)
+    return forms
+
+
+def word_match(a: str, b: str) -> bool:
+    """Do two lowercase title words mean the same thing (plural, -er/-ing, short form)?"""
     if a == b:
         return True
-    n = min(6, len(a) - 1, len(b) - 1)
-    return n >= 3 and a[:n] == b[:n]
+    return bool(_word_forms(a) & _word_forms(b))
+
+
+def _tok_match(a: str, b: str) -> bool:
+    return word_match(a, b)
 
 
 def role_matches(role: str, title: str) -> bool:

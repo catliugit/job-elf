@@ -179,11 +179,26 @@ def _level_from(text: str, years: int | None) -> str | None:
     return None
 
 
-def _vocab_skills(text: str) -> list[str]:
+# Skill names that are also everyday words in job ads ("add a spark", "excel at", "a quick sketch").
+# In ad text they only count written as the product name (capitalised) and not after "a/an/the".
+_EVERYDAY_SKILLS = {"spark", "sketch", "sage", "excel", "react", "looker"}
+# Developer/data stack: never a "gap" for a barista, carer or designer just because an ad mentions it.
+_DEV_STACK = {"sql", "python", "java", "javascript", "typescript", "node.js", "aws", "azure", "gcp", "docker",
+              "kubernetes", "git", "linux", "c#", "c++", "spark", "airflow", "dbt", "snowflake", "machine learning"}
+_TECH_ROLE_RE = re.compile(r"\b(data|engineer\w*|developer|software|devops|cloud|security|ml|ai|analyst|analytics|"
+                           r"scientist|frontend|backend|full ?stack|sre|qa|tester|programmer|it|technical|bi)\b", re.I)
+
+
+def _vocab_skills(text: str, strict: bool = False) -> list[str]:
+    """Known skills in text. strict=True (job ads): everyday words like 'spark' need the product spelling."""
     found = []
     for pattern, label in SKILL_VOCAB.items():
-        if label and _boundary_search(text, pattern):
-            found.append(label)
+        if not label or not _boundary_search(text, pattern):
+            continue
+        if strict and pattern in _EVERYDAY_SKILLS and not re.search(
+                rf"(?<![A-Za-z])(?<!\ba )(?<!\ban )(?<!\bthe ){re.escape(label)}(?![A-Za-z])", text):
+            continue
+        found.append(label)
     return found
 
 
@@ -314,16 +329,20 @@ def _role_hit(role: str, title: str) -> float:
     words = [w for w in re.findall(r"[a-z]+", role.lower()) if len(w) > 2 and w not in _ROLE_STOPWORDS]
     if not words:
         return 0.0
-    title_words = re.findall(r"[a-z]+", title.lower())
-    hits = sum(1 for w in words if any(t.startswith(w[:5]) or w.startswith(t[:5]) for t in title_words if len(t) > 2))
+    title_words = [t for t in re.findall(r"[a-z]+", title.lower()) if len(t) > 2]
+    # same word, plural or -er/-ing form only: 'account' is not 'accountant', 'market' is not 'marketing'
+    hits = sum(1 for w in words if any(sources.word_match(w, t) for t in title_words))
     return hits / len(words)
 
 
-def _gap_skills(profile_skills: list[str], hay: str) -> list[str]:
+def _gap_skills(profile_skills: list[str], hay: str, role: str = "") -> list[str]:
     have = [s.lower() for s in profile_skills]
+    tech_role = bool(_TECH_ROLE_RE.search(role or ""))
     gaps = []
-    for label in _vocab_skills(hay):
+    for label in _vocab_skills(hay, strict=True):
         if any(label.lower() in h or h in label.lower() for h in have):
+            continue
+        if role and not tech_role and label.lower() in _DEV_STACK:
             continue
         gaps.append(label)
     return gaps[:3]
@@ -418,7 +437,7 @@ def keyword_score(profile: dict[str, Any], job: dict[str, str]) -> dict[str, Any
     return {
         "score": int(max(5, round(score))),
         "why": _short_why(why, 20),
-        "missing_skills": _gap_skills(skills + [role], hay),  # never "gap: UX" for a UX designer,
+        "missing_skills": _gap_skills(skills + [role], hay, role),  # never "gap: UX" for a UX designer,
         "matched_skills": matched,
     }
 
@@ -798,7 +817,7 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
         if job.get("url"):
             bits.append(f"[Apply ↗]({job['url']})")
         if job.get("source"):
-            bits.append(f"via {job['source']}")
+            bits.append("via " + re.sub(r"^via\s+", "", str(job["source"]), flags=re.I))
         lines.append(" · ".join(bits))
     if result.get("biggest_gap"):
         lines.append("")
@@ -975,7 +994,7 @@ def _role_overlap(role: str, title: str) -> float:
     title_words = [t for t in re.findall(r"[a-z]+", title.lower()) if len(t) > 2]
 
     def _hit(w: str) -> bool:
-        return any(t == w or (len(t) >= 4 and len(w) >= 4 and t[:4] == w[:4]) for t in title_words)
+        return any(sources.word_match(w, t) for t in title_words)
 
     return sum(1 for w in words if _hit(w)) / len(words)
 

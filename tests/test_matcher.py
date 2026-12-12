@@ -312,13 +312,14 @@ class RoutingTests(unittest.TestCase):
             third = agent.route_message(json.dumps({"action": "more"}), self.sender)
             fourth = agent.route_message("more", self.sender)
         self.assertEqual(search.call_count, 1)
-        # First reply = every 70%+ match (5 of the 8 fakes); "more" pages through the rest, then says it's done.
+        # First reply = every 70%+ match (5 of the 8 fakes) and says so; "more" never pads with the weaker 3
+        # (QA: "that's every one live right now" then "more" returned another job).
         self.assertTrue(first["title"].startswith("Job Elf · Top 5"), first["title"])
         self.assertIn("70%+ fit", first["text"])
-        self.assertIn("Next 3", second["text"])
+        self.assertIn("every one live", first["text"])
+        self.assertIn("every live match", second["title"])
         state = agent._get_state(self.sender)
-        self.assertEqual(len(state["seen"]), 8)
-        self.assertEqual(len(set(state["seen"])), 8)
+        self.assertEqual(len(state["seen"]), 5)
         self.assertIn("every live match", third["title"])
         self.assertIn("every live match", fourth["title"])
 

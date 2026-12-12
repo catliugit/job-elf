@@ -192,7 +192,8 @@ class FetchAgentSmokeTests(unittest.TestCase):
         )
 
         # Follow-up turn from same sender must use prior context (per-sender state):
-        # "more" returns the next unseen jobs without re-querying Adzuna or the LLM.
+        # "more" answers from the saved search without re-querying Adzuna or the LLM. The first reply already
+        # listed every 70%+ match, so "more" says so and never pads with the sub-70% jobs (Junior Data Analyst, 66%).
         first_titles = {"Data Analyst", "Data Analyst (Marketing)", "BI Analyst"}
         follow_up = asyncio.run(
             agent.handle_user_query(
@@ -203,7 +204,8 @@ class FetchAgentSmokeTests(unittest.TestCase):
             )
         )
         self.assertIn("### Job Elf", follow_up)
-        self.assertIn("Junior Data Analyst", follow_up)
+        self.assertIn("every live 70%+ match", follow_up)
+        self.assertNotIn("Junior Data Analyst", follow_up)
         for title in first_titles:
             self.assertNotIn(f"**{title}**", follow_up)
         self.assertEqual(len(self.mock.llm_calls), 1)

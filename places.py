@@ -257,6 +257,7 @@ def _countries_named(token: str) -> set:
 
 
 _NEXT_TOKEN_RE = re.compile(r"^[\s,(\-–]*([^,|;/()\n]*)")
+_PREV_TOKEN_RE = re.compile(r"([^,|;/()\n]*)[\s,(\-–]*$")
 
 
 def in_city(location: str, city: str, country: str | None = None) -> bool:
@@ -272,6 +273,9 @@ def in_city(location: str, city: str, country: str | None = None) -> bool:
         for m in _compiled(word).finditer(hay):
             nxt = _NEXT_TOKEN_RE.match(raw[m.end():])
             named = _countries_named(nxt.group(1)) if nxt else set()
+            if not named:  # 'Alabama, Birmingham, Montgomery': the state/country can come just before the city
+                prv = _PREV_TOKEN_RE.search(raw[:m.start()])
+                named = _countries_named(prv.group(1)) if prv else set()
             if not country or not named or country in named:
                 return True
     return False

@@ -320,7 +320,10 @@ def events_reply(text: str, now_iso: str | None = None, *, default_role: str | N
 
 _TECH_RE = re.compile(r"\b(data|engineer|developer|software|devops|cloud|security|ml|ai|analyst|scientist|"
                       r"frontend|backend|full ?stack|sre|qa|python|java|javascript|it|technical|tech)\b", re.I)
+_FINANCE_RE = re.compile(r"\b(finance|financial|fp&a|treasury|accountant|accounting|accounts|audit\w*|bookkeep\w*|"
+                         r"tax|payroll|controller|actuar\w*)\b", re.I)
 _HM_TITLES = [
+    (_FINANCE_RE.pattern, ["Head of Finance", "Finance Manager"]),  # before data: a financial analyst is finance
     (r"\b(data|analyst|analytics|bi|scientist|machine learning|ml|ai)\b", ["Head of Data", "Analytics Manager"]),
     (r"\b(design|designer|ux|ui|research)\b", ["Head of Design", "Design Manager"]),
     (r"\b(engineer|developer|software|devops|sre|frontend|backend|full ?stack|platform|cloud)\b",
@@ -329,7 +332,6 @@ _HM_TITLES = [
     (r"\b(product)\b", ["Head of Product", "Product Director"]),
     (r"\b(sales|account|business development)\b", ["Head of Sales", "Sales Manager"]),
     (r"\b(security|cyber)\b", ["Head of Security", "CISO"]),
-    (r"\b(finance|accountant|accounting)\b", ["Finance Director", "Head of Finance"]),
     (r"\b(hr|people|talent)\b", ["Head of People", "HR Director"]),
     (r"\b(operations|ops)\b", ["Head of Operations", "COO"]),
 ]
@@ -355,9 +357,10 @@ def recruiters_reply(text: str, companies: list[str] | None = None, *, default_r
     if city and city.lower() == "remote uk":
         city = None
     role = role or "tech"
-    short = role.split()[0] if role.split() else role
+    finance = bool(_FINANCE_RE.search(role))
+    short = "finance" if finance else (role.split()[0] if role.split() else role)
     loc = f" {city}" if city else ""
-    recruiter = "Technical Recruiter" if _TECH_RE.search(role) else "Recruiter"
+    recruiter = "Technical Recruiter" if _TECH_RE.search(role) and not finance else "Recruiter"
     hm = hiring_manager_titles(role)
 
     generic = [f"{recruiter} {short}{loc}", f"Talent Acquisition {role}{loc}", f"{short} Recruitment Consultant{loc}"]

@@ -398,11 +398,20 @@ class ResultsTests(Base):
         self.assertNotIn("Weak", r["text"])
         self.assertIn("70%+ fit", r["text"])
 
-    def test_none_good_shows_closest_with_honest_note(self):
+    def test_none_good_says_so_and_shows_no_weak_jobs(self):
+        # QA: results promise 70%+ fit, so sub-70% jobs are never listed; say so honestly instead
         self.ranked[:] = make_jobs(5, score=40)
         r = self.say("Data analyst jobs in London")
-        self.assertEqual(len(agent._get_state(S)["seen"]), 3)
-        self.assertIn("None of these reach 70% fit", r["text"])
+        st = agent._get_state(S)
+        self.assertFalse(st.get("ranked"))
+        self.assertEqual(st["role"], "Data analyst")
+        self.assertIn("reach 70% fit", r["text"])
+        self.assertNotIn("40% fit", r["text"])
+        self.assertIn("Remote only", r["metadata"]["card_payload"])  # buttons still under the reply
+        for tap in ("more", "top10", "sponsors"):  # every button agrees: nothing at 70%+, no "seen all 1"
+            t = self.say(json.dumps({"action": tap}))
+            self.assertIn("reach 70% fit", t["text"], tap)
+            self.assertNotIn("seen all", t["text"])
 
     def test_max_two_per_company(self):
         self.ranked[:] = make_jobs(10, company_fn=lambda i: "Acme" if i < 6 else f"Co{i}")
@@ -434,10 +443,12 @@ class ResultsTests(Base):
 
         def si(role, place):
             calls.append((role, place))
-            return [1] if role == "analyst" else []
+            return [1] if role in ("data analyst", "analyst") else []
         self.search_index.side_effect = si
         role, loc, _ = agent._localize("junior data analyst", "London", "United Kingdom")
-        self.assertEqual((role, loc), ("analyst", "London"))
+        # drops the qualifier, never the bare generic head noun "analyst" (QA: finance -> Data Analyst jobs)
+        self.assertEqual((role, loc), ("data analyst", "London"))
+        self.assertNotIn(("analyst", "London"), calls)
         self.assertTrue(all(p in ("London", "United Kingdom") for _, p in calls))
 
     def test_localize_returns_none_when_nothing_local(self):

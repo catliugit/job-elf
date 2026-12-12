@@ -438,6 +438,21 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
             status="no_results", footer_extra=footer, latency_ms=result["latency_ms"],
         )
 
+    strong = [j for j in result["ranked"] if (_job_fit(j) if _job_fit(j) is not None else TOP10_MIN_FIT) >= TOP10_MIN_FIT]
+    if not strong:  # the top list promises 70%+ fit: never pad it with weak or off-role matches
+        for k in ("ranked", "seen"):
+            state.pop(k, None)
+        state.update({"role": result["role"], "location": result.get("requested_location"),
+                      "skills": result.get("skills") or [], "level": result.get("level"), "no_strong": True,
+                      "city": request.get("home_city", state.get("city")) if isinstance(request, dict) else state.get("city"),
+                      "country": (request.get("home_country", state.get("country")) if isinstance(request, dict)
+                                  else state.get("country"))})
+        if cv_text or state.get("cv"):
+            state["cv"] = (cv_text or state.get("cv", ""))[:_CV_MAX_CHARS]
+        _set_state(sender, state)
+        return _no_strong_reply(state, note=note, footer=footer, latency_ms=result["latency_ms"])
+    result = {**result, "ranked": strong}
+
     new_state = {
         "role": result["role"],
         "location": result["requested_location"],
@@ -457,22 +472,18 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
     }
     if cv_text or state.get("cv"):
         new_state["cv"] = (cv_text or state.get("cv", ""))[:_CV_MAX_CHARS]
-    picked = _pick_top10(result["ranked"])
-    heading = None
+    picked = _pick_top10(strong)
+    result = {**result, "matches": picked, "biggest_gap": _biggest_gap(picked)}
+    # "every one" must stay true: when fewer than 10 show, the rest are repeats (same company + title or a
+    # 3rd job at one company), so mark them seen and "more" says that's all
+    every = len(picked) < 10
+    new_state["seen"] = [j["id"] for j in (strong if every else picked)]
     if len(picked) >= 3:
-        result = {**result, "matches": picked}
-        new_state["seen"] = [j["id"] for j in picked]
         heading = (f"🎯 **Your top {len(picked)} {jobs_phrase(result['role'], result['location'])}** · all {TOP10_MIN_FIT}%+ fit"
-                   + ("" if len(picked) == 10 else " · that's every one live right now"))
-    elif picked:  # 1-2 strong matches: show just those, never pad the top list with weaker ones
-        result = {**result, "matches": picked}
-        new_state["seen"] = [j["id"] for j in picked]
+                   + (" · that's every one live right now" if every else ""))
+    else:  # 1-2 strong matches: show just those, never pad the top list with weaker ones
         heading = (f"🎯 **{len(picked)} {jobs_phrase(result['role'], result['location'], len(picked))}** "
                    f"at {TOP10_MIN_FIT}%+ fit · that's every one live right now")
-    elif result["matches"] and all((_job_fit(j) or 0) < TOP10_MIN_FIT for j in result["matches"]
-                                   if _job_fit(j) is not None) and any(_job_fit(j) is not None for j in result["matches"]):
-        note = ((note + " ") if note else "") + (f"None of these reach {TOP10_MIN_FIT}% fit yet; they're the closest live "
-                                                  f"matches. Paste your CV for a sharper score.")
     _set_state(sender, new_state)
     n_shown = len(result["matches"])
     extras_md = _auto_extras(new_state)
@@ -522,32 +533,31 @@ def _pick_top10(ranked: list) -> list:
     return picked
 
 
+def _no_strong_reply(state: dict, note: str = "", footer: str = "", latency_ms: int = 0) -> dict:
+    """Nothing at 70%+ fit: say so plainly, show no weak jobs, keep the search so the buttons still work."""
+    role = state.get("role") or "your search"
+    where = state.get("location") or "anywhere + remote"
+    text = (f"None of the live **{jobs_phrase(role, where)}** reach {TOP10_MIN_FIT}% fit for you right now, "
+            f"and I won't pad your results with weak or off-role matches.")
+    if note.strip():
+        text = f"_{note.strip()}_\n\n" + text
+    return _reply(f"Job Elf · No {TOP10_MIN_FIT}%+ matches yet", text,
+                  ["Paste your CV so I can score you properly.",
+                   "Try a broader title, a nearby city, or **remote only**."],
+                  status="no_results", footer_extra=footer, latency_ms=latency_ms,
+                  metadata=quick_actions_card("🧝 What next?"))
+
+
 def _top10_reply(state: dict) -> dict:
     """Up to 10 matches with TOP10_MIN_FIT%+ fit from the sender's last search (deduped by company + title)."""
     ranked = state.get("ranked") or []
     if not ranked:
-        return _help_reply(NEED_SEARCH)
-    from matcher import company_stem
-    picked, seen_keys, per_company = [], set(), {}
-    for j in ranked:
-        fit = _job_fit(j)
-        if fit is not None and fit < TOP10_MIN_FIT:
-            continue
-        key = (company_stem(j.get("company", "")), re.sub(r"\W+", " ", str(j.get("title", "")).lower()).strip())
-        if key in seen_keys or per_company.get(key[0], 0) >= 2:  # max 2 per company keeps the list varied
-            continue
-        seen_keys.add(key)
-        per_company[key[0]] = per_company.get(key[0], 0) + 1
-        picked.append(j)
-        if len(picked) == 10:
-            break
+        return _no_strong_reply(state) if state.get("role") else _help_reply(NEED_SEARCH)
+    picked = _pick_top10(ranked)
     role = state.get("role") or "your search"
     where = state.get("location") or "anywhere + remote"
     if not picked:
-        return _reply(f"Job Elf · No {TOP10_MIN_FIT}%+ matches yet",
-                      f"None of the live **{jobs_phrase(role, where)}** reach {TOP10_MIN_FIT}% fit right now.",
-                      ["Paste your CV so I can score you properly.",
-                       "Try a broader title, a nearby city, or **remote only**."])
+        return _no_strong_reply(state)
     lines = []
     for i, j in enumerate(picked, start=1):
         bits = [b for b in (j.get("company"), j.get("location")) if b]
@@ -575,8 +585,8 @@ def _top10_reply(state: dict) -> dict:
                               "mode": state.get("mode", "quick match"), "n_jobs": state.get("n_jobs", 0),
                               "n_scanned": state.get("n_scanned", 0), "n_sources": state.get("n_sources", 0)})
     return _reply(f"Job Elf · Top {n} {role} jobs ({TOP10_MIN_FIT}%+ fit)" if n != 1 else
-                  f"Job Elf · Your best {role} match ({TOP10_MIN_FIT}%+ fit)", head + "\n\n" + "\n".join(lines), actions,
-                  metadata=card)
+                  f"Job Elf · Your best {role} match ({TOP10_MIN_FIT}%+ fit)",
+                  head + "\n\n" + "\n".join(lines) + _auto_extras({**state, "ranked": picked}), actions, metadata=card)
 
 
 def _cap_per_company(jobs: list, cap: int = 2) -> list:
@@ -598,7 +608,7 @@ def _sponsors_reply(sender: str, state: dict) -> dict:
     """Re-filter the last ranked results to UK visa sponsors (licensed first); top 3, 'more' continues."""
     ranked = state.get("ranked") or []
     if not ranked:
-        return _help_reply(NEED_SEARCH)
+        return _no_strong_reply(state) if state.get("role") else _help_reply(NEED_SEARCH)
     if not visa.is_loaded():
         return _reply("Job Elf · Sponsor register loading",
                       "The UK visa sponsor register is still loading. Try again in a minute.",
@@ -633,13 +643,13 @@ def _sponsors_reply(sender: str, state: dict) -> dict:
 def _more_reply(sender: str, state: dict) -> dict:
     started = time.perf_counter()
     if not state.get("ranked"):
-        return _help_reply(NEED_SEARCH)
+        return _no_strong_reply(state) if state.get("role") else _help_reply(NEED_SEARCH)
     batch = next_unseen(state["ranked"], state.get("seen", []))
     footer = f"path: {state.get('path', 'quick')} | scanned {state.get('n_scanned') or state.get('n_jobs', 0)} live jobs"
     if not batch:
         return _reply(
             "Job Elf · That's every live match",
-            f"You've seen all {len(state['ranked'])} live matches for **{state.get('role')}**.",
+            f"That's every live {TOP10_MIN_FIT}%+ match for **{jobs_phrase(state.get('role'), state.get('location') or 'anywhere + remote')}** right now.",
             ["Send a new one-liner to search a different role or city."],
             model=state.get("model", "none"), footer_extra=footer,
         )
@@ -932,13 +942,47 @@ def _localize(role: str, city: str, country: str):
         if here(role, place):
             note = "" if place == where[0] else f"No live {role} jobs in {where[0]} right now, so here's all of {place}."
             return role, place, note
-    words = role.split()
-    broader = words[-1] if len(words) > 1 else ""
-    if broader and len(broader) > 3:
+    for broader in _broader_roles(role):
         for place in where:
             if here(broader, place):
                 return broader, place, f"No live {role} jobs in {where[0]} right now, so here are {broader} jobs in {place}."
     return None
+
+
+# Head nouns too generic to search alone: "Store manager" -> "manager" finds GPU programme managers,
+# "Care assistant" -> "assistant" finds kitchen assistants. Better an honest "none here".
+_GENERIC_HEADS = {
+    "manager", "assistant", "analyst", "developer", "engineer", "lead", "leader", "executive", "specialist",
+    "officer", "associate", "coordinator", "consultant", "director", "administrator", "admin", "technician",
+    "worker", "operative", "advisor", "adviser", "representative", "designer", "head", "partner", "staff",
+    "supervisor", "architect", "scientist", "agent", "clerk", "intern", "trainee", "apprentice", "owner",
+}
+# Same-family titles to try when the exact role has nothing live in the chosen place.
+_ROLE_FAMILY = {
+    "frontend developer": ["frontend engineer", "web developer", "software engineer"],
+    "front end developer": ["frontend engineer", "web developer", "software engineer"],
+    "backend developer": ["backend engineer", "software engineer"],
+    "full stack developer": ["full stack engineer", "software engineer"],
+    "software developer": ["software engineer"],
+    "web developer": ["frontend developer", "software engineer"],
+    "financial analyst": ["finance analyst"],
+    "care assistant": ["carer", "support worker", "healthcare assistant"],
+    "teaching assistant": ["classroom assistant", "learning support assistant"],
+    "store manager": ["shop manager"],
+    "bi analyst": ["business intelligence analyst", "data analyst"],
+}
+
+
+def _broader_roles(role: str) -> list:
+    """Fallback roles in the same job family; never a generic head noun on its own."""
+    words = re.findall(r"[a-z&]+", (role or "").lower())
+    out = list(_ROLE_FAMILY.get(" ".join(words), []))
+    for i in range(1, len(words) - 1):  # drop leading qualifiers: "junior data analyst" -> "data analyst"
+        tail = " ".join(words[i:])
+        out += [tail] + _ROLE_FAMILY.get(tail, [])
+    if len(words) > 1 and len(words[-1]) > 3 and words[-1] not in _GENERIC_HEADS:
+        out.append(words[-1])  # "Mental health nurse" -> "nurse", "Primary teacher" -> "teacher"
+    return list(dict.fromkeys(out))
 
 
 def _place_search(sender: str, request: dict, state: dict, cv_text: str = "", city: str | None = None,
@@ -1006,7 +1050,8 @@ def _intake_known_from(request: dict, state: dict) -> dict:
 
 def route_message(user_text: str, sender: str) -> dict:
     reply = _route_message(user_text, sender)
-    if not reply.get("metadata") and _get_state(sender).get("ranked"):
+    st = _get_state(sender)
+    if not reply.get("metadata") and (st.get("ranked") or st.get("no_strong")):
         reply["metadata"] = quick_actions_card("🧝 What next?")  # buttons come back under every reply
     return reply
 
