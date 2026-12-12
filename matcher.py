@@ -367,7 +367,10 @@ def keyword_score(profile: dict[str, Any], job: dict[str, str]) -> dict[str, Any
     role = str(profile.get("role") or "")
     role_hit = _role_hit(role, title)
     matched = [s for s in skills if text_has_skill(hay, s)]
-    skill_part = 25 * len(matched) / len(skills) if skills else 10 * role_hit
+    # Your skills (typed or from a CV) can only help: never below the no-skills baseline; a full match of a
+    # short list or 3+ matches from a long CV list both reach the top of the band.
+    ratio = 25 * len(matched) / len(skills) if skills else 0
+    skill_part = max(10 * role_hit, ratio, min(25, 8 * len(matched)))
     score = 20 + 50 * role_hit + skill_part
     level_adj, level_note = level_fit(profile.get("level"), title)
     loc_adj, loc_note = location_fit(profile.get("location"), job.get("location", ""))

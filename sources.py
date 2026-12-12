@@ -43,7 +43,7 @@ REFRESH_SECONDS = 1800.0
 SLOW_FEED_REFRESH_SECONDS = 6 * 3600.0  # Remotive asks for max ~4 calls/day
 LIVE_TIMEOUT_SECONDS = 3.5
 INDEX_HITS_LIMIT = 80
-DESC_MAX = 400
+DESC_MAX = 1500  # long enough for skills lists, so CV skills can match
 USER_AGENT = "job-elf/1.0 (+https://agentverse.ai)"
 
 _LOCK = threading.Lock()

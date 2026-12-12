@@ -158,3 +158,14 @@ def question_card(title: str, prompt: str, options: list[str], icons: dict[str, 
                           "action": {"selection": {"action": "intake", "value": o}}} for o in options],
         })
     return _metadata("custom", {"root": {"type": "section", "title": title, "children": children}})
+
+
+def quick_actions_card(title: str = "What next?") -> dict[str, str]:
+    """Fresh quick-action buttons, attached to replies that have no card (ASI:One locks a card after one tap)."""
+    root = {"type": "section", "title": title, "children": [{
+        "type": "group", "direction": "row", "gap": 1,
+        "children": [{"type": "button", "label": label, "action": {"selection": {"action": action}}}
+                     for label, action in QUICK_ACTIONS]
+        + [{"type": "button", "label": "New search", "action": {"selection": {"action": "refine"}}}],
+    }]}
+    return _metadata("custom", {"root": root})

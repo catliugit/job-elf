@@ -33,7 +33,7 @@ except ImportError:
 
 import sources
 import visa
-from cards import question_card, results_card, search_form_card
+from cards import question_card, quick_actions_card, results_card, search_form_card
 from fetch_users_ping import track_shipmas_user
 from llm_client import resolve_llm_config
 from matcher import _biggest_gap, _level_from, _vocab_skills, find_matches, next_unseen, parse_request, results_markdown
@@ -838,6 +838,13 @@ def _intake_known_from(request: dict, state: dict) -> dict:
 
 
 def route_message(user_text: str, sender: str) -> dict:
+    reply = _route_message(user_text, sender)
+    if not reply.get("metadata") and _get_state(sender).get("ranked"):
+        reply["metadata"] = quick_actions_card("🧝 What next?")  # buttons come back under every reply
+    return reply
+
+
+def _route_message(user_text: str, sender: str) -> dict:
     """Route one inbound message to a Job Elf reply dict. Never sends chit-chat to an open LLM."""
     text = (user_text or "").strip()
     state = _get_state(sender)
