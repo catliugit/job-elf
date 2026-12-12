@@ -35,7 +35,7 @@ import sources
 from cards import results_card, search_form_card
 from fetch_users_ping import track_shipmas_user
 from llm_client import resolve_llm_config
-from matcher import _biggest_gap, _vocab_skills, find_matches, next_unseen, parse_request, results_markdown
+from matcher import _biggest_gap, _level_from, _vocab_skills, find_matches, next_unseen, parse_request, results_markdown
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
 LOGGER = logging.getLogger("shipmas.fetch_agent")
@@ -200,8 +200,21 @@ SEARCH_ACTIONS = [
     "Reply **more** for the next 3.",
     "Paste your CV for a personal % fit (optional).",
     "Add a city, or say **remote only**.",
+    "Say **events** for events near you, or **recruiters** for 10 people to contact.",
     "Say **delete my data** any time.",
 ]
+CV_PROMPT = (
+    "Paste your CV, or your LinkedIn **About + Experience** sections, as text in this chat "
+    "(or use the CV box in the form). I'll pull out your skills and level and re-rank for a personal % fit."
+)
+LINKEDIN_STEPS = (
+    "I can't open LinkedIn links, but you can give me the same info in 30 seconds:\n\n"
+    "1. On LinkedIn, go to **your profile**.\n"
+    "2. Tap **More** → **Save to PDF**.\n"
+    "3. Open the PDF, **copy all the text**.\n"
+    "4. **Paste it here.**\n\n"
+    "Or just copy your **About** and **Experience** sections and paste them here."
+)
 HELP_ACTIONS = [
     "Send one line: role + city + skills, e.g. *Junior graphic designer jobs in London, Figma and Adobe*.",
     "Paste a few lines of your CV after a search to sharpen the ranking.",
@@ -214,6 +227,10 @@ _GREETING_RE = re.compile(
 )
 _MORE_RE = re.compile(r"^\s*(?:more|more jobs|show more|next|next 3|more please|see more)\s*[!.]*\s*$", re.I)
 _DELETE_RE = re.compile(r"\b(?:delete my data|forget me|delete my info|erase my data|wipe my data)\b", re.I)
+_LINKEDIN_RE = re.compile(r"(?:https?://)?(?:[a-z]{2,3}\.)?linkedin\.com/in/[^\s]*", re.I)
+_CV_ASK_RE = re.compile(r"^\s*(?:paste my cv|paste cv|add my cv|my cv|cv)\s*[!.]*\s*$", re.I)
+_EVENTS_RE = re.compile(r"^\s*(?:events|events near me)\s*[!.?]*\s*$", re.I)
+_RECRUITERS_RE = re.compile(r"^\s*(?:recruiters|10 people to contact|people to contact)\s*[!.?]*\s*$", re.I)
 _YES_RE = re.compile(r"^\s*(?:yes|y|yep|yeah|confirm|yes please|delete)\s*[!.]*\s*$", re.I)
 
 
@@ -253,6 +270,48 @@ def _parse_payload(text: str):
         except json.JSONDecodeError:
             pass
     return None
+
+
+def _is_linkedin_only(text: str) -> bool:
+    """A linkedin.com/in/... URL with little else (we never fetch LinkedIn)."""
+    return bool(_LINKEDIN_RE.search(text)) and len(_LINKEDIN_RE.sub("", text).strip()) <= 60
+
+
+def _extras_reply(kind: str, state: dict) -> dict:
+    """'events' / 'recruiters' quick actions. Friendly 'coming soon' when extras.py isn't available."""
+    try:
+        import extras
+    except ImportError:
+        extras = None
+    if extras is None:
+        what = "Events near you" if kind == "events" else "10 people to contact"
+        return _reply(f"Job Elf · {what} is coming soon",
+                      f"**{what}** is coming soon 🧝. For now I can rank your top 3 live jobs.",
+                      ["Reply **more** for the next 3.", "Send a new one-liner to search another role or city."])
+    builder = extras.events_reply if kind == "events" else extras.recruiters_reply
+    kwargs = {"default_role": state.get("role"), "default_city": state.get("location")}
+    if kind == "recruiters":
+        kwargs["companies"] = [j.get("company") for j in state.get("ranked", [])[:10] if j.get("company")]
+    out = builder("", **kwargs)
+    return _reply(out["title"], out["markdown"], ["Send a new one-liner to search jobs."])
+
+
+def _remote_reply(sender: str, state: dict) -> dict:
+    if not state.get("role"):
+        return _help_reply("Tell me the role first, e.g. *Data analyst, remote*.")
+    request = {"role": state["role"], "location": "Remote UK", "level": state.get("level"),
+               "skills": list(state.get("skills", [])), "years": None}
+    return _search_reply(sender, request, state)
+
+
+def _form_search_reply(sender: str, payload: dict, state: dict) -> dict:
+    """Form submit: optional CV text sharpens skills/level the same way pasted CV text does."""
+    request = parse_request(payload)
+    cv_text = str(payload.get("cv") or "").strip()
+    if cv_text and request.get("role"):
+        request["skills"] = list(dict.fromkeys(list(request.get("skills") or []) + _vocab_skills(cv_text[:4000])))[:8]
+        request["level"] = request.get("level") or _level_from(cv_text[:4000], None)
+    return _search_reply(sender, request, state, cv_text=cv_text if request.get("role") else "")
 
 
 def _search_reply(sender: str, request, state: dict, cv_text: str = "") -> dict:
@@ -366,8 +425,14 @@ def route_message(user_text: str, sender: str) -> dict:
             return _more_reply(sender, state)
         if action in {"refine", "help", "start"}:
             return _help_reply()
+        if action == "remote":
+            return _remote_reply(sender, state)
+        if action == "cv":
+            return _help_reply(CV_PROMPT)
+        if action in {"events", "recruiters"}:
+            return _extras_reply(action, state)
         if action == "search" or payload.get("role"):
-            return _search_reply(sender, parse_request(payload), state)
+            return _form_search_reply(sender, payload, state)
         return _help_reply()
 
     if state.get("pending_delete"):
@@ -388,6 +453,15 @@ def route_message(user_text: str, sender: str) -> dict:
         return _more_reply(sender, state)
     if _GREETING_RE.match(text):
         return _help_reply()
+    if _CV_ASK_RE.match(text):
+        return _help_reply(CV_PROMPT)
+    if _EVENTS_RE.match(text):
+        return _extras_reply("events", state)
+    if _RECRUITERS_RE.match(text):
+        return _extras_reply("recruiters", state)
+    if _is_linkedin_only(text):
+        return _reply("Job Elf · I can't open LinkedIn links", LINKEDIN_STEPS,
+                      ["Paste your CV or About + Experience text here.", "Or send a role and city to search now."])
 
     request = parse_request(text)
     if not request.get("role") and _looks_like_cv(text):

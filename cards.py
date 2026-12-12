@@ -23,6 +23,15 @@ MAX_DEPTH = 8
 
 CITY_OPTIONS = ["London", "Manchester", "Birmingham", "Leeds", "Bristol", "Edinburgh", "Glasgow", "Remote UK"]
 LEVEL_OPTIONS = ["Entry / Junior", "Mid (2-5 yrs)", "Senior (5+ yrs)"]
+CV_FIELD_LABEL = "Paste your CV or LinkedIn 'About + Experience' (optional)"
+# Quick actions under results: (label, selection action). The same words work typed as plain text.
+QUICK_ACTIONS = [
+    ("More matches", "more"),
+    ("Remote only", "remote"),
+    ("Paste my CV", "cv"),
+    ("Events near me", "events"),
+    ("10 people to contact", "recruiters"),
+]
 
 
 def _metadata(kind: str, payload: dict[str, Any]) -> dict[str, str]:
@@ -65,6 +74,7 @@ def search_form_card(narration: str = "") -> tuple[str, dict[str, str]]:
                 "options": [{"value": lv, "label": lv} for lv in LEVEL_OPTIONS],
             },
             {"name": "skills", "kind": "text", "label": "Key skills (optional, comma separated)", "required": False},
+            {"name": "cv", "kind": "text", "label": CV_FIELD_LABEL, "required": False},
         ],
         "submit_cta": {"label": "🔎 Find my top 3", "selection": {"action": "search"}},
     }
@@ -117,9 +127,10 @@ def results_card(result: dict[str, Any], *, heading: str | None = None) -> tuple
             "direction": "row",
             "gap": 1,
             "children": [
-                {"type": "button", "label": "More jobs", "action": {"selection": {"action": "more"}}},
-                {"type": "button", "label": "Refine search", "action": {"selection": {"action": "refine"}}},
-            ],
+                {"type": "button", "label": label, "action": {"selection": {"action": action}}}
+                for label, action in QUICK_ACTIONS
+            ]
+            + [{"type": "button", "label": "Refine search", "action": {"selection": {"action": "refine"}}}],
         }
     )
     if result.get("biggest_gap"):

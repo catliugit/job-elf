@@ -73,9 +73,11 @@ class FormCardTests(CardShapeMixin, unittest.TestCase):
         self.assertEqual(metadata["card_kind"], "form")
         self.assertEqual(payload["title"], "Find my top 3 jobs")
         fields = {f["name"]: f for f in payload["fields"]}
-        self.assertEqual(set(fields), {"role", "city", "level", "skills"})
+        self.assertEqual(set(fields), {"role", "city", "level", "skills", "cv"})
         self.assertTrue(fields["role"]["required"])
         self.assertFalse(fields["skills"]["required"])
+        self.assertFalse(fields["cv"]["required"])
+        self.assertEqual(fields["cv"]["label"], "Paste your CV or LinkedIn 'About + Experience' (optional)")
         for f in payload["fields"]:
             self.assertIn(f["kind"], {"text", "number", "email", "select", "checkbox"})
             self.assertIsInstance(f["label"], str)
@@ -124,6 +126,10 @@ class ResultsCardTests(CardShapeMixin, unittest.TestCase):
         selections = [b["action"]["selection"] for b in buttons if "selection" in b["action"]]
         self.assertIn({"action": "more"}, selections)
         self.assertIn({"action": "refine"}, selections)
+        for action in ("remote", "cv", "events", "recruiters"):
+            self.assertIn({"action": action}, selections)
+        labels = {b["label"] for b in buttons}
+        self.assertTrue({"More matches", "Remote only", "Paste my CV", "Events near me", "10 people to contact"} <= labels)
         badges = [el for el in elements if el["type"] == "badge"]
         self.assertEqual(badges[0]["variant"], "success")  # 85
         self.assertTrue(any(b["variant"] == "warning" for b in badges))  # 75 / 65
@@ -187,6 +193,93 @@ class AgentCardWiringTests(CardShapeMixin, unittest.TestCase):
         )
         self.assertIn("Job Elf · Fast Fallback", text)
         self.assertIsNone(metadata)
+
+
+
+FAKE_JOBS = [
+    {"id": f"j{i}", "title": "Data Analyst", "company": f"Co {i}", "location": "Leeds", "salary": "",
+     "url": f"https://e.com/{i}", "description": "SQL and Python", "created": ""}
+    for i in range(5)
+]
+NO_LLM = {"provider": "local-stub", "api_key": "", "base_url": "", "model_id": ""}
+
+
+class QuickActionRoutingTests(CardShapeMixin, unittest.TestCase):
+    SENDER = "agent1qquick"
+
+    def setUp(self) -> None:
+        agent.reset_history()
+
+    def ask(self, text: str):
+        return asyncio.run(agent.handle_user_query_with_card(text, sender=self.SENDER, track_usage=False))
+
+    def test_remote_action_reruns_last_search_remote(self) -> None:
+        with patch.object(matcher, "adzuna_search", return_value=FAKE_JOBS), \
+                patch.object(matcher, "resolve_llm_config", return_value=NO_LLM), \
+                patch.object(agent, "find_matches", wraps=agent.find_matches) as spy:
+            self.ask("Data analyst jobs in Leeds, SQL")
+            text, meta = self.ask('{"action": "remote"}')
+        self.assertEqual(spy.call_args_list[-1].args[0]["location"], "Remote UK")
+        self.assertEqual(spy.call_args_list[-1].args[0]["role"], spy.call_args_list[0].args[0]["role"])
+        self.assertEqual(meta["card_kind"], "custom")
+
+    def test_remote_action_without_search_asks_for_role(self) -> None:
+        text, meta = self.ask('{"action": "remote"}')
+        self.assertIn("role", text)
+        self.assertEqual(meta["card_kind"], "form")
+
+    def test_cv_action_and_text_show_cv_prompt_with_form(self) -> None:
+        for msg in ('{"action": "cv"}', "Paste my CV"):
+            text, meta = self.ask(msg)
+            self.assertIn("About + Experience", text)
+            self.assertEqual(meta["card_kind"], "form")
+
+    def test_events_and_recruiters_fallback_when_extras_missing(self) -> None:
+        with patch.dict(sys.modules, {"extras": None}):  # import extras -> ImportError
+            for msg, what in (('{"action": "events"}', "Events near you"), ("events", "Events near you"),
+                              ('{"action": "recruiters"}', "10 people to contact"), ("recruiters", "10 people to contact")):
+                text, meta = self.ask(msg)
+                self.assertIn(f"Job Elf · {what} is coming soon", text)
+                self.assertIsNone(meta)
+
+    def test_form_with_cv_uses_cv_skills_and_level(self) -> None:
+        cv = "Senior analyst. 6 years building dashboards in Tableau and Power BI, Python, SQL, stakeholder reporting."
+        submitted = json.dumps({"role": "Data analyst", "city": "Leeds", "skills": "", "cv": cv, "action": "search"})
+        with patch.object(matcher, "adzuna_search", return_value=FAKE_JOBS), \
+                patch.object(matcher, "resolve_llm_config", return_value=NO_LLM), \
+                patch.object(agent, "find_matches", wraps=agent.find_matches) as spy:
+            text, meta = self.ask(submitted)
+        request = spy.call_args.args[0]
+        self.assertEqual(request["role"], "Data analyst")
+        self.assertTrue({"Tableau", "Python", "SQL"} <= set(request["skills"]), request["skills"])
+        self.assertEqual(request["level"], "senior")
+        self.assertEqual(meta["card_kind"], "custom")
+        self.assertTrue(agent._get_state(self.SENDER).get("cv", "").startswith("Senior analyst"))
+
+    def test_form_without_cv_unchanged(self) -> None:
+        submitted = json.dumps({"role": "Data analyst", "city": "Leeds", "skills": "SQL", "action": "search"})
+        with patch.object(matcher, "adzuna_search", return_value=FAKE_JOBS), \
+                patch.object(matcher, "resolve_llm_config", return_value=NO_LLM):
+            _text, meta = self.ask(submitted)
+        self.assertEqual(meta["card_kind"], "custom")
+        self.assertNotIn("cv", agent._get_state(self.SENDER))
+
+
+class LinkedInUrlTests(unittest.TestCase):
+    def setUp(self) -> None:
+        agent.reset_history()
+
+    def test_linkedin_url_gets_save_to_pdf_steps_and_is_never_fetched(self) -> None:
+        for msg in ("https://www.linkedin.com/in/jane-doe-123/", "here's my profile linkedin.com/in/janedoe"):
+            with patch("urllib.request.urlopen", side_effect=AssertionError("must not fetch")):
+                reply = agent.route_message(msg, "agent1qli")
+            self.assertEqual(reply["title"], "Job Elf · I can't open LinkedIn links")
+            for step in ("your profile", "More", "Save to PDF", "copy all the text", "Paste it here", "About", "Experience"):
+                self.assertIn(step, reply["text"])
+
+    def test_linkedin_url_inside_search_still_searches(self) -> None:
+        self.assertFalse(agent._is_linkedin_only(
+            "Data analyst jobs in Leeds, SQL and Python, here is my profile linkedin.com/in/janedoe and some more context"))
 
 
 if __name__ == "__main__":
