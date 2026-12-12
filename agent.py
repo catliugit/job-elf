@@ -225,6 +225,7 @@ _GREETING_RE = re.compile(
     r"refine search|what can you do|who are you|what do you do|how does (?:this|it) work)\b[\s!?.]*$",
     re.IGNORECASE,
 )
+_TOP10_RE = re.compile(r"^\s*(?:top\s*10|top ten|show (?:me )?(?:the )?top\s*10|best 10|10 best)(?: jobs| matches)?\s*[!.?]*\s*$", re.I)
 _MORE_RE = re.compile(r"^\s*(?:more|more jobs|show more|next|next 3|more please|see more)\s*[!.]*\s*$", re.I)
 _DELETE_RE = re.compile(r"\b(?:delete my data|forget me|delete my info|erase my data|wipe my data)\b", re.I)
 _LINKEDIN_RE = re.compile(r"(?:https?://)?(?:[a-z]{2,3}\.)?linkedin\.com/in/[^\s]*", re.I)
@@ -373,6 +374,37 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "") -> dict:
     )
 
 
+def _top10_reply(state: dict) -> dict:
+    """Compact list of the 10 best matches from the sender's last search."""
+    ranked = state.get("ranked") or []
+    if not ranked:
+        return _help_reply("Search first, then tap **Top 10**, e.g. *Data analyst jobs in London, SQL and Python*.")
+    from matcher import company_stem
+    picked, seen_keys = [], set()
+    for j in ranked:
+        key = (company_stem(j.get("company", "")), re.sub(r"\W+", " ", str(j.get("title", "")).lower()).strip())
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        picked.append(j)
+        if len(picked) == 10:
+            break
+    lines = []
+    for i, j in enumerate(picked, start=1):
+        bits = [b for b in (j.get("company"), j.get("location")) if b]
+        fit = j.get("score") if j.get("score") is not None else j.get("fit")
+        fit_txt = f" · **{fit}% fit**" if fit is not None else ""
+        sal = f" · {j['salary']}" if j.get("salary") else ""
+        link = f" · [Apply ↗]({j['url']})" if j.get("url") else ""
+        lines.append(f"{i}. **{j.get('title', 'Job')}** · {' · '.join(bits)}{fit_txt}{sal}{link}")
+    role = state.get("role") or "your search"
+    where = state.get("location") or "anywhere + remote"
+    body = f"Your 10 best **{role}** matches in **{where}**:\n\n" + "\n".join(lines)
+    return _reply(f"Job Elf · Top 10 {role} jobs", body,
+                  ["Reply **events** for events near you, or **recruiters** for 10 people to contact.",
+                   "Send a new one-liner to search another role or city."])
+
+
 def _more_reply(sender: str, state: dict) -> dict:
     started = time.perf_counter()
     if not state.get("ranked"):
@@ -424,6 +456,8 @@ def route_message(user_text: str, sender: str) -> dict:
         action = str(payload.get("action", "")).lower()
         if action == "more":
             return _more_reply(sender, state)
+        if action == "top10":
+            return _top10_reply(state)
         if action in {"refine", "help", "start"}:
             return _help_reply()
         if action == "remote":
@@ -452,6 +486,8 @@ def route_message(user_text: str, sender: str) -> dict:
                       ["Reply **yes** to confirm."])
     if _MORE_RE.match(text):
         return _more_reply(sender, state)
+    if _TOP10_RE.match(text):
+        return _top10_reply(state)
     if _GREETING_RE.match(text):
         return _help_reply()
     if _CV_ASK_RE.match(text):

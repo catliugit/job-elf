@@ -85,7 +85,9 @@ class FormCardTests(CardShapeMixin, unittest.TestCase):
                 self.assertTrue(f["options"])
                 for opt in f["options"]:
                     self.assertEqual(set(opt), {"value", "label"})
-        self.assertIn("Remote UK", [o["value"] for o in fields["city"]["options"]])
+        # City is free text so any city/country (or Remote) works worldwide.
+        self.assertEqual(fields["city"]["kind"], "text")
+        self.assertFalse(fields["city"]["required"])
         self.assertEqual(payload["submit_cta"]["selection"], {"action": "search"})
         self.assertIn("Find my top 3", payload["submit_cta"]["label"])
 
@@ -126,7 +128,7 @@ class ResultsCardTests(CardShapeMixin, unittest.TestCase):
         selections = [b["action"]["selection"] for b in buttons if "selection" in b["action"]]
         self.assertIn({"action": "more"}, selections)
         self.assertIn({"action": "refine"}, selections)
-        for action in ("remote", "cv", "events", "recruiters"):
+        for action in ("top10", "remote", "cv", "events", "recruiters"):
             self.assertIn({"action": action}, selections)
         labels = {b["label"] for b in buttons}
         self.assertTrue({"More matches", "Remote only", "Paste my CV", "Events near me", "10 people to contact"} <= labels)

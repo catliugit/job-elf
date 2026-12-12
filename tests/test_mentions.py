@@ -15,3 +15,17 @@ class MentionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Top10Tests(unittest.TestCase):
+    def test_top10_dedupes_and_caps(self):
+        ranked = [{"id": str(i), "title": "Data Analyst", "company": f"Co{i}", "location": "London", "score": 80, "url": "https://x"} for i in range(14)]
+        ranked.insert(1, {"id": "dup", "title": "Data Analyst", "company": "Co0 Group", "location": "London", "score": 80, "url": "https://x"})
+        out = agent._top10_reply({"ranked": ranked, "role": "Data analyst", "location": "London"})
+        text = str(out)
+        self.assertIn("10. ", text)
+        self.assertNotIn("11. ", text)
+        self.assertNotIn("Co0 Group", text)
+
+    def test_top10_without_search(self):
+        self.assertIn("Search first", str(agent._top10_reply({})))

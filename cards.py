@@ -27,6 +27,7 @@ CV_FIELD_LABEL = "Paste your CV or LinkedIn 'About + Experience' (optional)"
 # Quick actions under results: (label, selection action). The same words work typed as plain text.
 QUICK_ACTIONS = [
     ("More matches", "more"),
+    ("Top 10", "top10"),
     ("Remote only", "remote"),
     ("Paste my CV", "cv"),
     ("Events near me", "events"),
@@ -59,13 +60,7 @@ def search_form_card(narration: str = "") -> tuple[str, dict[str, str]]:
         "title": "Find my top 3 jobs",
         "fields": [
             {"name": "role", "kind": "text", "label": "Role (e.g. Data analyst)", "required": True},
-            {
-                "name": "city",
-                "kind": "select",
-                "label": "City",
-                "required": True,
-                "options": [{"value": c, "label": c} for c in CITY_OPTIONS],
-            },
+            {"name": "city", "kind": "text", "label": "City or country, or 'Remote' (optional, any country)", "required": False},
             {
                 "name": "level",
                 "kind": "select",
