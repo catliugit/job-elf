@@ -505,7 +505,7 @@ def _gather_all_sources(role: str, location: Any, result: dict[str, Any], t0: fl
     result["n_scanned"] = idx_jobs + len(adz) + len(live_jobs)
     result["n_sources"] = idx_feeds + (1 if adz_state == "ok" else 0) + len(live_ok)
     if not found:
-        if adz_state == "missing":
+        if adz_state == "missing" and idx_feeds == 0 and not live_ok:
             result["error"] = "missing_keys"
         elif adz_state == "failed" and idx_feeds == 0 and not live_ok:
             result["error"] = "source_error"

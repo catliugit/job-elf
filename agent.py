@@ -141,6 +141,14 @@ def forget_sender(sender: str) -> None:
     _CONVERSATION_HISTORY.pop(sender, None)
 
 
+_MENTION_RE = re.compile(r"^(?:\s*@(?:agent1[0-9a-z]{20,}|[A-Za-z0-9_.-]+)[\s,:]*)+")
+
+
+def strip_mentions(text: str) -> str:
+    """ASI:One prefixes messages with '@<agent address or handle>'; drop it before routing."""
+    return _MENTION_RE.sub("", text or "").strip()
+
+
 def extract_user_text(content_items: Sequence[object]) -> str:
     """Extract non-empty text parts while ignoring session control frames."""
     text_parts: list[str] = []
@@ -416,7 +424,7 @@ async def handle_user_query_with_card(
 
     Returns (reply_text, card_metadata_or_None). Timeout/error fallbacks are text only.
     """
-    clean_text = (user_text or "").strip()
+    clean_text = strip_mentions(user_text)
     if not clean_text:
         return "", None
 
