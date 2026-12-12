@@ -1,5 +1,16 @@
 [
  {
+  "name": "AbbVie",
+  "ats": "smartrecruiters",
+  "slug": "AbbVie",
+  "country": "gb"
+ },
+ {
+  "name": "Accor",
+  "ats": "smartrecruiters",
+  "slug": "Accor"
+ },
+ {
   "name": "Accurx",
   "ats": "ashby",
   "slug": "accurx"
@@ -30,6 +41,12 @@
   "slug": "anthropic"
  },
  {
+  "name": "Aramark",
+  "ats": "smartrecruiters",
+  "slug": "Aramark",
+  "country": "gb"
+ },
+ {
   "name": "Asana",
   "ats": "greenhouse",
   "slug": "asana"
@@ -55,9 +72,19 @@
   "slug": "bitpanda"
  },
  {
+  "name": "Blank Street",
+  "ats": "greenhouse",
+  "slug": "blankstreet"
+ },
+ {
   "name": "Blockchain.com",
   "ats": "greenhouse",
   "slug": "blockchain"
+ },
+ {
+  "name": "Bosch",
+  "ats": "smartrecruiters",
+  "slug": "BoschGroup"
  },
  {
   "name": "Brex",
@@ -65,9 +92,24 @@
   "slug": "brex"
  },
  {
+  "name": "bunq",
+  "ats": "recruitee",
+  "slug": "bunq"
+ },
+ {
+  "name": "Bupa",
+  "ats": "workable",
+  "slug": "bupa"
+ },
+ {
   "name": "Celonis",
   "ats": "greenhouse",
   "slug": "celonis"
+ },
+ {
+  "name": "Channable",
+  "ats": "recruitee",
+  "slug": "channable"
  },
  {
   "name": "Cleo",
@@ -105,6 +147,11 @@
   "slug": "contentsquare"
  },
  {
+  "name": "Coursera",
+  "ats": "greenhouse",
+  "slug": "coursera"
+ },
+ {
   "name": "Databricks",
   "ats": "greenhouse",
   "slug": "databricks"
@@ -130,6 +177,11 @@
   "slug": "doctolib"
  },
  {
+  "name": "Dojo",
+  "ats": "greenhouse",
+  "slug": "dojo"
+ },
+ {
   "name": "Dropbox",
   "ats": "greenhouse",
   "slug": "dropbox"
@@ -150,9 +202,31 @@
   "slug": "elevenlabs"
  },
  {
+  "name": "Equinox",
+  "ats": "smartrecruiters",
+  "slug": "Equinox"
+ },
+ {
+  "name": "Eurofins",
+  "ats": "smartrecruiters",
+  "slug": "Eurofins",
+  "country": "gb"
+ },
+ {
+  "name": "Experian",
+  "ats": "smartrecruiters",
+  "slug": "Experian",
+  "country": "gb"
+ },
+ {
   "name": "Faculty",
   "ats": "ashby",
   "slug": "faculty"
+ },
+ {
+  "name": "Farfetch",
+  "ats": "lever",
+  "slug": "farfetch"
  },
  {
   "name": "Feedzai",
@@ -170,6 +244,17 @@
   "slug": "flohealth"
  },
  {
+  "name": "Florence",
+  "ats": "recruitee",
+  "slug": "florence"
+ },
+ {
+  "name": "Frasers Group",
+  "ats": "smartrecruiters",
+  "slug": "FrasersGroup",
+  "country": "gb"
+ },
+ {
   "name": "Freetrade",
   "ats": "ashby",
   "slug": "freetrade"
@@ -183,6 +268,11 @@
   "name": "GitLab",
   "ats": "greenhouse",
   "slug": "gitlab"
+ },
+ {
+  "name": "Glossier",
+  "ats": "greenhouse",
+  "slug": "glossier"
  },
  {
   "name": "GoCardless",
@@ -200,6 +290,12 @@
   "slug": "graphcore"
  },
  {
+  "name": "Greene King",
+  "ats": "smartrecruiters",
+  "slug": "GreeneKing",
+  "country": "gb"
+ },
+ {
   "name": "Gymshark",
   "ats": "greenhouse",
   "slug": "gymshark"
@@ -213,6 +309,11 @@
   "name": "Hived",
   "ats": "ashby",
   "slug": "hived"
+ },
+ {
+  "name": "Hometouch",
+  "ats": "recruitee",
+  "slug": "hometouch"
  },
  {
   "name": "Improbable",
@@ -230,6 +331,11 @@
   "slug": "isomorphiclabs"
  },
  {
+  "name": "Juno",
+  "ats": "greenhouse",
+  "slug": "juno"
+ },
+ {
   "name": "Juro",
   "ats": "ashby",
   "slug": "juro"
@@ -238,6 +344,11 @@
   "name": "Kraken",
   "ats": "ashby",
   "slug": "kraken.com"
+ },
+ {
+  "name": "Lantum",
+  "ats": "workable",
+  "slug": "lantum"
  },
  {
   "name": "Ledger",
@@ -315,14 +426,15 @@
   "slug": "n26"
  },
  {
+  "name": "NBCUniversal",
+  "ats": "smartrecruiters",
+  "slug": "NBCUniversal3",
+  "country": "gb"
+ },
+ {
   "name": "Notion",
   "ats": "ashby",
   "slug": "notion"
- },
- {
-  "name": "OVO",
-  "ats": "greenhouse",
-  "slug": "ovoenergy"
  },
  {
   "name": "OakNorth",
@@ -330,9 +442,19 @@
   "slug": "oaknorth"
  },
  {
+  "name": "Ocado Group",
+  "ats": "greenhouse",
+  "slug": "ocadogroup"
+ },
+ {
   "name": "OpenAI",
   "ats": "ashby",
   "slug": "openai"
+ },
+ {
+  "name": "OVO",
+  "ats": "greenhouse",
+  "slug": "ovoenergy"
  },
  {
   "name": "Paddle",
@@ -350,9 +472,19 @@
   "slug": "patch"
  },
  {
+  "name": "Pennylane",
+  "ats": "ashby",
+  "slug": "pennylane"
+ },
+ {
   "name": "Perplexity",
   "ats": "ashby",
   "slug": "perplexity"
+ },
+ {
+  "name": "Pharmacy2U",
+  "ats": "workable",
+  "slug": "pharmacy2u"
  },
  {
   "name": "Pinterest",
@@ -378,6 +510,12 @@
   "name": "PostHog",
   "ats": "ashby",
   "slug": "posthog"
+ },
+ {
+  "name": "Primark",
+  "ats": "smartrecruiters",
+  "slug": "Primark",
+  "country": "gb"
  },
  {
   "name": "Primer",
@@ -425,14 +563,36 @@
   "slug": "scaleai"
  },
  {
+  "name": "Securitas",
+  "ats": "smartrecruiters",
+  "slug": "Securitas",
+  "country": "gb"
+ },
+ {
+  "name": "SIXT",
+  "ats": "smartrecruiters",
+  "slug": "Sixt",
+  "country": "gb"
+ },
+ {
   "name": "Snyk",
   "ats": "ashby",
   "slug": "snyk"
  },
  {
+  "name": "Sodexo",
+  "ats": "smartrecruiters",
+  "slug": "Sodexo"
+ },
+ {
   "name": "Stability AI",
   "ats": "greenhouse",
   "slug": "stabilityai"
+ },
+ {
+  "name": "Stream",
+  "ats": "ashby",
+  "slug": "stream"
  },
  {
   "name": "Stripe",
@@ -450,6 +610,11 @@
   "slug": "supabase"
  },
  {
+  "name": "Sweetgreen",
+  "ats": "greenhouse",
+  "slug": "sweetgreen"
+ },
+ {
   "name": "Sylvera",
   "ats": "ashby",
   "slug": "sylvera"
@@ -458,6 +623,11 @@
   "name": "Synthesia",
   "ats": "ashby",
   "slug": "synthesia"
+ },
+ {
+  "name": "Third Space Learning",
+  "ats": "workable",
+  "slug": "thirdspacelearning"
  },
  {
   "name": "Thought Machine",
@@ -500,19 +670,34 @@
   "slug": "typeform"
  },
  {
+  "name": "Ubisoft",
+  "ats": "smartrecruiters",
+  "slug": "Ubisoft2"
+ },
+ {
+  "name": "Vandebron",
+  "ats": "recruitee",
+  "slug": "vandebron"
+ },
+ {
   "name": "Vercel",
   "ats": "greenhouse",
   "slug": "vercel"
  },
  {
-  "name": "Stream",
-  "ats": "ashby",
-  "slug": "stream"
+  "name": "Vestiaire Collective",
+  "ats": "lever",
+  "slug": "vestiairecollective"
  },
  {
   "name": "Wayve",
   "ats": "ashby",
   "slug": "wayve"
+ },
+ {
+  "name": "Wise",
+  "ats": "smartrecruiters",
+  "slug": "Wise"
  },
  {
   "name": "Zapier",
@@ -528,6 +713,11 @@
   "name": "Zilch",
   "ats": "ashby",
   "slug": "zilch"
+ },
+ {
+  "name": "Zoopla",
+  "ats": "workable",
+  "slug": "zoopla"
  },
  {
   "name": "Zopa",

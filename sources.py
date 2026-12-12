@@ -2,9 +2,11 @@
 Extra free, legal, no-key job sources for Job Elf (stdlib only). Official public APIs/feeds only.
 
 Background index (refreshed in a daemon thread, queries never touch the network for these):
-  - Greenhouse / Lever / Ashby public job-board APIs for the companies in data/companies.json
+  - Greenhouse / Lever / Ashby / SmartRecruiters / Workable / Recruitee public job-board APIs for the
+    companies in data/companies.json (SmartRecruiters entries may carry a `country` filter, e.g. "gb")
   - Hacker News "Ask HN: Who is hiring?" (official Algolia API)
   - Remotive (their terms ask for <= 4 calls/day, so it refreshes every 6h) and Arbeitnow (no search param)
+  - Remote feeds: Himalayas, Jobicy, Remote OK (their terms: link back to Remote OK and credit it as source)
 Live at query time (concurrent, short timeout, failures skipped):
   - The Muse public jobs API (Adzuna is called from matcher.find_matches alongside this)
 
@@ -35,7 +37,8 @@ COMPANIES_PATH = ROOT / "data" / "companies.json"
 INDEX_CACHE_PATH = ROOT / "data" / "index_cache.json"
 
 BOARD_TIMEOUT_SECONDS = 10.0
-BOARD_WORKERS = 16
+FAST_TIMEOUT_SECONDS = 5.0  # newer sources: per-request timeout
+BOARD_WORKERS = 24
 REFRESH_SECONDS = 1800.0
 SLOW_FEED_REFRESH_SECONDS = 6 * 3600.0  # Remotive asks for max ~4 calls/day
 LIVE_TIMEOUT_SECONDS = 3.5
@@ -274,6 +277,126 @@ def parse_muse(data: Any) -> list[dict[str, str]]:
     return out
 
 
+def _epoch_iso(value: Any) -> str:
+    try:
+        return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(float(value)))
+    except (TypeError, ValueError, OverflowError, OSError):
+        return ""
+
+
+def _remote_loc(region: Any) -> str:
+    if isinstance(region, list):
+        region = ", ".join(str(r) for r in region[:4] if r)
+    return f"Remote ({str(region or '').strip() or 'Worldwide'})"
+
+
+def parse_smartrecruiters(data: Any, company: str, slug: str) -> list[dict[str, str]]:
+    out = []
+    for raw in (data or {}).get("content") or []:
+        if not isinstance(raw, dict) or not raw.get("id"):
+            continue
+        loc = raw.get("location") or {}
+        location = str(loc.get("fullLocation") or ", ".join(
+            str(loc.get(k)) for k in ("city", "region", "country") if loc.get(k)))
+        location = ", ".join(part.strip() for part in location.split(",") if part.strip())
+        if loc.get("remote") and "remote" not in location.lower():
+            location = f"{location} (Remote)".strip()
+        func = (raw.get("function") or {}).get("label") or ""
+        dept = func if func and func != "Other" else (raw.get("industry") or {}).get("label") or ""
+        kind = (raw.get("typeOfEmployment") or {}).get("label") or ""
+        out.append(_job(
+            id=f"sr-{slug}-{raw.get('id')}", title=raw.get("name"), company=company, location=location,
+            url=f"https://jobs.smartrecruiters.com/{urllib.parse.quote(slug)}/{urllib.parse.quote(str(raw.get('id')))}",
+            description=_desc(" · ".join(x for x in (kind, dept) if x and x != "Other")),
+            created=raw.get("releasedDate"), source=f"SmartRecruiters · {company}",
+        ))
+    return out
+
+
+def parse_workable(data: Any, company: str, slug: str) -> list[dict[str, str]]:
+    out = []
+    for raw in (data or {}).get("jobs") or []:
+        if not isinstance(raw, dict) or not raw.get("title"):
+            continue
+        location = ", ".join(str(raw.get(k)) for k in ("city", "country") if raw.get(k))
+        if raw.get("telecommuting") and "remote" not in location.lower():
+            location = f"{location} (Remote)".strip()
+        out.append(_job(
+            id=f"wk-{slug}-{raw.get('shortcode') or raw.get('url')}", title=raw.get("title"), company=company,
+            location=location, url=raw.get("url") or raw.get("shortlink"),
+            description=_desc(" · ".join(str(raw.get(k)) for k in ("employment_type", "department") if raw.get(k))),
+            created=raw.get("published_on") or raw.get("created_at"), source=f"Workable · {company}",
+        ))
+    return out
+
+
+def parse_recruitee(data: Any, company: str, slug: str) -> list[dict[str, str]]:
+    out = []
+    for raw in (data or {}).get("offers") or []:
+        if not isinstance(raw, dict) or raw.get("status", "published") != "published":
+            continue
+        location = str(raw.get("location") or ", ".join(str(raw.get(k)) for k in ("city", "country") if raw.get(k)))
+        if raw.get("remote") is True and "remote" not in location.lower():
+            location = f"{location} (Remote)".strip()
+        sal = raw.get("salary") if isinstance(raw.get("salary"), dict) else {}
+        out.append(_job(
+            id=f"rc-{slug}-{raw.get('id')}", title=raw.get("title"), company=raw.get("company_name") or company,
+            location=location, salary=salary_range(sal.get("min"), sal.get("max"), sal.get("currency") or "", sal.get("period") or ""),
+            url=raw.get("careers_url"), description=_desc(raw.get("description")),
+            created=str(raw.get("published_at") or raw.get("created_at") or "").replace(" UTC", ""),
+            source=f"Recruitee · {company}",
+        ))
+    return out
+
+
+def parse_himalayas(data: Any) -> list[dict[str, str]]:
+    out = []
+    for raw in (data or {}).get("jobs") or []:
+        if not isinstance(raw, dict) or not raw.get("title"):
+            continue
+        out.append(_job(
+            id=f"hi-{raw.get('guid') or raw.get('applicationLink')}", title=raw.get("title"), company=raw.get("companyName"),
+            location=_remote_loc(raw.get("locationRestrictions")),
+            salary=salary_range(raw.get("minSalary"), raw.get("maxSalary"), raw.get("currency") or "",
+                                "" if str(raw.get("salaryPeriod") or "").lower() in ("annual", "annually", "yearly") else raw.get("salaryPeriod") or ""),
+            url=raw.get("applicationLink") or raw.get("guid"), description=_desc(raw.get("excerpt") or raw.get("description")),
+            created=_epoch_iso(raw.get("pubDate")), source="Himalayas",
+        ))
+    return out
+
+
+def parse_jobicy(data: Any) -> list[dict[str, str]]:
+    out = []
+    for raw in (data or {}).get("jobs") or []:
+        if not isinstance(raw, dict) or not raw.get("jobTitle"):
+            continue
+        out.append(_job(
+            id=f"jc-{raw.get('id')}", title=raw.get("jobTitle"), company=raw.get("companyName"),
+            location=_remote_loc(raw.get("jobGeo")),
+            salary=salary_range(raw.get("annualSalaryMin") or raw.get("salaryMin"), raw.get("annualSalaryMax") or raw.get("salaryMax"),
+                                raw.get("salaryCurrency") or ""),
+            url=raw.get("url"), description=_desc(raw.get("jobExcerpt") or raw.get("jobDescription")),
+            created=raw.get("pubDate"), source="Jobicy",
+        ))
+    return out
+
+
+def parse_remoteok(data: Any) -> list[dict[str, str]]:
+    out = []
+    for raw in data if isinstance(data, list) else []:
+        if not isinstance(raw, dict) or raw.get("legal") or not raw.get("id") or not raw.get("position"):
+            continue
+        out.append(_job(
+            id=f"ro-{raw.get('id')}", title=raw.get("position"), company=raw.get("company"),
+            location=_remote_loc(raw.get("location")),
+            salary=salary_range(raw.get("salary_min"), raw.get("salary_max"), "USD"),
+            # Remote OK terms: link back to the Remote OK job page and credit Remote OK as the source.
+            url=raw.get("url") or f"https://remoteok.com/remote-jobs/{raw.get('id')}",
+            description=_desc(raw.get("description")), created=raw.get("date"), source="via Remote OK",
+        ))
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Fetchers
 # ---------------------------------------------------------------------------
@@ -282,7 +405,14 @@ _ATS = {
     "greenhouse": ("https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true", parse_greenhouse),
     "lever": ("https://api.lever.co/v0/postings/{slug}?mode=json", parse_lever),
     "ashby": ("https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true", parse_ashby),
+    "smartrecruiters": ("https://api.smartrecruiters.com/v1/companies/{slug}/postings?limit=100", parse_smartrecruiters),
+    "workable": ("https://apply.workable.com/api/v1/widget/accounts/{slug}", parse_workable),
+    "recruitee": ("https://{slug}.recruitee.com/api/offers/", parse_recruitee),
 }
+_ATS_LABEL = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "smartrecruiters": "SmartRecruiters",
+              "workable": "Workable", "recruitee": "Recruitee"}
+_FAST_ATS = {"smartrecruiters", "workable", "recruitee"}
+SR_MAX_PAGES = 2
 
 
 def load_companies(path: Path = COMPANIES_PATH) -> list[dict[str, str]]:
@@ -296,7 +426,17 @@ def load_companies(path: Path = COMPANIES_PATH) -> list[dict[str, str]]:
 def fetch_board(company: dict[str, str], timeout: float = BOARD_TIMEOUT_SECONDS) -> list[dict[str, str]]:
     template, parser = _ATS[company["ats"]]
     url = template.format(slug=urllib.parse.quote(company["slug"], safe=".-_"))
-    return parser(fetch_json(url, timeout), company["name"], company["slug"])
+    if company["ats"] != "smartrecruiters":
+        return parser(fetch_json(url, timeout), company["name"], company["slug"])
+    if company.get("country"):
+        url += "&country=" + urllib.parse.quote(str(company["country"]))
+    out: list[dict[str, str]] = []
+    for page in range(SR_MAX_PAGES):
+        data = fetch_json(f"{url}&offset={page * 100}", timeout)
+        out.extend(parser(data, company["name"], company["slug"]))
+        if (page + 1) * 100 >= int((data or {}).get("totalFound") or 0):
+            break
+    return out
 
 
 def fetch_hn(timeout: float = BOARD_TIMEOUT_SECONDS) -> list[dict[str, str]]:
@@ -309,6 +449,27 @@ def fetch_hn(timeout: float = BOARD_TIMEOUT_SECONDS) -> list[dict[str, str]]:
 
 def fetch_remotive(timeout: float = BOARD_TIMEOUT_SECONDS) -> list[dict[str, str]]:
     return parse_remotive(fetch_json("https://remotive.com/api/remote-jobs", timeout))
+
+
+def fetch_himalayas(timeout: float = FAST_TIMEOUT_SECONDS, pages: int = 3) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    cursor = ""
+    for _ in range(pages):  # 20 jobs per page, cursor pagination
+        url = "https://himalayas.app/jobs/api?limit=100" + (f"&cursor={urllib.parse.quote(cursor)}" if cursor else "")
+        data = fetch_json(url, timeout)
+        out.extend(parse_himalayas(data))
+        cursor = str((data or {}).get("nextCursor") or "")
+        if not cursor:
+            break
+    return out
+
+
+def fetch_jobicy(timeout: float = FAST_TIMEOUT_SECONDS) -> list[dict[str, str]]:
+    return parse_jobicy(fetch_json("https://jobicy.com/api/v2/remote-jobs?count=50", timeout))
+
+
+def fetch_remoteok(timeout: float = FAST_TIMEOUT_SECONDS) -> list[dict[str, str]]:
+    return parse_remoteok(fetch_json("https://remoteok.com/api", timeout))
 
 
 def fetch_arbeitnow(timeout: float = BOARD_TIMEOUT_SECONDS) -> list[dict[str, str]]:
@@ -360,10 +521,15 @@ LIVE_SOURCES: dict[str, Callable[..., list[dict[str, str]]]] = {"The Muse": muse
 def _index_tasks() -> list[tuple[str, str, Callable[[], list[dict[str, str]]], float]]:
     """(feed key, label, fn, min refresh interval)."""
     tasks = [
-        (f"{c['ats']}:{c['slug']}", f"{c['ats'].title()} · {c['name']}", (lambda c=c: fetch_board(c)), REFRESH_SECONDS)
+        (f"{c['ats']}:{c['slug']}", f"{_ATS_LABEL[c['ats']]} · {c['name']}",
+         (lambda c=c: fetch_board(c, FAST_TIMEOUT_SECONDS if c["ats"] in _FAST_ATS else BOARD_TIMEOUT_SECONDS)),
+         REFRESH_SECONDS)
         for c in load_companies()
     ]
     tasks.append(("hn", "Hacker News", fetch_hn, REFRESH_SECONDS))
+    tasks.append(("himalayas", "Himalayas", fetch_himalayas, REFRESH_SECONDS))
+    tasks.append(("jobicy", "Jobicy", fetch_jobicy, REFRESH_SECONDS))
+    tasks.append(("remoteok", "Remote OK", fetch_remoteok, REFRESH_SECONDS))
     tasks.append(("arbeitnow", "Arbeitnow", fetch_arbeitnow, REFRESH_SECONDS))
     tasks.append(("remotive", "Remotive", fetch_remotive, SLOW_FEED_REFRESH_SECONDS))
     return tasks
@@ -381,6 +547,7 @@ def refresh_index(wait_seconds: float | None = None) -> int:
     with _LOCK:
         fetched = {k: v["fetched"] for k, v in _FEEDS.items()}
     ok = 0
+    started = time.time()
     futures = {}
     for key, label, fn, interval in _index_tasks():
         if now - fetched.get(key, 0) < interval - 60:
@@ -402,7 +569,25 @@ def refresh_index(wait_seconds: float | None = None) -> int:
         # Save again once the stragglers land (daemon: dies with a --local-test process, that's fine).
         threading.Thread(target=lambda: (concurrent.futures.wait(futures), save_snapshot()), daemon=True).start()
     save_snapshot()
+    if futures:
+        log_source_counts(time.time() - started, ok, len(futures))
     return ok
+
+
+def source_counts() -> dict[str, int]:
+    """Jobs in the index per source type (feed key prefix, e.g. greenhouse, smartrecruiters, remoteok)."""
+    counts: dict[str, int] = {}
+    with _LOCK:
+        for key, feed in _FEEDS.items():
+            kind = key.split(":", 1)[0]
+            counts[kind] = counts.get(kind, 0) + len(feed.get("jobs") or [])
+    return counts
+
+
+def log_source_counts(elapsed: float, ok: int, due: int) -> None:
+    counts = source_counts()
+    LOGGER.info("index refresh: %d/%d feeds ok in %.1fs, %d jobs | %s", ok, due, elapsed, sum(counts.values()),
+                ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
 
 
 def save_snapshot(path: Path = INDEX_CACHE_PATH) -> None:
