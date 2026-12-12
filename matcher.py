@@ -20,6 +20,7 @@ import time
 from collections import Counter
 from typing import Any, Iterable
 
+import sources
 from jobs import AdzunaConfigError, adzuna_search
 from llm_client import complete_sync, resolve_llm_config
 
@@ -165,7 +166,7 @@ def _split_skills(tail: str, location: str | None) -> list[str]:
         if not item or _YEARS_RE.search(item):
             continue
         low = item.lower()
-        if low in _LEVEL_WORDS or low in {"experience", "please", "thanks", "uk"}:
+        if low in _LEVEL_WORDS or low in {"experience", "please", "thanks", "uk", "remote", "remotely", "hybrid", "onsite", "wfh"}:
             continue
         if location and location.lower() in low:
             continue
@@ -447,6 +448,72 @@ def next_unseen(ranked: list[dict[str, Any]], seen_ids: Iterable[str], k: int = 
     return [j for j in ranked if j["id"] not in seen][:k]
 
 
+def _gather_adzuna_only(role: str, location: Any, result: dict[str, Any], t0: float, deadline: float):
+    """Original Adzuna-only path (used when the extra sources are not enabled). None = stop with result['error']."""
+    try:
+        found = _run_with_timeout(adzuna_search, ADZUNA_TIMEOUT_SECONDS + 0.5, role, location, 20, ADZUNA_TIMEOUT_SECONDS)
+        if not found and location and deadline - time.monotonic() > 6.0:
+            found = _run_with_timeout(adzuna_search, ADZUNA_TIMEOUT_SECONDS + 0.5, role, None, 20, ADZUNA_TIMEOUT_SECONDS)
+            if found:
+                result["widened"] = True
+                result["location"] = "UK-wide"
+    except AdzunaConfigError:
+        result["error"] = "missing_keys"
+        result["adzuna_ms"] = int((time.monotonic() - t0) * 1000)
+        return None
+    except Exception as exc:  # network, timeout, HTTP
+        LOGGER.warning("job source failed: %s", type(exc).__name__)
+        result["error"] = "source_error"
+        result["adzuna_ms"] = int((time.monotonic() - t0) * 1000)
+        return None
+    result["adzuna_ms"] = int((time.monotonic() - t0) * 1000)
+    result["n_jobs"] = len(found)
+    if not found:
+        result["error"] = "no_results"
+        return None
+    result["n_scanned"] = len(found)
+    result["n_sources"] = 1
+    return [{**j, "source": j.get("source") or "Adzuna"} for j in found]
+
+
+def _gather_all_sources(role: str, location: Any, result: dict[str, Any], t0: float) -> list[dict[str, Any]]:
+    """Adzuna + live sources run concurrently (~3.5-4s cap); the background index is an in-memory filter.
+    Empty list = stop with result['error'] set. A failing source is skipped silently."""
+    adz_future = _EXECUTOR.submit(adzuna_search, role, location, 20, ADZUNA_TIMEOUT_SECONDS)
+    live_jobs, live_ok = sources.live_search(role, location)
+    index_hits = sources.search_index(role, location)
+    adz: list[dict[str, Any]] = []
+    adz_state = "ok"
+    try:
+        adz = adz_future.result(timeout=max(0.05, ADZUNA_TIMEOUT_SECONDS + 0.5 - (time.monotonic() - t0)))
+    except AdzunaConfigError:
+        adz_state = "missing"
+    except Exception as exc:  # network, timeout, HTTP
+        adz_future.cancel()
+        adz_state = "failed"
+        LOGGER.warning("job source failed: Adzuna %s", type(exc).__name__)
+    result["adzuna_ms"] = int((time.monotonic() - t0) * 1000)
+    adz = [{**j, "source": j.get("source") or "Adzuna"} for j in adz]
+    found = sources.merge_jobs(adz, index_hits, live_jobs)
+    if not found and location:
+        found = sources.search_index(role, None)
+        if found:
+            result["widened"] = True
+            result["location"] = "UK-wide + remote"
+    idx_jobs, idx_feeds = sources.index_stats()
+    result["n_jobs"] = len(found)
+    result["n_scanned"] = idx_jobs + len(adz) + len(live_jobs)
+    result["n_sources"] = idx_feeds + (1 if adz_state == "ok" else 0) + len(live_ok)
+    if not found:
+        if adz_state == "missing":
+            result["error"] = "missing_keys"
+        elif adz_state == "failed" and idx_feeds == 0 and not live_ok:
+            result["error"] = "source_error"
+        else:
+            result["error"] = "no_results"
+    return found
+
+
 def find_matches(
     request: Any,
     seen_ids: Iterable[str] = (),
@@ -471,6 +538,8 @@ def find_matches(
         "path": "quick",
         "model": "",
         "n_jobs": 0,
+        "n_scanned": 0,
+        "n_sources": 0,
         "adzuna_ms": 0,
         "llm_ms": 0,
         "widened": False,
@@ -494,27 +563,14 @@ def find_matches(
     role = str(profile["role"])
     location = profile.get("location")
     t0 = time.monotonic()
-    try:
-        found = _run_with_timeout(adzuna_search, ADZUNA_TIMEOUT_SECONDS + 0.5, role, location, 20, ADZUNA_TIMEOUT_SECONDS)
-        if not found and location and deadline - time.monotonic() > 6.0:
-            found = _run_with_timeout(adzuna_search, ADZUNA_TIMEOUT_SECONDS + 0.5, role, None, 20, ADZUNA_TIMEOUT_SECONDS)
-            if found:
-                result["widened"] = True
-                result["location"] = "UK-wide"
-    except AdzunaConfigError:
-        result["error"] = "missing_keys"
-        result["adzuna_ms"] = int((time.monotonic() - t0) * 1000)
-        return _finish()
-    except Exception as exc:  # network, timeout, HTTP
-        LOGGER.warning("job source failed: %s", type(exc).__name__)
-        result["error"] = "source_error"
-        result["adzuna_ms"] = int((time.monotonic() - t0) * 1000)
-        return _finish()
-    result["adzuna_ms"] = int((time.monotonic() - t0) * 1000)
-    result["n_jobs"] = len(found)
-    if not found:
-        result["error"] = "no_results"
-        return _finish()
+    if sources.enabled():
+        found = _gather_all_sources(role, location, result, t0)
+        if not found:
+            return _finish()
+    else:
+        found = _gather_adzuna_only(role, location, result, t0, deadline)
+        if found is None:
+            return _finish()
 
     # 1) Keyword rank everything (always available as the quick-match fallback).
     ranked = []
@@ -559,7 +615,7 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
     lines = [
         heading
         or f"Your top {len(matches)} **{result.get('role')}** jobs in **{result.get('location')}** "
-        f"({result.get('mode')}, scanned {result.get('n_jobs', 0)} live jobs):"
+        f"({result.get('mode')}):"
     ]
     if result.get("widened"):
         lines.append(f"_No live results in {result.get('requested_location')}, so I searched UK-wide._")
@@ -575,7 +631,334 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
             lines.append(f"   Why: {job['why']}")
         if job.get("url"):
             lines.append(f"   [Apply ↗]({job['url']})")
+        extras = [f"via {job['source']}"] if job.get("source") else []
+        contact = sources.who_to_message_url(str(job.get("title", "")), str(job.get("company", "")))
+        if contact:
+            extras.append(f"[Who to message ↗]({contact})")
+        if extras:
+            lines.append("   " + " · ".join(extras))
     if result.get("biggest_gap"):
         lines.append("")
         lines.append(f"💡 Biggest gap: **{result['biggest_gap']}** (shows up in these roles; worth adding to your CV).")
+    lines.append("")
+    lines.append(scanned_line(result))
     return "\n".join(lines)
+
+
+def scanned_line(result: dict[str, Any]) -> str:
+    n = int(result.get("n_scanned") or result.get("n_jobs") or 0)
+    k = int(result.get("n_sources") or (1 if n else 0))
+    return f"_Scanned {n:,} live jobs from {k} source{'' if k == 1 else 's'}._"
+
+
+# ---------------------------------------------------------------------------
+# Simple one-line API: parse_query / keyword_rank / skill_gap / find_jobs.
+# Additive layer over the helpers above; does not change find_matches().
+# ---------------------------------------------------------------------------
+
+FIT_MIN, FIT_MAX = 35, 97
+ROLE_WEIGHT, SKILL_WEIGHT = 60, 40
+FIND_LIMIT = 30
+
+# Display label -> lowercase patterns that count as that skill.
+QUERY_SKILLS: dict[str, list[str]] = {
+    # Data / tech
+    "SQL": ["sql"], "Python": ["python"], "Excel": ["excel"], "Tableau": ["tableau"],
+    "Power BI": ["power bi", "powerbi"], "Looker": ["looker"], "R programming": ["r programming"],
+    "Statistics": ["statistics"], "Machine learning": ["machine learning"], "Data visualisation": ["data visualisation", "data visualization"],
+    "Google Analytics": ["google analytics"], "Snowflake": ["snowflake"], "dbt": ["dbt"], "Spark": ["spark"],
+    "Airflow": ["airflow"], "Java": ["java"], "JavaScript": ["javascript"], "TypeScript": ["typescript"],
+    "React": ["react"], "Node.js": ["node.js", "nodejs"], "HTML": ["html"], "CSS": ["css"], "Git": ["git"],
+    "AWS": ["aws"], "Azure": ["azure"], "GCP": ["gcp", "google cloud"], "Docker": ["docker"],
+    "Kubernetes": ["kubernetes"], "Linux": ["linux"], "C#": ["c#"], "C++": ["c++"], "Salesforce": ["salesforce"],
+    "SAP": ["sap"], "Jira": ["jira"], "Agile": ["agile"], "Scrum": ["scrum"],
+    # Design / creative
+    "Figma": ["figma"], "Adobe Photoshop": ["adobe photoshop", "photoshop"],
+    "Adobe Illustrator": ["adobe illustrator", "illustrator"], "Adobe InDesign": ["adobe indesign", "indesign"],
+    "Adobe Creative Suite": ["adobe creative suite", "creative suite", "creative cloud"],
+    "After Effects": ["after effects"], "Premiere Pro": ["premiere pro"], "Sketch": ["sketch"],
+    "Typography": ["typography"], "Branding": ["branding"], "UX": ["ux"], "UI": ["ui"],
+    "Copywriting": ["copywriting"], "Photography": ["photography"], "Video editing": ["video editing"],
+    "CAD": ["cad"], "AutoCAD": ["autocad"], "Revit": ["revit"], "SolidWorks": ["solidworks"],
+    # Marketing / business / finance
+    "SEO": ["seo"], "Social media": ["social media"], "Content marketing": ["content marketing"],
+    "HubSpot": ["hubspot"], "CRM": ["crm"], "Project management": ["project management"],
+    "Stakeholder management": ["stakeholder management"], "Budgeting": ["budgeting"],
+    "Bookkeeping": ["bookkeeping"], "Xero": ["xero"], "Sage": ["sage"], "Payroll": ["payroll"],
+    "Customer service": ["customer service"], "Sales": ["sales"], "Negotiation": ["negotiation"],
+    "Microsoft Office": ["microsoft office", "ms office"], "Data entry": ["data entry"],
+    # Health / care / education / trades
+    "NMC registration": ["nmc registration", "nmc pin", "nmc"], "Patient care": ["patient care"],
+    "Safeguarding": ["safeguarding"], "Phlebotomy": ["phlebotomy"], "Medication administration": ["medication administration"],
+    "First aid": ["first aid"], "Wound care": ["wound care"], "Dementia care": ["dementia care", "dementia"],
+    "NHS": ["nhs"], "QTS": ["qts"], "SEN": ["sen", "send"], "DBS check": ["dbs"],
+    "Driving licence": ["driving licence", "full uk driving licence"], "Forklift": ["forklift"],
+    "Health and safety": ["health and safety"], "Food hygiene": ["food hygiene"],
+}
+_QUERY_PATTERN_TO_LABEL = {p: label for label, pats in QUERY_SKILLS.items() for p in pats}
+
+_LEAD_RE = re.compile(
+    r"^(?:(?:hi|hey|hello|please|elf)[,!]?\s+)*(?:"
+    r"i\s+(?:want|need|would\s+like|am\s+looking\s+for|'m\s+looking\s+for)|i'm\s+looking\s+for|"
+    r"looking\s+for|find\s+me|find|show\s+me|show|get\s+me|search\s+for|search|give\s+me|any|some"
+    r")\s+(?:(?:a|an|some|any|the)\s+)?",
+    re.IGNORECASE,
+)
+_JOB_WORD_RE = re.compile(r"\b(?:jobs?|roles?|positions?|vacanc(?:y|ies)|openings?|opportunit(?:y|ies))\b", re.IGNORECASE)
+_LOC_RE = re.compile(
+    r"\b(?:in|near|around)\s+(?P<loc>[A-Za-z][A-Za-z'.-]*(?:\s+[A-Za-z][A-Za-z'.-]*){0,2}?)"
+    r"(?=\s*(?:,|;|\.|!|\?|$)|\s+(?:with|using|and|&|knowing)\b)",
+    re.IGNORECASE,
+)
+
+
+def _label_for(item: str) -> str | None:
+    return _QUERY_PATTERN_TO_LABEL.get(item.strip().lower())
+
+
+def _has_label(hay: str, label: str) -> bool:
+    """True if any pattern for a known label appears in hay; otherwise phrase match."""
+    pats = QUERY_SKILLS.get(label)
+    if pats:
+        return any(_boundary_search(hay, p) for p in pats)
+    return text_has_skill(hay, label)
+
+
+def _display(item: str) -> str:
+    label = _label_for(item)
+    if label:
+        return label
+    return item[:1].upper() + item[1:] if item.islower() else item
+
+
+def _city_in(text: str) -> str | None:
+    for city in UK_CITIES:
+        if _boundary_search(text, city.lower()):
+            return city
+    return None
+
+
+def parse_query(text: str) -> dict:
+    """One-liner -> {"role": str, "location": str|None, "skills": list[str]} (regex only, no LLM)."""
+    clean = re.sub(r"\s+", " ", str(text or "")).strip().rstrip(".!?")
+    body = _LEAD_RE.sub("", clean)
+
+    location: str | None = None
+    tail = ""
+    loc_start = len(body)
+    remote = re.search(r"\b(?:remote(?:ly)?|work\s+from\s+home|wfh)\b", body, re.IGNORECASE)
+    m = _LOC_RE.search(body)
+    if m:
+        raw_loc = m.group("loc").strip()
+        location = _city_in(raw_loc) or raw_loc.title()
+        loc_start, tail = m.start(), body[m.end():]
+    else:
+        city = _city_in(body)
+        if city:
+            cm = re.search(r"(?<![a-z])" + re.escape(city.lower()) + r"(?![a-z])", body.lower())
+            location = city
+            loc_start, tail = cm.start(), body[cm.end():]  # type: ignore[union-attr]
+    if remote and (location is None or location.lower() in {"remote", "remote uk"}):
+        location = "Remote UK"
+
+    head = body[:loc_start]
+    jw = _JOB_WORD_RE.search(head)
+    if jw:  # "X jobs, A and B" / "X jobs with A in Y": words after the job noun are skills.
+        tail = head[jw.end():] + " " + tail
+        head = head[:jw.start()]
+    parts = re.split(r",|;|\s+with\s+|\s+using\s+", head, maxsplit=1, flags=re.IGNORECASE)
+    head = parts[0]
+    if len(parts) == 2:
+        tail = parts[1] + " " + tail
+    role = re.sub(r"\b(?:remote(?:ly)?|work\s+from\s+home|wfh|uk)\b", "", head, flags=re.IGNORECASE)
+    role = _JOB_WORD_RE.sub("", role)
+    role = re.sub(r"\s+", " ", role).strip(" ,;:-")
+    role = role[:1].upper() + role[1:]
+    if role.lower() in {"hi", "hey", "hello", "help", "thanks", "thank you", "elf", "job elf"}:
+        role = ""
+
+    skills: list[str] = []
+    seen: set[str] = set()
+
+    def _add(item: str) -> None:
+        disp = _display(item)
+        key = disp.lower()
+        if key in seen or (role and _boundary_search(role, disp)):
+            return
+        seen.add(key)
+        skills.append(disp)
+
+    tail = re.sub(r"^\s*(?:with|using|knowing|skills?:?)\s+", "", tail.strip(" ,;"), flags=re.IGNORECASE)
+    for part in re.split(r",|;|\band\b|&|\bwith\b|\busing\b|/", tail, flags=re.IGNORECASE):
+        item = re.sub(r"^(?:experience\s+(?:in|with)|skills?\s+in|i\s+know|know)\s+", "", part.strip(" .!?:-"), flags=re.I)
+        if not item or len(item) > 30 or _YEARS_RE.search(item):
+            continue
+        if location and item.lower() in {location.lower(), "remote", "uk"}:
+            continue
+        _add(item)
+    for pattern, label in _QUERY_PATTERN_TO_LABEL.items():
+        if label.lower() not in seen and _boundary_search(clean, pattern):
+            _add(label)
+    return {"role": role, "location": location, "skills": skills}
+
+
+def _role_overlap(role: str, title: str) -> float:
+    words = [w for w in re.findall(r"[a-z]+", role.lower()) if len(w) > 2 and w not in _ROLE_STOPWORDS]
+    if not words:
+        return 0.0
+    title_words = [t for t in re.findall(r"[a-z]+", title.lower()) if len(t) > 2]
+
+    def _hit(w: str) -> bool:
+        return any(t == w or (len(t) >= 4 and len(w) >= 4 and t[:4] == w[:4]) for t in title_words)
+
+    return sum(1 for w in words if _hit(w)) / len(words)
+
+
+def _join_and(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def keyword_rank(jobs: list[dict], query: dict) -> list[dict]:
+    """Copy each job, add fit (35-97) and a factual one-line why; sort by fit desc."""
+    role = str(query.get("role") or "")
+    skills = list(query.get("skills") or [])
+    ranked = []
+    for job in jobs:
+        title = str(job.get("title", ""))
+        hay = f"{title} {job.get('description', '')}"
+        overlap = _role_overlap(role, title)
+        shared = [s for s in skills if _has_label(hay, s)]
+        raw = ROLE_WEIGHT * overlap + SKILL_WEIGHT * (len(shared) / len(skills)) if skills else 100 * overlap
+        fit = int(max(FIT_MIN, min(FIT_MAX, round(raw))))
+        lead = "Title match" if overlap >= 0.99 else ("Partial title match" if overlap > 0 else "Related to your search")
+        why = lead + (f"; mentions {_join_and(shared[:3])}" if shared else "")
+        ranked.append({**job, "fit": fit, "why": why})
+    ranked.sort(key=lambda j: j["fit"], reverse=True)
+    return ranked
+
+
+def skill_gap(jobs: list[dict], skills: list[str]) -> str:
+    """Most common known skill across these jobs that the user did not list ("" if none)."""
+    have = {(_label_for(s) or s).lower() for s in skills}
+    counts: Counter[str] = Counter()
+    for job in jobs:
+        hay = f"{job.get('title', '')} {job.get('description', '')}"
+        for label in QUERY_SKILLS:
+            if label.lower() not in have and _has_label(hay, label):
+                counts[label] += 1
+    return counts.most_common(1)[0][0] if counts else ""
+
+
+RERANK_SYSTEM_PROMPT = (
+    "You score UK job adverts against a candidate. Reply with ONLY a JSON array, no prose, no code fences. "
+    "Never invent skills: the 'why' may only mention skills that appear in BOTH the candidate's skills and "
+    "that job's text. If none overlap, describe the title fit instead."
+)
+
+
+def _rerank_prompt(query: dict, top: list[dict]) -> str:
+    lines = [
+        f"Candidate role: {query.get('role')}",
+        f"Candidate skills: {', '.join(query.get('skills') or []) or 'none given'}",
+        "Jobs:",
+    ]
+    for job in top:
+        lines.append(f"- id={job['id']} | {job.get('title', '')} | {job.get('company', '')} | {str(job.get('description', ''))[:200]}")
+    lines.append('Return STRICT JSON: [{"id":"<id>","fit":<int 0-100>,"why":"<=12 words"}] with one item per job.')
+    return "\n".join(lines)
+
+
+def _llm_rerank(query: dict, top: list[dict], timeout: float) -> tuple[list[dict], str]:
+    reply = complete_sync(_rerank_prompt(query, top), system_prompt=RERANK_SYSTEM_PROMPT, timeout_seconds=timeout, max_tokens=500)
+    if reply.get("provider") == "local-stub":
+        raise RuntimeError("LLM not configured")
+    text = str(reply.get("text", ""))
+    start, end = text.find("["), text.find("]", text.find("[") + 1)
+    if start == -1 or end == -1:
+        raise ValueError("no JSON array in LLM reply")
+    items = json.loads(text[start:end + 1])
+    if not isinstance(items, list):
+        raise ValueError("LLM reply is not a list")
+    by_id = {str(j["id"]): j for j in top}
+    skills = list(query.get("skills") or [])
+    scored: dict[str, dict] = {}
+    for item in items:
+        if not isinstance(item, dict) or str(item.get("id", "")) not in by_id:
+            continue
+        job = by_id[str(item["id"])]
+        try:
+            fit = int(max(FIT_MIN, min(FIT_MAX, round(float(item.get("fit"))))))
+        except (TypeError, ValueError):
+            continue
+        hay = f"{job.get('title', '')} {job.get('description', '')}"
+        shared = [s for s in skills if _has_label(hay, s)]
+        why = str(item.get("why", "")).strip()
+        cited = [lab for lab in QUERY_SKILLS if _has_label(why, lab)] + [s for s in skills if _has_label(why, s)]
+        # Capitalised words (after the first) must come from shared skills, the title, company or role.
+        allowed = set(re.findall(r"[a-z0-9+#.]+", " ".join(shared + [hay[:len(job.get("title", ""))], str(job.get("company", "")), str(query.get("role") or "")]).lower()))
+        proper = [w for w in re.findall(r"[A-Za-z0-9+#.]+", why)[1:] if w[:1].isupper()]
+        if not why or any(c.lower() not in {s.lower() for s in shared} for c in cited) or any(w.lower().strip(".") not in allowed for w in proper):
+            why = job["why"]  # LLM cited something not in both input and job text: keep the factual line.
+        scored[str(item["id"])] = {**job, "fit": fit, "why": " ".join(why.split()[:12])}
+    if not scored:
+        raise ValueError("LLM returned no usable scores")
+    rescored = sorted(scored.values(), key=lambda j: j["fit"], reverse=True)
+    rest = [j for j in top if str(j["id"]) not in scored]
+    return rescored + rest, str(reply.get("model") or "")
+
+
+def find_jobs(text: str, deadline_s: float = 11.0) -> dict:
+    """Parse -> Adzuna (UK-wide retry) -> keyword rank -> optional LLM rerank of top 8. Raises AdzunaConfigError."""
+    started = time.monotonic()
+    deadline = started + deadline_s
+    query = parse_query(text)
+    result: dict[str, Any] = {"query": query, "jobs": [], "gap": "", "scanned": 0, "model": "keyword", "latency_ms": 0, "note": ""}
+    adzuna_ms = llm_ms = 0
+
+    def _done() -> dict:
+        result["latency_ms"] = int((time.monotonic() - started) * 1000)
+        LOGGER.info(
+            "find_jobs adzuna_ms=%d llm_ms=%d scanned=%d model=%s latency_ms=%d",
+            adzuna_ms, llm_ms, result["scanned"], result["model"], result["latency_ms"],
+        )
+        return result
+
+    if not query["role"]:
+        result["note"] = "Tell me a job title, e.g. 'Data analyst jobs in Manchester'."
+        return _done()
+
+    t0 = time.monotonic()
+    try:
+        found = _run_with_timeout(adzuna_search, ADZUNA_TIMEOUT_SECONDS + 0.5, query["role"], query["location"], FIND_LIMIT, ADZUNA_TIMEOUT_SECONDS)
+        if not found and query["location"] and deadline - time.monotonic() > ADZUNA_TIMEOUT_SECONDS + 1:
+            found = _run_with_timeout(adzuna_search, ADZUNA_TIMEOUT_SECONDS + 0.5, query["role"], None, FIND_LIMIT, ADZUNA_TIMEOUT_SECONDS)
+            if found:
+                result["note"] = f"No jobs in {query['location']}, showing UK-wide"
+    except AdzunaConfigError:
+        raise
+    except Exception as exc:  # network / HTTP / timeout
+        LOGGER.warning("find_jobs source failed: %s", type(exc).__name__)
+        adzuna_ms = int((time.monotonic() - t0) * 1000)
+        result["note"] = "The live job search didn't respond, please try again in a moment."
+        return _done()
+    adzuna_ms = int((time.monotonic() - t0) * 1000)
+    result["scanned"] = len(found)
+    if not found:
+        return _done()
+
+    ranked = keyword_rank(found, query)
+    remaining = deadline - time.monotonic()
+    llm_timeout = min(LLM_MAX_SECONDS, remaining - LLM_SAFETY_MARGIN_SECONDS)
+    if resolve_llm_config().get("provider") != "local-stub" and llm_timeout >= 1.0:
+        t1 = time.monotonic()
+        try:
+            top, model = _run_with_timeout(_llm_rerank, llm_timeout, query, ranked[:LLM_TOP_N], llm_timeout)
+            ranked = top + ranked[LLM_TOP_N:]
+            result["model"] = model or "llm"
+        except Exception as exc:
+            LOGGER.warning("find_jobs LLM rerank fell back to keyword: %s", type(exc).__name__)
+        llm_ms = int((time.monotonic() - t1) * 1000)
+
+    result["jobs"] = ranked
+    result["gap"] = skill_gap(ranked[:10], query["skills"])
+    return _done()

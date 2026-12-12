@@ -31,6 +31,7 @@ try:
 except ImportError:
     pass
 
+import sources
 from cards import results_card, search_form_card
 from fetch_users_ping import track_shipmas_user
 from llm_client import resolve_llm_config
@@ -244,7 +245,7 @@ def _parse_payload(text: str):
 def _search_reply(sender: str, request, state: dict, cv_text: str = "") -> dict:
     result = find_matches(request)
     error = result.get("error")
-    footer = f"path: {result['path']} | scanned {result['n_jobs']} live jobs"
+    footer = f"path: {result['path']} | scanned {result.get('n_scanned') or result['n_jobs']} live jobs"
     model = result.get("model") or ("quick match" if result["path"] == "quick" else "none")
     if error == "no_role":
         return _help_reply("Which role should I search for? Give me a job title (a city is optional).")
@@ -280,6 +281,8 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "") -> dict:
         "seen": [j["id"] for j in result["matches"]],
         "mode": result["mode"],
         "n_jobs": result["n_jobs"],
+        "n_scanned": result.get("n_scanned", 0),
+        "n_sources": result.get("n_sources", 0),
         "model": model,
         "path": result["path"],
     }
@@ -302,7 +305,7 @@ def _more_reply(sender: str, state: dict) -> dict:
     if not state.get("ranked"):
         return _help_reply("I don't have a recent search for you (I may have restarted). Tell me the role and city again.")
     batch = next_unseen(state["ranked"], state.get("seen", []))
-    footer = f"path: {state.get('path', 'quick')} | scanned {state.get('n_jobs', 0)} live jobs"
+    footer = f"path: {state.get('path', 'quick')} | scanned {state.get('n_scanned') or state.get('n_jobs', 0)} live jobs"
     if not batch:
         return _reply(
             "Job Elf · That's every live match",
@@ -318,6 +321,8 @@ def _more_reply(sender: str, state: dict) -> dict:
         "matches": batch,
         "mode": state.get("mode", "quick match"),
         "n_jobs": state.get("n_jobs", 0),
+        "n_scanned": state.get("n_scanned", 0),
+        "n_sources": state.get("n_sources", 0),
         "biggest_gap": _biggest_gap(batch),
     }
     heading = f"Next {len(batch)} **{result['role']}** jobs in **{result['location']}**:"
@@ -517,6 +522,8 @@ def create_uagent():
         mailbox=os.getenv("AGENT_MAILBOX", "true").lower() == "true",
     )
 
+    sources.start_background_index()  # daemon thread: ATS boards + HN index, refreshed every 30 min
+
     chat_proto = Protocol(spec=chat_protocol_spec)
 
     @chat_proto.on_message(ChatMessage)
@@ -583,6 +590,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.local_test is not None:
+        sources.warm_up(cap_seconds=8.0)
         output, card_metadata = asyncio.run(handle_user_query_with_card(args.local_test, track_usage=False))
         print(output)
         if card_metadata:

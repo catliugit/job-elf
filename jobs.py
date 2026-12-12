@@ -85,6 +85,7 @@ def normalize_adzuna_job(raw: dict[str, Any]) -> dict[str, str]:
         "url": str(raw.get("redirect_url", "")),
         "description": description,
         "created": str(raw.get("created", "")),
+        "source": "Adzuna",
     }
 
 

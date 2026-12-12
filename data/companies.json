@@ -1,0 +1,537 @@
+[
+ {
+  "name": "Accurx",
+  "ats": "ashby",
+  "slug": "accurx"
+ },
+ {
+  "name": "Adyen",
+  "ats": "greenhouse",
+  "slug": "adyen"
+ },
+ {
+  "name": "Airbnb",
+  "ats": "greenhouse",
+  "slug": "airbnb"
+ },
+ {
+  "name": "Airtable",
+  "ats": "greenhouse",
+  "slug": "airtable"
+ },
+ {
+  "name": "Alan",
+  "ats": "ashby",
+  "slug": "alan"
+ },
+ {
+  "name": "Anthropic",
+  "ats": "greenhouse",
+  "slug": "anthropic"
+ },
+ {
+  "name": "Asana",
+  "ats": "greenhouse",
+  "slug": "asana"
+ },
+ {
+  "name": "Back Market",
+  "ats": "ashby",
+  "slug": "backmarket"
+ },
+ {
+  "name": "Beamery",
+  "ats": "ashby",
+  "slug": "beamery"
+ },
+ {
+  "name": "Birdie",
+  "ats": "ashby",
+  "slug": "birdie"
+ },
+ {
+  "name": "Bitpanda",
+  "ats": "greenhouse",
+  "slug": "bitpanda"
+ },
+ {
+  "name": "Blockchain.com",
+  "ats": "greenhouse",
+  "slug": "blockchain"
+ },
+ {
+  "name": "Brex",
+  "ats": "greenhouse",
+  "slug": "brex"
+ },
+ {
+  "name": "Celonis",
+  "ats": "greenhouse",
+  "slug": "celonis"
+ },
+ {
+  "name": "Cleo",
+  "ats": "greenhouse",
+  "slug": "cleo"
+ },
+ {
+  "name": "Cloudflare",
+  "ats": "greenhouse",
+  "slug": "cloudflare"
+ },
+ {
+  "name": "Cognism",
+  "ats": "greenhouse",
+  "slug": "cognism"
+ },
+ {
+  "name": "Cohere",
+  "ats": "ashby",
+  "slug": "cohere"
+ },
+ {
+  "name": "Coinbase",
+  "ats": "greenhouse",
+  "slug": "coinbase"
+ },
+ {
+  "name": "Contentful",
+  "ats": "greenhouse",
+  "slug": "contentful"
+ },
+ {
+  "name": "Contentsquare",
+  "ats": "lever",
+  "slug": "contentsquare"
+ },
+ {
+  "name": "Databricks",
+  "ats": "greenhouse",
+  "slug": "databricks"
+ },
+ {
+  "name": "Datadog",
+  "ats": "greenhouse",
+  "slug": "datadog"
+ },
+ {
+  "name": "Deliveroo",
+  "ats": "greenhouse",
+  "slug": "deliveroo"
+ },
+ {
+  "name": "Discord",
+  "ats": "greenhouse",
+  "slug": "discord"
+ },
+ {
+  "name": "Doctolib",
+  "ats": "ashby",
+  "slug": "doctolib"
+ },
+ {
+  "name": "Dropbox",
+  "ats": "greenhouse",
+  "slug": "dropbox"
+ },
+ {
+  "name": "Duolingo",
+  "ats": "greenhouse",
+  "slug": "duolingo"
+ },
+ {
+  "name": "Elastic",
+  "ats": "greenhouse",
+  "slug": "elastic"
+ },
+ {
+  "name": "ElevenLabs",
+  "ats": "ashby",
+  "slug": "elevenlabs"
+ },
+ {
+  "name": "Faculty",
+  "ats": "ashby",
+  "slug": "faculty"
+ },
+ {
+  "name": "Feedzai",
+  "ats": "greenhouse",
+  "slug": "feedzai"
+ },
+ {
+  "name": "Figma",
+  "ats": "greenhouse",
+  "slug": "figma"
+ },
+ {
+  "name": "Flo Health",
+  "ats": "greenhouse",
+  "slug": "flohealth"
+ },
+ {
+  "name": "Freetrade",
+  "ats": "ashby",
+  "slug": "freetrade"
+ },
+ {
+  "name": "Gemini",
+  "ats": "greenhouse",
+  "slug": "gemini"
+ },
+ {
+  "name": "GitLab",
+  "ats": "greenhouse",
+  "slug": "gitlab"
+ },
+ {
+  "name": "GoCardless",
+  "ats": "greenhouse",
+  "slug": "gocardless"
+ },
+ {
+  "name": "Granola",
+  "ats": "ashby",
+  "slug": "granola"
+ },
+ {
+  "name": "Graphcore",
+  "ats": "greenhouse",
+  "slug": "graphcore"
+ },
+ {
+  "name": "Gymshark",
+  "ats": "greenhouse",
+  "slug": "gymshark"
+ },
+ {
+  "name": "HelloFresh",
+  "ats": "greenhouse",
+  "slug": "hellofresh"
+ },
+ {
+  "name": "Hived",
+  "ats": "ashby",
+  "slug": "hived"
+ },
+ {
+  "name": "Improbable",
+  "ats": "ashby",
+  "slug": "improbable"
+ },
+ {
+  "name": "Intercom",
+  "ats": "greenhouse",
+  "slug": "intercom"
+ },
+ {
+  "name": "Isomorphic Labs",
+  "ats": "greenhouse",
+  "slug": "isomorphiclabs"
+ },
+ {
+  "name": "Juro",
+  "ats": "ashby",
+  "slug": "juro"
+ },
+ {
+  "name": "Kraken",
+  "ats": "ashby",
+  "slug": "kraken.com"
+ },
+ {
+  "name": "Ledger",
+  "ats": "ashby",
+  "slug": "ledger"
+ },
+ {
+  "name": "Linear",
+  "ats": "ashby",
+  "slug": "linear"
+ },
+ {
+  "name": "Lottie",
+  "ats": "ashby",
+  "slug": "lottie"
+ },
+ {
+  "name": "Lovable",
+  "ats": "ashby",
+  "slug": "lovable"
+ },
+ {
+  "name": "Lyft",
+  "ats": "greenhouse",
+  "slug": "lyft"
+ },
+ {
+  "name": "Marshmallow",
+  "ats": "ashby",
+  "slug": "marshmallow"
+ },
+ {
+  "name": "Mirakl",
+  "ats": "greenhouse",
+  "slug": "mirakl"
+ },
+ {
+  "name": "Miro",
+  "ats": "ashby",
+  "slug": "miro"
+ },
+ {
+  "name": "Moneybox",
+  "ats": "ashby",
+  "slug": "moneybox"
+ },
+ {
+  "name": "MongoDB",
+  "ats": "greenhouse",
+  "slug": "mongodb"
+ },
+ {
+  "name": "Monzo",
+  "ats": "greenhouse",
+  "slug": "monzo"
+ },
+ {
+  "name": "Moonpig",
+  "ats": "lever",
+  "slug": "moonpig"
+ },
+ {
+  "name": "Motorway",
+  "ats": "ashby",
+  "slug": "motorway"
+ },
+ {
+  "name": "Multiverse",
+  "ats": "ashby",
+  "slug": "multiverse"
+ },
+ {
+  "name": "N26",
+  "ats": "greenhouse",
+  "slug": "n26"
+ },
+ {
+  "name": "Notion",
+  "ats": "ashby",
+  "slug": "notion"
+ },
+ {
+  "name": "OVO",
+  "ats": "greenhouse",
+  "slug": "ovoenergy"
+ },
+ {
+  "name": "OakNorth",
+  "ats": "ashby",
+  "slug": "oaknorth"
+ },
+ {
+  "name": "OpenAI",
+  "ats": "ashby",
+  "slug": "openai"
+ },
+ {
+  "name": "Paddle",
+  "ats": "ashby",
+  "slug": "paddle"
+ },
+ {
+  "name": "Palantir",
+  "ats": "lever",
+  "slug": "palantir"
+ },
+ {
+  "name": "Patch Media",
+  "ats": "lever",
+  "slug": "patch"
+ },
+ {
+  "name": "Perplexity",
+  "ats": "ashby",
+  "slug": "perplexity"
+ },
+ {
+  "name": "Pinterest",
+  "ats": "greenhouse",
+  "slug": "pinterest"
+ },
+ {
+  "name": "Plaid",
+  "ats": "ashby",
+  "slug": "plaid"
+ },
+ {
+  "name": "Pleo",
+  "ats": "ashby",
+  "slug": "pleo"
+ },
+ {
+  "name": "PolyAI",
+  "ats": "greenhouse",
+  "slug": "polyai"
+ },
+ {
+  "name": "PostHog",
+  "ats": "ashby",
+  "slug": "posthog"
+ },
+ {
+  "name": "Primer",
+  "ats": "ashby",
+  "slug": "primer"
+ },
+ {
+  "name": "Qonto",
+  "ats": "ashby",
+  "slug": "qonto"
+ },
+ {
+  "name": "Quantexa",
+  "ats": "ashby",
+  "slug": "quantexa"
+ },
+ {
+  "name": "Ramp",
+  "ats": "ashby",
+  "slug": "ramp"
+ },
+ {
+  "name": "Reddit",
+  "ats": "greenhouse",
+  "slug": "reddit"
+ },
+ {
+  "name": "Replit",
+  "ats": "ashby",
+  "slug": "replit"
+ },
+ {
+  "name": "Robinhood",
+  "ats": "greenhouse",
+  "slug": "robinhood"
+ },
+ {
+  "name": "Runway",
+  "ats": "ashby",
+  "slug": "runway"
+ },
+ {
+  "name": "Scale AI",
+  "ats": "greenhouse",
+  "slug": "scaleai"
+ },
+ {
+  "name": "Snyk",
+  "ats": "ashby",
+  "slug": "snyk"
+ },
+ {
+  "name": "Stability AI",
+  "ats": "greenhouse",
+  "slug": "stabilityai"
+ },
+ {
+  "name": "Stripe",
+  "ats": "greenhouse",
+  "slug": "stripe"
+ },
+ {
+  "name": "SumUp",
+  "ats": "greenhouse",
+  "slug": "sumup"
+ },
+ {
+  "name": "Supabase",
+  "ats": "ashby",
+  "slug": "supabase"
+ },
+ {
+  "name": "Sylvera",
+  "ats": "ashby",
+  "slug": "sylvera"
+ },
+ {
+  "name": "Synthesia",
+  "ats": "ashby",
+  "slug": "synthesia"
+ },
+ {
+  "name": "Thought Machine",
+  "ats": "ashby",
+  "slug": "thought-machine"
+ },
+ {
+  "name": "Tide",
+  "ats": "greenhouse",
+  "slug": "tide"
+ },
+ {
+  "name": "Tines",
+  "ats": "greenhouse",
+  "slug": "tines"
+ },
+ {
+  "name": "Too Good To Go",
+  "ats": "ashby",
+  "slug": "toogoodtogo"
+ },
+ {
+  "name": "Tractable",
+  "ats": "ashby",
+  "slug": "tractable"
+ },
+ {
+  "name": "Trainline",
+  "ats": "ashby",
+  "slug": "trainline"
+ },
+ {
+  "name": "TrueLayer",
+  "ats": "ashby",
+  "slug": "truelayer"
+ },
+ {
+  "name": "Typeform",
+  "ats": "greenhouse",
+  "slug": "typeform"
+ },
+ {
+  "name": "Vercel",
+  "ats": "greenhouse",
+  "slug": "vercel"
+ },
+ {
+  "name": "Stream",
+  "ats": "ashby",
+  "slug": "stream"
+ },
+ {
+  "name": "Wayve",
+  "ats": "ashby",
+  "slug": "wayve"
+ },
+ {
+  "name": "Zapier",
+  "ats": "ashby",
+  "slug": "zapier"
+ },
+ {
+  "name": "Zego",
+  "ats": "ashby",
+  "slug": "zego"
+ },
+ {
+  "name": "Zilch",
+  "ats": "ashby",
+  "slug": "zilch"
+ },
+ {
+  "name": "Zopa",
+  "ats": "lever",
+  "slug": "zopa"
+ }
+]

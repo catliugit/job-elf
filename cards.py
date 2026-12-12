@@ -14,7 +14,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from matcher import results_markdown
+from matcher import results_markdown, scanned_line
+from sources import who_to_message_url
 
 CARD_PROTOCOL_VERSION = "1"
 MAX_PAYLOAD_BYTES = 64 * 1024
@@ -92,9 +93,14 @@ def _job_element(job: dict[str, Any]) -> dict[str, Any]:
     ]
     if job.get("why"):
         children.append({"type": "text", "value": str(job["why"])})
+    if job.get("source"):
+        children.append({"type": "text", "value": f"via {job['source']}", "style": "muted"})
     url = str(job.get("url", ""))
     if url.startswith(("http://", "https://")):
         children.append({"type": "button", "label": "Apply ↗", "primary": True, "action": {"redirect": url}})
+    contact = who_to_message_url(str(job.get("title", "")), str(job.get("company", "")))
+    if contact:
+        children.append({"type": "button", "label": "Who to message ↗", "action": {"redirect": contact}})
     return {"type": "group", "direction": "column", "gap": 1, "children": children}
 
 
@@ -121,7 +127,7 @@ def results_card(result: dict[str, Any], *, heading: str | None = None) -> tuple
     root = {
         "type": "section",
         "title": f"Your top {len(matches)} · {result.get('role')} in {result.get('location')}",
-        "subtitle": f"{result.get('mode', 'quick match')} · scanned {result.get('n_jobs', 0)} live jobs",
+        "subtitle": f"{result.get('mode', 'quick match')} · {scanned_line(result).strip('_.')}",
         "children": children,
     }
     return results_markdown(result, heading=heading), _metadata("custom", {"root": root})

@@ -4,3 +4,9 @@
 .venv/
 __pycache__/
 *.db
+data/index_cache.json
+data/index_cache.tmp
+agent.log
+agent.prev.log
+.omc/
+HANDOFF.md
