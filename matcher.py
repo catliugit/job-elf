@@ -716,7 +716,7 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
         f"({result.get('mode')}):"
     ]
     if result.get("widened"):
-        lines.append(f"_No live results in {result.get('requested_location')}, so I searched UK-wide._")
+        lines.append(f"_No live results in {result.get('requested_location')}, so I searched more widely._")
     any_visa = False
     for idx, job in enumerate(matches, start=1):
         lines.append("")

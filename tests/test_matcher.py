@@ -300,7 +300,7 @@ class RoutingTests(unittest.TestCase):
                 reply = agent.route_message(text, self.sender)
                 self.assertTrue(reply["title"].startswith("Job Elf"))
                 if text == "hello":  # greetings start the guided questions
-                    self.assertIn("country", reply["text"])
+                    self.assertIn("What kind of role", reply["text"])
                 else:
                     self.assertIn("top 10", reply["text"])
 

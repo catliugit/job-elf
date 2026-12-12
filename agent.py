@@ -539,7 +539,7 @@ def _looks_like_cv(text: str) -> bool:
 
 
 # ---------- Guided intake: country -> city -> experience -> role -> optional CV, then search ----------
-INTAKE_STEPS = ("country", "city", "level", "role", "cv")
+INTAKE_STEPS = ("role", "country", "city", "level", "cv")
 COUNTRY_BUTTONS = ["United Kingdom", "United States", "Canada", "Germany", "India", "Remote / anywhere"]
 CITY_BUTTONS = {
     "united kingdom": ["London", "Manchester", "Edinburgh", "Bristol", "Any city"],
@@ -551,7 +551,20 @@ CITY_BUTTONS = {
     "india": ["Bangalore", "Mumbai", "Delhi", "Any city"],
 }
 LEVEL_BUTTONS = ["0-1 years", "2-4 years", "5+ years"]
-ROLE_BUTTONS = ["Data analyst", "Software engineer", "Product manager", "Graphic designer", "Marketing"]
+ROLE_BUTTONS = ["Tech & engineering", "Data & AI", "Design & creative", "Product", "Marketing & sales",
+                "Finance", "Healthcare", "Education", "Operations & HR", "Retail & hospitality"]
+SECTOR_ROLES = {
+    "tech & engineering": ["Software engineer", "Frontend developer", "Backend engineer", "DevOps engineer", "QA engineer"],
+    "data & ai": ["Data analyst", "Data scientist", "Data engineer", "Machine learning engineer", "BI analyst"],
+    "design & creative": ["Graphic designer", "UX designer", "Product designer", "Content creator", "Copywriter"],
+    "product": ["Product manager", "Product owner", "Product analyst", "Project manager"],
+    "marketing & sales": ["Marketing manager", "Social media manager", "Growth marketer", "Account executive", "Sales"],
+    "finance": ["Financial analyst", "Accountant", "Investment analyst", "Risk analyst"],
+    "healthcare": ["Nurse", "Pharmacist", "Care assistant", "Doctor", "Physiotherapist"],
+    "education": ["Teacher", "Teaching assistant", "Tutor", "Lecturer"],
+    "operations & hr": ["Operations manager", "Recruiter", "HR manager", "Office manager", "Customer success"],
+    "retail & hospitality": ["Store manager", "Sales assistant", "Barista", "Chef", "Hotel manager"],
+}
 _SKIP_RE = re.compile(r"^\s*(?:skip|no|none|nope|n/?a|any|any city|anywhere|next|no thanks|"
                       r"skip[,\s-]*show (?:me )?(?:my )?jobs|show (?:me )?(?:my )?jobs)\s*[.!]*\s*$", re.I)
 _ANYWHERE_RE = re.compile(r"\b(?:remote|anywhere|worldwide|any country|global)\b", re.I)
@@ -576,8 +589,15 @@ def _intake_question(step: str, it: dict) -> dict:
         title, prompt = "Which city?", f"🏙️ Which **city** in {country}? Type any city, or tap **Any city**."
     elif step == "level":
         title, prompt, opts = "How much experience?", "📈 How many **years of experience** do you have in this kind of role?", LEVEL_BUTTONS
+    elif step == "role" and it.get("sector"):
+        title = "Which role?"
+        prompt = f"💼 Which **{it['sector']}** role? Tap one, or type any job title."
+        opts = SECTOR_ROLES.get(it["sector"].lower(), [])
     elif step == "role":
-        title, prompt, opts = "Which role?", "💼 What **role** are you looking for? Type any job title (e.g. *nurse*, *UX designer*), or tap one.", ROLE_BUTTONS
+        title = "Looking for a job?"
+        prompt = ("👋 Hi, I'm **Job Elf**. I find live jobs that fit you. **What kind of role** are you looking for? "
+                  "Tap an area, or type any job title (e.g. *nurse*, *UX designer*).")
+        opts = ROLE_BUTTONS
     else:
         title = "Add your CV? (optional)"
         prompt = ("📝 **Optional:** paste your CV, or your LinkedIn *About + Experience* text, for a personal % fit "
@@ -617,6 +637,12 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
     elif step == "role":
         if skip or not a:
             return _intake_question("role", it)
+        if a.lower() in SECTOR_ROLES and not it.get("sector"):
+            it["sector"] = a
+            state["intake"] = it
+            reply = _intake_question("role", it)
+            _set_state(sender, state)
+            return reply
         parsed = parse_request(a)
         it["role"] = parsed.get("role") or a.strip(" .")
         it["skills"] = list(dict.fromkeys(list(it.get("skills") or []) + list(parsed.get("skills") or [])))

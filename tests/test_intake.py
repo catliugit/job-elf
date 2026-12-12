@@ -11,19 +11,21 @@ class IntakeTests(unittest.TestCase):
     def setUp(self):
         agent.reset_history()
 
-    def test_hi_asks_country_with_buttons(self):
+    def test_hi_asks_role_with_sector_buttons(self):
         r = agent.route_message("hi", self.S)
-        self.assertIn("country", r["text"])
-        self.assertIn("United Kingdom", r["metadata"]["card_payload"])
+        self.assertIn("What kind of role", r["text"])
+        self.assertIn("Healthcare", r["metadata"]["card_payload"])
         self.assertIn('"action":"intake"', r["metadata"]["card_payload"])
 
     def test_full_flow_then_search(self):
         with patch.object(agent, "_search_reply", return_value={"title": "Job Elf · Top", "text": "ok"}) as sr:
             agent.route_message("hi", self.S)
+            r = agent.route_message(json.dumps({"action": "intake", "value": "Design & creative"}), self.S)
+            self.assertIn("Graphic designer", r["metadata"]["card_payload"])  # sector -> its roles
+            self.assertIn("country", agent.route_message("graphic designer", self.S)["text"])
             self.assertIn("city", agent.route_message("United Kingdom", self.S)["text"])
             self.assertIn("experience", agent.route_message(json.dumps({"action": "intake", "value": "London"}), self.S)["text"])
-            self.assertIn("role", agent.route_message("3 years", self.S)["text"])
-            self.assertIn("CV", agent.route_message("graphic designer", self.S)["text"])
+            self.assertIn("CV", agent.route_message("3 years", self.S)["text"])
             agent.route_message("Skip, show my jobs", self.S)
         req = sr.call_args.args[1]
         self.assertEqual(req["location"], "London")
