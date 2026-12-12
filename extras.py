@@ -81,6 +81,7 @@ _NOISE_RE = re.compile(
 def _parse(text: str) -> tuple[str, str | None]:
     """-> (role/topic words, city or None). Reuses matcher.parse_query for the location."""
     t = str(text or "")
+    t = re.sub(r"\b(?:this|next|coming)\s+(?:week|weekend|month)\b|\b(?:today|tonight|tomorrow|soon)\b", " ", t, flags=re.I)
     loc = parse_query(t).get("location")
     body = t
     if loc:

@@ -277,7 +277,7 @@ def _is_linkedin_only(text: str) -> bool:
     return bool(_LINKEDIN_RE.search(text)) and len(_LINKEDIN_RE.sub("", text).strip()) <= 60
 
 
-def _extras_reply(kind: str, state: dict) -> dict:
+def _extras_reply(kind: str, state: dict, text: str = "") -> dict:
     """'events' / 'recruiters' quick actions. Friendly 'coming soon' when extras.py isn't available."""
     try:
         import extras
@@ -292,8 +292,9 @@ def _extras_reply(kind: str, state: dict) -> dict:
     kwargs = {"default_role": state.get("role"), "default_city": state.get("location")}
     if kind == "recruiters":
         kwargs["companies"] = [j.get("company") for j in state.get("ranked", [])[:10] if j.get("company")]
-    out = builder("", **kwargs)
-    return _reply(out["title"], out["markdown"], ["Send a new one-liner to search jobs."])
+    out = builder(text, **kwargs)
+    body = re.sub(r"^\s*#{1,6}[^\n]*\n+", "", out["markdown"], count=1)  # title is added by _reply
+    return _reply(out["title"], body, ["Send a new one-liner to search jobs."])
 
 
 def _remote_reply(sender: str, state: dict) -> dict:
@@ -459,6 +460,15 @@ def route_message(user_text: str, sender: str) -> dict:
         return _extras_reply("events", state)
     if _RECRUITERS_RE.match(text):
         return _extras_reply("recruiters", state)
+    try:
+        import extras as _extras
+    except ImportError:
+        _extras = None
+    if _extras is not None:
+        if _extras.wants_events(text):
+            return _extras_reply("events", state, text)
+        if _extras.wants_recruiters(text):
+            return _extras_reply("recruiters", state, text)
     if _is_linkedin_only(text):
         return _reply("Job Elf · I can't open LinkedIn links", LINKEDIN_STEPS,
                       ["Paste your CV or About + Experience text here.", "Or send a role and city to search now."])
