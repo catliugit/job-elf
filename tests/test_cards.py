@@ -229,13 +229,13 @@ class QuickActionRoutingTests(CardShapeMixin, unittest.TestCase):
     def test_remote_action_without_search_asks_for_role(self) -> None:
         text, meta = self.ask('{"action": "remote"}')
         self.assertIn("role", text)
-        self.assertEqual(meta["card_kind"], "form")
+        self.assertEqual(meta["card_kind"], "custom")  # guided first question (region bubbles) replaced the form
 
     def test_cv_action_and_text_show_cv_prompt_with_form(self) -> None:
         for msg in ('{"action": "cv"}', "Paste my CV"):
             text, meta = self.ask(msg)
             self.assertIn("About + Experience", text)
-            self.assertEqual(meta["card_kind"], "form")
+            self.assertEqual(meta["card_kind"], "custom")
 
     def test_events_and_recruiters_fallback_when_extras_missing(self) -> None:
         with patch.dict(sys.modules, {"extras": None}):  # import extras -> ImportError

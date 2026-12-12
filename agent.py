@@ -197,6 +197,7 @@ HELP_TEXT = (
     "- *Junior graphic designer jobs in London, Figma*\n"
     "- *Software engineer jobs in Berlin, Python*"
 )
+NEED_SEARCH = "I don't have a recent search for you (I may have restarted). Let's find your jobs: say **hi**."
 NO_ROLE_PROMPT = "What role are you after? e.g. Data analyst in London"
 SEARCH_ACTIONS = [
     "Want a sharper % fit? Paste your CV or LinkedIn *About + Experience* text.",
@@ -252,7 +253,12 @@ def _reply(title: str, text: str, actions=(), *, model: str = "none", status: st
 
 def _help_reply(prefix: str = "") -> dict:
     text = f"{prefix}\n\n{HELP_TEXT}" if prefix else HELP_TEXT
-    return _reply("Job Elf · Find jobs that fit you", text, HELP_ACTIONS, metadata=_form_metadata())
+    return _reply("Job Elf · Find jobs that fit you", text, HELP_ACTIONS, metadata=_start_card())
+
+
+def _start_card() -> dict:
+    """The first guided question (region bubbles); tapping one starts the intake even without saved state."""
+    return _intake_question("continent", {})["metadata"]
 
 
 def _form_metadata() -> dict:
@@ -317,6 +323,32 @@ def _form_search_reply(sender: str, payload: dict, state: dict) -> dict:
     return _search_reply(sender, request, state, cv_text=cv_text if request.get("role") else "")
 
 
+def _auto_extras(state: dict) -> str:
+    """Appended to every result: 10 people to contact + 3 events, so nobody has to tap a button."""
+    try:
+        import extras
+    except ImportError:
+        return ""
+    out = []
+    role, city = state.get("role"), state.get("location")
+    try:
+        companies = [j.get("company") for j in (state.get("ranked") or [])[:10] if j.get("company")]
+        rec = extras.recruiters_reply("", companies, default_role=role, default_city=city)["markdown"]
+        people = [l for l in rec.splitlines() if re.match(r"^\s*\d+\.\s*\[", l)][:10]
+        if people:
+            out.append("### 👥 10 people to contact\n" + "\n".join(people))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        ev = extras.events_reply("", None, default_role=role, default_city=city)["markdown"]
+        evs = [l for l in ev.splitlines() if re.match(r"^\s*(?:\d+\.|[-*])\s*\[", l)][:3]
+        if evs:
+            out.append("### 📅 Events near you\n" + "\n".join(evs))
+    except Exception:  # noqa: BLE001
+        pass
+    return ("\n\n" + "\n\n".join(out)) if out else ""
+
+
 def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: str = "") -> dict:
     result = find_matches(request)
     error = result.get("error")
@@ -372,9 +404,13 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
                    f" (that's every {TOP10_MIN_FIT}%+ match live right now):"))
     _set_state(sender, new_state)
     n_shown = len(result["matches"])
+    extras_md = _auto_extras(new_state)
+    if extras_md:
+        note = (note + "\n\n" if note else "")  # keep any location note first
+
     return _reply(
         f"Job Elf · Top {n_shown} {result['role']} jobs in {result['location']}",
-        (f"_{note}_\n\n" if note else "") + results_markdown(result, heading=heading),
+        (f"_{note.strip()}_\n\n" if note.strip() else "") + results_markdown(result, heading=heading) + extras_md,
         SEARCH_ACTIONS,
         model=model,
         footer_extra=footer,
@@ -418,7 +454,7 @@ def _top10_reply(state: dict) -> dict:
     """Up to 10 matches with TOP10_MIN_FIT%+ fit from the sender's last search (deduped by company + title)."""
     ranked = state.get("ranked") or []
     if not ranked:
-        return _help_reply("Search first, then tap **Top 10**, e.g. *Data analyst jobs in London, SQL and Python*.")
+        return _help_reply(NEED_SEARCH)
     from matcher import company_stem
     picked, seen_keys, per_company = [], set(), {}
     for j in ranked:
@@ -474,7 +510,7 @@ def _sponsors_reply(sender: str, state: dict) -> dict:
     """Re-filter the last ranked results to UK visa sponsors (licensed first); top 3, 'more' continues."""
     ranked = state.get("ranked") or []
     if not ranked:
-        return _help_reply("Search first, then tap **Visa sponsors only**, e.g. *Data analyst jobs in London*.")
+        return _help_reply(NEED_SEARCH)
     if not visa.is_loaded():
         return _reply("Job Elf · Sponsor register loading",
                       "The UK visa sponsor register is still loading. Try again in a minute.",
@@ -503,7 +539,7 @@ def _sponsors_reply(sender: str, state: dict) -> dict:
 def _more_reply(sender: str, state: dict) -> dict:
     started = time.perf_counter()
     if not state.get("ranked"):
-        return _help_reply("I don't have a recent search for you (I may have restarted). Tell me the role and city again.")
+        return _help_reply(NEED_SEARCH)
     batch = next_unseen(state["ranked"], state.get("seen", []))
     footer = f"path: {state.get('path', 'quick')} | scanned {state.get('n_scanned') or state.get('n_jobs', 0)} live jobs"
     if not batch:

@@ -324,7 +324,7 @@ class RoutingTests(unittest.TestCase):
 
     def test_more_without_state_asks_again(self) -> None:
         reply = agent.route_message("more", "agent1qfresh")
-        self.assertIn("role and city", reply["text"])
+        self.assertIn("recent search", reply["text"])
         self.assertTrue(reply["title"].startswith("Job Elf"))
 
     def test_missing_adzuna_keys_message(self) -> None:

@@ -87,7 +87,7 @@ class VisaTest(unittest.TestCase):
 
     def test_filter_needs_search(self):
         reply = agent.route_message("visa sponsors", "visa-test")
-        self.assertIn("Search first", str(reply))
+        self.assertIn("recent search", str(reply))
 
     def test_query_phrase_stripped(self):
         self.assertEqual(visa.SPONSOR_QUERY_RE.sub("", "Software engineer jobs in London that sponsor visas").strip(),

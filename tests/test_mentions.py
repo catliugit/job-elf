@@ -52,4 +52,4 @@ class Top10Tests(unittest.TestCase):
         self.assertFalse(agent._TOP10_PREFIX_RE.match("data analyst top 10"))
 
     def test_top10_without_search(self):
-        self.assertIn("Search first", str(agent._top10_reply({})))
+        self.assertIn("recent search", str(agent._top10_reply({})))
