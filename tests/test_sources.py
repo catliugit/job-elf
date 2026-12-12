@@ -317,3 +317,15 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class AdzunaCountryTests(unittest.TestCase):
+    def test_country_detection(self):
+        from jobs import adzuna_country
+        self.assertEqual(adzuna_country("Manchester"), ("gb", "Manchester"))
+        self.assertEqual(adzuna_country(None), ("gb", ""))
+        self.assertEqual(adzuna_country("New York"), ("us", "New York"))
+        self.assertEqual(adzuna_country("Berlin, Germany"), ("de", "Berlin, Germany"))
+        self.assertEqual(adzuna_country("Canada"), ("ca", ""))
+        self.assertEqual(adzuna_country("Sydney"), ("au", "Sydney"))
+        self.assertEqual(adzuna_country("Bangalore"), ("in", "Bangalore"))

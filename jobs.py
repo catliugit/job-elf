@@ -110,13 +110,53 @@ def _is_remote(location: str | None) -> bool:
     return bool(location) and "remote" in str(location).lower()
 
 
+# Adzuna country endpoints (https://developer.adzuna.com/overview). Default: gb.
+_ADZUNA_COUNTRIES: dict[str, tuple[str, ...]] = {
+    "us": ("usa", "united states", "us", "america", "new york", "nyc", "san francisco", "sf", "los angeles", "chicago", "boston", "seattle", "austin", "washington"),
+    "ca": ("canada", "toronto", "vancouver", "montreal", "ottawa", "calgary"),
+    "au": ("australia", "sydney", "melbourne", "brisbane", "perth", "adelaide"),
+    "nz": ("new zealand", "auckland", "wellington"),
+    "in": ("india", "bangalore", "bengaluru", "mumbai", "delhi", "hyderabad", "pune", "chennai"),
+    "sg": ("singapore",),
+    "de": ("germany", "berlin", "munich", "hamburg", "frankfurt", "cologne"),
+    "fr": ("france", "paris", "lyon", "marseille", "toulouse"),
+    "nl": ("netherlands", "amsterdam", "rotterdam", "utrecht", "the hague"),
+    "es": ("spain", "madrid", "barcelona", "valencia"),
+    "it": ("italy", "milan", "rome", "turin"),
+    "pl": ("poland", "warsaw", "krakow"),
+    "at": ("austria", "vienna"),
+    "be": ("belgium", "brussels", "antwerp"),
+    "ch": ("switzerland", "zurich", "geneva", "basel"),
+    "br": ("brazil", "sao paulo", "rio de janeiro"),
+    "mx": ("mexico", "mexico city"),
+    "za": ("south africa", "cape town", "johannesburg"),
+}
+_COUNTRY_WORDS = {words[0] for words in _ADZUNA_COUNTRIES.values()} | {"usa", "us", "america", "united states"}
+_CURRENCY = {"us": "$", "ca": "C$", "au": "A$", "nz": "NZ$", "sg": "S$", "in": "₹", "br": "R$", "mx": "MX$", "za": "R",
+             "ch": "CHF ", "pl": "zł ", "de": "€", "fr": "€", "nl": "€", "es": "€", "it": "€", "at": "€", "be": "€"}
+
+
+def adzuna_country(location: str | None) -> tuple[str, str]:
+    """Return (country_code, where) for Adzuna. Unknown places default to gb."""
+    loc = (location or "").strip()
+    low = re.sub(r"[^a-z ]+", " ", loc.lower())
+    padded = f" {_WS_RE.sub(' ', low).strip()} "
+    for code, words in _ADZUNA_COUNTRIES.items():
+        for w in words:
+            if f" {w} " in padded:
+                # Pure country name -> search the whole country.
+                where = "" if padded.strip() == w and w in _COUNTRY_WORDS else loc
+                return code, where
+    return "gb", loc
+
+
 def adzuna_search(
     role: str,
     location: str | None,
     limit: int = 20,
     timeout: float = 4.0,
 ) -> list[dict[str, str]]:
-    """Search Adzuna GB. location None/'' searches UK-wide; 'Remote UK' adds 'remote' to the query."""
+    """Search Adzuna (country picked from the location, default GB). location None/'' searches UK-wide; 'Remote UK' adds 'remote' to the query."""
     app_id = os.getenv("ADZUNA_APP_ID", "").strip()
     app_key = os.getenv("ADZUNA_APP_KEY", "").strip()
     if not app_id or not app_key:
@@ -139,12 +179,13 @@ def adzuna_search(
     }
     if _is_remote(loc_clean):
         what = f"{role_clean} remote"
-    elif loc_clean:
-        params["where"] = loc_clean
+    country, where = adzuna_country(loc_clean)
+    if not _is_remote(loc_clean) and where:
+        params["where"] = where
     params["what"] = what
 
     base_url = os.getenv("ADZUNA_BASE_URL", "").strip() or DEFAULT_ADZUNA_BASE_URL
-    url = f"{base_url.rstrip('/')}/gb/search/1?{urllib.parse.urlencode(params)}"
+    url = f"{base_url.rstrip('/')}/{country}/search/1?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"Accept": "application/json"}, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -154,6 +195,9 @@ def adzuna_search(
         raise RuntimeError(f"Adzuna HTTP {exc.code}") from None
 
     jobs = dedupe_jobs([normalize_adzuna_job(r) for r in (data.get("results") or []) if isinstance(r, dict)])
+    if country != "gb":
+        for j in jobs:
+            j["salary"] = j["salary"].replace("£", _CURRENCY.get(country, ""))
     _CACHE[cache_key] = (time.monotonic(), jobs)
     if len(_CACHE) > _CACHE_MAX_ENTRIES:
         oldest = min(_CACHE, key=lambda k: _CACHE[k][0])
