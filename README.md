@@ -20,8 +20,7 @@ Built for **[Merry Shipmas 2026](https://www.fetch.ai/events/hackathons/merry-sh
 | Track | How Job Elf uses it |
 |---|---|
 | 🟢 **Fetch.ai: Get your agent hired** (main challenge) | A uAgent registered on **Agentverse** (mailbox), discoverable and usable in **ASI:One** via the Chat Protocol. It sends an instant acknowledgement, then does a real task: a live multi-source job search, replying in under 15 seconds. |
-| 🟣 **Nebius: run it on open models** (power-up) | Fit scoring and the skill-gap line use an open model on **Nebius Token Factory** (`Qwen3-30B-A3B-Instruct`), with keyword scoring as a backup so the agent never hangs. |
-| 🐚 **Shelled AI** (power-up) | Planned for build week: the Job Elf landing page and skill-gap coaching. |
+| 🐚 **Shelled AI** (power-up) | In progress for build week (to 19 Dec): skill-gap coaching and a Job Elf landing page. |
 
 **Why it qualifies:** it isn't a Q&A wrapper. Every search calls live job APIs, and the agent publishes the AgentChatProtocol manifest, acknowledges every message, and enforces a hard 15s reply deadline. Usage is counted with anonymised, HMAC-hashed sender IDs for Merry Shipmas telemetry.
 
@@ -58,8 +57,8 @@ Live job search across 100+ sources, all official public APIs:
 Keyword pre-rank
    |
    v
-Nebius open model re-ranks the top 8 (~11s deadline,
-keyword scoring is the backup if the model is slow)
+Fit scoring: role, level, skills and city
+(70%+ = shown in your Top 10)
    |
    v
 Top 3 jobs: % fit, why, salary, Apply link, source,
@@ -69,7 +68,7 @@ Top 3 jobs: % fit, why, salary, Apply link, source,
 ## Tech
 
 - **Fetch.ai uAgents**, **Agentverse mailbox** and the **ASI:One chat protocol** for discovery and conversation.
-- **Nebius Token Factory** (OpenAI-compatible open model) for fit scoring and the skill-gap line.
+- **Fit scoring** (role, level, skills, city) and the skill-gap line run locally, in milliseconds.
 - **Job data (official public APIs only, no scraping):** Greenhouse, Lever and Ashby job boards for 100+ startups (`data/companies.json`), Hacker News "Who is hiring?" (Algolia API), Remotive, Himalayas, Jobicy, Remote OK, Arbeitnow, The Muse and the GOV.UK visa sponsor register. No paid data.
 - **🛂 UK visa sponsor flag:** UK jobs at companies on the Home Office [Register of licensed sponsors: workers](https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers) (Skilled Worker / Global Business Mobility routes) get a "Visa sponsor" or "Possible visa sponsor" badge. Say **visa sponsors** (or tap *Visa sponsors only*, or add "that sponsor visas" to a search) to see only those. The register is downloaded daily in the background and cached locally; the badge means the company holds a licence, not that the specific role sponsors. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 - **"Who to message"** is a plain LinkedIn search link the user opens themselves. Job Elf never calls or scrapes LinkedIn.
@@ -88,7 +87,7 @@ python agent.py --local-test "Data analyst jobs in Manchester, SQL and Python"
 python -m unittest discover -s tests
 ```
 
-You will need an `AGENT_SEED` (generate one with `python3 -c "import secrets; print(secrets.token_hex(24))"`), and a Nebius Token Factory key from https://tokenfactory.nebius.com/. Without a Nebius key, Job Elf falls back to keyword scoring. Run `python agent.py` to start the agent with its Agentverse mailbox.
+You will need an `AGENT_SEED` (generate one with `python3 -c "import secrets; print(secrets.token_hex(24))"`). Run `python agent.py` to start the agent with its Agentverse mailbox.
 
 ## Roadmap
 
@@ -99,4 +98,4 @@ You will need an `AGENT_SEED` (generate one with `python3 -c "import secrets; pr
 
 ## Built for
 
-Merry Shipmas 2026, by NerdConf x Fetch.ai. Thanks to the Fetch.ai, Nebius and Shelled AI teams, and to every job board that offers an open API.
+Merry Shipmas 2026, by NerdConf x Fetch.ai. Thanks to the Fetch.ai and Shelled AI teams, and to every job board that offers an open API.
