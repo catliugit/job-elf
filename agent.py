@@ -179,7 +179,7 @@ def format_structured_reply(
     ]
     if actions:
         lines.append("")
-        lines.append("🧝 **What next?**")
+        lines.append("🧝 **Want more?**")
         for action in actions:
             lines.append(f"- {action}")
     lines.append("")
@@ -399,9 +399,8 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
     if len(picked) >= 3:
         result = {**result, "matches": picked}
         new_state["seen"] = [j["id"] for j in picked]
-        heading = (f"Your top {len(picked)} **{result['role']}** jobs in **{result['location']}**, "
-                   f"all {TOP10_MIN_FIT}%+ fit" + (":" if len(picked) == 10 else
-                   f" (that's every {TOP10_MIN_FIT}%+ match live right now):"))
+        heading = (f"🎯 **Your top {len(picked)} {result['role']} jobs in {result['location']}** · all {TOP10_MIN_FIT}%+ fit"
+                   + ("" if len(picked) == 10 else " · that's every one live right now"))
     _set_state(sender, new_state)
     n_shown = len(result["matches"])
     extras_md = _auto_extras(new_state)
@@ -692,8 +691,9 @@ def _intake_question(step: str, it: dict) -> dict:
                   "and skill gap. Or tap **Skip, show my jobs**.")
         opts = ["Skip, show my jobs"]
     it["_asked_" + step] = True
-    text = f"**{tag}** · {prompt}\n\n" + " · ".join(f"**{o}**" for o in opts)
-    return _reply(f"Job Elf · {title}", text, ["Type **cancel** to stop, or send a full one-liner any time."],
+    # The card shows the bubbles; the text is just the question (options listed only as a plain fallback line).
+    text = f"**{tag}** · {prompt}" + (f"\n\n_Options: {', '.join(opts)}_" if opts else "")
+    return _reply(f"Job Elf · {title}", text, [],
                   metadata=question_card(f"{tag} · {title}", prompt, opts, {o: BUTTON_ICONS.get(o, "🏙️" if step == "city" else "💼") for o in opts}))
 
 
