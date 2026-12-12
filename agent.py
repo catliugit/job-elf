@@ -336,14 +336,16 @@ def _auto_extras(state: dict) -> str:
         rec = extras.recruiters_reply("", companies, default_role=role, default_city=city)["markdown"]
         people = [l for l in rec.splitlines() if re.match(r"^\s*\d+\.\s*\[", l)][:10]
         if people:
-            out.append("### 👥 10 people to contact\n" + "\n".join(people))
+            links = [re.sub(r"^\s*\d+\.\s*", "", l) for l in people]
+            out.append("👥 **People to contact:** " + " · ".join(links))
     except Exception:  # noqa: BLE001
         pass
     try:
         ev = extras.events_reply("", None, default_role=role, default_city=city)["markdown"]
         evs = [l for l in ev.splitlines() if re.match(r"^\s*(?:\d+\.|[-*])\s*\[", l)][:3]
         if evs:
-            out.append("### 📅 Events near you\n" + "\n".join(evs))
+            links = [re.sub(r"^\s*(?:\d+\.|[-*])\s*", "", l) for l in evs]
+            out.append("📅 **Events near you:** " + " · ".join(links))
     except Exception:  # noqa: BLE001
         pass
     return ("\n\n" + "\n\n".join(out)) if out else ""

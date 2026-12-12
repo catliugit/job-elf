@@ -726,28 +726,27 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
     for idx, job in enumerate(matches, start=1):
         lines.append("")
         meta = " · ".join(x for x in [job.get("company"), job.get("location")] if x)
-        lines.append(f"{idx}. **{job.get('title')}**" + (f" — {meta}" if meta else ""))
-        detail = f"   {score_badge(int(job.get('score', 0)))} {job.get('score', 0)}/100"
+        lines.append(f"**{idx}. {job.get('title')}**" + (f" · {meta}" if meta else ""))
+        bits = [f"{score_badge(int(job.get('score', 0)))} **{job.get('score', 0)}% fit**"]
         if job.get("salary"):
-            detail += f" · {job['salary']}"
+            bits.append(f"💷 {job['salary']}")
         visa_badge = visa.badge_for(job)
         if visa_badge:
             any_visa = True
-            detail += f" · {visa_badge}"
-        lines.append(detail)
+            bits.append(visa_badge)
         if job.get("why"):
-            lines.append(f"   Why: {job['why']}")
+            bits.append(f"_{job['why']}_")
         if job.get("url"):
-            lines.append(f"   [Apply ↗]({job['url']})")
-        extras = [f"via {job['source']}"] if job.get("source") else []
+            bits.append(f"[Apply ↗]({job['url']})")
         contact = sources.who_to_message_url(str(job.get("title", "")), str(job.get("company", "")))
         if contact:
-            extras.append(f"[Who to message ↗]({contact})")
-        if extras:
-            lines.append("   " + " · ".join(extras))
+            bits.append(f"[Who to message ↗]({contact})")
+        if job.get("source"):
+            bits.append(f"via {job['source']}")
+        lines.append(" · ".join(bits))
     if result.get("biggest_gap"):
         lines.append("")
-        lines.append(f"💡 Biggest gap: **{result['biggest_gap']}** (shows up in these roles; worth adding to your CV).")
+        lines.append(f"💡 **Biggest gap:** {result['biggest_gap']} (comes up in these roles)")
     if any_visa:
         lines.append("")
         lines.append(visa.FOOTNOTE)
