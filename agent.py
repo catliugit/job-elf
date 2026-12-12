@@ -31,6 +31,7 @@ try:
 except ImportError:
     pass
 
+from cards import results_card, search_form_card
 from fetch_users_ping import track_shipmas_user
 from llm_client import resolve_llm_config
 from matcher import _biggest_gap, _vocab_skills, find_matches, next_unseen, parse_request, results_markdown
@@ -221,12 +222,12 @@ def _help_reply(prefix: str = "") -> dict:
     return _reply("Job Elf · Find my top 3 jobs", text, HELP_ACTIONS, metadata=_form_metadata())
 
 
-def _form_metadata() -> dict | None:
-    return None
+def _form_metadata() -> dict:
+    return search_form_card()[1]
 
 
-def _results_metadata(result: dict) -> dict | None:
-    return None
+def _results_metadata(result: dict) -> dict:
+    return results_card(result)[1]
 
 
 def _parse_payload(text: str):
