@@ -539,16 +539,37 @@ def _looks_like_cv(text: str) -> bool:
 
 
 # ---------- Guided intake: country -> city -> experience -> role -> optional CV, then search ----------
-INTAKE_STEPS = ("role", "country", "city", "level", "cv")
-COUNTRY_BUTTONS = ["United Kingdom", "United States", "Canada", "Germany", "India", "Remote / anywhere"]
+INTAKE_STEPS = ("continent", "country", "city", "sector", "role", "level", "cv")
+CONTINENT_BUTTONS = ["Europe", "North America", "Asia", "Oceania", "Latin America", "Africa", "Middle East", "Remote / anywhere"]
+CONTINENT_COUNTRIES = {
+    "europe": ["United Kingdom", "Germany", "Netherlands", "France", "Ireland", "Spain", "Poland"],
+    "north america": ["United States", "Canada", "Mexico"],
+    "asia": ["India", "Singapore", "Japan", "Hong Kong", "Philippines"],
+    "oceania": ["Australia", "New Zealand"],
+    "latin america": ["Brazil", "Mexico", "Argentina", "Colombia"],
+    "africa": ["South Africa", "Nigeria", "Kenya", "Egypt"],
+    "middle east": ["United Arab Emirates", "Saudi Arabia", "Israel", "Qatar"],
+}
 CITY_BUTTONS = {
-    "united kingdom": ["London", "Manchester", "Edinburgh", "Bristol", "Any city"],
-    "uk": ["London", "Manchester", "Edinburgh", "Bristol", "Any city"],
-    "united states": ["New York", "San Francisco", "Austin", "Seattle", "Any city"],
-    "usa": ["New York", "San Francisco", "Austin", "Seattle", "Any city"],
-    "canada": ["Toronto", "Vancouver", "Montreal", "Any city"],
-    "germany": ["Berlin", "Munich", "Hamburg", "Any city"],
-    "india": ["Bangalore", "Mumbai", "Delhi", "Any city"],
+    "united kingdom": ["London", "Manchester", "Edinburgh", "Bristol", "Birmingham"],
+    "uk": ["London", "Manchester", "Edinburgh", "Bristol", "Birmingham"],
+    "united states": ["New York", "San Francisco", "Austin", "Seattle", "Chicago"],
+    "usa": ["New York", "San Francisco", "Austin", "Seattle", "Chicago"],
+    "canada": ["Toronto", "Vancouver", "Montreal"],
+    "germany": ["Berlin", "Munich", "Hamburg"],
+    "netherlands": ["Amsterdam", "Rotterdam", "Utrecht"],
+    "france": ["Paris", "Lyon"],
+    "ireland": ["Dublin", "Cork"],
+    "spain": ["Madrid", "Barcelona"],
+    "poland": ["Warsaw", "Krakow"],
+    "india": ["Bangalore", "Mumbai", "Delhi", "Hyderabad"],
+    "singapore": ["Singapore"],
+    "japan": ["Tokyo", "Osaka"],
+    "australia": ["Sydney", "Melbourne", "Brisbane"],
+    "new zealand": ["Auckland", "Wellington"],
+    "brazil": ["São Paulo", "Rio de Janeiro"],
+    "united arab emirates": ["Dubai", "Abu Dhabi"],
+    "south africa": ["Cape Town", "Johannesburg"],
 }
 LEVEL_BUTTONS = ["0-1 years", "2-4 years", "5+ years"]
 ROLE_BUTTONS = ["Tech & engineering", "Data & AI", "Design & creative", "Product", "Marketing & sales",
@@ -582,11 +603,21 @@ def _intake_question(step: str, it: dict) -> dict:
     n = total - len(todo) + 1
     tag = f"Step {n} of {total}"
     country = it.get("country") or ""
-    if step == "country":
-        title, prompt, opts = "Which country?", "🌍 Which **country** do you want to work in? Type any country, or tap one.", COUNTRY_BUTTONS
+    if step == "continent":
+        title = "Where do you want to work?"
+        prompt = ("👋 Hi, I'm **Job Elf**. I find live jobs that fit you. First, **where** do you want to work? "
+                  "Tap a region, or type any country or city.")
+        opts = CONTINENT_BUTTONS
+    elif step == "country":
+        opts = CONTINENT_COUNTRIES.get((it.get("continent") or "").lower(), [])
+        title, prompt = "Which country?", "🌍 Which **country**? Tap one, or type any country."
     elif step == "city":
-        opts = CITY_BUTTONS.get(country.lower(), ["Any city"])
+        opts = CITY_BUTTONS.get(country.lower(), []) + ["Any city"]
         title, prompt = "Which city?", f"🏙️ Which **city** in {country}? Type any city, or tap **Any city**."
+    elif step == "sector":
+        title = "Which industry?"
+        prompt = "🏢 Which **industry** are you looking in? Tap one, or just type the job title you want."
+        opts = ROLE_BUTTONS
     elif step == "level":
         title, prompt, opts = "How much experience?", "📈 How many **years of experience** do you have in this kind of role?", LEVEL_BUTTONS
     elif step == "role" and it.get("sector"):
@@ -594,10 +625,8 @@ def _intake_question(step: str, it: dict) -> dict:
         prompt = f"💼 Which **{it['sector']}** role? Tap one, or type any job title."
         opts = SECTOR_ROLES.get(it["sector"].lower(), [])
     elif step == "role":
-        title = "Looking for a job?"
-        prompt = ("👋 Hi, I'm **Job Elf**. I find live jobs that fit you. **What kind of role** are you looking for? "
-                  "Tap an area, or type any job title (e.g. *nurse*, *UX designer*).")
-        opts = ROLE_BUTTONS
+        title, prompt = "Which role?", "💼 What **role** are you looking for? Type any job title (e.g. *nurse*, *UX designer*)."
+        opts = ["Data analyst", "Software engineer", "Product manager", "Graphic designer", "Marketing manager"]
     else:
         title = "Add your CV? (optional)"
         prompt = ("📝 **Optional:** paste your CV, or your LinkedIn *About + Experience* text, for a personal % fit "
@@ -623,13 +652,37 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
     step = _intake_next(it)
     a = (answer or "").strip()
     skip = bool(_SKIP_RE.match(a))
-    if step == "country":
+    def _nice(x: str) -> str:
+        return x.title() if x.islower() else x
+
+    if step == "continent":
         if skip or _ANYWHERE_RE.search(a):
-            it["country"], it["city"] = "", ""
+            it["continent"], it["country"], it["city"] = "", "", ""
+        elif a.lower() in CONTINENT_COUNTRIES:
+            it["continent"] = a
+        else:  # typed a country or city straight away
+            it["continent"] = ""
+            it["country"] = _nice(a)
+            all_cities = {c.lower() for cs in CITY_BUTTONS.values() for c in cs}
+            if a.lower() in all_cities:
+                it["city"] = ""  # a city: search there directly
+    elif step == "country":
+        if skip or _ANYWHERE_RE.search(a):
+            it["country"], it["city"] = (it.get("continent") or ""), ""
         else:
-            it["country"] = a.title() if a.islower() else a
+            it["country"] = _nice(a)
     elif step == "city":
-        it["city"] = "" if skip else (a.title() if a.islower() else a)
+        it["city"] = "" if skip else _nice(a)
+    elif step == "sector":
+        if skip:
+            it["sector"] = ""
+        elif a.lower() in SECTOR_ROLES:
+            it["sector"] = a
+        else:  # typed a job title instead of an industry
+            parsed = parse_request(a)
+            it["sector"] = ""
+            it["role"] = parsed.get("role") or a.strip(" .")
+            it["skills"] = list(dict.fromkeys(list(it.get("skills") or []) + list(parsed.get("skills") or [])))
     elif step == "level":
         m = re.search(r"(\d+)", a)
         years = int(m.group(1)) if m else None
@@ -637,12 +690,6 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
     elif step == "role":
         if skip or not a:
             return _intake_question("role", it)
-        if a.lower() in SECTOR_ROLES and not it.get("sector"):
-            it["sector"] = a
-            state["intake"] = it
-            reply = _intake_question("role", it)
-            _set_state(sender, state)
-            return reply
         parsed = parse_request(a)
         it["role"] = parsed.get("role") or a.strip(" .")
         it["skills"] = list(dict.fromkeys(list(it.get("skills") or []) + list(parsed.get("skills") or [])))
@@ -669,8 +716,10 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
 def _intake_known_from(request: dict, state: dict) -> dict:
     """Pre-fill intake from a one-liner so we only ask what's missing."""
     known: dict = {"role": request.get("role"), "skills": list(request.get("skills") or [])}
+    if request.get("role"):
+        known["sector"] = ""
     if request.get("location"):
-        known["country"], known["city"] = request["location"], ""
+        known["continent"], known["country"], known["city"] = "", request["location"], ""
     if request.get("level"):
         known["level"] = request["level"]
     if state.get("cv"):

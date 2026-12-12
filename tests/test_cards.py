@@ -164,7 +164,7 @@ class AgentCardWiringTests(CardShapeMixin, unittest.TestCase):
         text, metadata = asyncio.run(agent.handle_user_query_with_card("hi", sender="agent1qcard", track_usage=False))
         self.assertIn("### Job Elf", text)
         self.assertEqual(metadata["card_kind"], "custom")  # guided question card with tap buttons
-        self.assertIn("Healthcare", metadata["card_payload"])
+        self.assertIn("Europe", metadata["card_payload"])
 
         fake = [
             {"id": f"j{i}", "title": "Data Analyst", "company": f"Co {i}", "location": "Leeds", "salary": "",
