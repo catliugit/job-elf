@@ -163,23 +163,24 @@ class AgentCardWiringTests(CardShapeMixin, unittest.TestCase):
     def test_greeting_returns_form_card_and_results_return_custom_card(self) -> None:
         text, metadata = asyncio.run(agent.handle_user_query_with_card("hi", sender="agent1qcard", track_usage=False))
         self.assertIn("### Job Elf", text)
-        self.assertEqual(metadata["card_kind"], "form")
+        self.assertEqual(metadata["card_kind"], "custom")  # guided question card with tap buttons
+        self.assertIn("United Kingdom", metadata["card_payload"])
 
         fake = [
             {"id": f"j{i}", "title": "Data Analyst", "company": f"Co {i}", "location": "Leeds", "salary": "",
              "url": f"https://e.com/{i}", "description": "SQL and Python", "created": ""}
-            for i in range(5)
+            for i in range(15)
         ]
         no_llm = {"provider": "local-stub", "api_key": "", "base_url": "", "model_id": ""}
         with patch.object(matcher, "adzuna_search", return_value=fake), patch.object(matcher, "resolve_llm_config", return_value=no_llm):
             text, metadata = asyncio.run(
-                agent.handle_user_query_with_card("Data analyst jobs in Leeds, SQL", sender="agent1qcard", track_usage=False)
+                agent.handle_user_query_with_card("Data analyst jobs in Leeds, SQL, junior", sender="agent1qcard", track_usage=False)
             )
             more_text, more_meta = asyncio.run(
                 agent.handle_user_query_with_card('{"action": "more"}', sender="agent1qcard", track_usage=False)
             )
         self.assertIn("### Job Elf", text)
-        self.assertIn("scanned 5 live jobs", text)
+        self.assertIn("scanned 15 live jobs", text)
         self.assert_valid_metadata(metadata)
         self.assertEqual(metadata["card_kind"], "custom")
         self.assertIn("### Job Elf", more_text)
@@ -219,7 +220,7 @@ class QuickActionRoutingTests(CardShapeMixin, unittest.TestCase):
         with patch.object(matcher, "adzuna_search", return_value=FAKE_JOBS), \
                 patch.object(matcher, "resolve_llm_config", return_value=NO_LLM), \
                 patch.object(agent, "find_matches", wraps=agent.find_matches) as spy:
-            self.ask("Data analyst jobs in Leeds, SQL")
+            self.ask("Data analyst jobs in Leeds, SQL, junior")
             text, meta = self.ask('{"action": "remote"}')
         self.assertEqual(spy.call_args_list[-1].args[0]["location"], "Remote UK")
         self.assertEqual(spy.call_args_list[-1].args[0]["role"], spy.call_args_list[0].args[0]["role"])

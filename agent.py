@@ -33,7 +33,7 @@ except ImportError:
 
 import sources
 import visa
-from cards import results_card, search_form_card
+from cards import question_card, results_card, search_form_card
 from fetch_users_ping import track_shipmas_user
 from llm_client import resolve_llm_config
 from matcher import _biggest_gap, _level_from, _vocab_skills, find_matches, next_unseen, parse_request, results_markdown
@@ -179,9 +179,9 @@ def format_structured_reply(
     ]
     if actions:
         lines.append("")
-        lines.append("**Next actions:**")
-        for idx, action in enumerate(actions, start=1):
-            lines.append(f"{idx}. {action}")
+        lines.append("🧝 **What next?**")
+        for action in actions:
+            lines.append(f"- {action}")
     lines.append("")
     extra = f" | {footer_extra}" if footer_extra else ""
     lines.append(f"`status: {status} | model: {model}{extra} | latency: {latency_ms} ms`")
@@ -190,7 +190,8 @@ def format_structured_reply(
 
 HELP_TEXT = (
     "I'm **Job Elf** 🧝: tell me a role (and a city, if you like) in one line and I'll scan live jobs worldwide, "
-    "then rank your **top 3** with a fit score, why each one fits, and your biggest skill gap.\n\n"
+    "then show your **top 10** matches (70%+ fit) with why each one fits and your biggest skill gap. "
+    "Say **hi** and I'll ask you a few quick questions first.\n\n"
     "Try one of these:\n"
     "- *Data analyst jobs in London, SQL and Python*\n"
     "- *Junior graphic designer jobs in London, Figma*\n"
@@ -198,11 +199,10 @@ HELP_TEXT = (
 )
 NO_ROLE_PROMPT = "What role are you after? e.g. Data analyst in London"
 SEARCH_ACTIONS = [
-    "Reply **top 10** for every 70%+ match, or **more** for the next 3.",
-    "Paste your CV for a personal % fit (optional).",
-    "Add a city, or say **remote only**.",
-    "Say **events** for events near you, or **recruiters** for 10 people to contact.",
-    "Say **delete my data** any time.",
+    "Want a sharper % fit? Paste your CV or LinkedIn *About + Experience* text.",
+    "Only **visa sponsors**, **remote only**, or another city? Just tell me.",
+    "Want **events** near you, or **10 people to contact** at these companies?",
+    "Say **more** to see the next matches, or **delete my data** any time.",
 ]
 CV_PROMPT = (
     "Paste your CV, or your LinkedIn **About + Experience** sections, as text in this chat "
@@ -362,10 +362,19 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "") -> dict:
     }
     if cv_text or state.get("cv"):
         new_state["cv"] = (cv_text or state.get("cv", ""))[:_CV_MAX_CHARS]
+    picked = _pick_top10(result["ranked"])
+    heading = None
+    if len(picked) >= 3:
+        result = {**result, "matches": picked}
+        new_state["seen"] = [j["id"] for j in picked]
+        heading = (f"Your top {len(picked)} **{result['role']}** jobs in **{result['location']}**, "
+                   f"all {TOP10_MIN_FIT}%+ fit" + (":" if len(picked) == 10 else
+                   f" (that's every {TOP10_MIN_FIT}%+ match live right now):"))
     _set_state(sender, new_state)
+    n_shown = len(result["matches"])
     return _reply(
-        f"Job Elf · Top 3 {result['role']} jobs in {result['location']}",
-        results_markdown(result),
+        f"Job Elf · Top {n_shown} {result['role']} jobs in {result['location']}",
+        results_markdown(result, heading=heading),
         SEARCH_ACTIONS,
         model=model,
         footer_extra=footer,
@@ -384,6 +393,25 @@ def _job_fit(j: dict):
         return int(fit)
     except (TypeError, ValueError):
         return None
+
+
+def _pick_top10(ranked: list) -> list:
+    """Up to 10 jobs with TOP10_MIN_FIT%+ fit, deduped by company + title, max 2 per company."""
+    from matcher import company_stem
+    picked, seen_keys, per_company = [], set(), {}
+    for j in ranked:
+        fit = _job_fit(j)
+        if fit is not None and fit < TOP10_MIN_FIT:
+            continue
+        key = (company_stem(j.get("company", "")), re.sub(r"\W+", " ", str(j.get("title", "")).lower()).strip())
+        if key in seen_keys or per_company.get(key[0], 0) >= 2:
+            continue
+        seen_keys.add(key)
+        per_company[key[0]] = per_company.get(key[0], 0) + 1
+        picked.append(j)
+        if len(picked) == 10:
+            break
+    return picked
 
 
 def _top10_reply(state: dict) -> dict:
@@ -509,6 +537,121 @@ def _looks_like_cv(text: str) -> bool:
     return len(text) > 350 or bool(re.match(r"^\s*(?:my\s+)?(?:cv|resume)\s*[:\-]", text, re.I))
 
 
+
+# ---------- Guided intake: country -> city -> experience -> role -> optional CV, then search ----------
+INTAKE_STEPS = ("country", "city", "level", "role", "cv")
+COUNTRY_BUTTONS = ["United Kingdom", "United States", "Canada", "Germany", "India", "Remote / anywhere"]
+CITY_BUTTONS = {
+    "united kingdom": ["London", "Manchester", "Edinburgh", "Bristol", "Any city"],
+    "uk": ["London", "Manchester", "Edinburgh", "Bristol", "Any city"],
+    "united states": ["New York", "San Francisco", "Austin", "Seattle", "Any city"],
+    "usa": ["New York", "San Francisco", "Austin", "Seattle", "Any city"],
+    "canada": ["Toronto", "Vancouver", "Montreal", "Any city"],
+    "germany": ["Berlin", "Munich", "Hamburg", "Any city"],
+    "india": ["Bangalore", "Mumbai", "Delhi", "Any city"],
+}
+LEVEL_BUTTONS = ["0-1 years", "2-4 years", "5+ years"]
+ROLE_BUTTONS = ["Data analyst", "Software engineer", "Product manager", "Graphic designer", "Marketing"]
+_SKIP_RE = re.compile(r"^\s*(?:skip|no|none|nope|n/?a|any|any city|anywhere|next|no thanks|"
+                      r"skip[,\s-]*show (?:me )?(?:my )?jobs|show (?:me )?(?:my )?jobs)\s*[.!]*\s*$", re.I)
+_ANYWHERE_RE = re.compile(r"\b(?:remote|anywhere|worldwide|any country|global)\b", re.I)
+_HELLO_RE = re.compile(r"^\s*(?:hi|hello|hey|hiya|yo|howdy|good (?:morning|afternoon|evening)|start)\b[\s!?.]*$", re.I)
+_CANCEL_RE = re.compile(r"^\s*(?:cancel|stop|restart|start over|reset)\s*[.!]*\s*$", re.I)
+
+
+def _intake_next(it: dict):
+    return next((s for s in INTAKE_STEPS if s not in it), None)
+
+
+def _intake_question(step: str, it: dict) -> dict:
+    todo = [s for s in INTAKE_STEPS if s not in it]
+    total = len(todo) + sum(1 for s in INTAKE_STEPS if s in it and it.get("_asked_" + s))
+    n = total - len(todo) + 1
+    tag = f"Step {n} of {total}"
+    country = it.get("country") or ""
+    if step == "country":
+        title, prompt, opts = "Which country?", "🌍 Which **country** do you want to work in? Type any country, or tap one.", COUNTRY_BUTTONS
+    elif step == "city":
+        opts = CITY_BUTTONS.get(country.lower(), ["Any city"])
+        title, prompt = "Which city?", f"🏙️ Which **city** in {country}? Type any city, or tap **Any city**."
+    elif step == "level":
+        title, prompt, opts = "How much experience?", "📈 How many **years of experience** do you have in this kind of role?", LEVEL_BUTTONS
+    elif step == "role":
+        title, prompt, opts = "Which role?", "💼 What **role** are you looking for? Type any job title (e.g. *nurse*, *UX designer*), or tap one.", ROLE_BUTTONS
+    else:
+        title = "Add your CV? (optional)"
+        prompt = ("📝 **Optional:** paste your CV, or your LinkedIn *About + Experience* text, for a personal % fit "
+                  "and skill gap. Or tap **Skip, show my jobs**.")
+        opts = ["Skip, show my jobs"]
+    it["_asked_" + step] = True
+    text = f"**{tag}** · {prompt}\n\n" + " · ".join(f"**{o}**" for o in opts)
+    return _reply(f"Job Elf · {title}", text, ["Type **cancel** to stop, or send a full one-liner any time."],
+                  metadata=question_card(f"{tag} · {title}", prompt, opts))
+
+
+def _intake_start(sender: str, state: dict, known: dict) -> dict:
+    it = {k: v for k, v in known.items() if v is not None}
+    state["intake"] = it
+    nxt = _intake_next(it)
+    reply = _intake_question(nxt, it)
+    _set_state(sender, state)
+    return reply
+
+
+def _intake_answer(sender: str, state: dict, answer: str) -> dict:
+    it = state.get("intake") or {}
+    step = _intake_next(it)
+    a = (answer or "").strip()
+    skip = bool(_SKIP_RE.match(a))
+    if step == "country":
+        if skip or _ANYWHERE_RE.search(a):
+            it["country"], it["city"] = "", ""
+        else:
+            it["country"] = a.title() if a.islower() else a
+    elif step == "city":
+        it["city"] = "" if skip else (a.title() if a.islower() else a)
+    elif step == "level":
+        m = re.search(r"(\d+)", a)
+        years = int(m.group(1)) if m else None
+        it["level"] = "" if skip else (_level_from(a, years) or "")
+    elif step == "role":
+        if skip or not a:
+            return _intake_question("role", it)
+        parsed = parse_request(a)
+        it["role"] = parsed.get("role") or a.strip(" .")
+        it["skills"] = list(dict.fromkeys(list(it.get("skills") or []) + list(parsed.get("skills") or [])))
+    elif step == "cv":
+        it["cv"] = "" if (skip or len(a) < 40) else a[:_CV_MAX_CHARS]
+    nxt = _intake_next(it)
+    if nxt:
+        state["intake"] = it
+        reply = _intake_question(nxt, it)
+        _set_state(sender, state)
+        return reply
+    state.pop("intake", None)
+    location = it.get("city") or it.get("country") or None
+    cv = it.get("cv") or ""
+    skills = list(it.get("skills") or [])
+    level = it.get("level") or None
+    if cv:
+        skills = list(dict.fromkeys(skills + _vocab_skills(cv[:4000])))[:8]
+        level = level or _level_from(cv[:4000], None)
+    request = {"role": it["role"], "location": location, "level": level, "skills": skills[:8], "years": None}
+    return _search_reply(sender, request, state, cv_text=cv)
+
+
+def _intake_known_from(request: dict, state: dict) -> dict:
+    """Pre-fill intake from a one-liner so we only ask what's missing."""
+    known: dict = {"role": request.get("role"), "skills": list(request.get("skills") or [])}
+    if request.get("location"):
+        known["country"], known["city"] = request["location"], ""
+    if request.get("level"):
+        known["level"] = request["level"]
+    if state.get("cv"):
+        known["cv"] = ""
+    return known
+
+
 def route_message(user_text: str, sender: str) -> dict:
     """Route one inbound message to a Job Elf reply dict. Never sends chit-chat to an open LLM."""
     text = (user_text or "").strip()
@@ -527,6 +670,10 @@ def route_message(user_text: str, sender: str) -> dict:
             return _remote_reply(sender, state)
         if action == "sponsors":
             return _sponsors_reply(sender, state)
+        if action == "intake":
+            if state.get("intake") is None:
+                state["intake"] = {}
+            return _intake_answer(sender, state, str(payload.get("value") or ""))
         if action == "cv":
             return _help_reply(CV_PROMPT)
         if action in {"events", "recruiters"}:
@@ -543,6 +690,20 @@ def route_message(user_text: str, sender: str) -> dict:
         state.pop("pending_delete", None)
         _set_state(sender, state)
 
+    if state.get("intake") is not None:
+        if _CANCEL_RE.match(text):
+            state.pop("intake", None)
+            _set_state(sender, state)
+            return _help_reply("OK, cancelled.")
+        one = parse_request(text)
+        is_command = bool(_DELETE_RE.search(text) or _MORE_RE.match(text) or _TOP10_RE.match(text)
+                          or visa.SPONSOR_CMD_RE.match(text) or _EVENTS_RE.match(text) or _RECRUITERS_RE.match(text))
+        if is_command or (one.get("role") and one.get("location")):
+            state.pop("intake", None)
+            _set_state(sender, state)
+        else:
+            return _intake_answer(sender, state, text)
+
     if _DELETE_RE.search(text):
         state["pending_delete"] = True
         _set_state(sender, state)
@@ -556,6 +717,8 @@ def route_message(user_text: str, sender: str) -> dict:
     if visa.SPONSOR_CMD_RE.match(text):
         return _sponsors_reply(sender, state)
     if _GREETING_RE.match(text):
+        if _HELLO_RE.match(text):
+            return _intake_start(sender, state, {})
         return _help_reply()
     if _CV_ASK_RE.match(text):
         return _help_reply(CV_PROMPT)
@@ -618,6 +781,8 @@ def route_message(user_text: str, sender: str) -> dict:
         return _search_reply(sender, request, state)
     if not request.get("role"):
         return _help_reply(NO_ROLE_PROMPT)
+    if not request.get("location"):  # role only: ask country -> city -> experience -> CV before searching
+        return _intake_start(sender, state, _intake_known_from(request, state))
     return _search_reply(sender, request, state)
 
 

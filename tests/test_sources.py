@@ -274,7 +274,7 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
     def test_no_adzuna_keys_but_index_has_jobs_gives_normal_results(self) -> None:
         with patch.dict(sources.LIVE_SOURCES, {}, clear=True), \
              patch.object(matcher, "resolve_llm_config", return_value=NO_LLM):
-            reply = agent.route_message("Data analyst jobs in London, SQL and Python", "agent1qmulti")
+            reply = agent.route_message("Data analyst jobs in London, SQL and Python, junior", "agent1qmulti")
         self.assertTrue(reply["title"].startswith("Job Elf · Top"), reply["title"])
         self.assertNotIn("not connected", reply["title"])
         self.assertIn("via Greenhouse · Monzo", reply["text"])
@@ -301,7 +301,7 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
         sources.clear_index()
         with patch.dict(sources.LIVE_SOURCES, {}, clear=True), \
              patch.object(matcher, "adzuna_search", side_effect=AdzunaConfigError("no keys")):
-            reply = agent.route_message("Data analyst jobs in London", "agent1qmulti2")
+            reply = agent.route_message("Data analyst jobs in London, junior", "agent1qmulti2")
         self.assertEqual(reply["status"], "needs_setup")
 
     def test_card_shows_source(self) -> None:

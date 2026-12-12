@@ -49,7 +49,7 @@ def fake_jobs(n: int = 8) -> list[dict]:
 
 class ParseRequestTests(unittest.TestCase):
     def test_data_analyst_one_liner(self) -> None:
-        p = matcher.parse_request("Data analyst jobs in Manchester, SQL and Python")
+        p = matcher.parse_request("Data analyst jobs in Manchester, SQL and Python, junior")
         self.assertEqual(p["role"], "Data analyst")
         self.assertEqual(p["location"], "Manchester")
         self.assertEqual(p["skills"], ["SQL", "Python"])
@@ -296,24 +296,30 @@ class RoutingTests(unittest.TestCase):
     def test_greeting_never_calls_llm(self) -> None:
         with patch.object(matcher, "complete_sync", side_effect=AssertionError("no LLM chat")):
             for text in ["hello", "what can you do", "help", "tell me a joke"]:
+                agent.reset_history()
                 reply = agent.route_message(text, self.sender)
                 self.assertTrue(reply["title"].startswith("Job Elf"))
-                self.assertIn("top 3", reply["text"])
+                if text == "hello":  # greetings start the guided questions
+                    self.assertIn("country", reply["text"])
+                else:
+                    self.assertIn("top 10", reply["text"])
 
     def test_more_pagination_and_exhaustion(self) -> None:
         p1, p2 = self._patches()
         with p1 as search, p2:
-            first = agent.route_message("Data analyst jobs in Manchester, SQL and Python", self.sender)
+            first = agent.route_message("Data analyst jobs in Manchester, SQL and Python, junior", self.sender)
             second = agent.route_message("more", self.sender)
             third = agent.route_message(json.dumps({"action": "more"}), self.sender)
             fourth = agent.route_message("more", self.sender)
         self.assertEqual(search.call_count, 1)
-        self.assertTrue(first["title"].startswith("Job Elf · Top 3"))
+        # First reply = every 70%+ match (5 of the 8 fakes); "more" pages through the rest, then says it's done.
+        self.assertTrue(first["title"].startswith("Job Elf · Top 5"), first["title"])
+        self.assertIn("70%+ fit", first["text"])
+        self.assertIn("Next 3", second["text"])
         state = agent._get_state(self.sender)
         self.assertEqual(len(state["seen"]), 8)
         self.assertEqual(len(set(state["seen"])), 8)
-        self.assertIn("Next 3", second["text"])
-        self.assertIn("Next 2", third["text"])
+        self.assertIn("every live match", third["title"])
         self.assertIn("every live match", fourth["title"])
 
     def test_more_without_state_asks_again(self) -> None:
@@ -324,7 +330,7 @@ class RoutingTests(unittest.TestCase):
     def test_missing_adzuna_keys_message(self) -> None:
         os.environ["ADZUNA_APP_ID"] = ""
         os.environ["ADZUNA_APP_KEY"] = ""
-        reply = agent.route_message("Data analyst jobs in Manchester, SQL and Python", self.sender)
+        reply = agent.route_message("Data analyst jobs in Manchester, SQL and Python, junior", self.sender)
         self.assertIn("not connected", reply["title"])
         self.assertIn("job sources", reply["text"])  # users never see API key names
         self.assertEqual(reply["status"], "needs_setup")
@@ -343,7 +349,7 @@ class RoutingTests(unittest.TestCase):
     def test_delete_my_data_flow(self) -> None:
         p1, p2 = self._patches()
         with p1, p2:
-            agent.route_message("Data analyst jobs in Leeds, SQL", self.sender)
+            agent.route_message("Data analyst jobs in Leeds, SQL, junior", self.sender)
             cv = "My CV: " + "Experienced with Tableau, SQL and Python. " * 20
             agent.route_message(cv, self.sender)
         state = agent._get_state(self.sender)
@@ -359,7 +365,7 @@ class RoutingTests(unittest.TestCase):
     def test_cv_never_sent_to_job_search(self) -> None:
         p1, p2 = self._patches()
         with p1 as search, p2:
-            agent.route_message("Data analyst jobs in Leeds", self.sender)
+            agent.route_message("Data analyst jobs in Leeds, junior", self.sender)
             agent.route_message("CV: Jane Example, 07700 900000, " + "SQL Tableau experience. " * 30, self.sender)
         for call in search.call_args_list:
             self.assertNotIn("07700", " ".join(str(a) for a in call.args))

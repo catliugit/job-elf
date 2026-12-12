@@ -144,3 +144,15 @@ def results_card(result: dict[str, Any], *, heading: str | None = None) -> tuple
         "children": children,
     }
     return results_markdown(result, heading=heading), _metadata("custom", {"root": root})
+
+
+def question_card(title: str, prompt: str, options: list[str]) -> dict[str, str]:
+    """One guided-intake question: prompt text + one button per option (selection action 'intake')."""
+    children: list[dict[str, Any]] = [{"type": "text", "value": prompt}]
+    if options:
+        children.append({
+            "type": "group", "direction": "row", "gap": 1,
+            "children": [{"type": "button", "label": o, "action": {"selection": {"action": "intake", "value": o}}}
+                         for o in options],
+        })
+    return _metadata("custom", {"root": {"type": "section", "title": title, "children": children}})
