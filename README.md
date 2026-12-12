@@ -51,7 +51,7 @@ uAgent chat protocol  --> instant acknowledgement
 Live job search across 100+ sources, all official public APIs:
   - background index (refreshed every 30 min): 100+ startups via
     Greenhouse, Lever and Ashby + Hacker News "Who is hiring?"
-  - live at query time: Adzuna, Remotive, Arbeitnow, The Muse
+  - live at query time: Remotive, Arbeitnow, The Muse
   (de-duplicated; UK-wide retry if the city is empty)
    |
    v
@@ -70,7 +70,7 @@ Top 3 jobs: % fit, why, salary, Apply link, source,
 
 - **Fetch.ai uAgents**, **Agentverse mailbox** and the **ASI:One chat protocol** for discovery and conversation.
 - **Nebius Token Factory** (OpenAI-compatible open model) for fit scoring and the skill-gap line.
-- **Job data (official public APIs only, no scraping):** Greenhouse, Lever and Ashby job boards for 100+ startups (`data/companies.json`), Hacker News "Who is hiring?" (Algolia API), Adzuna, Remotive, Arbeitnow and The Muse.
+- **Job data (official public APIs only, no scraping):** Greenhouse, Lever and Ashby job boards for 100+ startups (`data/companies.json`), Hacker News "Who is hiring?" (Algolia API), Remotive, Himalayas, Jobicy, Remote OK, Arbeitnow, The Muse and the GOV.UK visa sponsor register. No paid data.
 - **🛂 UK visa sponsor flag:** UK jobs at companies on the Home Office [Register of licensed sponsors: workers](https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers) (Skilled Worker / Global Business Mobility routes) get a "Visa sponsor" or "Possible visa sponsor" badge. Say **visa sponsors** (or tap *Visa sponsors only*, or add "that sponsor visas" to a search) to see only those. The register is downloaded daily in the background and cached locally; the badge means the company holds a licence, not that the specific role sponsors. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 - **"Who to message"** is a plain LinkedIn search link the user opens themselves. Job Elf never calls or scrapes LinkedIn.
 
@@ -88,7 +88,7 @@ python agent.py --local-test "Data analyst jobs in Manchester, SQL and Python"
 python -m unittest discover -s tests
 ```
 
-You will need an `AGENT_SEED` (generate one with `python3 -c "import secrets; print(secrets.token_hex(24))"`), a free Adzuna key from https://developer.adzuna.com/, and a Nebius Token Factory key from https://tokenfactory.nebius.com/. Without a Nebius key, Job Elf falls back to keyword scoring. Run `python agent.py` to start the agent with its Agentverse mailbox.
+You will need an `AGENT_SEED` (generate one with `python3 -c "import secrets; print(secrets.token_hex(24))"`), and a Nebius Token Factory key from https://tokenfactory.nebius.com/. Without a Nebius key, Job Elf falls back to keyword scoring. Run `python agent.py` to start the agent with its Agentverse mailbox.
 
 ## Roadmap
 

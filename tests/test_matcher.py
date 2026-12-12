@@ -326,7 +326,7 @@ class RoutingTests(unittest.TestCase):
         os.environ["ADZUNA_APP_KEY"] = ""
         reply = agent.route_message("Data analyst jobs in Manchester, SQL and Python", self.sender)
         self.assertIn("not connected", reply["title"])
-        self.assertIn("ADZUNA_APP_ID", reply["text"])
+        self.assertIn("job sources", reply["text"])  # users never see API key names
         self.assertEqual(reply["status"], "needs_setup")
 
     def test_form_submission_payload(self) -> None:

@@ -327,8 +327,7 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "") -> dict:
     if error == "missing_keys":
         return _reply(
             "Job Elf · Live job feed not connected yet",
-            "I can't reach the live job feed yet: the Adzuna keys (`ADZUNA_APP_ID` / `ADZUNA_APP_KEY`) "
-            "aren't set on this agent. Once they're added, send your one-liner again and I'll rank your top 3.",
+            "I can't reach any job sources right now. Send your one-liner again in a minute and I'll rank your top 3.",
             ["Try again in a few minutes."],
             status="needs_setup", footer_extra=footer, latency_ms=result["latency_ms"],
         )
