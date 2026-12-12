@@ -28,7 +28,7 @@ CV_FIELD_LABEL = "Paste your CV or LinkedIn 'About + Experience' (optional)"
 # Quick actions under results: (label, selection action). The same words work typed as plain text.
 QUICK_ACTIONS = [
     ("More matches", "more"),
-    ("Top 10", "top10"),
+    ("Top 10 (70%+ fit)", "top10"),
     ("Visa sponsors only", "sponsors"),
     ("Remote only", "remote"),
     ("Paste my CV", "cv"),

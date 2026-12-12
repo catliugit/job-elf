@@ -198,7 +198,7 @@ HELP_TEXT = (
 )
 NO_ROLE_PROMPT = "What role are you after? e.g. Data analyst in London"
 SEARCH_ACTIONS = [
-    "Reply **more** for the next 3.",
+    "Reply **top 10** for every 70%+ match, or **more** for the next 3.",
     "Paste your CV for a personal % fit (optional).",
     "Add a city, or say **remote only**.",
     "Say **events** for events near you, or **recruiters** for 10 people to contact.",
@@ -375,35 +375,68 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "") -> dict:
     )
 
 
+TOP10_MIN_FIT = 70
+_TOP10_PREFIX_RE = re.compile(r"^\s*(?:show (?:me )?(?:the )?)?(?:top\s*10|top ten|best 10|10 best)\s+(?:of\s+)?(?=\S)", re.I)
+
+
+def _job_fit(j: dict):
+    fit = j.get("score") if j.get("score") is not None else j.get("fit")
+    try:
+        return int(fit)
+    except (TypeError, ValueError):
+        return None
+
+
 def _top10_reply(state: dict) -> dict:
-    """Compact list of the 10 best matches from the sender's last search."""
+    """Up to 10 matches with TOP10_MIN_FIT%+ fit from the sender's last search (deduped by company + title)."""
     ranked = state.get("ranked") or []
     if not ranked:
         return _help_reply("Search first, then tap **Top 10**, e.g. *Data analyst jobs in London, SQL and Python*.")
     from matcher import company_stem
-    picked, seen_keys = [], set()
+    picked, seen_keys, per_company = [], set(), {}
     for j in ranked:
+        fit = _job_fit(j)
+        if fit is not None and fit < TOP10_MIN_FIT:
+            continue
         key = (company_stem(j.get("company", "")), re.sub(r"\W+", " ", str(j.get("title", "")).lower()).strip())
-        if key in seen_keys:
+        if key in seen_keys or per_company.get(key[0], 0) >= 2:  # max 2 per company keeps the list varied
             continue
         seen_keys.add(key)
+        per_company[key[0]] = per_company.get(key[0], 0) + 1
         picked.append(j)
         if len(picked) == 10:
             break
+    role = state.get("role") or "your search"
+    where = state.get("location") or "anywhere + remote"
+    if not picked:
+        return _reply(f"Job Elf · No {TOP10_MIN_FIT}%+ matches yet",
+                      f"None of the live **{role}** jobs in **{where}** reach {TOP10_MIN_FIT}% fit right now.",
+                      ["Paste your CV so I can score you properly.",
+                       "Try a broader title, a nearby city, or **remote only**."])
     lines = []
     for i, j in enumerate(picked, start=1):
         bits = [b for b in (j.get("company"), j.get("location")) if b]
-        fit = j.get("score") if j.get("score") is not None else j.get("fit")
+        fit = _job_fit(j)
         fit_txt = f" · **{fit}% fit**" if fit is not None else ""
         sal = f" · {j['salary']}" if j.get("salary") else ""
+        badge = ""
+        try:
+            status = visa.sponsor_status(j.get("company", "")) if visa.is_loaded() else None
+            badge = " · 🛂 sponsor" if status == "licensed" else ""
+        except Exception:  # noqa: BLE001
+            badge = ""
         link = f" · [Apply ↗]({j['url']})" if j.get("url") else ""
-        lines.append(f"{i}. **{j.get('title', 'Job')}** · {' · '.join(bits)}{fit_txt}{sal}{link}")
-    role = state.get("role") or "your search"
-    where = state.get("location") or "anywhere + remote"
-    body = f"Your 10 best **{role}** matches in **{where}**:\n\n" + "\n".join(lines)
-    return _reply(f"Job Elf · Top 10 {role} jobs", body,
-                  ["Reply **events** for events near you, or **recruiters** for 10 people to contact.",
-                   "Send a new one-liner to search another role or city."])
+        lines.append(f"{i}. **{j.get('title', 'Job')}** · {' · '.join(bits)}{fit_txt}{sal}{badge}{link}")
+    n = len(picked)
+    head = (f"Your top 10 **{role}** jobs in **{where}**, all {TOP10_MIN_FIT}%+ fit:" if n == 10 else
+            f"**{n} {role} job{'s' if n != 1 else ''} in {where}** hit {TOP10_MIN_FIT}%+ fit right now "
+            f"(that's every one; I don't pad the list with weak matches):")
+    actions = ["Reply **events** for events near you, or **recruiters** for 10 people to contact."]
+    if n < 10:
+        actions.insert(0, "For more, say **remote only**, try a nearby city, or paste your CV.")
+    else:
+        actions.append("Send a new one-liner to search another role or city.")
+    return _reply(f"Job Elf · Top {n} {role} jobs ({TOP10_MIN_FIT}%+ fit)", head + "\n\n" + "\n".join(lines), actions)
 
 
 def _sponsors_reply(sender: str, state: dict) -> dict:
@@ -544,12 +577,21 @@ def route_message(user_text: str, sender: str) -> dict:
         return _reply("Job Elf · I can't open LinkedIn links", LINKEDIN_STEPS,
                       ["Paste your CV or About + Experience text here.", "Or send a role and city to search now."])
 
+    top10_wanted = False
+    if _TOP10_PREFIX_RE.match(text):
+        rest = _TOP10_PREFIX_RE.sub("", text, count=1).strip(" ,.")
+        if rest and parse_request(rest).get("role"):
+            text, top10_wanted = rest, True
     sponsors_wanted = False
     if not _looks_like_cv(text) and visa.SPONSOR_QUERY_RE.search(text):
         stripped = visa.SPONSOR_QUERY_RE.sub("", text).strip(" ,.")
         if stripped and parse_request(stripped).get("role"):
             text, sponsors_wanted = stripped, True
     request = parse_request(text)
+    if top10_wanted:
+        reply = _search_reply(sender, request, state)
+        new_state = _get_state(sender)
+        return _top10_reply(new_state) if new_state.get("ranked") else reply
     if sponsors_wanted:
         reply = _search_reply(sender, request, state)
         new_state = _get_state(sender)

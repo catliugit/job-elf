@@ -27,5 +27,29 @@ class Top10Tests(unittest.TestCase):
         self.assertNotIn("11. ", text)
         self.assertNotIn("Co0 Group", text)
 
+    def test_top10_only_70_plus(self):
+        ranked = [{"id": str(i), "title": "Data Analyst", "company": f"Co{i}", "location": "London",
+                   "score": 90 - i * 5, "url": "https://x"} for i in range(8)]  # 90,85,...,55
+        text = str(agent._top10_reply({"ranked": ranked, "role": "data analyst", "location": "London"}))
+        self.assertIn("Co4", text)       # 70% kept
+        self.assertNotIn("Co5", text)    # 65% dropped
+        self.assertIn("5 data analyst jobs in London", text)
+
+    def test_top10_max_two_per_company(self):
+        ranked = [{"id": str(i), "title": f"Analyst {i}", "company": "Wise", "location": "London", "score": 85}
+                  for i in range(5)]
+        text = str(agent._top10_reply({"ranked": ranked, "role": "analyst", "location": "London"}))
+        self.assertIn("2. ", text)
+        self.assertNotIn("3. ", text)
+
+    def test_top10_none_above_70(self):
+        ranked = [{"id": "1", "title": "Nurse", "company": "NHS", "location": "Leeds", "score": 50}]
+        self.assertIn("No 70%+ matches", str(agent._top10_reply({"ranked": ranked, "role": "nurse"})))
+
+    def test_top10_prefix_regex(self):
+        self.assertTrue(agent._TOP10_PREFIX_RE.match("top 10 data analyst jobs in London"))
+        self.assertTrue(agent._TOP10_PREFIX_RE.match("Show me the top ten nurse jobs"))
+        self.assertFalse(agent._TOP10_PREFIX_RE.match("data analyst top 10"))
+
     def test_top10_without_search(self):
         self.assertIn("Search first", str(agent._top10_reply({})))
