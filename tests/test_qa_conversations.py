@@ -415,10 +415,13 @@ class ResultsTests(Base):
             self.assertIn("reach 70% fit", t["text"], tap)
             self.assertNotIn("seen all", t["text"])
 
-    def test_max_two_per_company(self):
+    def test_one_per_company_per_page_max_two_overall(self):
+        # QA round 3: one job per company on a page; a company's 2nd job waits for 'more', a 3rd never shows
         self.ranked[:] = make_jobs(10, company_fn=lambda i: "Acme" if i < 6 else f"Co{i}")
         picked = agent._pick_top10(self.ranked)
-        self.assertEqual(sum(1 for j in picked if j["company"] == "Acme"), 2)
+        self.assertEqual(sum(1 for j in picked if j["company"] == "Acme"), 1)
+        later = agent._second_roles(self.ranked, picked)
+        self.assertEqual(sum(1 for j in later if j["company"] == "Acme"), 1)
 
     def test_pick_top10_caps_at_ten(self):
         self.assertEqual(len(agent._pick_top10(make_jobs(30))), 10)

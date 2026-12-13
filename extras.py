@@ -349,6 +349,11 @@ def linkedin_people_url(keywords: str) -> str:
         {"keywords": keywords}, quote_via=urllib.parse.quote)
 
 
+_FIELD_WORDS = {"data", "software", "marketing", "product", "sales", "finance", "hr", "it", "design", "engineering",
+                "security", "cloud", "frontend", "backend", "devops", "ml", "ai", "customer", "operations", "content",
+                "brand", "growth", "people", "talent", "legal", "compliance", "research", "web", "mobile", "platform"}
+
+
 def recruiters_reply(text: str, companies: list[str] | None = None, *, default_role: str | None = None,
                      default_city: str | None = None) -> dict[str, Any]:
     """companies: from the sender's last results. default_role/default_city fill gaps in the text."""
@@ -358,7 +363,11 @@ def recruiters_reply(text: str, companies: list[str] | None = None, *, default_r
         city = None
     role = role or "tech"
     finance = bool(_FINANCE_RE.search(role))
-    short = "finance" if finance else (role.split()[0] if role.split() else role)
+    first = role.split()[0].lower() if role.split() else ""
+    # 'data analyst' -> 'data'; 'graphic designer' stays whole ('Recruiter graphic' reads like a cut-off)
+    short = "finance" if finance else (role.split()[0] if first in _FIELD_WORDS else role)
+    if city:
+        city = re.sub(r"^the\s+", "", city.strip(), flags=re.I)
     loc = f" {city}" if city else ""
     recruiter = "Technical Recruiter" if _TECH_RE.search(role) and not finance else "Recruiter"
     hm = hiring_manager_titles(role)
@@ -370,7 +379,9 @@ def recruiters_reply(text: str, companies: list[str] | None = None, *, default_r
     for c in company_names:
         company_q += [f"{hm[0]} {c}", f"Recruiter {c}"]
     fillers = [f"Hiring Manager {role}{loc}", f"Talent Partner {short}{loc}", f"Recruitment Agency {short}{loc}",
-               f"Team Lead {role}{loc}", f"{recruiter} {role}{loc}", f"Head of {short.title()}{loc}"]
+               f"Team Lead {role}{loc}", f"{recruiter} {role}{loc}"]
+    if short != role:
+        fillers.append(f"Head of {short.title()}{loc}")
     # Company-specific first (from the user's last results), then role+city recruiters, managers, fillers.
     queries = company_q + (generic[:2] if company_q else generic) + managers + fillers
     seen: set[str] = set()

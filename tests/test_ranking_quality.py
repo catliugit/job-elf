@@ -32,9 +32,14 @@ class CompanyDedupeTests(unittest.TestCase):
         ranked = [job(1, "A", "Whalar"), job(2, "B", "Whalar Group"), job(3, "C", "Monzo"), job(4, "D", "Wise")]
         self.assertEqual([j["id"] for j in matcher.next_unseen(ranked, [])], ["1", "3", "4"])
 
-    def test_next_unseen_fills_with_repeats_when_needed(self) -> None:
+    def test_next_unseen_one_company_per_page_rest_on_later_pages(self) -> None:
+        # QA round 3: never the same company twice on a page; its other jobs still come on later pages
         ranked = [job(1, "A", "Primark"), job(2, "B", "Primark Ltd"), job(3, "C", "Primark")]
-        self.assertEqual(len(matcher.next_unseen(ranked, [])), 3)
+        seen: list = []
+        for want in (["1"], ["2"], ["3"], []):
+            page = matcher.next_unseen(ranked, seen)
+            self.assertEqual([j["id"] for j in page], want)
+            seen += [j["id"] for j in page]
 
 
 class SeniorityAndParseTests(unittest.TestCase):

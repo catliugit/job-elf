@@ -35,12 +35,13 @@ class Top10Tests(unittest.TestCase):
         self.assertNotIn("Co5", text)    # 65% dropped
         self.assertIn("5 data analyst jobs in London", text)
 
-    def test_top10_max_two_per_company(self):
+    def test_top10_one_per_company(self):
+        # QA round 3: a company appears at most once per page (was: max 2 per company)
         ranked = [{"id": str(i), "title": f"Analyst {i}", "company": "Wise", "location": "London", "score": 85}
                   for i in range(5)]
         text = str(agent._top10_reply({"ranked": ranked, "role": "analyst", "location": "London"}))
-        self.assertIn("2. ", text)
-        self.assertNotIn("3. ", text)
+        self.assertIn("1. ", text)
+        self.assertNotIn("2. ", text)
 
     def test_top10_none_above_70(self):
         ranked = [{"id": "1", "title": "Nurse", "company": "NHS", "location": "Leeds", "score": 50}]

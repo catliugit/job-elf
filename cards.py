@@ -88,7 +88,10 @@ def _job_element(job: dict[str, Any], search_location: str | None = None) -> dic
         {"type": "badge", "label": f"{score}/100 match", "variant": "success" if score >= 80 else "warning"}
     ]
     if job.get("salary"):
-        badges.append({"type": "badge", "label": str(job["salary"]), "variant": "info"})
+        from matcher import salary_label
+
+        badges.append({"type": "badge", "label": salary_label(job["salary"], search_location).split(" ", 1)[1],
+                       "variant": "info"})
     visa_badge = visa.badge_for(job, search_location)
     if visa_badge:
         badges.append({"type": "badge", "label": visa_badge, "variant": "info"})

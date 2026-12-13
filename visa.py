@@ -37,6 +37,12 @@ _GENERIC = {
     "home", "health", "solutions", "consulting", "software", "systems", "management", "people", "recruitment",
     "royal", "national", "city", "north", "south", "east", "west", "new", "great", "green", "blue", "star",
 }
+# Words a company adds to its brand name in its legal name ('Monzo Bank', 'Wise Payments', 'Notion Labs').
+_BRAND_TAILS = {
+    "technologies", "technology", "tech", "labs", "lab", "ai", "software", "digital", "payments", "pay", "bank",
+    "app", "apps", "io", "com", "hq", "platform", "platforms", "online", "cloud", "fintech", "computing",
+    "europe", "emea", "uk", "london", "and", "co",
+}
 _TA_RE = re.compile(r"\s+(?:t/a|ta|trading as|t\.a\.)\s+", re.I)
 
 _index: dict[str, set[str]] = {}
@@ -109,8 +115,12 @@ def sponsor_status(company: str) -> str | None:
         toks = stem.split()
         if len(toks) > 2:
             continue
-        if _prefix.get(stem):  # stem equals the first 1-2 tokens of a register name
-            return "possible"
+        # stem equals the first 1-2 tokens of a register name, and the rest of that name reads like the same
+        # company ('Monzo Bank', 'Notion Labs'), not another business ('Notion Capital Managers', 'Dojo Construction')
+        for full in _prefix.get(stem) or ():
+            rest = full.split()[len(toks):]
+            if all(t in _BRAND_TAILS for t in rest):
+                return "possible"
     return None
 
 

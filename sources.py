@@ -17,6 +17,7 @@ Logs only source names and error types, never user text.
 from __future__ import annotations
 
 import concurrent.futures
+import functools
 import json
 import logging
 import os
@@ -682,6 +683,7 @@ _WORD_FAMILIES = [
     {"exec", "executive"},
     {"mgr", "manager"},
     {"carer", "caring"},
+    {"finance", "financial"},
 ]
 _FAMILY_OF = {w: i for i, fam in enumerate(_WORD_FAMILIES) for w in fam}
 # -er words whose bare stem is a different thing: 'officer' is not 'office', 'marketer' is not 'market'.
@@ -702,7 +704,8 @@ def _stems(base: str) -> set:
     return {base, base + "e"} | ({base[:-1]} if base[-1] == base[-2] else set())
 
 
-def _word_forms(w: str) -> set:
+@functools.lru_cache(maxsize=65536)
+def _word_forms(w: str) -> frozenset:
     """Forms a title word can match on. Plurals; -er and -ing share a stem (teacher ~ teaching, planner ~
     planning); an -er word matches its bare verb (designer ~ design); -ing matches the -er noun it names
     (engineering ~ engineer). A bare word never matches an -ing word ('market' is not 'marketing', 'shop'
@@ -720,27 +723,82 @@ def _word_forms(w: str) -> set:
         forms |= {"#" + c for c in _stems(base)}
         if base.endswith("er"):
             forms.add(base)
-    return forms
+    return frozenset(forms)
 
 
+@functools.lru_cache(maxsize=262144)
 def word_match(a: str, b: str) -> bool:
     """Do two lowercase title words mean the same thing (plural, -er/-ing, short form)?"""
     if a == b:
         return True
-    return bool(_word_forms(a) & _word_forms(b))
+    return not _word_forms(a).isdisjoint(_word_forms(b))
 
 
 def _tok_match(a: str, b: str) -> bool:
     return word_match(a, b)
 
 
+# Phrases that name the same job: 'UX researcher' = 'User researcher', 'UI designer' = 'User interface designer'.
+_ROLE_SYNONYMS = [
+    ("user researcher", "ux researcher"), ("user research", "ux research"),
+    ("user experience", "ux"), ("user interface", "ui"), ("business intelligence", "bi"),
+]
+# A title splits into parts that each name one thing: 'Executive Assistant, Marketing',
+# 'Software Engineer II – Platform Observability & Analytics', 'Company | Role | Location'.
+_SEGMENT_RE = re.compile(r"[,;|()\[\]:–—]|\s-\s|\s-(?=\S)|(?<=\S)-\s")
+
+
+def role_variants(role: str) -> list[str]:
+    """The role plus same-meaning spellings ('UX researcher' -> 'user researcher')."""
+    return list(_role_variants(role))
+
+
+@functools.lru_cache(maxsize=4096)
+def _role_variants(role: str) -> tuple:
+    base = " ".join(_tokens(role))
+    out = [base]
+    for a, b in _ROLE_SYNONYMS:
+        for src, dst in ((a, b), (b, a)):
+            for v in list(out):
+                new = re.sub(rf"(?<![a-z0-9]){re.escape(src)}(?![a-z0-9])", dst, v)
+                if new != v and new not in out:
+                    out.append(new)
+    return tuple(v for v in out if v)
+
+
+def _segment_hits(want: list[str], title: str) -> list[list[bool]]:
+    """For each part of the title: which role words it has."""
+    return [[any(_tok_match(w, h) for h in _tokens(seg)) for w in want]
+            for seg in _SEGMENT_RE.split((title or "").lower()) if seg.strip()]
+
+
+def role_fit(role: str, title: str) -> float:
+    """0-1: how much of the role names this title. The words must sit in ONE part of the title, and the head
+    noun (last role word) must be there too: 'Product designer' is not 'Accounting Product Specialist;
+    designers', 'Marketing assistant' is not 'Executive Assistant, Marketing'."""
+    best = 0.0
+    for variant in role_variants(role):
+        want = variant.split()
+        for hits in _segment_hits(want, title):
+            frac = sum(hits) / len(want)
+            if len(want) > 1 and not hits[-1]:
+                frac = min(frac, 0.5)
+            best = max(best, frac)
+    return best
+
+
 def role_matches(role: str, title: str) -> bool:
-    want = _tokens(role)
-    if not want:
-        return False
     have = _tokens(title)
-    hits = sum(1 for w in want if any(_tok_match(w, h) for h in have))
-    return hits == len(want) or (len(want) >= 3 and hits >= len(want) - 1)
+    for i, variant in enumerate(_role_variants(role)):
+        want = variant.split()
+        slack = 1 if len(want) >= 3 and i == 0 else 0  # 3+ word roles may miss one word (never via a synonym)
+        if sum(1 for w in want if any(_tok_match(w, h) for h in have)) < len(want) - slack:
+            continue  # quick bag-of-words check first
+        for hits in _segment_hits(want, title):
+            n = sum(hits)
+            if n >= len(want) - slack and hits[-1]:
+                return True
+    return False
 
 
 def _has_word(hay: str, word: str) -> bool:

@@ -98,13 +98,15 @@ _ROLE_STOPWORDS = {
     "search", "for", "looking", "look", "please", "can", "you", "new", "good", "my", "im", "i'm",
     "am", "give", "latest", "best", "top", "3", "three", "live", "uk", "remote", "hybrid", "job",
     "jobs", "role", "roles", "hi", "hello", "hey", "elf",
+    # filler around a changed mind: "actually customer success", "maybe a nurse instead"
+    "actually", "instead", "maybe", "rather", "just", "ok", "okay", "um", "erm", "oh", "perhaps", "ideally",
 }
 
 _LEVEL_WORDS = {
     "graduate": "entry", "grad": "entry", "entry": "entry", "entry-level": "entry", "trainee": "entry",
     "intern": "entry", "internship": "entry", "apprentice": "entry", "junior": "junior", "jr": "junior",
     "mid": "mid", "mid-level": "mid", "senior": "senior", "sr": "senior", "lead": "senior",
-    "principal": "senior", "head": "senior",
+    "principal": "senior", "head": "senior", "senior-level": "senior", "junior-level": "junior",
 }
 
 _ROLE_RE = re.compile(
@@ -149,12 +151,37 @@ def _known_city_names() -> list[tuple[str, str]]:
 _KNOWN_CITY_NAMES: list[tuple[str, str]] | None = None
 
 
-def _find_location(text: str) -> str | None:
-    lower = text.lower()
-    if re.search(r"\bremote(?:ly)?\b|\bwork from home\b|\bwfh\b", lower):
-        return "Remote UK"
+def _named_country(text: str, after_in: bool = False) -> str | None:
+    """A country written in the text ('in the UK', 'remote USA', 'jobs in Canada') -> canonical name.
+    after_in=True: only 'in/near/across ... <country>' counts ('the capital of France' is not a place ask)."""
     import places
 
+    folded = places.fold(text)
+    names = sorted(set(places.COUNTRY_WORDS) | set(places.COUNTRY_ALIASES), key=len, reverse=True)
+    for name in names:
+        if len(name) < 2:
+            continue
+        m = re.search(r"(?<![a-z0-9])" + re.escape(name) + r"(?![a-z0-9])", folded)
+        if not m:
+            continue
+        if after_in and not re.search(r"\b(?:in|near|around|across|within|throughout)\s+(?:the\s+)?$", folded[:m.start()]):
+            continue
+        if len(name) <= 3 and not (text[m.start():m.end()].isupper()
+                                   or re.search(r"\b(?:in|the|remote|across|from)\s+$", folded[:m.start()])):
+            continue  # 'us' / 'uk' in lower case only after 'in/the/remote' ('help us' is not the US)
+        return places.canonical_country(name)
+    return None
+
+
+def _find_location(text: str) -> str | None:
+    lower = text.lower()
+    import places
+
+    if re.search(r"\bremote(?:ly)?\b|\bwork from home\b|\bwfh\b", lower):
+        country = _named_country(text)
+        if country and country != "united kingdom":  # 'remote USA' -> 'Remote US'; no country -> UK
+            return "Remote " + re.sub(r"^the\s+", "", places.country_display(country))
+        return "Remote UK"
     folded = places.fold(text)
     for name, display in _known_city_names():  # longest first: "New York" wins over "York"
         m = re.search(r"(?<![a-z0-9])" + re.escape(name) + r"(?![a-z0-9])", folded)
@@ -162,9 +189,15 @@ def _find_location(text: str) -> str | None:
             if display:
                 return display
             return text[m.start():m.end()] if len(folded) == len(text) else name.title()
-    m = re.search(r"\b(?:in|near|around)\s+([^\W\d_][\w'-]+(?:\s+[^\W\d_][\w'-]+)?)", text)
+    m = re.search(r"\b(?:in|near|around)\s+(?:the\s+)?([^\W\d_][\w'-]+(?:\s+[^\W\d_][\w'-]+)?)", text)
+    if m and places.is_country(m.group(1)):  # 'in the UK', 'in the United Kingdom'
+        return places.country_display(m.group(1))
     if m and not m.group(1)[0].isupper():
         m = None
+    if m is None:
+        country = _named_country(text, after_in=True)
+        if country:
+            return places.country_display(country)
     if m and not _vocab_skills(m.group(1)):  # "experience in SQL" is a skill, not a place
         return m.group(1).strip()
     return None
@@ -217,7 +250,9 @@ def _looks_like_role(role: str) -> bool:
 
 
 def _split_skills(tail: str, location: str | None) -> list[str]:
-    parts = re.split(r",|;|\band\b|&|\+(?!\+)|/|\bwith\b|\busing\b", tail, flags=re.IGNORECASE)
+    import places
+
+    parts = re.split(r",|;|\band\b|&|\+(?!\+)|/|\bwith\b|\busing\b|\.\s|:|\n", tail, flags=re.IGNORECASE)
     skills: list[str] = []
     for part in parts:
         item = part.strip(" .!?-:")
@@ -232,6 +267,11 @@ def _split_skills(tail: str, location: str | None) -> list[str]:
         if re.match(r"^(?:looking|based|seeking|want|wanting)\b", low):
             continue
         if re.match(r"^(?:in|near|around)\s+", low) or len(item) > 40:
+            continue
+        place = re.sub(r"^(?:(?:remote(?:ly)?|only|open to|based)\s+)*(?:in\s+)?(?:the\s+)?", "", low).strip()
+        if places.is_country(place) or (place != low and not place):  # 'USA', 'remote US', 'remote in the US'
+            continue
+        if re.match(r"^skills?$", low):
             continue
         skills.append(item)
     return skills
@@ -281,6 +321,7 @@ def parse_request(inp: Any) -> dict[str, Any]:
         }
 
     text = re.sub(r"\s+", " ", str(inp or "")).strip()
+    text = re.sub(r"\b(entry|mid|senior|junior)[\s-]+level\b", r"\1-level", text, flags=re.I)  # one level word
     years_m = _YEARS_RE.search(text)
     years = int(years_m.group(1)) if years_m else None
     location = _find_location(text)
@@ -326,13 +367,13 @@ def parse_request(inp: Any) -> dict[str, Any]:
 
 
 def _role_hit(role: str, title: str) -> float:
-    words = [w for w in re.findall(r"[a-z]+", role.lower()) if len(w) > 2 and w not in _ROLE_STOPWORDS]
+    """Share of the role named in the title. Same word, plural or -er/-ing form only ('account' is not
+    'accountant'), all in one part of the title with the head noun ('Product designer' is not 'Director,
+    Product Management - Design Systems'), synonyms count ('UX researcher' = 'User Researcher')."""
+    words = [w for w in re.findall(r"[a-z0-9+#]+", role.lower()) if w not in _ROLE_STOPWORDS]
     if not words:
         return 0.0
-    title_words = [t for t in re.findall(r"[a-z]+", title.lower()) if len(t) > 2]
-    # same word, plural or -er/-ing form only: 'account' is not 'accountant', 'market' is not 'marketing'
-    hits = sum(1 for w in words if any(sources.word_match(w, t) for t in title_words))
-    return hits / len(words)
+    return sources.role_fit(" ".join(words), title)
 
 
 def _gap_skills(profile_skills: list[str], hay: str, role: str = "") -> list[str]:
@@ -379,13 +420,46 @@ def location_fit(want: str | None, job_location: str) -> tuple[int, str]:
     return -15, ""
 
 
+_EXEC_TITLE_RE = re.compile(r"\b(principal|head|director|vp|vice president|chief)\b", re.IGNORECASE)
+_MID_TOO_HIGH_RE = re.compile(r"\b(lead|staff)\b", re.IGNORECASE)
+_PLAIN_SENIOR_RE = re.compile(r"\b(senior|sr|snr)\b", re.IGNORECASE)
+_ABOVE_JUNIOR_RE = re.compile(r"\b(manager|architect)\b", re.IGNORECASE)
+
+
+def _level_title(title: str) -> str:
+    return re.sub(r"\bstaff\s+nurse", "nurse", str(title or ""), flags=re.I)
+
+
+def level_ok(level: str | None, title: str, role: str = "") -> bool:
+    """Hard seniority filter for the top list: a junior never sees Senior/Lead/Manager roles, a mid-level
+    (2-4 years) user never sees Head/Director/Principal roles, unless their own role names that level."""
+    t, r = _level_title(title), str(role or "")
+    if level in {"entry", "junior"}:
+        bad = [m.group(0).lower() for rx in (_SENIOR_TITLE_RE, _ABOVE_JUNIOR_RE) for m in rx.finditer(t)]
+    elif level == "mid":
+        bad = [m.group(0).lower() for m in _EXEC_TITLE_RE.finditer(t)]
+    else:
+        return True
+    return all(re.search(rf"\b{re.escape(b)}\b", r, re.I) for b in bad)
+
+
 def level_fit(level: str | None, title: str) -> tuple[int, str]:
     """Penalty for a seniority mismatch between the query level and the job title."""
+    title = _level_title(title)
     if level in {"entry", "junior"}:
-        if _SENIOR_TITLE_RE.search(title) or re.search(r"\bmanager\b", title, re.I):
+        if _SENIOR_TITLE_RE.search(title) or _ABOVE_JUNIOR_RE.search(title):
             return -20, ""
         if _JUNIOR_TITLE_RE.search(title):
             return 5, "junior-friendly" if level == "junior" else "entry level"
+    if level == "mid":
+        if _EXEC_TITLE_RE.search(title) or _MID_TOO_HIGH_RE.search(title):
+            return -15, ""
+        if _JUNIOR_TITLE_RE.search(title):
+            return -10, ""
+        if _PLAIN_SENIOR_RE.search(title):
+            return -6, ""
+        if re.search(r"\b(mid|mid-level|midweight|intermediate)\b", title, re.I):
+            return 3, "mid level"
     if level == "senior":
         if _JUNIOR_TITLE_RE.search(title):
             return -15, ""
@@ -412,10 +486,11 @@ def keyword_score(profile: dict[str, Any], job: dict[str, str]) -> dict[str, Any
     role = str(profile.get("role") or "")
     role_hit = _role_hit(role, title)
     matched = [s for s in skills if text_has_skill(hay, s)]
-    # Your skills (typed or from a CV) can only help: never below the no-skills baseline; a full match of a
-    # short list or 3+ matches from a long CV list both reach the top of the band.
+    # A title match alone sits in the 70s. Your skills (typed or from a CV) lift a job: a full match of a short
+    # list or 3+ matches from a long CV list reach the top of the band, so a job that uses your skills always
+    # outranks one with the same title fit that uses none of them.
     ratio = 25 * len(matched) / len(skills) if skills else 0
-    skill_part = max(10 * role_hit, ratio, min(25, 8 * len(matched)))
+    skill_part = max(ratio, min(25, 8 * len(matched)))
     score = 20 + 50 * role_hit + skill_part
     level_adj, level_note = level_fit(profile.get("level"), title)
     loc_adj, loc_note = location_fit(profile.get("location"), job.get("location", ""))
@@ -572,21 +647,22 @@ def _biggest_gap(matches: list[dict[str, Any]]) -> str | None:
 
 
 def next_unseen(ranked: list[dict[str, Any]], seen_ids: Iterable[str], k: int = TOP_K) -> list[dict[str, Any]]:
-    """Next k unseen jobs, one per company stem first ('Whalar' == 'Whalar Group'), then fill."""
+    """Next k unseen jobs, at most one per company stem per page ('Whalar' == 'Whalar Group'). A company's
+    other jobs wait for the next page, so a page is shorter rather than repeating a company."""
     seen = set(seen_ids)
-    pool = [j for j in ranked if j["id"] not in seen]
     picked: list[dict[str, Any]] = []
     stems: set[str] = set()
-    for job in pool:
+    for job in ranked:
+        if job["id"] in seen:
+            continue
         stem = company_stem(job.get("company", ""))
         if stem and stem in stems:
             continue
         stems.add(stem)
         picked.append(job)
         if len(picked) == k:
-            return picked
-    picked_ids = {j["id"] for j in picked}
-    return picked + [j for j in pool if j["id"] not in picked_ids][: k - len(picked)]
+            break
+    return picked
 
 
 def _gather_adzuna_only(role: str, location: Any, result: dict[str, Any], t0: float, deadline: float):
@@ -734,9 +810,13 @@ def find_matches(
             scored, model = _run_with_timeout(llm_score, llm_timeout, profile, top, llm_timeout)
             for job in top:
                 if job["id"] in scored:
+                    keyword = job["score"]
                     job.update(scored[job["id"]])
                     job["llm_scored"] = True
-            ranked.sort(key=lambda j: (bool(j.get("llm_scored")), j["score"]), reverse=True)
+                    if profile.get("skills"):  # a job that uses your skills never ranks under one that uses none
+                        job["score"] = (max(job["score"], keyword) if job.get("matched_skills")
+                                        else min(job["score"], keyword, 79))  # keeps the level penalty too
+            ranked.sort(key=lambda j: (j["score"], bool(j.get("llm_scored"))), reverse=True)
             result["mode"] = "AI match"
             result["path"] = "llm"
             result["model"] = model or cfg["model_id"]
@@ -749,6 +829,27 @@ def find_matches(
     result["matches"] = next_unseen(ranked, seen_ids)
     result["biggest_gap"] = _biggest_gap(result["matches"])
     return _finish()
+
+
+def salary_label(salary: str, search_location: str | None = None) -> str:
+    """Salary with the right currency icon; a US-dollar range on a search outside the US is labelled as such
+    (it's usually the posting's US pay band, not what the UK/EU role pays)."""
+    import places
+
+    sal = str(salary or "").strip()
+    if not sal:
+        return ""
+    if sal.startswith("£"):
+        return f"💷 {sal}"
+    if sal.startswith("€"):
+        return f"💶 {sal}"
+    if sal.startswith("$"):
+        loc = str(search_location or "")
+        country = places.remote_country(loc) if places.is_remote(loc) else places.country_of(loc)
+        if not country and loc and loc.lower() not in {"anywhere + remote"}:
+            country = "united kingdom" if loc.lower().startswith("uk") else None
+        return f"💵 {sal}" + ("" if country in (None, "united states") else " (US pay range)")
+    return f"💰 {sal}"
 
 
 def score_badge(score: int) -> str:
@@ -767,6 +868,8 @@ def where_phrase(location: str | None) -> str:
     if places.is_remote(loc):
         country = places.remote_country(loc)
         return f"remote, open to {places.country_display(country)}" if country else "remote, worldwide"
+    if places.is_country(loc):  # 'United Kingdom' (button) reads like 'the UK' (typed)
+        return f"in {places.country_display(loc)}"
     return f"in {loc}"
 
 
@@ -807,7 +910,7 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
         lines.append(f"**{idx}. {job.get('title')}**" + (f" · {meta}" if meta else ""))
         bits = [f"{score_badge(int(job.get('score', 0)))} **{job.get('score', 0)}% fit**"]
         if job.get("salary"):
-            bits.append(f"💷 {job['salary']}")
+            bits.append(salary_label(job["salary"], result.get("requested_location") or result.get("location")))
         visa_badge = visa.badge_for(job, result.get("requested_location") or result.get("location"))
         if visa_badge:
             any_visa = True
