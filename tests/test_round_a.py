@@ -440,8 +440,8 @@ class SeattleRetailRecall(unittest.TestCase):
 class TemplatePostings(unittest.TestCase):
     def test_placeholders(self):
         for t in ("AMER Template - Sales Associate (Part-Time)", "Sales Associate (Evergreen)",
-                  "Evergreen - Store Associate", "General Application", "Future Opportunities - Retail",
-                  "Talent Pipeline: Store Associate", "Store Associate - Pipeline"):
+                  "Evergreen Role - Store Associate", "General Application", "Future Opportunities - Retail",
+                  "Talent Pipeline: Store Associate"):
             self.assertTrue(matcher.not_a_vacancy(t), t)
         for t in ("Data Pipeline Engineer", "Evergreen Sales Associate", "Template Designer", "Sales Associate"):
             self.assertFalse(matcher.not_a_vacancy(t), t)
@@ -513,3 +513,39 @@ class SalaryIsNotYourGap(unittest.TestCase):
         lines = " ".join(matcher.breakdown_lines(bd))
         self.assertNotIn("Biggest gap: the salary", lines)
         self.assertIn("salary range", lines)  # the tip stays
+
+
+class SeattleFollowUps(unittest.TestCase):
+    """Reviewer follow-ups on the Seattle batch."""
+    def test_us_town_with_other_state_code(self):
+        self.assertGreater(places.miles_between("Kent, OH", "Seattle") or 9999, 1000)
+        self.assertFalse(places.in_us_state("Kent, OH", "WA"))
+        self.assertGreater(places.miles_between("Bellevue, NE", "Seattle") or 9999, 1000)
+        self.assertGreater(places.miles_between("Portland, ME", "Portland, OR") or 9999, 1000)
+        self.assertLess(places.miles_between("Kent, WA", "Seattle"), 30)  # the right state still counts
+        self.assertTrue(places.in_us_state("Kent, WA", "WA"))
+        self.assertLess(places.miles_between("Bellevue, Washington, United States", "Seattle"), 15)
+
+    def test_real_jobs_with_pipeline_or_evergreen(self):
+        for t in ("Construction Manager - Pipeline", "Data Engineer (Pipeline)", "Nurse - Evergreen Health",
+                  "Caregiver - Evergreen Senior Living", "General Application Developer",
+                  "General Application Engineer"):
+            self.assertFalse(matcher.not_a_vacancy(t), t)
+        for t in ("Sales Associate (Evergreen)", "Evergreen Role - Barista", "Evergreen Requisition: Cashier",
+                  "Sales Associate - Evergreen Posting", "Talent Pipeline - Retail", "Candidate Pipeline",
+                  "AMER Template - Sales Associate", "General Application", "Retail - General Application"):
+            self.assertTrue(matcher.not_a_vacancy(t), t)
+
+    def test_retail_customer_care_assistant(self):
+        self.assertGreaterEqual(matcher._role_hit("retail assistant", "Retail Customer Care Assistant"), 0.99)
+        self.assertLess(matcher._role_hit("retail assistant", "Customer Care Assistant"), 0.99)
+
+    def test_sales_floor_manager_is_not_an_assistant_job(self):
+        self.assertLess(matcher._role_hit("retail assistant", "Sales Floor Manager"), 0.99)
+        self.assertGreaterEqual(matcher._role_hit("retail assistant", "Sales Floor Associate"), 0.99)
+
+    def test_welsh_and_scottish_places_are_in_the_uk(self):
+        for loc in ("Aberystwyth SY23", "Deeside CH5", "Llandudno"):
+            self.assertTrue(places.in_country(loc, "wales"), loc)
+        self.assertFalse(places.in_country("Chester CH1", "wales"))
+        self.assertFalse(places.in_country("Boston, New England", "england"))

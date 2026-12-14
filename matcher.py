@@ -767,7 +767,7 @@ _ASSISTANT_TO_RE = re.compile(r"\bassistant\s+(?!to\b)(?:[a-z&]+\s+){0,2}(?:mana
 _B2B_SALES_RE = re.compile(r"\b(?:institutional|enterprise|b2b|inside sales|corporate|wholesale|crypto|account "
                            r"executive|business development|saas|fx|foreign exchange|trading)\b", re.I)
 # Office jobs that share words with shop-floor titles: 'Customer Success Advisor', 'Retail Partnerships Manager'.
-_NOT_SHOP_FLOOR_RE = re.compile(r"\bcustomer\s+(?:success|support|experience|care)\b|\bpartnerships?\b|\bselection\b|"
+_NOT_SHOP_FLOOR_RE = re.compile(r"\bcustomer\s+(?:success|support|experience)\b|\bpartnerships?\b|\bselection\b|"
                                r"\bintelligence\b|\barchitect\b|\bstrateg\w*|\baccount\s+manag\w*|\banalyst\b", re.I)
 # Not a vacancy: a 'register your interest' form, a talent pool or a 'send us your CV' page.
 _NOT_A_VACANCY_RE = re.compile(r"\bregister\s+(?:your\s+)?interest\b|\bexpressions?\s+of\s+interest\b|"
@@ -775,13 +775,14 @@ _NOT_A_VACANCY_RE = re.compile(r"\bregister\s+(?:your\s+)?interest\b|\bexpressio
                                r"\btalent\s+(?:pool|community|network)\b(?!\s+(?:manager|lead|coordinator|co-ordinator|"
                                r"recruiter|partner|specialist|director|associate|advisor|executive|officer))|"
                                r"\bsubmit\s+your\s+(?:resume|cv)\b|"
-                               r"\bfuture\s+opportunit(?:y|ies)\b|\bspeculative\s+application\b|\bgeneral\s+application\b|"
-                               # placeholder postings: 'AMER Template - Sales Associate', 'Sales Associate (Evergreen)'
+                               r"\bfuture\s+opportunit(?:y|ies)\b|\bspeculative\s+application\b|"
+                               r"\bgeneral\s+application\b(?!\s+(?:developer|engineer|programmer|architect|analyst|"
+                               r"support|specialist|administrator|consultant))|"
+                               # placeholder postings: 'AMER Template - Sales Associate', 'Sales Associate (Evergreen)';
+                               # never a real employer or field ('Nurse - Evergreen Health', 'Data Engineer (Pipeline)')
                                r"\btemplate\s*[-–:|]|[-–:|(]\s*template\b|"
-                               r"\(\s*evergreen\s*\)|\bevergreen\s*[-–:|]|[-–:|]\s*evergreen\b|"
-                               r"\bevergreen\s+(?:posting|requisition|req|role|opening)\b|"
-                               r"\b(?:talent|candidate|hiring|applicant)\s+pipeline\b|\(\s*pipeline\s*\)|"
-                               r"[-–:|]\s*pipeline\s*$", re.I)
+                               r"\(\s*evergreen\s*\)|\bevergreen\s+(?:posting|requisition|req|role)\b|"
+                               r"\b(?:talent|candidate)\s+pipeline\b", re.I)
 
 
 def not_a_vacancy(title: str) -> bool:
@@ -807,8 +808,13 @@ def _role_hit(role: str, title: str) -> float:
             rf"\b{re.escape(' '.join(words))}", title, re.I):
         return 0.5  # 'Product Support Manager', 'Product Marketing Manager' are other jobs than a product manager
     if fit >= 0.99 and re.search(r"\b(?:retail|shop|store)\b", role, re.I) and (
-            _B2B_SALES_RE.search(title) or _NOT_SHOP_FLOOR_RE.search(title)):
-        return 0.5  # 'Institutional Sales Associate, Crypto': office sales, not a shop floor job
+            _B2B_SALES_RE.search(title) or _NOT_SHOP_FLOOR_RE.search(title) or (
+                re.search(r"\bcustomer\s+care\b", title, re.I) and not re.search(r"\b(?:retail|store|shop)\b", title, re.I))
+            or (not re.search(r"\b(?:manager|supervisor|lead|head)\b", role, re.I)
+                and re.search(r"\b(?:manager|supervisor|director|head|lead)\b", title, re.I))):
+        # 'Institutional Sales Associate, Crypto', 'Customer Care Assistant': office jobs, not a shop floor job;
+        # 'Sales Floor Manager' runs the shop floor ('Retail Customer Care Assistant' is on it)
+        return 0.5
     quals = _OTHER_KIND.get(words[-1].rstrip("s"), set())
     if fit >= 0.99 and quals & (set(re.findall(r"[a-z]+", str(title or "").lower())) - set(words)):
         return 0.5  # 'Nursery Nurse' or 'Dental Nurse' for a nurse: a different job with the same noun

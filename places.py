@@ -352,7 +352,8 @@ def in_country(location: str, country: str) -> bool:
     ('Scotland', 'Wales') is its own place: only jobs I can place in that nation count."""
     nation = UK_NATIONS.get(re.sub(r"^the\s+", "", fold(country or "").strip()))
     if nation:
-        return in_country(location, "united kingdom") and location_nation(location) == nation
+        # a place I can put in a nation is in the UK ('Aberystwyth SY23', 'Llandudno'); 'New England' is not England
+        return location_nation(location) == nation and (nation != "england" or in_country(location, "united kingdom"))
     c = canonical_country(country)
     if not c:
         return False
@@ -660,7 +661,11 @@ def location_nation(location: str | None) -> str | None:
             nation = uk_nation(town)
             if nation:
                 return nation
-        m = _DISTRICT_RE.search(loc) if re.search(r"\b(?:united kingdom|uk|england|scotland|wales)\b", loc, re.I) else None
+        m = _DISTRICT_RE.search(loc)
+        # a bare district counts next to a UK word, or alone when its area is outside England ('Deeside CH5')
+        if m and not (re.search(r"\b(?:united kingdom|uk|england|scotland|wales)\b", loc, re.I)
+                      or m.group(1) in _POSTCODE_NATION or m.group(1) in ("SY", "CH")):
+            m = None
     if not m:
         return None
     if m.group(1) == "TD" and m.group(2) == "15":
@@ -793,12 +798,21 @@ def _state_code(place: str | None) -> str | None:
     return next((code for code, name in US_STATES.items() if fold(name) == p), None)
 
 
+def _us_town_named(name: str, low: str) -> bool:
+    """Is this US town named in a folded location, and not as another state's town ('Kent, OH' is not Kent, WA)?"""
+    for m in _compiled(name).finditer(low):
+        code = re.match(r",\s*([a-z]{2})\b(?![a-z])", low[m.end():])
+        if not (code and code.group(1).upper() in US_STATES and code.group(1).upper() != US_COORDS[name][2]):
+            return True
+    return False
+
+
 def _us_points(location: str) -> list[tuple]:
     """(lat, lon) of US towns named in a job location, else its state's centre ('St. Louis, MO' -> St. Louis)."""
     low = re.sub(r"[.]", "", fold(location))
     pts = []
     for name in _US_NAMES:
-        if _compiled(name).search(low):
+        if _us_town_named(name, low):
             pts.append(US_COORDS[name][:2])
             low = _compiled(name).sub(" ", low)
     if pts:
@@ -817,7 +831,7 @@ def in_us_state(location: str, code: str) -> bool:
     if re.search(r",\s*" + code + r"\b(?![a-z])", loc):
         return True
     low = fold(loc)
-    if any(_compiled(n).search(low) and US_COORDS[n][2] == code for n in _US_NAMES):
+    if any(US_COORDS[n][2] == code and _us_town_named(n, low) for n in _US_NAMES):
         return True
     name = fold(US_STATES[code])
     return bool(_compiled(name).search(low)) and not (code == "WA" and re.search(r"\bwashington,?\s*d\.?c\b", low))
