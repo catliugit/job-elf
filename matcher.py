@@ -1418,12 +1418,13 @@ def _gather_adzuna_only(role: str, location: Any, result: dict[str, Any], t0: fl
     return [{**j, "source": j.get("source") or "Adzuna"} for j in found]
 
 
-def _gather_all_sources(role: str, location: Any, result: dict[str, Any], t0: float) -> list[dict[str, Any]]:
+def _gather_all_sources(role: str, location: Any, result: dict[str, Any], t0: float,
+                        near: str | None = None) -> list[dict[str, Any]]:
     """Adzuna + live sources run concurrently (~3.5-4s cap); the background index is an in-memory filter.
     Empty list = stop with result['error'] set. A failing source is skipped silently."""
     adz_future = _EXECUTOR.submit(adzuna_search, role, location, 20, ADZUNA_TIMEOUT_SECONDS)
     live_jobs, live_ok = sources.live_search(role, location)
-    index_hits = sources.search_index(role, location)
+    index_hits = sources.search_index(role, location, near=near) if near else sources.search_index(role, location)
     adz: list[dict[str, Any]] = []
     adz_state = "ok"
     try:
@@ -1511,7 +1512,10 @@ def find_matches(
     location = profile.get("location")
     t0 = time.monotonic()
     if sources.enabled():
-        found = _gather_all_sources(role, location, result, t0)
+        # a country search around the user's city (the nearby-towns ring, or the country-wide fallback): the index
+        # puts the jobs near that city first, so its hit limit never drops them behind newer jobs far away
+        near = profile.get("near_city") or profile.get("home_city") or None
+        found = _gather_all_sources(role, location, result, t0, near=near if near != location else None)
         if not found:
             return _finish()
     else:
@@ -1616,6 +1620,28 @@ def jobs_phrase(role: Any, location: str | None, n: int | None = None) -> str:
         country = places.remote_country(loc)
         return f"remote {role} {noun} " + (f"open to {places.country_display(country)}" if country else "open worldwide")
     return f"{role} {noun} {where_phrase(loc)}"
+
+
+TOP_PICK_FIT = 80  # 'Top pick' at 80%+; 'Good fit' 70-79%; 'Long shot' under 70% or a related role
+RELOCATION_MILES = 60  # a good job further than this from the user's city means moving: 'Relocation'
+
+
+def fit_tier(job: dict[str, Any]) -> str:
+    """One word for how good a match is, like a recruiter's shortlist: '🌟 Top pick' (80%+), '✅ Good fit' (70-79%),
+    '🧳 Relocation' (a good job that means moving), '🎯 Long shot' (under 70% or a related role)."""
+    score = int(job.get("score", 0) or 0)
+    if job.get("related") or score < 70:
+        return "🎯 Long shot"
+    miles = job.get("miles")
+    if isinstance(miles, (int, float)) and miles >= RELOCATION_MILES:
+        return "🧳 Relocation"
+    return "🌟 Top pick" if score >= TOP_PICK_FIT else "✅ Good fit"
+
+
+def tier_line(job: dict[str, Any]) -> str:
+    """'🌟 Top pick · Ad asks for SQL and Python (you have them)': the tier and its one-line reason."""
+    why = str(job.get("why") or "").strip()
+    return f"{fit_tier(job)} · {why}" if why else fit_tier(job)
 
 
 def fit_label(job: dict[str, Any]) -> str:
@@ -1752,8 +1778,11 @@ def gap_line(result: dict[str, Any]) -> str:
     return f"💡 {n} of these {len(matches)} jobs ask for {gap}. If you've used it, add it to your CV."
 
 
-FIT_EXPLAINER = ("Fit % = how well the job title and skills match what you told me. Add your CV for a sharper score. "
-                 "Green 80%+ = strong, blue 70-79% = worth a look.")
+FIT_EXPLAINER = ("🌟 Top pick = 80%+ fit · ✅ Good fit = 70-79% · 🎯 Long shot = under 70%. Fit % = how well the job "
+                 "title and skills match what you told me. Add your CV for a sharper score.")
+
+
+SEEN_BEFORE = "👀 Seen before"
 
 
 def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> str:
@@ -1774,7 +1803,9 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
         meta = " · ".join(x for x in [job.get("company"), short_location(job.get("location"), prefer=where),
                                       distance_text(job)] if x)
         lines.append(f"**{idx}. {job.get('title')}**" + (f" · {meta}" if meta else ""))
-        bits = [f"**{fit_label(job)}**", salary_text(job, where), dates_text(job)]
+        bits = [f"{fit_tier(job)} · **{fit_label(job)}**", salary_text(job, where), dates_text(job)]
+        if job.get("seen_before"):
+            bits.append(SEEN_BEFORE)
         visa_badge = visa.badge_for(job, where) if result.get("show_visa") else None
         if visa_badge:
             any_visa = True
@@ -2263,8 +2294,8 @@ def fit_breakdown(job: dict[str, Any], profile: dict[str, Any], *, sponsors: boo
 
     # role
     if job.get("related"):
-        rows.append(("⚠️", f"Role: related to {role}, not the same job"))
-        gap_list.append((1, "it's a related role, not the job you asked for",
+        rows.append(("⚠️", f"Role: a related job to {role}"))
+        gap_list.append((1, "it's a related role to the one you asked for",
                          "Read the duties: if most of them are things you've done, apply and say so in line one."))
     elif role_hit >= 0.99:
         rows.append(("✅", f"Role: the title matches {role}"))

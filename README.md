@@ -37,7 +37,7 @@ Or skip the questions with one line:
 - `Software engineer jobs in Berlin, Python`
 - `Remote marketing coordinator, social media and analytics`
 - `Software engineer jobs in London that sponsor visas`
-- `top 10` · `more` · `visa sponsors` · `events` · `recruiters` · `delete my data`
+- `top 20` · `more` · `visa sponsors` · `events` · `recruiters` · `delete my data`
 
 ## The problem
 
@@ -63,7 +63,7 @@ Keyword pre-rank
    |
    v
 Fit scoring: role, level, skills and city
-(70%+ = shown in your Top 10)
+(70%+ = shown in your Top 20)
    |
    v
 Top 3 jobs: % fit, why, salary, Apply link, source,

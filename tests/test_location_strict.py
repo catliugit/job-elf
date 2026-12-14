@@ -100,7 +100,7 @@ class Base(unittest.TestCase):
                     "requested_location": request.get("location"), "skills": [], "level": None,
                     "mode": "quick match", "latency_ms": 1, "model": None, "n_sources": 1, "widened": False}
 
-        def si(role, place):
+        def si(role, place, near=None):
             return [j for j in self.ranked if places.in_place(j["location"], place)]
 
         patches = [patch.object(agent, "find_matches", side_effect=fm),

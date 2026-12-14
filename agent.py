@@ -202,11 +202,11 @@ def format_structured_reply(
 EXAMPLE_SEARCH = "*Data analyst jobs in London* or *Barista jobs in Leeds*"
 HELP_TEXT = (
     "I'm **Job Elf** 🧝. I find live jobs that fit you and show your **top 3** with a fit %, salary and an Apply link. "
-    "I'm free, and I work only for you, never for employers. "
+    "I'm free, and I work only for you. "
     f"Tap a place below to start, or type one line like {EXAMPLE_SEARCH}. "
     "You can also paste a job link and I'll tell you if it's worth applying."
 )
-INTRO_LINE = "👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you, not employers. "
+INTRO_LINE = "👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. "
 NEED_SEARCH = "I don't have your last search any more. Where do you want to work?"
 NO_ROLE_PROMPT = "What job are you after? e.g. *Data analyst in London*"
 SEARCH_ACTIONS = [
@@ -228,8 +228,9 @@ HELP_ACTIONS = [
     "Send one line, e.g. *Nurse jobs in Birmingham* or *Software engineer jobs in London, Python*.",
 ]
 FIT_HELP = ("Fit % = how well the job title and skills match what you told me. Add your CV for a sharper score. "
-            "Green 80%+ = strong, blue 70-79% = worth a look. "
-            "I only show jobs at 70% fit or more, so you don't waste time on poor matches.")
+            "🌟 **Top pick** = 80%+ fit, ✅ **Good fit** = 70-79%, 🧳 **Relocation** = a good job that means moving, "
+            "🎯 **Long shot** = under 70% (only when you ask for weaker matches). "
+            "Your top list only has jobs at 70% fit or more, so you don't waste time on poor matches.")
 OFF_TOPIC = "Ha, I'm only good at jobs 🧝. "
 
 _GREETING_RE = re.compile(
@@ -238,7 +239,8 @@ _GREETING_RE = re.compile(
     r"refine search|what can you do|who are you|what do you do|how does (?:this|it) work)\b[\s!?.]*$",
     re.IGNORECASE,
 )
-_TOP10_RE = re.compile(r"^\s*(?:top\s*10|top ten|show (?:me )?(?:the )?top\s*10|best 10|10 best)(?: jobs| matches)?\s*[!.?]*\s*$", re.I)
+_TOP10_RE = re.compile(r"^\s*(?:show (?:me )?(?:the |my )?|see (?:the |my )?)?(?:top\s*(?:10|20)|top (?:ten|twenty)|best (?:10|20)|"
+                       r"(?:10|20) best|all (?:my )?good matches)(?: jobs| matches)?\s*[!.?]*\s*$", re.I)
 _MORE_RE = re.compile(r"^\s*(?:(?:ok|okay|yes|please|pls)[\s,!]+)?(?:more(?:[\s,!]+more)*|mo+a?r+|more jobs|show (?:me )?more(?: jobs)?|"
                       r"next|nxt|next (?:3|three|page|ones?|jobs)|more please|more pls|see more|any more|"
                       r"more of them|keep going|go on)\s*[!.?]*\s*$", re.I)
@@ -441,21 +443,26 @@ def _extras_reply(kind: str, state: dict, text: str = "", sender: str = "") -> d
     if said and state.get("page") and _job_for_ref(state, ref):
         jobs = [_job_for_ref(state, ref)]  # 'contacts for job 2', 'who do I contact at the first one?'
     skills = list(dict.fromkeys(list(state.get("skills") or []) + list(state.get("cv_skills") or [])))
+    # recruiters who hire for this kind of job where the jobs are (any employer), always first
+    # (near the user: their own city, else the place they searched)
+    rr = extras.role_recruiters(role, city, _home_country(state) or None)
     if jobs:
         out = extras.people_reply(jobs, role=role, skills=skills, city=city, level=state.get("level"))
         contacts = out.get("contacts") or []
         if contacts:
             body = re.sub(r"^\s*#{1,6}[^\n]*\n+", "", out["markdown"], count=1)
-            intro = ("Who to contact for the jobs you're looking at, and a short note you can copy. "
-                     "Apply first, then send one note per job.")
-            meta = people_card("Who to contact for your top jobs", contacts, intro=intro, buttons=back)
+            intro = ("Recruiters who hire for this kind of job, then who to contact at each employer with a note "
+                     "you can copy. Apply first, then send one note per job.")
+            meta = people_card("Who to contact for your top jobs", contacts, intro=intro, buttons=back,
+                               role_recruiters=rr)
             return _reply(out["title"], body, [], metadata=meta, narration=intro + " 👇")
     out = extras.recruiters_reply("", [j.get("company") for j in (state.get("ranked") or [])[:10] if j.get("company")],
                                   default_role=role, default_city=city)
     body = re.sub(r"^\s*#{1,6}[^\n]*\n+", "", out["markdown"], count=1)
-    return _reply(out["title"], body, [f"Send a new search, e.g. {EXAMPLE_SEARCH}."],
-                  metadata=quick_actions_card("What next?", back,
-                                              text="Open these searches, then send one short note per person."))
+    intro = "Open these searches, then send one short note per person."
+    return _reply(f"Job Elf · {rr['heading']}", body, [f"Send a new search, e.g. {EXAMPLE_SEARCH}."],
+                  metadata=people_card("Who to contact", [], intro=intro, buttons=back, role_recruiters=rr),
+                  narration=f"{intro} 👇")
 
 
 def _named_employer_jobs(state: dict, text: str) -> list:
@@ -619,24 +626,31 @@ def _auto_extras(state: dict) -> str:
     return ("\n\n" + "\n\n".join(out)) if out else ""
 
 
+def _role_recruiters(state: dict) -> dict:
+    """Recruiters who hire for this kind of job where the jobs are (any employer): extras.role_recruiters."""
+    import extras
+    return extras.role_recruiters(state.get("role") or _shown_role(state),
+                                  _home_place(state) or _search_place(state), _home_country(state) or None)
+
+
 def _quick_links(state: dict, batch: list) -> list:
-    """Up to 2 people links (recruiter / hiring manager at the first job's employer) and up to 2 event links, shown
-    on every results card so nobody has to find a button. Links only (LinkedIn searches, public event pages)."""
+    """2 people links (recruiters who hire for this kind of job here, and the top specialist agency) and 1 event
+    link, on every results card so nobody has to find a button. Links only (LinkedIn and web searches, public
+    event pages)."""
     out: list = []
     try:
-        import extras
-        companies = [j.get("company") for j in batch if j.get("company")][:2]
-        rec = extras.recruiters_reply("", companies, default_role=state.get("role"),
-                                      default_city=_search_place(state) or _home_place(state))["markdown"]
-        for label, url in re.findall(r"^\s*\d+\.\s*\[([^\]]+)\]\((https://[^)\s]+)\)", rec, re.M)[:2]:
-            out.append(("👥 " + label, url))
+        rr = _role_recruiters(state)
+        if rr["linkedin"]:
+            out.append(("👥 " + rr["linkedin"][0]["label"][:34], rr["linkedin"][0]["link"]))
+        if rr["agencies"]:
+            out.append(("🏢 " + rr["agencies"][0]["name"][:34], rr["agencies"][0]["link"]))
     except Exception:  # noqa: BLE001
         pass
     try:
         import extras
         ev = extras.events_reply("", None, default_role=state.get("role"), default_city=_home_place(state))["markdown"]
-        for label, url in re.findall(r"^\s*(?:\d+\.|[-*])\s*\[([^\]]+)\]\((https://[^)\s]+)\)", ev, re.M)[:2]:
-            out.append(("📅 " + (label if len(label) <= 40 else label[:38] + "…"), url))
+        for label, url in re.findall(r"^\s*(?:\d+\.|[-*])\s*\[([^\]]+)\]\((https://[^)\s]+)\)", ev, re.M)[:1]:
+            out.append(("📅 " + (label if len(label) <= 36 else label[:36].rsplit(" ", 1)[0]), url))
     except Exception:  # noqa: BLE001
         pass
     return out
@@ -842,6 +856,18 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
         _keep_cv(state, state, cv_text)
         _set_state(sender, state)
         return _no_strong_reply(state, note=note, footer=footer, latency_ms=result["latency_ms"])
+    # never the same job twice: jobs this person was shown before (an earlier search or visit) move to the end,
+    # marked 'Seen before', so the first page is new to them (copies: the cached job dicts are never changed)
+    before = memory.shown_ids(sender) if sender else set()
+    seen_lead = ""
+    if before and any(j.get("id") in before for j in strong):
+        strong = [{**j, "seen_before": True} if j.get("id") in before else j for j in strong]
+        old_jobs = [j for j in strong if j.get("seen_before")]
+        strong = [j for j in strong if not j.get("seen_before")] + old_jobs
+        k = len(old_jobs)
+        seen_lead = (f"🆕 New to you first. {k} job{'s' if k != 1 else ''} you've seen before "
+                     f"{'is' if k == 1 else 'are'} at the end, marked 👀." if len(strong) > k else
+                     "👀 You've seen all of these before. Nothing new for this search yet, so check back soon.")
     result = {**result, "ranked": strong}
 
     new_state = {
@@ -878,7 +904,7 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
                 if isinstance(request, dict) else result["requested_location"])
         card_title = (f"No {_lc(saved_role)} jobs {where_phrase(home)} today · closest: {_lc(result['role'])}")
     return _page_reply(new_state, picked, note=note, card_title=card_title, first=True,
-                       latency_ms=result["latency_ms"], footer=footer)
+                       latency_ms=result["latency_ms"], footer=footer, lead=seen_lead)
 
 
 def _plain_first(jobs: list, role: str) -> list:
@@ -947,8 +973,9 @@ def _page_reply(state: dict, batch: list, *, note: str = "", card_title: str = "
     where = state.get("location") or "anywhere + remote"
     n = len(batch)
     sponsors = bool(state.get("sponsors_only"))
-    if first and state.get("fresh_note") and not lead:
-        lead = "A few of these were posted over a month ago, so check they're still open."
+    if first and state.get("fresh_note") and "over a month ago" not in lead:
+        lead = " ".join(x for x in (lead, "A few of these were posted over a month ago, so check they're still open.")
+                        if x)
     state.pop("checked_focus", None)  # new results: "prep me" means these again
     state["page"], state["page_start"] = [j.get("id") for j in batch], start  # 'why 2' / 'prep 1' / 'not for me 3'
     result = {
@@ -975,14 +1002,17 @@ def _page_reply(state: dict, batch: list, *, note: str = "", card_title: str = "
             heading = (f"🎯 **Your top {n} {phrase}{sp}**" if n > 1 else f"🎯 **Your best match: {phrase}{sp}**") if first \
                 else f"**Next {n} {phrase}{sp}**:"
     text = (f"⚠️ _{note.strip()}_\n\n" if note.strip() else "") + results_markdown(result, heading=heading)
+    # the narration sits right under the title, so it adds what the title doesn't say (how many good matches in all)
+    total = max(len(_paged_order(state.get("ranked") or [])), start + n - 1)
     if headline:
         narr = f"{headline} 👇"
     elif first:
-        narr = f"Here are your top {n} {phrase}{sp} 👇" if n > 1 else f"Here's your best match: {phrase}{sp} 👇"
+        narr = (f"{n} of {total} good matches, best first 👇" if total > n else
+                f"All {n} good matches right now 👇" if n > 1 else "Your one good match right now 👇")
     else:
-        narr = f"Here are {n} more {phrase}{sp} 👇" if n > 1 else f"Here's one more: {phrase}{sp} 👇"
+        narr = (f"Jobs {start}-{start + n - 1} of {total} 👇" if n > 1 else f"Job {start} of {total} 👇")
     narr += " Tap **Apply** on any that look right."
-    if note.strip():
+    if note.strip() and not (first and card_title):  # a swap is already in the title and on the card
         narr = f"⚠️ {note.strip()} " + narr
     n_senior = sum(bool(_SENIOR_RE.search(matcher._level_title(str(j.get("title"))))) for j in batch)
     if first and not state.get("level") and n_senior * 2 > n:
@@ -992,6 +1022,8 @@ def _page_reply(state: dict, batch: list, *, note: str = "", card_title: str = "
         text += "\n\n" + tip
     if headline:
         title = f"Job Elf · {headline}"
+    elif first and card_title:  # a same-family swap: the title says what the card says ('No X today · closest: Y')
+        title = f"Job Elf · {card_title}"
     else:
         title = (f"Job Elf · Your top {n} {phrase}" if n > 1 else f"Job Elf · Your best match: {phrase}") if first \
             else f"Job Elf · More {_lc(role)} jobs"
@@ -1173,13 +1205,14 @@ def _action_buttons(state: dict, kind: str = "results") -> list:
     weaker_left = bool(next_unseen(state.get("weak") or [], state.get("weak_seen") or []))
     weaker_btn = ("Show weaker matches (under 70%)", "weaker") if weaker_left else None
     out: list = []
-    if kind == "results":
+    if kind in ("results", "top"):
         n = len(next_unseen(_strong_capped(state.get("ranked") or []), state.get("seen", []), backfill=True))
         if n:
             out.append((f"See {n} more good match{'es' if n != 1 else ''}", "more"))
-        if len(_paged_order(state.get("ranked") or [])) > 3:  # the 'Top 10' list people asked to keep
-            out.append(("🏆 Top 10 (70%+ fit)", "top10"))
-        elif weaker_btn:  # 3 or fewer good matches: the close ones are one tap away
+        total = len(_paged_order(state.get("ranked") or []))
+        if total > FIRST_PAGE and kind == "results":  # the Top 20 shortlist (never on the Top 20 page itself)
+            out.append(("🏆 Top 20 (70%+ fit)" if total >= TOP_LIST else f"🏆 All {total} good matches (70%+)", "top10"))
+        elif weaker_btn and total <= FIRST_PAGE:  # 3 or fewer good matches: the close ones are one tap away
             out.append(("Show close matches (under 70%)", "weaker"))
         widen = _widen_button(state)
         if widen:
@@ -1214,13 +1247,16 @@ def _action_buttons(state: dict, kind: str = "results") -> list:
     rel = _state_related(state)
     if rel:
         out.append((f"🔁 Try: {rel}", {"action": "role", "value": rel}))
+    if state.get("role"):  # nothing good listed today: recruiters for this kind of job often know of more
+        out.append(("👥 Recruiters for this job", "recruiters"))
     if remote_btn:
         out.append(remote_btn)
     out.append(("📍 Change place", {"action": "edit", "value": "city"}))
     if not state.get("cv") and not board:
         out.append(("📝 Add my CV", "cv"))
-    out.append(("🔎 New search", "start"))
-    return out[:5]
+    out = out[:5]
+    out.append(("🔎 New search", "start"))  # always a way out
+    return out
 
 
 def _state_card(state: dict) -> dict | None:
@@ -1289,8 +1325,10 @@ def _no_live_reply(state: dict, where_label: str | None = None, footer: str = ""
 
 
 TOP10_MIN_FIT = 70
+TOP_LIST = 20  # 'Top 20 (70%+ fit)': the full shortlist, never padded with weaker jobs
 FIRST_PAGE = 3
-_TOP10_PREFIX_RE = re.compile(r"^\s*(?:show (?:me )?(?:the )?)?(?:top\s*10|top ten|best 10|10 best)\s+(?:of\s+)?(?=\S)", re.I)
+_TOP10_PREFIX_RE = re.compile(r"^\s*(?:show (?:me )?(?:the )?)?(?:top\s*(?:10|20)|top (?:ten|twenty)|best (?:10|20)|(?:10|20) best)"
+                              r"\s+(?:of\s+)?(?=\S)", re.I)
 
 
 def _job_fit(j: dict):
@@ -1326,8 +1364,8 @@ def _first_page(ranked: list) -> list:
 
 
 def _pick_top10(ranked: list) -> list:
-    """The first 10 good matches, in page order (see _paged_order)."""
-    return _paged_order(ranked)[:10]
+    """The first TOP_LIST (20) good matches, in page order (see _paged_order)."""
+    return _paged_order(ranked)[:TOP_LIST]
 
 
 def _second_roles(ranked: list, picked: list) -> list:
@@ -1344,7 +1382,19 @@ def _no_strong_reply(state: dict, note: str = "", footer: str = "", latency_ms: 
             f"and I won't pad your results with weak or off-role matches.")
     if note.strip():
         text = f"_{note.strip()}_\n\n" + text
-    if state.get("weak"):
+    far = [j for j in state.get("weak") or [] if isinstance(j, dict) and isinstance(j.get("miles"), (int, float))
+           and j["miles"] >= matcher.RELOCATION_MILES and not j.get("related")]
+    if far:  # the right job exists, only further away: say where, so the user can decide about moving
+        near = min(far, key=lambda j: j["miles"])
+        town = (places.location_towns(near.get("location", ""))[:1]
+                or [str(near.get("location") or "").split(",")[0].strip()])[0]
+        home = _home_place(state) or where
+        text = (f"No **{_lc(role)}** jobs near {home} reach {TOP10_MIN_FIT}% fit right now. I found **{len(far)}** "
+                f"further away; the nearest is in {town.title()} (~{near['miles']} miles). "
+                f"Tap **Show weaker matches** to see them, each marked with its distance.")
+        if note.strip():
+            text = f"_{note.strip()}_\n\n" + text
+    elif state.get("weak"):
         text += " Tap **Show weaker matches** to see the closest ones anyway."
     place = _home_place(state) or where
     rel = _state_related(state)
@@ -1396,13 +1446,14 @@ def _sponsor_words(state: dict) -> str:
 
 
 def _top10_reply(state: dict, sender: str = "") -> dict:
-    """Up to 10 good matches (70%+) from the sender's last search: the same list, order and cut that 'more' pages
-    through, so the counts always agree."""
+    """Up to TOP_LIST (20) good matches (70%+) from the sender's last search: the same list, order and cut that
+    'more' pages through, so the counts always agree. Fewer than 20 qualify: all of them, said plainly (never
+    padded with weaker jobs)."""
     ranked = state.get("ranked") or []
     if not ranked:
         return _no_ranked_reply(state, "top10", sender)
     order = _paged_order(ranked)
-    picked = order[:10]
+    picked = order[:TOP_LIST]
     if not picked:
         return _no_strong_reply(state)
     role = _shown_role(state) or "your search"
@@ -1410,14 +1461,21 @@ def _top10_reply(state: dict, sender: str = "") -> dict:
     n, total = len(picked), len(order)
     phrase = jobs_phrase(_lc(role), where, n)
     sp = _sponsor_words(state)
-    if total <= 10:
+    if total <= TOP_LIST:
         headline = (f"All {n} good matches: {phrase}{sp}" if n > 1 else f"Your 1 good match: {phrase}{sp}")
+        lead = (f"These are all {n} jobs at {TOP10_MIN_FIT}%+ fit right now. I never pad the list with weaker ones."
+                if 1 < n < TOP_LIST else "")
     else:
-        headline = f"Your top 10 of {total} good matches: {phrase}{sp}"
+        headline = f"Your top {TOP_LIST} of {total} good matches: {phrase}{sp}"
+        lead = ""
+    seen_now = set(state.get("seen") or [])
     state["seen"] = list(dict.fromkeys(list(state.get("seen") or []) + [j["id"] for j in picked]))  # 'more' never repeats
     if sender:
         _set_state(sender, state)
-    return _page_reply(state, picked, first=True, headline=headline)
+    n_new = sum(j.get("id") not in seen_now for j in picked)
+    if seen_now and n_new and n_new < n:
+        lead = (lead + " " if lead else "") + f"{n_new} of these {'is' if n_new == 1 else 'are'} new to you."
+    return _page_reply(state, picked, first=True, headline=headline, lead=lead, buttons_kind="top")
 
 
 def _cap_per_company(jobs: list, cap: int = 2) -> list:
@@ -1550,7 +1608,7 @@ def _widen_reply(sender: str, state: dict) -> dict:
     request = {"role": state["role"], "user_role": state["role"], "location": country, "level": state.get("level"),
                "skills": list(state.get("skills") or []), "years": None, "strict_place": country,
                "strict_country": country, "home_city": city, "home_country": country}
-    note = f"Showing all of {shown}, not just near {city}. Check each job's location." if city else ""
+    note = f"Showing jobs across all of {shown}, beyond {city}. Check each job's location." if city else ""
     had = bool(state.get("sponsors_only"))
     return _carry_sponsors(sender, had, _search_reply(sender, request, state, cv_text=state.get("cv", ""), note=note))
 
@@ -2569,7 +2627,10 @@ def _strong_hits(hits: list, profile: dict | None, role: str, place: str | None,
     def commute(j: dict) -> int:
         return matcher.distance_adj(places.miles_between(j.get("location", ""), near)) if near else 0
 
-    return any(isinstance(j, dict) and keyword_score(prof, j)["score"] + commute(j) >= TOP10_MIN_FIT
+    def listable(j: dict) -> bool:  # the results drop closed ads and 120+ day old ones (fresh_first): so does this
+        return not matcher.is_closed(j) and (age_days(j.get("created")) or 0) <= matcher.STALE_MAX_DAYS
+
+    return any(isinstance(j, dict) and listable(j) and keyword_score(prof, j)["score"] + commute(j) >= TOP10_MIN_FIT
                and level_ok(prof.get("level"), j.get("title", ""), role) for j in hits)
 
 
@@ -2606,7 +2667,7 @@ def _localize_ring(role: str, city: str, country: str, profile: dict | None = No
         return role, None, "", None
 
     def here(r: str, place: str, near: str | None = None, radius: float = NEAR_MILES) -> list:
-        hits = _index_hits(r, place)
+        hits = _index_hits(r, place, near)
         hits = [j for j in hits if not isinstance(j, dict) or not j.get("location") or _in_place(j, place, country)]
         if near:
             hits = [j for j in hits if isinstance(j, dict)
@@ -2668,70 +2729,714 @@ _GENERIC_HEADS = {
     "supervisor", "architect", "scientist", "agent", "clerk", "intern", "trainee", "apprentice", "owner",
     "support", "service", "success", "experience", "operations",
 }
-# Same-family titles to try when the exact role has nothing live in the chosen place.
+# Same-family titles to try when the exact role has nothing live in the chosen place, closest first. Each list names
+# the same everyday job under other names (US/UK: 'cashier' ~ 'customer assistant', 'paralegal' ~ 'legal assistant')
+# and then the nearest neighbouring jobs. Never a bare generic head word ('assistant', 'manager'), and never a word
+# that also names tech jobs on its own ('server', 'driver', 'principal', 'controller'). A key's own head noun is only
+# tried when it is listed here (see _broader_roles): 'kitchen porter' never falls back to any 'porter'.
 _ROLE_FAMILY = {
+    # --- office and admin ---
     "admin": ["admin assistant", "administrative assistant", "office administrator", "office assistant",
-              "executive assistant", "office manager", "receptionist", "administrative business partner",
-              "office coordinator", "operations assistant"],
+              "executive assistant", "office manager", "receptionist", "administrative partner", "office coordinator",
+              "operations assistant", "front desk"],
     "admin assistant": ["administrative assistant", "office administrator", "office assistant", "executive assistant",
-                        "office manager", "receptionist", "administrative business partner", "office coordinator",
-                        "operations assistant"],
+                        "office manager", "receptionist", "administrative partner", "office coordinator",
+                        "operations assistant", "front desk"],
     "administrative assistant": ["admin assistant", "office administrator", "office assistant", "executive assistant",
-                                 "office manager", "receptionist", "administrative business partner",
-                                 "office coordinator", "operations assistant"],
-    "office administrator": ["admin assistant", "administrative assistant", "office manager", "office coordinator"],
-    "office assistant": ["admin assistant", "administrative assistant", "receptionist", "office coordinator"],
-    "receptionist": ["front desk", "front of house", "office assistant", "administrative assistant"],
-    "executive assistant": ["personal assistant", "administrative business partner", "administrative assistant",
+                                 "office manager", "receptionist", "administrative partner", "office coordinator",
+                                 "operations assistant", "front desk"],
+    "administration assistant": ["admin assistant", "administrative assistant", "office administrator",
+                                 "office assistant", "executive assistant", "receptionist", "office coordinator"],
+    "office administrator": ["admin assistant", "administrative assistant", "office manager", "office coordinator",
+                             "office assistant", "receptionist"],
+    "office assistant": ["admin assistant", "administrative assistant", "receptionist", "office coordinator",
+                         "office administrator", "front desk"],
+    "office coordinator": ["office administrator", "office manager", "admin assistant", "administrative assistant",
+                           "workplace coordinator", "workplace experience"],
+    "office clerk": ["office assistant", "admin assistant", "administrative assistant", "office administrator",
+                     "data entry"],
+    "receptionist": ["front desk", "front of house", "guest services", "office assistant", "administrative assistant",
+                     "admin assistant"],
+    "front desk": ["receptionist", "front of house", "guest services", "concierge"],
+    "secretary": ["administrative assistant", "admin assistant", "personal assistant", "executive assistant",
+                  "receptionist", "office administrator"],
+    "medical receptionist": ["receptionist", "patient coordinator", "medical secretary", "medical administrator",
+                             "front desk"],
+    "medical secretary": ["medical administrator", "medical receptionist", "patient coordinator", "secretary",
+                          "administrative assistant"],
+    "data entry": ["admin assistant", "administrative assistant", "office assistant"],
+    "data entry clerk": ["data entry", "admin assistant", "administrative assistant", "office assistant"],
+    "executive assistant": ["personal assistant", "administrative partner", "administrative assistant",
                             "office manager"],
-    "personal assistant": ["executive assistant", "administrative assistant"],
-    "office manager": ["office administrator", "workplace manager", "operations coordinator", "executive assistant"],
-    "customer service": ["customer support", "customer service advisor", "customer success", "customer experience"],
-    "customer service representative": ["customer support", "customer service advisor", "customer success"],
-    "bookkeeper": ["accounts assistant", "accounts payable", "finance assistant"],
-    "accounts assistant": ["bookkeeper", "accounts payable", "finance assistant"],
-    "hr assistant": ["hr coordinator", "people coordinator", "recruitment coordinator", "talent coordinator"],
-    "hr coordinator": ["people coordinator", "hr assistant", "recruitment coordinator"],
-    "project coordinator": ["project manager", "operations coordinator", "programme coordinator"],
-    "operations assistant": ["operations coordinator", "operations associate", "admin assistant"],
+    "personal assistant": ["executive assistant", "administrative assistant", "administrative partner",
+                           "office manager"],
+    "virtual assistant": ["executive assistant", "personal assistant", "administrative assistant", "admin assistant"],
+    "office manager": ["office administrator", "workplace manager", "operations coordinator", "executive assistant",
+                       "office coordinator", "facilities manager"],
+    # --- customer service ---
+    "customer service": ["customer service advisor", "customer service representative", "customer support",
+                         "customer experience", "customer success", "call centre", "contact center"],
+    "customer service representative": ["customer support", "customer service advisor", "customer success",
+                                        "customer experience", "call center", "contact centre"],
+    "customer service advisor": ["customer service representative", "customer support", "customer experience",
+                                 "contact centre", "call centre"],
+    "customer service agent": ["customer service representative", "customer service advisor", "customer support",
+                               "customer experience", "call center", "contact centre"],
+    "customer support": ["customer service", "customer experience", "customer success"],
+    "customer experience": ["customer service", "customer support", "customer success", "guest experience",
+                            "guest services"],
+    "customer success": ["customer support", "customer service", "customer experience", "account manager"],
+    "call centre": ["call center", "contact centre", "contact center", "customer service", "customer support"],
+    "call center": ["call centre", "contact center", "contact centre", "customer service", "customer support"],
+    "call centre agent": ["call center", "contact centre", "customer service advisor",
+                          "customer service representative", "customer support"],
+    "call center agent": ["call centre", "contact center", "customer service representative",
+                          "customer service advisor", "customer support"],
+    "contact centre": ["contact center", "call centre", "call center", "customer service", "customer support"],
+    "contact center": ["contact centre", "call center", "call centre", "customer service", "customer support"],
+    # --- retail ---
+    "cashier": ["customer assistant", "checkout assistant", "checkout operator", "retail assistant", "sales associate",
+                "store associate", "crew member"],
+    "checkout assistant": ["checkout operator", "cashier", "customer assistant", "retail assistant"],
+    "checkout operator": ["checkout assistant", "cashier", "customer assistant", "retail assistant"],
+    "customer assistant": ["retail assistant", "cashier", "checkout assistant", "store associate"],
+    "sales assistant": ["retail assistant", "store assistant", "shop assistant", "customer assistant",
+                        "sales associate", "cashier", "sales advisor"],
+    "retail assistant": ["sales assistant", "store assistant", "customer assistant", "sales associate", "cashier",
+                         "store associate"],
+    "shop assistant": ["retail assistant", "sales assistant", "customer assistant", "cashier", "store associate"],
+    "store assistant": ["retail assistant", "sales assistant", "customer assistant", "cashier", "store associate"],
+    "sales associate": ["retail assistant", "sales assistant", "store associate", "customer assistant", "cashier",
+                        "sales advisor"],
+    "retail associate": ["sales associate", "store associate", "retail assistant", "cashier", "stock associate"],
+    "store associate": ["sales associate", "retail associate", "retail assistant", "cashier", "stock associate"],
+    "stock assistant": ["stock associate", "replenishment assistant", "merchandising assistant", "warehouse assistant",
+                        "retail assistant"],
+    "stocker": ["stock associate", "stock assistant", "replenishment assistant", "merchandising assistant",
+                "store associate", "warehouse associate"],
+    "shelf stacker": ["replenishment assistant", "stock assistant", "night replenishment", "retail assistant"],
+    "grocery clerk": ["grocery associate", "store associate", "stock associate", "cashier", "customer assistant"],
+    "merchandiser": ["visual merchandiser", "merchandising assistant", "stock assistant", "retail assistant"],
+    "visual merchandiser": ["merchandising assistant", "visual merchandising", "window dresser", "display designer",
+                            "retail assistant"],
+    "store manager": ["shop manager", "deputy store manager", "retail manager", "branch manager"],
+    "assistant store manager": ["deputy store manager", "store manager", "retail supervisor", "store supervisor",
+                                "shift manager", "shop manager"],
+    "retail manager": ["store manager", "shop manager", "retail supervisor"],
+    "shop manager": ["store manager", "retail manager", "deputy store manager"],
+    "retail supervisor": ["store supervisor", "sales supervisor", "shift supervisor", "shift manager"],
+    "shift supervisor": ["shift manager", "shift leader", "retail supervisor", "store supervisor"],
+    "shift manager": ["shift supervisor", "shift leader", "duty manager", "restaurant supervisor", "store supervisor"],
+    # --- sales ---
+    "sales representative": ["sales executive", "account executive", "sales development representative",
+                             "business development representative", "inside sales", "sales consultant",
+                             "account manager", "business development"],
+    "sales rep": ["sales representative", "sales executive", "account executive", "sales development representative",
+                  "business development representative", "inside sales", "sales consultant"],
+    "sales executive": ["sales representative", "account executive", "sales consultant",
+                        "business development executive", "business development representative",
+                        "sales development representative", "account manager"],
+    "account executive": ["sales executive", "account manager", "sales representative",
+                          "business development representative", "sales development representative"],
+    "account manager": ["account executive", "client manager", "customer success", "relationship manager",
+                        "client services"],
+    "sales development representative": ["business development representative", "sales representative", "inside sales",
+                                         "account executive", "sales executive"],
+    "business development representative": ["sales development representative", "sales representative", "inside sales",
+                                            "account executive", "business development executive"],
+    "sdr": ["sales development representative", "business development representative", "inside sales",
+            "sales representative"],
+    "bdr": ["business development representative", "sales development representative", "inside sales",
+            "sales representative"],
+    "business development": ["business development representative", "business development executive",
+                             "partnerships manager", "sales executive", "account executive"],
+    "sales consultant": ["sales executive", "sales advisor", "sales representative", "account executive",
+                         "sales associate"],
+    "sales advisor": ["sales consultant", "sales assistant", "sales associate", "sales representative",
+                      "sales executive"],
+    "inside sales": ["sales development representative", "business development representative", "telesales",
+                     "sales representative", "account executive"],
+    "telesales": ["inside sales", "sales representative", "sales executive", "call centre", "customer service"],
+    "telemarketer": ["telesales", "inside sales", "call center", "sales representative",
+                     "customer service representative"],
+    "sales manager": ["partnerships manager", "sales supervisor", "account manager"],
+    "real estate agent": ["realtor", "estate agent", "leasing agent", "lettings negotiator", "sales negotiator",
+                          "property consultant"],
+    "realtor": ["real estate agent", "estate agent", "leasing agent", "leasing consultant", "property manager"],
+    "estate agent": ["lettings negotiator", "sales negotiator", "property consultant", "lettings agent",
+                     "real estate agent", "leasing agent"],
+    "lettings negotiator": ["lettings agent", "estate agent", "property consultant", "sales negotiator",
+                            "lettings administrator"],
+    "leasing agent": ["leasing consultant", "leasing specialist", "property manager", "lettings agent",
+                      "real estate agent"],
+    "property manager": ["property administrator", "leasing manager", "facilities manager", "building manager",
+                         "lettings manager"],
+    # --- hospitality and food ---
+    "waiter": ["waiting staff", "waitress", "waitstaff", "restaurant server", "food server", "food runner",
+               "front of house", "bar staff"],
+    "waitress": ["waiting staff", "waiter", "waitstaff", "restaurant server", "food server", "food runner",
+                 "front of house", "bar staff"],
+    "waiting staff": ["waiter", "waitress", "waitstaff", "restaurant server", "food runner", "front of house"],
+    "server": ["waiter", "waitress", "waiting staff", "waitstaff", "restaurant server", "food runner", "bartender"],
+    "restaurant host": ["hostess", "front of house", "greeter", "waiter", "receptionist"],
+    "hostess": ["restaurant host", "front of house", "greeter", "waitress", "receptionist"],
+    "food runner": ["waiter", "busser", "waiting staff", "food and beverage assistant", "barback"],
+    "busser": ["food runner", "barback", "busboy", "waiter", "dishwasher"],
+    "bartender": ["bar staff", "barperson", "mixologist", "barback", "bar supervisor", "barista", "waiter"],
+    "bar staff": ["bartender", "barperson", "barback", "bar supervisor", "waiting staff", "barista"],
+    "barista": ["cafe assistant", "coffee shop", "crew member", "hospitality assistant"],
+    "food and beverage assistant": ["waiter", "bar staff", "catering assistant", "waiting staff"],
+    "crew member": ["cashier", "kitchen assistant", "barista"],
+    "dishwasher": ["kitchen porter", "kitchen assistant", "kitchen steward", "busser"],
+    "kitchen porter": ["kitchen assistant", "dishwasher", "kitchen steward", "catering assistant", "commis chef"],
+    "kitchen assistant": ["kitchen porter", "catering assistant", "commis chef", "prep cook", "food preparation"],
+    "catering assistant": ["kitchen assistant", "canteen assistant", "kitchen porter", "food and beverage assistant"],
+    "chef": ["cook", "commis chef", "chef de partie", "sous chef", "line cook"],
+    "cook": ["chef", "line cook", "prep cook", "commis chef", "kitchen assistant"],
+    "line cook": ["cook", "prep cook", "chef de partie", "commis chef", "chef"],
+    "prep cook": ["line cook", "cook", "kitchen assistant", "commis chef", "food preparation"],
+    "commis chef": ["chef de partie", "line cook", "prep cook", "cook", "kitchen assistant", "chef"],
+    "chef de partie": ["sous chef", "commis chef", "line cook", "cook", "chef"],
+    "sous chef": ["head chef", "chef de partie", "kitchen manager", "chef"],
+    "head chef": ["executive chef", "sous chef", "kitchen manager", "chef"],
+    "kitchen manager": ["head chef", "sous chef", "catering manager", "restaurant manager"],
+    "restaurant manager": ["general manager", "restaurant supervisor", "bar manager", "duty manager",
+                           "kitchen manager"],
+    "assistant restaurant manager": ["restaurant manager", "restaurant supervisor", "shift manager", "duty manager"],
+    "bar manager": ["bar supervisor", "pub manager", "restaurant manager"],
+    "pub manager": ["bar manager", "general manager", "restaurant manager", "deputy manager"],
+    "hotel manager": ["general manager", "duty manager"],
+    "hotel receptionist": ["front desk", "guest services", "receptionist", "night auditor", "concierge"],
+    "front desk agent": ["front desk", "hotel receptionist", "guest services", "receptionist", "concierge"],
+    "concierge": ["front desk", "guest services", "receptionist", "hotel receptionist", "doorman"],
+    "housekeeper": ["room attendant", "housekeeping", "cleaner", "chambermaid"],
+    "room attendant": ["housekeeping", "housekeeper", "chambermaid", "cleaner"],
+    "hotel porter": ["concierge", "bellhop", "doorman", "guest services", "night porter"],
+    # --- healthcare ---
+    "nurse": ["registered nurse", "staff nurse", "practice nurse", "clinical nurse", "healthcare assistant"],
+    "registered nurse": ["staff nurse", "nurse", "practice nurse", "clinical nurse"],
+    "staff nurse": ["registered nurse", "nurse", "practice nurse", "clinical nurse"],
+    "licensed practical nurse": ["licensed vocational nurse", "practical nurse", "nursing assistant",
+                                 "registered nurse", "medical assistant"],
+    "lpn": ["licensed practical nurse", "licensed vocational nurse", "practical nurse", "nursing assistant",
+            "medical assistant"],
+    "nursing assistant": ["healthcare assistant", "care assistant", "certified nursing assistant",
+                          "patient care technician", "nursing associate", "care worker"],
+    "certified nursing assistant": ["cna", "nursing assistant", "patient care technician", "home health aide",
+                                    "healthcare assistant", "caregiver"],
+    "cna": ["certified nursing assistant", "nursing assistant", "patient care technician", "home health aide",
+            "caregiver"],
+    "healthcare assistant": ["nursing assistant", "care assistant", "clinical support worker", "nursing associate"],
+    "health care assistant": ["healthcare assistant", "nursing assistant", "care assistant", "clinical support worker",
+                              "nursing associate"],
+    "medical assistant": ["clinical assistant", "healthcare assistant", "patient care technician",
+                          "medical receptionist", "phlebotomist", "nursing assistant"],
+    "patient care technician": ["nursing assistant", "medical assistant", "healthcare assistant"],
+    "home health aide": ["home care aide", "caregiver", "personal care aide", "care worker", "home carer",
+                         "nursing assistant"],
+    "caregiver": ["carer", "care worker", "care assistant", "home health aide", "personal care aide", "support worker",
+                  "home carer"],
+    "care assistant": ["carer", "support worker", "healthcare assistant", "care worker", "caregiver"],
+    "care worker": ["care assistant", "support worker", "carer", "healthcare assistant", "caregiver",
+                    "domiciliary care"],
+    "carer": ["care assistant", "support worker", "care worker", "caregiver", "home carer", "domiciliary care"],
+    "domiciliary care worker": ["home carer", "care worker", "carer", "home care assistant", "support worker"],
+    "support worker": ["care worker", "care assistant", "caregiver", "healthcare assistant", "key worker",
+                       "youth worker"],
+    "dental nurse": ["dental assistant", "orthodontic nurse", "dental receptionist"],
+    "dental assistant": ["dental nurse", "orthodontic assistant", "dental receptionist"],
+    "dental receptionist": ["dental nurse", "medical receptionist", "receptionist", "patient coordinator"],
+    "pharmacist": ["pharmacy technician", "pharmacy assistant"],
+    "pharmacy assistant": ["dispensing assistant", "pharmacy technician", "medicines counter assistant",
+                           "pharmacy advisor"],
+    "pharmacy technician": ["pharmacy assistant", "dispensing assistant", "medicines management technician"],
+    "phlebotomist": ["phlebotomy", "healthcare assistant", "clinical support worker", "medical assistant"],
+    "physiotherapist": ["physical therapist", "physiotherapy assistant", "physiotherapy", "rehabilitation assistant"],
+    "physical therapist": ["physiotherapist", "physical therapy", "occupational therapist", "sports therapist"],
+    "occupational therapist": ["occupational therapy", "physiotherapist", "physical therapist", "therapy assistant"],
+    "paramedic": ["emergency medical technician", "emt", "ambulance technician"],
+    "emt": ["emergency medical technician", "paramedic", "ambulance technician"],
+    "midwife": ["midwifery", "neonatal nurse"],
+    "doctor": ["physician", "gp", "medical officer", "clinical fellow", "resident doctor"],
+    "physician": ["doctor", "general practitioner", "hospitalist", "medical officer"],
+    "gp": ["general practitioner", "doctor", "physician"],
+    "nurse practitioner": ["advanced clinical practitioner", "physician assistant", "physician associate",
+                           "nurse prescriber"],
+    "physician assistant": ["physician associate", "nurse practitioner", "advanced clinical practitioner"],
+    "physician associate": ["physician assistant", "nurse practitioner", "advanced clinical practitioner"],
+    "radiographer": ["radiologic technologist", "radiology technician", "sonographer"],
+    "radiologic technologist": ["radiographer", "radiology technician", "sonographer"],
+    "optician": ["optical assistant", "dispensing optician", "optometrist", "optical consultant"],
+    "optometrist": ["optician", "dispensing optician", "ophthalmic technician"],
+    "lab technician": ["laboratory technician", "laboratory assistant", "lab assistant", "research technician"],
+    "laboratory technician": ["lab technician", "laboratory assistant", "lab assistant", "research technician",
+                              "science technician"],
+    "veterinary nurse": ["vet nurse", "veterinary technician", "vet tech", "veterinary assistant", "animal care"],
+    "veterinary technician": ["vet tech", "veterinary nurse", "vet nurse", "veterinary assistant"],
+    "vet tech": ["veterinary technician", "veterinary nurse", "vet nurse", "veterinary assistant"],
+    "veterinary assistant": ["veterinary nurse", "veterinary technician", "animal care", "kennel assistant"],
+    "counsellor": ["counselor", "psychotherapist", "mental health practitioner", "wellbeing practitioner"],
+    "counselor": ["counsellor", "psychotherapist", "mental health counselor", "mental health practitioner"],
+    "psychologist": ["assistant psychologist", "psychotherapist", "counsellor", "counselor",
+                     "mental health practitioner"],
+    # --- social care and community ---
+    "social worker": ["caseworker", "case worker", "case manager", "family support worker", "support worker"],
+    "case manager": ["case worker", "caseworker", "care coordinator", "social worker"],
+    "caseworker": ["case worker", "case manager", "social worker", "support worker"],
+    "case worker": ["caseworker", "case manager", "social worker", "support worker"],
+    "youth worker": ["youth practitioner", "youth mentor", "family support worker", "support worker", "play worker"],
+    "family support worker": ["youth worker", "support worker"],
+    "housing officer": ["housing assistant", "tenancy officer", "housing advisor", "housing coordinator"],
+    # --- education ---
+    "teacher": ["teaching assistant", "tutor"],
+    "substitute teacher": ["supply teacher", "cover supervisor", "teacher", "teaching assistant"],
+    "supply teacher": ["substitute teacher", "cover supervisor", "teacher", "teaching assistant"],
+    "cover supervisor": ["supply teacher", "substitute teacher", "teaching assistant", "learning support assistant",
+                         "exam invigilator"],
+    "teaching assistant": ["classroom assistant", "learning support assistant", "teacher assistant", "teacher aide",
+                           "paraprofessional"],
+    "teacher assistant": ["teaching assistant", "teacher aide", "paraprofessional", "classroom assistant",
+                          "learning support assistant", "instructional aide"],
+    "teacher aide": ["teacher assistant", "teaching assistant", "paraprofessional", "classroom assistant",
+                     "instructional aide"],
+    "paraprofessional": ["teacher assistant", "teaching assistant", "teacher aide", "instructional aide",
+                         "learning support assistant"],
+    "learning support assistant": ["teaching assistant", "special needs assistant", "classroom assistant",
+                                   "teacher assistant", "cover supervisor"],
+    "sen teaching assistant": ["learning support assistant", "special needs assistant", "teaching assistant",
+                               "teacher assistant"],
+    "special needs assistant": ["learning support assistant", "sen teaching assistant", "teaching assistant",
+                                "paraprofessional"],
+    "sen teacher": ["special education teacher", "special needs teacher", "teacher", "learning support assistant"],
+    "special education teacher": ["sen teacher", "special needs teacher", "special education", "teacher",
+                                  "paraprofessional"],
+    "tutor": ["teaching assistant", "teacher"],
+    "lecturer": ["teaching fellow", "assistant professor", "professor"],
+    "professor": ["lecturer", "teaching fellow", "research fellow"],
+    "headteacher": ["head teacher", "deputy headteacher", "assistant headteacher", "deputy head", "school principal",
+                    "head of school"],
+    "school principal": ["headteacher", "head teacher", "vice principal", "assistant principal", "head of school"],
+    "school administrator": ["school office", "school receptionist", "admin assistant", "office administrator",
+                             "attendance officer"],
+    "exam invigilator": ["invigilator", "cover supervisor", "exams officer", "teaching assistant"],
+    # --- childcare ---
+    "nanny": ["au pair", "babysitter", "childminder", "childcare assistant", "nursery practitioner", "nursery nurse",
+              "early years practitioner"],
+    "au pair": ["nanny", "babysitter", "childcare assistant", "childminder"],
+    "babysitter": ["nanny", "au pair", "childcare assistant", "childminder"],
+    "childminder": ["nanny", "nursery practitioner", "early years practitioner", "childcare assistant",
+                    "nursery nurse"],
+    "childcare assistant": ["childcare worker", "nursery practitioner", "early years practitioner", "nursery nurse",
+                            "preschool teacher", "nanny"],
+    "childcare worker": ["childcare assistant", "preschool teacher", "daycare teacher", "nursery practitioner",
+                         "early years practitioner", "nanny"],
+    "child care worker": ["childcare worker", "childcare assistant", "preschool teacher", "daycare teacher",
+                          "nursery practitioner", "nanny"],
+    "preschool teacher": ["daycare teacher", "early childhood educator", "childcare worker", "teacher assistant",
+                          "nursery practitioner", "early years practitioner"],
+    "daycare teacher": ["preschool teacher", "early childhood educator", "childcare worker", "teacher assistant",
+                        "nursery practitioner"],
+    "early childhood educator": ["early years educator", "preschool teacher", "daycare teacher", "childcare worker",
+                                 "early years practitioner", "nursery practitioner"],
+    "nursery nurse": ["nursery practitioner", "early years practitioner", "early years educator", "childcare assistant",
+                      "preschool teacher"],
+    "nursery practitioner": ["early years practitioner", "nursery nurse", "early years educator", "childcare assistant",
+                             "preschool teacher"],
+    "early years practitioner": ["nursery practitioner", "nursery nurse", "early years educator", "childcare assistant",
+                                 "preschool teacher"],
+    "camp counselor": ["camp counsellor", "activity leader", "youth worker", "play worker", "kids club"],
+    "play worker": ["playworker", "activity leader", "kids club", "youth worker", "childcare assistant"],
+    # --- warehouse, logistics and driving ---
+    "warehouse": ["warehouse operative", "warehouse assistant", "picker packer", "fulfilment associate",
+                  "fulfillment associate", "material handler"],
+    "warehouse picker": ["warehouse operative", "picker packer", "warehouse assistant", "fulfilment associate",
+                         "fulfillment associate"],
+    "warehouse operative": ["warehouse assistant", "warehouse picker", "picker packer", "fulfilment associate",
+                            "fulfillment associate", "material handler", "forklift driver"],
+    "warehouse associate": ["warehouse operative", "picker packer", "fulfillment associate", "fulfilment associate",
+                            "material handler", "package handler", "stock associate", "forklift operator"],
+    "warehouse worker": ["warehouse operative", "picker packer", "fulfillment associate", "fulfilment associate",
+                         "material handler", "package handler", "forklift operator"],
+    "picker packer": ["warehouse operative", "order picker", "packing operative", "fulfillment associate",
+                      "fulfilment associate"],
+    "packer": ["picker packer", "packing operative", "warehouse operative", "production operative"],
+    "package handler": ["material handler", "warehouse associate", "parcel sorter", "warehouse operative"],
+    "material handler": ["materials handler", "warehouse associate", "package handler", "forklift operator",
+                         "warehouse operative"],
+    "forklift driver": ["forklift operator", "flt driver", "reach truck driver", "material handler",
+                        "warehouse operative"],
+    "forklift operator": ["forklift driver", "flt driver", "reach truck driver", "material handler",
+                          "warehouse associate"],
+    "delivery driver": ["van driver", "multi drop driver", "courier", "delivery associate", "route driver",
+                        "delivery rider"],
+    "van driver": ["delivery driver", "multi drop driver", "courier driver", "courier", "route driver"],
+    "courier": ["courier driver", "delivery driver", "van driver", "delivery rider", "postal worker"],
+    "hgv driver": ["lgv driver", "lorry driver", "truck driver", "class 1 driver", "class 2 driver"],
+    "lorry driver": ["hgv driver", "lgv driver", "truck driver", "class 2 driver", "class 1 driver"],
+    "truck driver": ["cdl driver", "tractor trailer driver", "box truck driver", "delivery driver", "hgv driver",
+                     "lorry driver"],
+    "cdl driver": ["truck driver", "tractor trailer driver", "box truck driver", "delivery driver"],
+    "bus driver": ["bus operator", "coach driver", "pcv driver", "transit operator", "shuttle driver"],
+    "taxi driver": ["private hire driver", "chauffeur", "shuttle driver", "delivery driver"],
+    "chauffeur": ["private driver", "executive driver", "taxi driver", "private hire driver", "shuttle driver"],
+    "dispatcher": ["transport planner", "logistics coordinator", "dispatch coordinator", "fleet coordinator",
+                   "transport coordinator"],
+    "logistics coordinator": ["transport coordinator", "logistics administrator", "supply chain coordinator",
+                              "shipping coordinator", "dispatch coordinator", "transport planner",
+                              "logistics associate"],
+    "transport planner": ["transport coordinator", "logistics coordinator", "traffic planner", "fleet coordinator",
+                          "dispatcher"],
+    "supply chain coordinator": ["logistics coordinator", "supply chain analyst", "supply chain associate",
+                                 "procurement coordinator", "planning coordinator"],
+    "stock controller": ["inventory controller", "inventory specialist", "stock coordinator", "inventory analyst",
+                         "warehouse administrator", "stock assistant"],
+    "inventory clerk": ["stock controller", "inventory controller", "inventory specialist", "stock assistant",
+                        "warehouse administrator"],
+    "mail carrier": ["postal worker", "postman", "postwoman", "courier", "delivery driver", "mail handler"],
+    "postman": ["postal worker", "postwoman", "mail carrier", "courier", "delivery driver"],
+    "postal worker": ["postman", "mail carrier", "postwoman", "courier", "delivery driver", "mail handler"],
+    # --- trades, maintenance and production ---
+    "electrician": ["electrical technician", "electrical fitter", "electrical installer"],
+    "plumber": ["heating engineer", "gas engineer", "plumbing technician", "pipefitter"],
+    "gas engineer": ["heating engineer", "boiler engineer", "plumber", "hvac technician"],
+    "hvac technician": ["hvac engineer", "refrigeration engineer", "air conditioning engineer", "heating engineer"],
+    "hvac engineer": ["hvac technician", "refrigeration engineer", "air conditioning engineer", "heating engineer"],
+    "carpenter": ["carpentry", "joinery", "bench joiner", "site joiner", "cabinet maker", "woodworker"],
+    "joiner": ["carpenter", "carpentry", "cabinet maker", "shopfitter"],
+    "handyman": ["handyperson", "maintenance technician", "maintenance operative", "maintenance associate",
+                 "maintenance worker", "property maintenance"],
+    "maintenance technician": ["maintenance operative", "maintenance associate", "maintenance worker",
+                               "facilities technician", "handyman"],
+    "maintenance worker": ["maintenance technician", "maintenance operative", "maintenance associate", "handyman",
+                           "facilities assistant", "janitor"],
+    "painter": ["painter and decorator", "decorator", "painting operative", "maintenance operative"],
+    "bricklayer": ["mason", "stonemason", "groundworker", "construction worker", "labourer"],
+    "construction worker": ["construction labourer", "labourer", "construction laborer", "site operative",
+                            "groundworker", "construction operative"],
+    "labourer": ["construction laborer", "construction worker", "site operative", "groundworker", "general operative"],
+    "laborer": ["labourer", "construction worker", "site operative", "general laborer", "groundworker"],
+    "welder": ["fabricator", "metal fabricator", "sheet metal worker", "pipefitter"],
+    "mechanic": ["vehicle technician", "automotive technician", "auto technician", "tyre fitter", "tire technician",
+                 "fleet technician"],
+    "car mechanic": ["mechanic", "vehicle technician", "automotive technician", "auto technician", "tyre fitter"],
+    "auto mechanic": ["mechanic", "automotive technician", "auto technician", "vehicle technician", "tire technician"],
+    "vehicle technician": ["mechanic", "automotive technician", "auto technician", "mot tester", "fleet technician"],
+    "roofer": ["roofing operative", "roofing labourer", "roofing technician", "construction worker"],
+    "plasterer": ["dry liner", "drywall installer", "drywaller", "painter and decorator", "labourer"],
+    "gardener": ["landscaper", "landscape gardener", "grounds maintenance", "groundskeeper", "horticulturist"],
+    "landscaper": ["landscape gardener", "grounds maintenance", "groundskeeper", "lawn care technician"],
+    "groundskeeper": ["grounds maintenance", "landscaper", "greenkeeper"],
+    "machine operator": ["production operative", "production operator", "machine operative", "production worker",
+                         "manufacturing operative", "factory worker"],
+    "production operative": ["production operator", "machine operator", "production worker", "factory worker",
+                             "manufacturing operative", "assembly worker", "packing operative"],
+    "production worker": ["production operative", "production operator", "machine operator", "factory worker",
+                          "manufacturing operative", "assembly worker"],
+    "factory worker": ["production operative", "production worker", "production operator", "machine operator",
+                       "manufacturing operative", "assembly worker", "packing operative"],
+    "assembly worker": ["assembly operator", "assembler", "production operative", "production worker",
+                        "machine operator", "factory worker"],
+    "assembler": ["assembly operator", "assembly worker", "production operative", "production worker",
+                  "machine operator"],
+    "site manager": ["construction manager", "site supervisor", "construction supervisor", "foreman"],
+    "construction manager": ["project manager", "site supervisor", "superintendent"],
+    "foreman": ["site supervisor", "construction supervisor", "superintendent", "chargehand"],
+    # --- cleaning, facilities and security ---
+    "cleaner": ["cleaning operative", "cleaning assistant", "housekeeper", "janitor", "custodian", "domestic assistant",
+                "room attendant", "cleaning supervisor"],
+    "office cleaner": ["cleaner", "cleaning operative", "janitor", "custodian", "cleaning assistant"],
+    "cleaning operative": ["cleaner", "cleaning assistant", "janitor", "domestic assistant", "housekeeper"],
+    "janitor": ["custodian", "cleaner", "janitorial", "cleaning operative", "maintenance worker"],
+    "custodian": ["janitor", "cleaner", "cleaning operative", "maintenance worker"],
+    "caretaker": ["premises officer", "maintenance operative", "janitor", "custodian", "facilities assistant",
+                  "handyman"],
+    "facilities manager": ["facilities coordinator", "building manager", "workplace manager", "property manager",
+                           "maintenance manager", "office manager"],
+    "facilities coordinator": ["facilities assistant", "workplace coordinator", "facilities administrator",
+                               "office coordinator", "workplace experience"],
+    "facilities assistant": ["facilities coordinator", "facilities operative", "workplace assistant",
+                             "maintenance assistant", "caretaker", "office assistant"],
+    "security guard": ["security officer", "door supervisor", "loss prevention officer", "patrol officer"],
+    "security officer": ["security guard", "door supervisor", "loss prevention officer", "patrol officer"],
+    "door supervisor": ["security officer", "security guard"],
+    "loss prevention officer": ["store detective", "security officer", "security guard"],
+    "store detective": ["loss prevention officer", "security officer", "security guard"],
+    "cctv operator": ["control room operator", "security officer", "security guard"],
+    # --- beauty and wellbeing ---
+    "hairdresser": ["hair stylist", "hairstylist", "barber", "salon assistant", "colourist", "colorist"],
+    "hair stylist": ["hairdresser", "hairstylist", "barber", "salon assistant", "colorist", "colourist"],
+    "hairstylist": ["hair stylist", "hairdresser", "barber", "salon assistant", "colorist", "colourist"],
+    "barber": ["hairdresser", "hair stylist", "hairstylist", "salon assistant"],
+    "beauty therapist": ["beautician", "esthetician", "aesthetician", "nail technician", "spa therapist",
+                         "beauty advisor", "lash technician"],
+    "beautician": ["beauty therapist", "esthetician", "aesthetician", "nail technician", "beauty advisor"],
+    "esthetician": ["aesthetician", "beauty therapist", "skin therapist", "facialist", "spa therapist", "beautician"],
+    "aesthetician": ["esthetician", "beauty therapist", "skin therapist", "facialist", "spa therapist", "beautician"],
+    "nail technician": ["nail tech", "manicurist", "beauty therapist", "nail artist", "beautician"],
+    "makeup artist": ["make up artist", "beauty advisor", "beauty consultant", "beauty therapist"],
+    "beauty advisor": ["beauty consultant", "beauty adviser", "makeup artist", "beauty therapist", "sales advisor"],
+    "massage therapist": ["spa therapist", "massage practitioner", "sports therapist", "beauty therapist",
+                          "esthetician"],
+    "spa therapist": ["massage therapist", "beauty therapist", "esthetician", "spa attendant"],
+    # --- fitness and leisure ---
+    "personal trainer": ["fitness coach", "fitness instructor", "gym instructor", "strength coach",
+                         "pilates instructor", "yoga instructor"],
+    "fitness instructor": ["personal trainer", "gym instructor", "fitness coach", "pilates instructor",
+                           "yoga instructor", "spin instructor"],
+    "gym instructor": ["fitness instructor", "personal trainer", "fitness coach", "gym assistant", "leisure assistant"],
+    "yoga instructor": ["yoga teacher", "pilates instructor", "fitness instructor", "personal trainer"],
+    "yoga teacher": ["yoga instructor", "pilates instructor", "fitness instructor", "personal trainer"],
+    "pilates instructor": ["pilates teacher", "reformer instructor", "yoga instructor", "fitness instructor",
+                           "personal trainer"],
+    "swimming teacher": ["swimming instructor", "swim instructor", "swim teacher", "swim coach", "lifeguard"],
+    "swim instructor": ["swimming instructor", "swimming teacher", "swim teacher", "swim coach", "lifeguard"],
+    "lifeguard": ["pool attendant", "leisure assistant", "swim instructor", "swimming teacher", "recreation aide"],
+    "leisure assistant": ["lifeguard", "leisure attendant", "gym instructor", "recreation assistant", "pool attendant"],
+    "sports coach": ["football coach", "sports instructor", "activity leader", "pe teacher", "fitness coach",
+                     "personal trainer"],
+    # --- finance and accounting ---
+    "accountant": ["management accountant", "financial accountant", "assistant accountant", "accounting associate",
+                   "finance associate", "accounting specialist", "bookkeeper", "accounts assistant",
+                   "finance assistant", "auditor"],
+    "staff accountant": ["accountant", "accounting associate", "assistant accountant", "finance associate",
+                         "accounting specialist", "bookkeeper"],
+    "assistant accountant": ["accountant", "accounts assistant", "staff accountant", "finance assistant",
+                             "accounting associate", "bookkeeper"],
+    "management accountant": ["accountant", "financial accountant", "financial analyst", "cost accountant"],
+    "financial accountant": ["accountant", "management accountant", "financial reporting", "group accountant"],
+    "tax accountant": ["tax associate", "tax analyst", "tax advisor", "tax specialist", "tax manager", "accountant"],
+    "bookkeeper": ["accounts assistant", "accounts payable", "finance assistant", "accounting clerk",
+                   "accounts receivable", "bookkeeping", "accounting assistant", "payroll administrator"],
+    "accounts assistant": ["bookkeeper", "accounts payable", "finance assistant", "accounting clerk",
+                           "accounts receivable", "accounting assistant"],
+    "accounting clerk": ["accounts assistant", "bookkeeper", "accounts payable", "accounts receivable",
+                         "accounting assistant", "finance assistant", "billing specialist"],
+    "accounts payable": ["accounts receivable", "purchase ledger", "accounts assistant", "accounting clerk",
+                         "billing specialist", "finance assistant"],
+    "accounts payable clerk": ["accounts payable", "purchase ledger", "accounts assistant", "accounting clerk",
+                               "accounts receivable"],
+    "accounts receivable": ["credit controller", "billing specialist", "sales ledger", "accounts payable",
+                            "accounts assistant"],
+    "credit controller": ["accounts receivable", "collections specialist", "credit control", "sales ledger"],
+    "billing specialist": ["billing analyst", "billing coordinator", "billing associate", "accounts receivable",
+                           "accounts payable"],
+    "payroll administrator": ["payroll specialist", "payroll assistant", "payroll coordinator", "payroll officer",
+                              "payroll analyst"],
+    "payroll specialist": ["payroll administrator", "payroll analyst", "payroll coordinator", "payroll officer"],
+    "payroll clerk": ["payroll administrator", "payroll assistant", "payroll specialist", "payroll coordinator"],
+    "finance assistant": ["accounts assistant", "finance associate", "finance administrator", "accounting assistant",
+                          "finance officer", "bookkeeper", "accounts payable"],
+    "finance manager": ["financial controller", "accounting manager", "fp&a manager"],
+    "financial controller": ["finance manager", "accounting manager"],
+    "financial analyst": ["finance analyst", "fp&a analyst", "financial planning", "finance associate",
+                          "strategic finance"],
+    "finance analyst": ["financial analyst", "fp&a analyst", "financial planning", "finance associate",
+                        "strategic finance"],
+    "auditor": ["audit associate", "audit assistant", "audit senior", "audit analyst", "compliance analyst",
+                "accountant"],
+    "internal auditor": ["auditor", "internal audit", "audit associate", "risk analyst", "compliance analyst"],
+    "bank teller": ["bank cashier", "banking associate", "personal banker", "branch associate",
+                    "customer service representative", "cashier"],
+    "teller": ["bank teller", "bank cashier", "banking associate", "personal banker", "branch associate", "cashier"],
+    "personal banker": ["banking associate", "bank teller", "relationship banker", "banking advisor",
+                        "branch associate"],
+    "banking advisor": ["personal banker", "bank teller", "banking associate", "relationship banker"],
+    "financial advisor": ["financial adviser", "financial planner", "wealth advisor", "wealth manager", "paraplanner",
+                          "investment advisor"],
+    "financial adviser": ["financial advisor", "financial planner", "wealth adviser", "wealth manager", "paraplanner",
+                          "mortgage adviser"],
+    "paraplanner": ["financial planner", "financial adviser", "financial advisor", "investment administrator"],
+    "mortgage advisor": ["mortgage adviser", "loan officer", "mortgage broker", "mortgage consultant",
+                         "financial adviser"],
+    "loan officer": ["mortgage advisor", "mortgage adviser", "loan processor", "lending officer", "credit analyst",
+                     "underwriting associate"],
+    "insurance agent": ["insurance advisor", "insurance adviser", "insurance broker", "insurance sales",
+                        "insurance specialist"],
+    "claims handler": ["claims adjuster", "claims assessor", "claims specialist", "claims analyst", "claims agent",
+                       "claims examiner", "claims advisor"],
+    "claims adjuster": ["claims handler", "claims examiner", "claims specialist", "claims assessor", "claims analyst",
+                        "insurance adjuster"],
+    "underwriter": ["underwriting assistant", "underwriting associate", "underwriting analyst", "credit analyst",
+                    "risk analyst"],
+    "credit analyst": ["credit risk", "underwriting associate", "risk analyst", "credit associate"],
+    "risk analyst": ["risk associate", "risk specialist", "compliance analyst", "fraud analyst", "credit analyst"],
+    "compliance analyst": ["compliance officer", "compliance associate", "compliance specialist", "aml analyst",
+                           "kyc analyst", "risk analyst", "regulatory analyst"],
+    "compliance officer": ["compliance analyst", "compliance associate", "compliance specialist", "compliance manager",
+                           "aml analyst", "risk analyst"],
+    "kyc analyst": ["aml analyst", "financial crime", "compliance analyst", "onboarding analyst",
+                    "transaction monitoring", "due diligence analyst"],
+    "aml analyst": ["kyc analyst", "financial crime", "transaction monitoring", "compliance analyst", "fraud analyst"],
+    "fraud analyst": ["fraud specialist", "fraud operations", "risk analyst", "aml analyst", "financial crime",
+                      "fraud investigator"],
+    # --- HR and recruiting ---
+    "hr assistant": ["hr coordinator", "people coordinator", "recruitment coordinator", "talent coordinator",
+                     "hr administrator", "people operations", "hr associate"],
+    "hr coordinator": ["people coordinator", "hr assistant", "recruitment coordinator", "hr administrator",
+                       "people operations", "recruiting coordinator"],
+    "hr administrator": ["hr assistant", "hr coordinator", "people administrator", "people operations", "hr associate",
+                         "recruitment administrator"],
+    "hr generalist": ["hr advisor", "hr partner", "people partner", "people operations generalist", "hr manager",
+                      "people operations", "hr coordinator"],
+    "hr advisor": ["hr adviser", "hr generalist", "hr partner", "people partner", "hr officer", "people advisor",
+                   "employee relations"],
+    "hr adviser": ["hr advisor", "hr generalist", "hr partner", "people partner", "hr officer", "people advisor",
+                   "employee relations"],
+    "hr manager": ["hr partner", "people partner", "hr generalist", "people operations"],
+    "hr business partner": ["people partner", "hr manager", "hr generalist", "employee relations"],
+    "people partner": ["hr partner", "hr generalist", "hr manager", "people operations"],
+    "recruiter": ["talent acquisition", "talent partner", "recruitment consultant", "talent sourcer",
+                  "recruiting coordinator", "recruitment coordinator", "resourcer"],
+    "recruitment consultant": ["recruiter", "talent acquisition", "resourcer", "recruitment resourcer",
+                               "recruitment coordinator", "talent sourcer", "talent partner"],
+    "talent acquisition": ["recruiter", "talent partner", "recruitment consultant", "talent sourcer",
+                           "recruiting coordinator"],
+    "talent acquisition specialist": ["talent acquisition", "recruiter", "talent partner", "talent sourcer",
+                                      "recruitment consultant", "recruiting coordinator"],
+    "recruiting coordinator": ["recruitment coordinator", "recruiting assistant", "talent coordinator",
+                               "interview coordinator", "hr coordinator", "recruitment administrator"],
+    "recruitment coordinator": ["recruiting coordinator", "recruitment administrator", "talent coordinator",
+                                "interview coordinator", "hr coordinator", "resourcer"],
+    "recruitment administrator": ["recruitment coordinator", "recruiting coordinator", "resourcer", "hr administrator",
+                                  "talent coordinator"],
+    "sourcer": ["resourcer", "recruiter", "recruiting coordinator", "talent acquisition"],
+    "training coordinator": ["learning and development", "learning coordinator", "training administrator",
+                             "hr coordinator", "enablement coordinator"],
+    "corporate trainer": ["training specialist", "learning and development", "facilitator", "training coordinator",
+                          "instructional designer", "enablement specialist"],
+    # --- marketing, comms and creative ---
+    "marketing assistant": ["marketing associate", "marketing coordinator", "marketing executive",
+                            "marketing administrator", "social media assistant", "communications assistant",
+                            "content assistant"],
+    "marketing coordinator": ["marketing associate", "marketing assistant", "marketing executive",
+                              "marketing specialist", "campaign coordinator", "events coordinator",
+                              "communications coordinator"],
+    "marketing executive": ["marketing coordinator", "marketing associate", "marketing specialist",
+                            "marketing assistant", "campaign executive", "marketing manager"],
+    "marketing specialist": ["marketing associate", "marketing coordinator", "marketing executive",
+                             "campaign specialist", "digital marketing", "marketing manager"],
+    "marketing manager": ["brand manager", "campaign manager", "marketing specialist", "communications manager"],
+    "digital marketing": ["performance marketing", "growth marketing", "paid media", "paid social",
+                          "marketing executive", "social media"],
+    "digital marketing executive": ["digital marketing", "performance marketing", "growth marketing",
+                                    "marketing executive", "paid social", "seo executive"],
+    "digital marketing specialist": ["digital marketing", "performance marketing", "growth marketing",
+                                     "marketing specialist", "paid media", "seo specialist"],
+    "digital marketing manager": ["digital marketing", "marketing manager", "seo manager"],
+    "seo specialist": ["seo executive", "seo analyst", "content marketing", "digital marketing", "ppc specialist",
+                       "performance marketing"],
+    "social media manager": ["social media", "social media coordinator", "community manager", "content manager",
+                             "content creator"],
+    "social media coordinator": ["social media", "community manager", "content creator", "content coordinator",
+                                 "marketing coordinator"],
+    "social media executive": ["social media", "community manager", "content creator", "content executive",
+                               "marketing executive"],
+    "social media assistant": ["social media", "social media coordinator", "community assistant", "content creator",
+                               "marketing assistant"],
+    "content creator": ["content producer", "social media", "content writer", "content specialist", "content manager",
+                        "video producer"],
+    "content writer": ["copywriter", "content marketing", "content specialist", "content editor", "content creator",
+                       "technical writer"],
+    "copywriter": ["content writer", "content designer", "brand writer", "content marketing", "technical writer"],
+    "communications manager": ["pr manager", "comms manager", "communications specialist", "marketing manager"],
+    "communications officer": ["communications coordinator", "communications assistant", "comms officer",
+                               "press officer", "communications specialist", "marketing officer"],
+    "communications coordinator": ["communications officer", "communications assistant", "communications specialist",
+                                   "marketing coordinator", "pr assistant"],
+    "pr manager": ["communications manager", "press officer", "media relations", "pr executive", "comms manager"],
+    "pr executive": ["public relations", "press officer", "communications officer", "media relations", "pr assistant"],
+    "public relations": ["communications manager", "press officer", "media relations", "pr manager", "pr executive"],
+    "event planner": ["event coordinator", "events manager", "wedding planner", "event producer",
+                      "conference coordinator", "meeting planner"],
+    "event coordinator": ["event planner", "events assistant", "events manager", "event producer",
+                          "conference coordinator", "marketing coordinator"],
+    "events manager": ["event producer", "event planner", "conference manager", "event coordinator",
+                       "experiential marketing"],
+    "brand manager": ["marketing manager", "brand strategist", "category manager"],
+    "video editor": ["video producer", "videographer", "motion designer", "content producer"],
+    "photographer": ["videographer", "photo editor", "content creator", "photography assistant", "retoucher"],
+    "videographer": ["video producer", "video editor", "photographer", "camera operator", "content producer"],
+    "journalist": ["news reporter", "correspondent", "news editor", "content writer", "copy editor"],
+    "reporter": ["journalist", "correspondent", "news editor", "content writer", "copy editor"],
+    "translator": ["interpreter", "localization specialist", "localisation specialist", "linguist",
+                   "language specialist"],
+    "interpreter": ["translator", "linguist", "language specialist", "localization specialist"],
+    "librarian": ["library assistant", "library technician", "information specialist", "archivist"],
+    "library assistant": ["librarian", "library technician", "archives assistant"],
+    # --- legal ---
+    "paralegal": ["legal assistant", "legal secretary", "legal administrator", "legal operations",
+                  "litigation assistant", "legal analyst", "conveyancing assistant", "legal executive"],
+    "legal assistant": ["paralegal", "legal secretary", "legal administrator", "legal executive", "legal operations",
+                        "litigation assistant", "legal analyst"],
+    "legal secretary": ["legal assistant", "paralegal", "legal administrator", "secretary"],
+    "legal executive": ["paralegal", "solicitor", "conveyancer", "legal assistant", "litigation executive"],
+    "lawyer": ["attorney", "solicitor", "counsel", "legal counsel", "barrister", "legal advisor"],
+    "attorney": ["lawyer", "counsel", "legal counsel", "solicitor", "barrister"],
+    "solicitor": ["lawyer", "legal counsel", "counsel", "attorney", "legal executive", "conveyancer"],
+    "legal counsel": ["counsel", "lawyer", "attorney", "solicitor", "legal advisor"],
+    "conveyancer": ["conveyancing assistant", "conveyancing executive", "property lawyer", "legal executive",
+                    "paralegal"],
+    "contract manager": ["contracts manager", "contract administrator", "contracts specialist", "contract analyst",
+                         "legal operations", "commercial manager"],
+    "contracts manager": ["contract manager", "contract administrator", "contracts specialist", "contract analyst",
+                          "legal operations", "commercial manager"],
+    # --- operations, projects and purchasing ---
+    "operations manager": ["business operations", "strategy and operations", "operations specialist",
+                           "general manager"],
+    "operations coordinator": ["operations assistant", "operations associate", "operations specialist",
+                               "project coordinator", "office coordinator", "logistics coordinator",
+                               "business operations"],
+    "operations assistant": ["operations coordinator", "operations associate", "admin assistant",
+                             "operations specialist", "office assistant", "administrative assistant"],
+    "operations associate": ["operations specialist", "operations analyst", "operations coordinator",
+                             "business operations", "operations assistant"],
+    "operations specialist": ["operations associate", "operations analyst", "operations coordinator",
+                              "business operations"],
+    "operations analyst": ["operations specialist", "business analyst", "operations associate", "business operations",
+                           "strategy and operations"],
+    "project coordinator": ["project manager", "operations coordinator", "programme coordinator", "program coordinator",
+                            "project assistant", "project administrator", "pmo analyst"],
+    "project manager": ["program manager", "programme manager", "project coordinator"],
+    "program manager": ["programme manager", "project manager"],
+    "programme manager": ["program manager", "project manager"],
+    "program coordinator": ["programme coordinator", "project coordinator", "program assistant", "program associate",
+                            "operations coordinator"],
+    "programme coordinator": ["program coordinator", "project coordinator", "programme officer", "programme assistant",
+                              "operations coordinator"],
+    "business analyst": ["business systems analyst", "operations analyst", "process analyst", "product analyst",
+                         "data analyst", "requirements analyst"],
+    "procurement specialist": ["procurement analyst", "purchasing agent", "buyer", "procurement officer",
+                               "sourcing specialist", "procurement associate", "purchasing assistant"],
+    "buyer": ["purchasing agent", "procurement specialist", "buying assistant", "category manager",
+              "sourcing specialist", "purchasing officer"],
+    "purchasing agent": ["buyer", "procurement specialist", "purchasing assistant", "procurement officer",
+                         "purchasing officer"],
+    "purchasing assistant": ["buying assistant", "procurement assistant", "purchasing coordinator", "buyer",
+                             "procurement coordinator"],
+    "estimator": ["quantity surveyor", "cost consultant", "bid manager"],
+    "quantity surveyor": ["estimator", "cost consultant", "cost manager"],
+    # --- animals, land and travel ---
+    "dog walker": ["pet sitter", "dog sitter", "kennel assistant", "animal care", "dog groomer"],
+    "dog groomer": ["pet groomer", "grooming assistant", "kennel assistant", "animal care"],
+    "kennel assistant": ["animal care", "kennel hand", "veterinary assistant", "dog walker"],
+    "animal care assistant": ["kennel assistant", "animal care", "veterinary assistant", "zookeeper", "dog walker"],
+    "farm worker": ["farmhand", "farm hand", "agricultural worker", "farm assistant", "stockperson"],
+    "flight attendant": ["cabin crew", "air hostess", "air steward", "guest services"],
+    "cabin crew": ["flight attendant", "air steward", "air hostess", "guest services"],
+    # --- tech, data and design (first-round families) ---
     "frontend developer": ["frontend engineer", "web developer", "software engineer"],
     "front end developer": ["frontend engineer", "web developer", "software engineer"],
     "backend developer": ["backend engineer", "software engineer"],
     "full stack developer": ["full stack engineer", "software engineer"],
     "software developer": ["software engineer"],
     "web developer": ["frontend developer", "software engineer"],
-    "financial analyst": ["finance analyst"],
-    "care assistant": ["carer", "support worker", "healthcare assistant"],
-    "teaching assistant": ["classroom assistant", "learning support assistant"],
-    "store manager": ["shop manager"],
     "bi analyst": ["business intelligence analyst", "data analyst"],
+    "data analyst": ["reporting analyst", "insight analyst", "bi analyst"],
     "graphic designer": ["brand designer", "visual designer", "marketing designer", "digital designer"],
     "ux designer": ["product designer", "ui designer", "ux ui designer"],
     "ui designer": ["ux ui designer", "product designer", "visual designer"],
     "product designer": ["ux designer", "ui designer"],
     "ux researcher": ["user researcher", "design researcher"],
-    "marketing assistant": ["marketing associate", "marketing coordinator", "marketing executive"],
-    "customer success": ["customer support", "customer service", "customer experience"],
-    "sales assistant": ["retail assistant", "store assistant", "shop assistant"],
-    "retail assistant": ["sales assistant", "store assistant"],
-    "nurse": ["registered nurse", "staff nurse", "healthcare assistant"],
-    "teacher": ["teaching assistant", "tutor"],
-    "pharmacist": ["pharmacy technician", "pharmacy assistant"],
-    "nursery nurse": ["nursery practitioner", "early years practitioner", "early years educator"],
-    "nursery practitioner": ["early years practitioner", "nursery nurse", "early years educator"],
-    "early years practitioner": ["nursery practitioner", "nursery nurse"],
-    "care worker": ["care assistant", "support worker", "carer", "healthcare assistant"],
-    "carer": ["care assistant", "support worker", "care worker"],
-    "warehouse picker": ["warehouse operative", "picker packer", "warehouse assistant"],
-    "warehouse operative": ["warehouse assistant", "warehouse picker", "picker packer"],
-    "warehouse": ["warehouse operative", "warehouse assistant"],
-    "chef": ["cook", "commis chef", "chef de partie"],
-    "cook": ["chef", "kitchen assistant"],
-    "door supervisor": ["security officer", "security guard"],
-    "security guard": ["security officer", "door supervisor"],
-    "retail supervisor": ["store supervisor", "sales supervisor", "retail team leader", "shift supervisor"],
-    "data analyst": ["reporting analyst", "insight analyst", "bi analyst"],
-    "accountant": ["management accountant", "financial accountant", "assistant accountant"],
 }
 
 
@@ -2767,6 +3472,10 @@ def _broader_roles(role: str) -> list:
         tail = " ".join(words[i:])
         out += [tail] + _ROLE_FAMILY.get(tail, [])
     other_kind = set(matcher._OTHER_KIND.get(words[-1], set())) if words else set()
+    # a role with its own family lists its head noun there when that is the same job ('registered nurse' -> 'nurse');
+    # otherwise the bare head is another job: 'kitchen porter' is not any 'porter', 'yoga teacher' not a school teacher
+    if " ".join(words) in _ROLE_FAMILY:
+        return list(dict.fromkeys(out))
     if len(words) > 1 and len(words[-1]) > 3 and words[-1] not in _GENERIC_HEADS and not (other_kind & set(words)):
         # "Mental health nurse" -> "nurse", "Primary teacher" -> "teacher"; never "Nursery nurse" -> "nurse"
         # (a different job with a different registration)
@@ -3490,7 +4199,7 @@ def _nfm_reason_reply(sender: str, state: dict, reason: str, jid: str) -> dict:
     if reason == "Wrong place" and not narrowed and not isinstance(job.get("miles"), (int, float)) and (
             places.is_country(places.fold(re.split(r"[,;|/(\n]", str(job.get("location") or ""))[0]).strip())
             or not str(job.get("location") or "").strip()):
-        lead = ("Got it: I've hidden that one. Its ad only gives the country, not the town, so I can't hide a place "
+        lead = ("Got it: I've hidden that one. Its ad only gives the country (no town), so I can't hide a place "
                 "for you. I'll remember that while we chat (say **my preferences** to undo it).")
     if reason == "Wrong place" and not narrowed and where and not places.is_remote(where) and \
             places.fold(str(where).split(",")[0]).strip() in places.fold(str(job.get("location") or "")):
@@ -3922,7 +4631,9 @@ def _results_again_reply(sender: str, state: dict) -> dict:
     batch = [j for j in (_find_job(state, i) for i in state.get("page") or []) if j]
     if not batch:
         return _no_ranked_reply(state, "more", sender) if state.get("role") else _need_search_reply(sender, state)
-    return _page_reply(state, batch, first=int(state.get("page_start") or 1) == 1,
+    # jobs shown again keep their 'outside your city' note: a Slough job on a London search always says why
+    note = re.sub(r"\s*I read \*[^.]*?\*\.\s*", " ", str(state.get("note") or "")).strip()  # said once only
+    return _page_reply(state, batch, note=note, first=int(state.get("page_start") or 1) == 1,
                        start=int(state.get("page_start") or 1))
 
 
@@ -4316,15 +5027,18 @@ def _tools_route(sender: str, state: dict, text: str) -> dict | None:
 _REQUEST = threading.local()  # index searches made while answering ONE message, per worker thread
 
 
-def _index_hits(role: str, place) -> list:
+def _index_hits(role: str, place, near: str | None = None) -> list:
     """sources.search_index, asked once per (role, place) per message: a no-results reply asks the same question
-    from several places (the ring search, the related-role tip and its button), and each scan reads the whole index."""
+    from several places (the ring search, the related-role tip and its button), and each scan reads the whole index.
+    With `near` (the nearby-towns ring) the jobs close to that city come first, so the hit limit never drops them."""
+    def ask() -> list:
+        return sources.search_index(role, place, near=near) if near else sources.search_index(role, place)
     cache = getattr(_REQUEST, "hits", None)
     if cache is None:
-        return sources.search_index(role, place)
-    key = (str(role or "").lower(), str(place or "").lower())
+        return ask()
+    key = (str(role or "").lower(), str(place or "").lower(), str(near or "").lower())
     if key not in cache:
-        cache[key] = sources.search_index(role, place)
+        cache[key] = ask()
     return [dict(j) if isinstance(j, dict) else j for j in cache[key]]
 
 

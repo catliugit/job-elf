@@ -46,7 +46,7 @@ class StayLocalTests(unittest.TestCase):
         from unittest.mock import patch
         live = {("BI analyst", "London"): [], ("BI analyst", "United Kingdom"): [],
                 ("data analyst", "London"): [{"id": "1"}], ("analyst", "London"): [{"id": "2"}]}
-        with patch.object(agent.sources, "search_index", side_effect=lambda r, p: live.get((r, p), [])):
+        with patch.object(agent.sources, "search_index", side_effect=lambda r, p, near=None: live.get((r, p), [])):
             role, place, note = agent._localize("BI analyst", "London", "United Kingdom")
         # same job family, never the generic head noun "analyst" (QA: it pulled in unrelated jobs)
         self.assertEqual((role, place), ("data analyst", "London"))

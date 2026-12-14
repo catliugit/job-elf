@@ -160,8 +160,8 @@ def parse_ashby(data: Any, company: str, slug: str) -> list[dict[str, str]]:
             continue
         location = str(raw.get("location") or "")
         extra = [s.get("location") for s in raw.get("secondaryLocations") or [] if isinstance(s, dict) and s.get("location")]
-        if extra:
-            location = ", ".join([location] + extra[:3])
+        if extra:  # '; ' between places: 'Dublin, Spain' would read as a Dublin in Spain
+            location = "; ".join([location] + extra[:3])
         if (raw.get("workplaceType") == "Remote" or (raw.get("isRemote") and not raw.get("workplaceType"))) \
                 and "remote" not in location.lower():
             location = f"{location} (Remote)".strip()
@@ -556,6 +556,18 @@ def _index_tasks() -> list[tuple[str, str, Callable[[], list[dict[str, str]]], f
         tasks.extend(sources_uk.index_tasks())
     except Exception as exc:  # noqa: BLE001 - the UK feeds must never break the rest of the index
         LOGGER.warning("uk sources unavailable: %s", type(exc).__name__)
+    try:
+        import sources_us  # lazy: sources_us imports this module
+
+        tasks.extend(sources_us.index_tasks())
+    except Exception as exc:  # noqa: BLE001 - the US feeds must never break the rest of the index
+        LOGGER.warning("us sources unavailable: %s", type(exc).__name__)
+    try:
+        import sources_remote  # lazy: sources_remote imports this module
+
+        tasks.extend(sources_remote.index_tasks())
+    except Exception as exc:  # noqa: BLE001 - the extra remote feeds must never break the rest of the index
+        LOGGER.warning("remote sources unavailable: %s", type(exc).__name__)
     return tasks
 
 
@@ -947,7 +959,11 @@ def match_title(job: dict[str, Any]) -> str:
     return base
 
 
-def search_index(role: str, location: str | None, limit: int = INDEX_HITS_LIMIT) -> list[dict[str, str]]:
+NEAR_FIRST_MILES = 50  # a search near a city (agent.NEAR_MILES): jobs this close come first, before the limit
+
+
+def search_index(role: str, location: str | None, limit: int = INDEX_HITS_LIMIT,
+                 near: str | None = None) -> list[dict[str, str]]:
     with _LOCK:
         pool = [j for f in _FEEDS.values() for j in f.get("jobs") or []]
     seen: set[str] = set()
@@ -961,6 +977,11 @@ def search_index(role: str, location: str | None, limit: int = INDEX_HITS_LIMIT)
     # cut off by the limit behind 80 newer jobs elsewhere
     hits.sort(key=lambda j: j.get("created", ""), reverse=True)
     hits = location_filter(hits, location)
+    if near and len(hits) > limit:
+        # a country search around the user's city: jobs within NEAR_FIRST_MILES come first (newest first within each
+        # group), so a Dunfermline job is never cut off by the limit behind 80 newer jobs across England
+        import places
+        hits.sort(key=lambda j: (places.miles_between(j.get("location", ""), near) or 9999) > NEAR_FIRST_MILES)
     return [dict(j) for j in hits[:limit]]
 
 

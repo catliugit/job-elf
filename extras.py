@@ -562,7 +562,8 @@ def recruiters_reply(text: str, companies: list[str] | None = None, *, default_r
 
     title = f"Job Elf · LinkedIn searches: recruiters for {role} jobs{' in ' + city if city else ''}"
     contacts = contacts_for_jobs(jobs, role=role if role != "tech" else default_role, skills=skills) if jobs else []
-    lines = [f"## {title}", ""]
+    by_role = role_recruiters(role if role != "tech" else (default_role or role), city)
+    lines = [f"## {title}", "", by_role["markdown"], ""]
     if contacts:
         lines += ["### Who to contact for your top jobs", contact_markdown(contacts), "",
                   "### More LinkedIn searches"]
@@ -572,7 +573,243 @@ def recruiters_reply(text: str, companies: list[str] | None = None, *, default_r
               "Tip: say who you are, the role, and one line on why them. Follow up once after a week.",
               "",
               "_Job Elf never scrapes LinkedIn and stores no personal data._"]
-    return {"title": title, "markdown": "\n".join(lines), "items": items, "contacts": contacts}
+    return {"title": title, "markdown": "\n".join(lines), "items": items, "contacts": contacts,
+            "role_recruiters": by_role}
+
+
+# ---------------------------------------------------------------- recruiters for the kind of job (no company)
+
+# (family, matcher) in order: the first that matches the role wins. Care before nursing ('healthcare assistant' is
+# care work), childcare before teaching ('nursery nurse'), design before product ('product designer').
+_ROLE_FAMILIES: list[tuple[str, re.Pattern]] = [
+    ("social work", re.compile(r"social work", re.I)),
+    ("care", re.compile(r"carer|care (?:assistant|worker|giver)|caregiver|support worker|healthcare assistant|\bhca\b|"
+                        r"home health aide|personal care|domiciliary|care home", re.I)),
+    ("childcare", re.compile(r"nursery|childcare|child care|early years|nanny|childminder|preschool|daycare", re.I)),
+    ("nursing", re.compile(r"nurs|midwi", re.I)),
+    ("healthcare", re.compile(r"physio|pharmac|radiograph|paramedic|doctor|\bgp\b|dentist|dental|occupational therap|"
+                              r"medical assistant|phlebotom|clinical|therapist|optometr|sonograph|surgeon|physician",
+                              re.I)),
+    ("teaching", re.compile(r"teach|tutor|lectur|\bsenco\b|school|classroom|\bsen\b", re.I)),
+    ("design", re.compile(r"design|\bux\b|\bui\b|illustrat|animator|motion graphic|art director|creative|copywriter|"
+                          r"video editor|photograph", re.I)),
+    ("data", re.compile(r"\bdata\b|analytics|\bbi\b|business intelligence|machine learning|\bml\b|\bai\b|"
+                        r"statistic|insight", re.I)),
+    ("product", re.compile(r"\bproduct (?:manager|owner|lead|director|analyst)|\bproduct management", re.I)),
+    ("finance", re.compile(_FINANCE_RE.pattern + r"|\bbank(?:ing)?\b|credit control", re.I)),
+    ("legal", re.compile(r"legal|lawyer|solicitor|paralegal|barrister|attorney|conveyanc|compliance", re.I)),
+    ("hr", re.compile(r"\bhr\b|human resources|people (?:partner|advisor|manager)|talent|recruit", re.I)),
+    ("tech", re.compile(r"software|developer|devops|\bsre\b|front ?end|back ?end|full ?stack|cloud|cyber|\bit\b|"
+                        r"helpdesk|service desk|tester|\bqa\b|programmer|network engineer|systems? (?:engineer|admin)",
+                        re.I)),
+    ("engineering", re.compile(r"engineer|technician|draughts|\bcad\b|surveyor", re.I)),
+    ("marketing", re.compile(r"marketing|\bseo\b|content|social media|brand|\bpr\b|communications|growth", re.I)),
+    ("sales", re.compile(r"sales (?:executive|manager|representative|rep|consultant)|account (?:manager|executive)|"
+                         r"business development|\bbdr\b|\bsdr\b|customer service|call cent(?:re|er)|customer success",
+                         re.I)),
+    ("hospitality", re.compile(r"chef|cook|kitchen|waiter|waitress|barista|bartender|bar staff|hotel|hospitality|"
+                               r"housekeep|front of house|restaurant|catering|porter", re.I)),
+    ("retail", re.compile(r"retail|shop|store|cashier|sales assistant|sales advisor|customer assistant|merchandis",
+                          re.I)),
+    ("logistics", re.compile(r"warehouse|picker|packer|forklift|driver|courier|delivery|logistics|operative|"
+                             r"supply chain|fulfil", re.I)),
+    ("trades", re.compile(r"electrician|plumb|carpent|joiner|bricklay|plaster|labourer|construction|builder|"
+                          r"site manager|roofer|welder|scaffold|decorator|mechanic|hvac|maintenance", re.I)),
+    ("security", re.compile(r"security (?:officer|guard|operative|supervisor)|door supervisor|\bsia\b|steward|"
+                            r"concierge", re.I)),
+    ("admin", re.compile(r"admin|receptionist|secretar|\boffice\b|personal assistant|\bpa\b|executive assistant|"
+                         r"data entry|clerk|coordinator|operations", re.I)),
+]
+# the word agencies and recruiters use for the field ('Hays nursing jobs Birmingham')
+_FAMILY_FIELD = {"social work": "social work", "care": "care", "childcare": "childcare", "nursing": "nursing",
+                 "healthcare": "healthcare", "teaching": "teaching", "design": "design", "data": "data",
+                 "product": "product", "finance": "finance", "legal": "legal", "hr": "HR", "tech": "software",
+                 "engineering": "engineering", "marketing": "marketing", "sales": "sales",
+                 "hospitality": "hospitality", "retail": "retail", "logistics": "warehouse", "trades": "construction",
+                 "admin": "admin", "security": "security"}
+# Well-known specialist recruitment agencies per field: (name shown, name searched). Each is linked through a web
+# search ('Hays nursing jobs Birmingham'), so a link always lands on something real.
+_AGENCIES: dict[str, dict[str, list[tuple[str, str]]]] = {
+    "uk": {
+        "nursing": [("NHS Professionals", "NHS Professionals"), ("Pulse", "Pulse Jobs"),
+                    ("Medacs Healthcare", "Medacs Healthcare"), ("Hays", "Hays")],
+        "healthcare": [("Medacs Healthcare", "Medacs Healthcare"), ("Pulse", "Pulse Jobs"), ("Hays", "Hays"),
+                       ("Randstad", "Randstad")],
+        "care": [("Newcross Healthcare", "Newcross Healthcare"), ("Pertemps", "Pertemps"), ("Randstad", "Randstad")],
+        "social work": [("Sanctuary Personnel", "Sanctuary Personnel"), ("Hays", "Hays"),
+                        ("Liquid Personnel", "Liquid Personnel")],
+        "childcare": [("Tinies", "Tinies"), ("Protocol Education", "Protocol Education"),
+                      ("Randstad Education", "Randstad Education")],
+        "teaching": [("Tradewind", "Tradewind Recruitment"), ("Protocol Education", "Protocol Education"),
+                     ("Hays Education", "Hays Education"), ("Engage Education", "Engage Education")],
+        "design": [("Aquent", "Aquent"), ("Major Players", "Major Players"), ("Vitamin T", "Vitamin T")],
+        "data": [("Harnham", "Harnham"), ("Hays", "Hays"), ("Robert Walters", "Robert Walters")],
+        "product": [("Harvey Nash", "Harvey Nash"), ("Robert Walters", "Robert Walters"), ("Hays", "Hays")],
+        "tech": [("Harvey Nash", "Harvey Nash"), ("Hays", "Hays"), ("Computer Futures", "Computer Futures"),
+                 ("Robert Walters", "Robert Walters")],
+        "engineering": [("Gattaca", "Gattaca"), ("Hays", "Hays"), ("Randstad", "Randstad")],
+        "finance": [("Robert Half", "Robert Half"), ("Hays", "Hays"), ("Michael Page", "Michael Page"),
+                    ("Robert Walters", "Robert Walters")],
+        "legal": [("Hays", "Hays"), ("Michael Page", "Michael Page"), ("Robert Walters", "Robert Walters")],
+        "hr": [("Hays", "Hays"), ("Michael Page", "Michael Page"), ("Robert Walters", "Robert Walters")],
+        "marketing": [("Major Players", "Major Players"), ("Michael Page", "Michael Page"), ("Hays", "Hays")],
+        "sales": [("Michael Page", "Michael Page"), ("Hays", "Hays"), ("Randstad", "Randstad")],
+        "hospitality": [("Berkeley Scott", "Berkeley Scott"), ("Blue Arrow", "Blue Arrow"),
+                        ("Pertemps", "Pertemps")],
+        "retail": [("Blue Arrow", "Blue Arrow"), ("Pertemps", "Pertemps"), ("Randstad", "Randstad")],
+        "logistics": [("Driver Hire", "Driver Hire"), ("Blue Arrow", "Blue Arrow"), ("Adecco", "Adecco"),
+                      ("Pertemps", "Pertemps")],
+        "trades": [("Hays", "Hays"), ("Randstad", "Randstad"), ("Pertemps", "Pertemps")],
+        "admin": [("Office Angels", "Office Angels"), ("Hays", "Hays"), ("Pertemps", "Pertemps")],
+        "security": [("Blue Arrow", "Blue Arrow"), ("Pertemps", "Pertemps"), ("Randstad", "Randstad")],
+        "general": [("Hays", "Hays"), ("Michael Page", "Michael Page"), ("Randstad", "Randstad"),
+                    ("Pertemps", "Pertemps")],
+    },
+    "us": {
+        "nursing": [("AMN Healthcare", "AMN Healthcare"), ("Aya Healthcare", "Aya Healthcare"),
+                    ("Cross Country Healthcare", "Cross Country Healthcare")],
+        "healthcare": [("AMN Healthcare", "AMN Healthcare"), ("Cross Country Healthcare", "Cross Country Healthcare"),
+                       ("Medical Solutions", "Medical Solutions staffing")],
+        "care": [("Maxim Healthcare", "Maxim Healthcare"), ("Interim HealthCare", "Interim HealthCare"),
+                 ("BrightStar Care", "BrightStar Care")],
+        "social work": [("AMN Healthcare", "AMN Healthcare"), ("Maxim Healthcare", "Maxim Healthcare"),
+                        ("Robert Half", "Robert Half")],
+        "childcare": [("Kelly Education", "Kelly Education"), ("ESS", "ESS Education"),
+                      ("Swing Education", "Swing Education")],
+        "teaching": [("Kelly Education", "Kelly Education"), ("ESS", "ESS Education"),
+                     ("Swing Education", "Swing Education")],
+        "design": [("Aquent", "Aquent"), ("Creative Circle", "Creative Circle"), ("Vitamin T", "Vitamin T")],
+        "data": [("Harnham", "Harnham"), ("Robert Half", "Robert Half"), ("TEKsystems", "TEKsystems")],
+        "product": [("TEKsystems", "TEKsystems"), ("Robert Half", "Robert Half"), ("Insight Global", "Insight Global")],
+        "tech": [("TEKsystems", "TEKsystems"), ("Insight Global", "Insight Global"), ("Robert Half", "Robert Half")],
+        "engineering": [("Aerotek", "Aerotek"), ("Kforce", "Kforce"), ("Randstad", "Randstad")],
+        "finance": [("Robert Half", "Robert Half"), ("Michael Page", "Michael Page"), ("Kforce", "Kforce")],
+        "legal": [("Robert Half", "Robert Half"), ("Michael Page", "Michael Page"),
+                  ("Special Counsel", "Special Counsel")],
+        "hr": [("Robert Half", "Robert Half"), ("Michael Page", "Michael Page"), ("Randstad", "Randstad")],
+        "marketing": [("Aquent", "Aquent"), ("Creative Circle", "Creative Circle"), ("Robert Half", "Robert Half")],
+        "sales": [("Michael Page", "Michael Page"), ("Randstad", "Randstad"), ("Robert Half", "Robert Half")],
+        "hospitality": [("Adecco", "Adecco"), ("Kelly Services", "Kelly Services"), ("Instawork", "Instawork")],
+        "retail": [("Adecco", "Adecco"), ("Randstad", "Randstad"), ("Kelly Services", "Kelly Services")],
+        "logistics": [("PeopleReady", "PeopleReady"), ("Adecco", "Adecco"),
+                      ("Express Employment Professionals", "Express Employment Professionals")],
+        "trades": [("Tradesmen International", "Tradesmen International"), ("Aerotek", "Aerotek"),
+                   ("PeopleReady", "PeopleReady")],
+        "admin": [("Robert Half", "Robert Half"), ("Kelly Services", "Kelly Services"), ("Adecco", "Adecco")],
+        "security": [("PeopleReady", "PeopleReady"), ("Adecco", "Adecco"), ("Randstad", "Randstad")],
+        "general": [("Robert Half", "Robert Half"), ("Randstad", "Randstad"), ("Adecco", "Adecco"),
+                    ("Kelly Services", "Kelly Services")],
+    },
+    # anywhere else: the big international agencies, searched with the field and the place
+    "intl": {
+        "general": [("Hays", "Hays"), ("Michael Page", "Michael Page"), ("Randstad", "Randstad"),
+                    ("Adecco", "Adecco")],
+        "tech": [("Hays", "Hays"), ("Michael Page", "Michael Page"), ("Robert Walters", "Robert Walters")],
+        "data": [("Harnham", "Harnham"), ("Hays", "Hays"), ("Robert Walters", "Robert Walters")],
+        "design": [("Aquent", "Aquent"), ("Hays", "Hays"), ("Michael Page", "Michael Page")],
+        "finance": [("Robert Half", "Robert Half"), ("Michael Page", "Michael Page"), ("Hays", "Hays")],
+    },
+}
+_FAMILY_FALLBACK = {"product": "tech", "marketing": "design"}  # for the shorter 'intl' list
+
+
+def role_family(role: str | None) -> str:
+    """'Nurse' -> 'nursing', 'Junior graphic designer' -> 'design', 'Admin assistant' -> 'admin'; else 'general'."""
+    r = str(role or "")
+    for fam, pat in _ROLE_FAMILIES:
+        if pat.search(r):
+            return fam
+    return "general"
+
+
+def role_field(role: str | None, family: str | None = None) -> str:
+    """The field words recruiters use: 'graphic design' for a graphic designer, 'UX design', 'data', 'nursing'."""
+    fam = family or role_family(role)
+    r = re.sub(r"\b(?:junior|senior|lead|principal|graduate|trainee|entry level|mid|head of)\b", " ",
+               str(role or ""), flags=re.I)
+    r = " ".join(r.split())
+    if fam == "design":
+        m = re.search(r"([A-Za-z/]+)\s+design(?:er)?\b", r, re.I)
+        word = m.group(1) if m else ""
+        word = word if word.isupper() else word.lower()  # 'UX design', 'graphic design', 'product design'
+        return f"{word} design" if word and word.lower() not in {"a", "the", "and", "of"} else "design"
+    if fam == "tech" and re.search(r"\bit\b|support|helpdesk|service desk", r, re.I):
+        return "IT"
+    if fam == "sales" and re.search(r"customer service|call cent", r, re.I):
+        return "customer service"
+    if fam == "logistics" and re.search(r"driver|courier|delivery", r, re.I):
+        return "driving"
+    if fam == "general":
+        return r.lower() or "jobs"
+    return _FAMILY_FIELD.get(fam, r.lower())
+
+
+def _country_key(country: str | None, place: str | None) -> str:
+    """'uk', 'us' or 'intl' (a place I can't pin to a country counts as the UK, where most users are)."""
+    import places
+    c = places.canonical_country(country) if country else None
+    if not c and place:
+        p = re.sub(r"^the\s+", "", str(place).strip(), flags=re.I)
+        c = (places.remote_country(p) if places.is_remote(p) else None) or places.country_of(p) or (
+            "united kingdom" if places.fold(p).strip() in getattr(places, "UK_COORDS", {}) else None)
+    return {"united kingdom": "uk", "united states": "us"}.get(c or "", "intl" if c else "uk")
+
+
+def _recruiter_titles(family: str, field: str, key: str) -> list[tuple[str, str]]:
+    """[(label, LinkedIn keywords)] for people who recruit for this field. No company is named."""
+    uk = key != "us"
+    consultant = "recruitment consultant" if uk else "recruiter"
+    nice = field[:1].upper() + field[1:]
+    if family == "nursing":
+        return [("Nurse recruiters", '"nurse recruiter"'),
+                ("Healthcare recruiters", '"healthcare recruitment consultant"' if uk else '"healthcare recruiter"')]
+    if family == "healthcare":
+        return [("Healthcare recruiters", '"healthcare recruitment consultant"' if uk else '"healthcare recruiter"'),
+                ("Medical recruiters", '"medical recruiter"')]
+    if family in ("teaching", "childcare"):
+        return [("Education recruiters", '"education recruitment consultant"' if uk else '"education recruiter"'),
+                ("Teacher recruiters", '"teacher recruiter"') if family == "teaching" else
+                ("Childcare recruiters", f'"{consultant}" "childcare"')]
+    if family in ("tech", "data", "product"):
+        return [(f"Tech recruiters · {field}", f'"technical recruiter" "{field}"'),
+                (f"{nice} recruiters", f'"{consultant}" "{field}"')]
+    return [(f"{nice} recruiters", f'"{consultant}" "{field}"'),
+            ("In-house recruiters", f'"talent acquisition" "{field}"')]
+
+
+def role_recruiters(role: str | None, place: str | None = None, country: str | None = None) -> dict[str, Any]:
+    """Recruiters who hire for this KIND of job in this place, at any company: specialist agency and in-house
+    recruiters (LinkedIn people searches) and well-known specialist agencies for the field (web searches, so a link
+    is never a wrong address). Links only: nothing is fetched or stored.
+    -> {heading, family, field, place, linkedin: [{label, link}], agencies: [{name, label, link}], markdown}"""
+    import places
+    role = re.sub(r"\s+", " ", str(role or "")).strip() or "your field"
+    p = re.sub(r"^the\s+", "", str(place or "").strip(), flags=re.I)
+    if p and places.is_remote(p):
+        rc = places.remote_country(p)
+        p = re.sub(r"^the\s+", "", places.country_display(rc)) if rc else ""
+    elif p and places.is_country(p):
+        p = re.sub(r"^the\s+", "", places.country_display(p))
+    whole_country = bool(p) and places.is_country(p)  # 'UK recruiters who hire for ...', never 'in UK'
+    family = role_family(role)
+    field = role_field(role, family)
+    key = _country_key(country, p)
+    table = _AGENCIES[key]
+    agencies = table.get(family) or table.get(_FAMILY_FALLBACK.get(family, "general")) or table["general"]
+    loc = f" {p}" if p else ""
+    linkedin = [{"label": label, "link": linkedin_people_url(f"{kw}{loc}")}
+                for label, kw in _recruiter_titles(family, field, key)]
+    ag = [{"name": name, "label": name, "link": _search_link(f"{q} {field} jobs{loc}")} for name, q in agencies[:4]]
+    role_lc = role if role[:2].isupper() else role[:1].lower() + role[1:]
+    heading = (f"{p} recruiters who hire for {role_lc} jobs" if whole_country else
+               f"Recruiters who hire for {role_lc} jobs{' in ' + p if p else ''}")
+    lines = [f"### {heading}",
+             "Specialist agencies and in-house recruiters for this kind of job, at any employer. "
+             "Send one a short note with your CV.", ""]
+    lines += [f"- 👥 [{l['label']}{' · ' + p if p else ''}]({l['link']}) (LinkedIn search)" for l in linkedin]
+    lines += [f"- 🏢 [{a['name']}]({a['link']}) ({field} jobs{loc})" for a in ag]
+    return {"heading": heading, "family": family, "field": field, "place": p, "linkedin": linkedin, "agencies": ag,
+            "markdown": "\n".join(lines)}
 
 
 # ---------------------------------------------------------------- people to contact, per job
@@ -891,9 +1128,12 @@ def people_reply(jobs: list[dict[str, Any]] | None, *, role: str | None = None, 
         out["contacts"] = []
         return out
     title = "Job Elf · Who to contact for your top jobs"
-    lines = [f"## {title}", "",
+    by_role = role_recruiters(role or contacts[0].get("job_title"), city)
+    lines = [f"## {title}", "", by_role["markdown"], "",
+             "### At the employers on your list",
              "For each job: who to message, where, and a short note you can copy (edit it to sound like you).", "",
              contact_markdown(contacts), "",
              "Tip: apply first, then send one note per job. Follow up once after a week.", "",
              "_Links only: Job Elf never scrapes LinkedIn or adverts and stores no personal data._"]
-    return {"title": title, "markdown": "\n".join(lines), "items": contacts, "contacts": contacts}
+    return {"title": title, "markdown": "\n".join(lines), "items": contacts, "contacts": contacts,
+            "role_recruiters": by_role}

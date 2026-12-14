@@ -389,9 +389,9 @@ class ResultsTests(Base):
         self.assertIn("See 3 more good matches", r["metadata"]["card_payload"])
         import json as _json
         root = _json.loads(r["metadata"]["card_payload"])["root"]
-        self.assertNotIn("70%+", root["title"])  # never in titles; only the Top 10 button names the cut-off
+        self.assertNotIn("70%+", root["title"])  # never in titles; only the Top 20 button names the cut-off
         self.assertEqual(r["metadata"]["card_payload"].count("70%+"), 1)
-        self.assertIn("Your top 10", self.say("top 10")["text"])  # typed 'top 10' still works
+        self.assertIn("All 12 good matches", self.say("top 10")["text"])  # typed 'top 10' still works (Top 20 list)
 
     def test_below_70_excluded_when_enough_good(self):
         self.ranked[:] = make_jobs(5) + make_jobs(5, score=40)
@@ -438,12 +438,12 @@ class ResultsTests(Base):
         first_page = order[:agent.FIRST_PAGE]
         self.assertEqual(sum(1 for j in first_page if j["company"] == "Acme"), 1)
         self.assertEqual(sum(1 for j in order if j["company"] == "Acme"), 2)
-        self.assertEqual(agent._pick_top10(self.ranked), order[:10])
+        self.assertEqual(agent._pick_top10(self.ranked), order[:20])
         later = agent._second_roles(self.ranked, first_page)
         self.assertEqual(sum(1 for j in later if j["company"] == "Acme"), 1)
 
-    def test_pick_top10_caps_at_ten(self):
-        self.assertEqual(len(agent._pick_top10(make_jobs(30))), 10)
+    def test_pick_top10_caps_at_twenty(self):  # Top 20 (was Top 10)
+        self.assertEqual(len(agent._pick_top10(make_jobs(30))), 20)
 
     def test_results_are_not_buried_under_extras(self):
         # people and events links are no longer appended under every result (buttons and typed words cover them)
@@ -457,7 +457,7 @@ class ResultsTests(Base):
             self.assertEqual(agent._auto_extras({"role": "x", "location": "London", "ranked": []}), "")
 
     def test_localize_city_then_country(self):
-        self.search_index.side_effect = lambda role, place: [] if place == "Leeds" else [1]
+        self.search_index.side_effect = lambda role, place, near=None: [] if place == "Leeds" else [1]
         role, loc, note = agent._localize("data analyst", "Leeds", "United Kingdom")
         self.assertEqual(loc, "United Kingdom")
         self.assertIn("Leeds", note)
@@ -465,7 +465,7 @@ class ResultsTests(Base):
     def test_localize_broadens_role_within_city_only(self):
         calls = []
 
-        def si(role, place):
+        def si(role, place, near=None):
             calls.append((role, place))
             return [1] if role in ("data analyst", "analyst") else []
         self.search_index.side_effect = si
@@ -490,11 +490,12 @@ class CommandTests(Base):
         super().setUp()
         self.say("Data analyst jobs in London, SQL")
 
-    def test_top10_command(self):
-        self.assertIn("top 10", self.say("top 10")["title"])
+    def test_top10_command(self):  # Top 20 now: 12 good matches, so all 12, said plainly
+        self.assertIn("All 12 good matches", self.say("top 10")["title"])
+        self.assertIn("All 12 good matches", self.say("top 20")["title"])
 
     def test_top10_button(self):
-        self.assertIn("top 10", self.say(tap("top10"))["title"])
+        self.assertIn("All 12 good matches", self.say(tap("top10"))["title"])
 
     def test_more_returns_next_batch(self):
         r = self.say("more")

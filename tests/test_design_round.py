@@ -56,8 +56,9 @@ class ButtonStateTests(Base):
         sel = [b for b in buttons(r) if "selection" in b["action"]]
         self.assertIn("See 3 more good matches", labels(r))  # 12 jobs, one per company, 3 shown: 3 on the next page
         self.assertIn("Change search", labels(r))
-        # Cat's call (14 Dec): keep a visible Top 10 list; events and contacts always visible too
-        self.assertIn("🏆 Top 10 (70%+ fit)", labels(r))
+        # Cat's call (14 Dec): keep a visible top list (now Top 20); events and contacts always visible too.
+        # 12 good matches here, so the button says so plainly
+        self.assertIn("🏆 All 12 good matches (70%+)", labels(r))
         self.assertIn("📅 Events near me", labels(r))
         self.assertIn("👥 Who to contact", labels(r))
         main = [l for l in labels(r) if not l.startswith(("Apply", "🎤", "👎", "📅", "👥", "⚙️", "🔍"))]

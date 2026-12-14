@@ -285,17 +285,22 @@ _ORACLE_LEVEL = {"junior": _SENIORISH, "mid": r"\b(?:senior|sr\.?|snr|lead|staff
                  "senior": _JUNIORISH}
 
 
+# 'Staff nurse', 'Staff pharmacist' and 'Staff accountant' name the first qualified grade, never a senior level
+# ('Staff accountant' is the entry title of the accounting ladder: staff -> senior accountant -> accounting manager)
+_STAFF_GRADE_RE = r"\bstaff\s+(?:nurse|pharmacist|accountant)\b"
+
+
 def oracle_level_ok(level: str | None, title: str, role: str) -> bool:
     """Stricter than level_problem: a job the user's level clearly fits (used only to judge 'nothing found' claims)."""
     pat = _ORACLE_LEVEL.get(level or "")
     if not pat:
         return True
-    t = re.sub(r"\bstaff\s+(?:nurse|pharmacist)\b", "nurse", title, flags=re.I)
+    t = re.sub(_STAFF_GRADE_RE, "nurse", title, flags=re.I)
     return all(re.search(rf"\b{re.escape(m.group(0))}\b", role, re.I) for m in re.finditer(pat, t, re.I))
 
 
 def level_problem(level: str | None, title: str, role: str) -> str:
-    t = re.sub(r"\bstaff\s+(?:nurse|pharmacist)\b", "nurse", title, flags=re.I)
+    t = re.sub(_STAFF_GRADE_RE, "nurse", title, flags=re.I)
     pat = {"junior": _SENIORISH, "mid": _EXEC, "senior": _JUNIORISH}.get(level or "")
     if not pat:
         return ""
@@ -348,6 +353,10 @@ def salary_badge(job: dict) -> str:
     return ""
 
 
+# euro-area countries that COUNTRIES leaves out: a remote job open to the UK *and* Slovakia may well pay in euros
+EURO_RE = re.compile(r"\b(?:bulgaria|croatia|cyprus|latvia|luxembourg|malta|slovakia|slovenia)\b", re.I)
+
+
 def currency_problem(job: dict, full: dict, search_country: str | None) -> str:
     lab = salary_badge(job)
     if not lab:
@@ -359,7 +368,8 @@ def currency_problem(job: dict, full: dict, search_country: str | None) -> str:
         return f"$ salary {lab!r} unlabelled on a {search_country} search"
     if "£" in lab and job_countries and "united kingdom" not in job_countries:
         return f"£ salary {lab!r} on a job in {', '.join(sorted(job_countries))}"
-    if "€" in lab and job_countries and job_countries <= {"united kingdom", "united states", "canada", "india", "australia"}:
+    if "€" in lab and job_countries and job_countries <= {"united kingdom", "united states", "canada", "india", "australia"} \
+            and not EURO_RE.search(full.get("location") or job.get("loc") or ""):
         return f"€ salary {lab!r} on a job in {', '.join(sorted(job_countries))}"
     return ""
 

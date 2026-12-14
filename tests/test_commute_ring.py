@@ -16,7 +16,7 @@ def _job(title, loc):
 
 class CommuteRing(unittest.TestCase):
     def _run(self, role, city, index):
-        def hits(r, place):
+        def hits(r, place, near=None):  # near: the nearby-towns ring (sorts the index hits)
             return [j for (rr, j) in index if rr == r]
         with mock.patch.object(agent, "_index_hits", side_effect=hits), \
              mock.patch.object(agent, "_in_place", side_effect=lambda j, place, c=None: place == "United Kingdom" or place in j["location"]), \

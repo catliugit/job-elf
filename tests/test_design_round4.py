@@ -273,7 +273,7 @@ class FitAndSeniorityTests(unittest.TestCase):
         self.assertEqual(cards.fit_variant({"score": 84}), "success")
         self.assertEqual(cards.fit_variant({"score": 79}), "info")
         self.assertEqual(cards.fit_variant({"score": 69}), "warning")
-        self.assertIn("Green 80%+ = strong, blue 70-79% = worth a look.", matcher.FIT_EXPLAINER)
+        self.assertIn("Top pick = 80%+ fit · ✅ Good fit = 70-79% · 🎯 Long shot = under 70%", matcher.FIT_EXPLAINER)
 
     def test_skill_copy(self):
         prof = {"role": "Data analyst", "skills": ["SQL", "Python"], "location": "London", "level": None}

@@ -12,6 +12,7 @@ Published / documented sources:
   - Teaching Vacancies API (DfE, Open Government Licence v3).
   - SmartRecruiters Posting API: keyword pulls for big UK hospitality employers (parse_smartrecruiters).
   - Teamtailor RSS / Pinpoint JSON public job boards for a few UK employers.
+  - University vacancy RSS feeds (Stonefish "rss/rss.aspx", published by each university for syndication).
 Unpublished careers-site endpoints (the JSON each employer's own careers site calls). Kept low-rate: one
 small fetch per employer per refresh, cached in the index, skipped for hours after a 429/403, and all
 switched off with ONE flag: UNPUBLISHED_SOURCES (env JOB_ELF_UNPUBLISHED_SOURCES=off):
@@ -54,28 +55,32 @@ UNPUBLISHED_SOURCES = os.environ.get("JOB_ELF_UNPUBLISHED_SOURCES", "on").strip(
 
 NHS_REFRESH_SECONDS = 3 * 3600.0
 TV_REFRESH_SECONDS = 12 * 3600.0
+UNI_REFRESH_SECONDS = 12 * 3600.0
 EMPLOYER_REFRESH_SECONDS = 3 * 3600.0
 WORKDAY_REFRESH_SECONDS = 6 * 3600.0
 BLOCK_SECONDS = 6 * 3600.0  # after a 429/403, leave that source alone this long
 
 NHS_KEYWORDS = ("nurse", "healthcare assistant", "care assistant", "support worker", "midwife", "pharmacy",
                 "physiotherapist", "occupational therapist", "paramedic", "administrator")
-NHS_PAGES = 2  # about 10 jobs per page
+NHS_PAGES = 2
+NHS_PAGE_SIZE = 100  # the feed's `limit` parameter (default 10): 100 jobs per call, so far fewer calls per job
 # Big English/Welsh cities get their own small pull, so a city search finds local NHS jobs in the index.
 NHS_CITIES = ("London", "Manchester", "Birmingham", "Leeds", "Liverpool", "Bristol", "Sheffield", "Newcastle",
-              "Nottingham", "Leicester", "Cardiff", "Southampton")
-NHS_CITY_KEYWORDS = ("nurse", "care assistant")
+              "Nottingham", "Leicester", "Cardiff", "Southampton", "Coventry", "Bradford", "Hull", "Plymouth",
+              "Brighton", "Oxford")
+NHS_CITY_KEYWORDS = ("nurse", "care assistant", "support worker", "administrator")
 NHS_CITY_DISTANCE_MILES = 10
-TV_MAX_PAGES = 25  # about 100 per page, newest first (about 53 pages in all)
+TV_MAX_PAGES = 60  # about 100 per page, newest first (52 pages in all, Dec 2026): the whole feed
 
-SR_KEYWORD_PULLS = (  # (slug, company, keyword): one page of up to 100 UK jobs each
-    ("GreeneKing", "Greene King", "chef"),
-    ("GreeneKing", "Greene King", "bar"),
-    ("GreeneKing", "Greene King", "kitchen"),
+SR_KEYWORD_PULLS = (  # (slug, company, keyword[, pages]): pages of up to 100 UK jobs each (default 1)
+    # Greene King has ~850 UK chef, ~1,800 kitchen and ~1,250 bar jobs (Dec 2026): a few pages each
+    ("GreeneKing", "Greene King", "chef", 5),
+    ("GreeneKing", "Greene King", "bar", 3),
+    ("GreeneKing", "Greene King", "kitchen", 3),
     ("GreeneKing", "Greene King", "manager"),
     ("Aramark", "Aramark", "chef"),
     # front-of-house and catering crew (waiters, bar staff, baristas): the commonest hospitality searches
-    ("GreeneKing", "Greene King", "team member"),
+    ("GreeneKing", "Greene King", "team member", 3),
     ("GreeneKing", "Greene King", "waiting"),
     ("Aramark", "Aramark", "barista"),
     ("Aramark", "Aramark", "catering assistant"),
@@ -93,7 +98,35 @@ WORKDAY_EMPLOYERS = (  # (key, company, host, tenant, site)
     ("jlp", "John Lewis & Waitrose", "jlp.wd3.myworkdayjobs.com", "jlp", "JLPjobs_careers"),
 )
 AMAZON_QUERY = "warehouse"
-TEAMTAILOR_BOARDS = (("pret", "Pret A Manger"),)
+TEAMTAILOR_BOARDS = (("pret", "Pret A Manger"), ("huel", "Huel"), ("atis", "Atis"), ("yonder", "Yonder"),
+                     ("pizzapilgrims", "Pizza Pilgrims"))  # checked live Dec 2026
+# University vacancy RSS (Stonefish): (host, employer, city). Only feeds that listed jobs when checked (Dec 2026).
+UNI_RSS = (
+    ("jobs.leeds.ac.uk", "University of Leeds", "Leeds"),
+    ("jobs.nottingham.ac.uk", "University of Nottingham", "Nottingham"),
+    ("www.bath.ac.uk/jobs", "University of Bath", "Bath"),
+    ("jobs.royalholloway.ac.uk", "Royal Holloway, University of London", "Egham"),
+    ("jobs.soton.ac.uk", "University of Southampton", "Southampton"),
+    ("jobs.surrey.ac.uk", "University of Surrey", "Guildford"),
+    ("jobs.aston.ac.uk", "Aston University", "Birmingham"),
+    ("jobs.lincoln.ac.uk", "University of Lincoln", "Lincoln"),
+    ("jobs.uclan.ac.uk", "University of Central Lancashire", "Preston"),
+    ("jobs.derby.ac.uk", "University of Derby", "Derby"),
+    ("jobs.cumbria.ac.uk", "University of Cumbria", "Carlisle"),
+    ("jobs.bcu.ac.uk", "Birmingham City University", "Birmingham"),
+    ("jobs.mdx.ac.uk", "Middlesex University", "London"),
+    ("jobs.staffs.ac.uk", "Staffordshire University", "Stoke-on-Trent"),
+    ("jobs.brighton.ac.uk", "University of Brighton", "Brighton"),
+    ("jobs.edgehill.ac.uk", "Edge Hill University", "Ormskirk"),
+    ("jobs.bradford.ac.uk", "University of Bradford", "Bradford"),
+    ("jobs.gold.ac.uk", "Goldsmiths, University of London", "London"),
+    ("jobs.chester.ac.uk", "University of Chester", "Chester"),
+    ("jobs.yorksj.ac.uk", "York St John University", "York"),
+    ("jobs.bolton.ac.uk", "University of Bolton", "Bolton"),
+    ("jobs.uel.ac.uk", "University of East London", "London"),
+    ("jobs.kent.ac.uk", "University of Kent", "Canterbury"),
+    ("jobs.gre.ac.uk", "University of Greenwich", "London"),
+)
 PINPOINT_BOARDS = (("crisis", "Crisis"),)
 PINPOINT_DEMO_TITLE = "head of dei - uk"  # Pinpoint serves demo postings for unknown boards
 
@@ -515,6 +548,51 @@ def parse_pinpoint(data: Any, company: str, slug: str) -> list[dict[str, str]]:
     return out
 
 
+_STONEFISH_REF_RE = re.compile(r"\s*\(([A-Z0-9][A-Z0-9-]{3,})\)\s*$")  # 'Credit Controller (FAB544226X1)'
+_CLOSING_RE = re.compile(r"Closing Date:\s*(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})", re.I)
+_SALARY_TEXT_RE = re.compile(r"£\s?\d[\d,.]*(?:\s*(?:-|–|to)\s*£?\s?\d[\d,.]*)?(?:\s*(?:per hour|an hour|/hour|/hr))?", re.I)
+
+
+def _rfc822_date(value: Any) -> str:
+    try:
+        return datetime.datetime.strptime(str(value or "").strip(), "%a, %d %b %Y %H:%M:%S %Z").date().isoformat()
+    except ValueError:
+        return ""
+
+
+def parse_stonefish_rss(payload: bytes | str, employer: str, city: str, host: str = "") -> list[dict[str, str]]:
+    """A university's Stonefish vacancy feed (rss/rss.aspx). No location field: the university's own town."""
+    try:
+        root = ET.fromstring(payload)
+    except ET.ParseError:
+        return []
+    out = []
+    for item in root.iter("item"):
+        title, link = re.sub(r"\s+", " ", _xml_text(item, "title")), _xml_text(item, "link")
+        if not title or not link:
+            continue
+        m = _STONEFISH_REF_RE.search(title)
+        ref = m.group(1) if m else link.rsplit("=", 1)[-1]
+        title = _STONEFISH_REF_RE.sub("", title).strip()
+        body = _clean_text(_xml_text(item, "description"))
+        closes = ""
+        cm = _CLOSING_RE.search(body)
+        if cm:
+            try:
+                closes = datetime.datetime.strptime(cm.group(1), "%d %b %Y").date().isoformat()
+            except ValueError:
+                closes = ""
+        pay = _SALARY_TEXT_RE.search(body)
+        category = _xml_text(item, "category")
+        out.append(_job(
+            id=f"uni-{host or re.sub(r'\W+', '', employer.lower())}-{ref}", title=title, company=employer, location=uk_location(city),
+            salary=money_label(pay.group(0)) if pay else "", url=link,
+            description=_short(" · ".join(x for x in (category, body) if x)),
+            created=_rfc822_date(_xml_text(item, "pubDate")), closes=closes, source=f"{employer} (jobs feed)",
+        ))
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Fetchers (background index)
 # ---------------------------------------------------------------------------
@@ -526,8 +604,8 @@ def fetch_nhs(keywords: tuple = NHS_KEYWORDS, pages: int = NHS_PAGES, cities: tu
               city_keywords: tuple = NHS_CITY_KEYWORDS) -> list[dict[str, str]]:
     """England-wide newest jobs for each keyword, plus one page per (big city, keyword)."""
     out: list[dict[str, str]] = []
-    searches = [({"keyword": kw}, pages) for kw in keywords]
-    searches += [({"keyword": kw, "location": city, "distance": NHS_CITY_DISTANCE_MILES}, 1)
+    searches = [({"keyword": kw, "limit": NHS_PAGE_SIZE}, pages) for kw in keywords]
+    searches += [({"keyword": kw, "location": city, "distance": NHS_CITY_DISTANCE_MILES, "limit": NHS_PAGE_SIZE}, 1)
                  for city in cities for kw in city_keywords]
     for params, n_pages in searches:
         for page in range(1, n_pages + 1):
@@ -587,15 +665,26 @@ def _still_open(jobs: list[dict[str, str]], today: datetime.date | None = None, 
     return keep
 
 
-def fetch_sr_keyword(slug: str, company: str, keyword: str) -> list[dict[str, str]]:
-    url = (f"https://api.smartrecruiters.com/v1/companies/{urllib.parse.quote(slug)}/postings?"
-           + urllib.parse.urlencode({"limit": 100, "country": "gb", "q": keyword}))
-    data = _get_json(f"sr:{slug}", url)
-    if isinstance(data, dict) and isinstance(data.get("content"), list):
-        # SmartRecruiters answers 200 for any slug: keep only postings that really belong to this company.
-        data = {**data, "content": [r for r in data["content"] if isinstance(r, dict) and str(
-            ((r.get("company") or {}).get("identifier")) or slug).lower() == slug.lower()]}
-    return sources.parse_smartrecruiters(data, company, slug)
+def fetch_sr_keyword(slug: str, company: str, keyword: str, pages: int = 1) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    for page in range(max(1, pages)):
+        params: dict[str, Any] = {"limit": 100, "country": "gb", "q": keyword}
+        if page:
+            params["offset"] = page * 100
+        url = (f"https://api.smartrecruiters.com/v1/companies/{urllib.parse.quote(slug)}/postings?"
+               + urllib.parse.urlencode(params))
+        data = _get_json(f"sr:{slug}", url)
+        if isinstance(data, dict) and isinstance(data.get("content"), list):
+            # SmartRecruiters answers 200 for any slug: keep only postings that really belong to this company.
+            data = {**data, "content": [r for r in data["content"] if isinstance(r, dict) and str(
+                ((r.get("company") or {}).get("identifier")) or slug).lower() == slug.lower()]}
+        out.extend(sources.parse_smartrecruiters(data, company, slug))
+        try:
+            if (page + 1) * 100 >= int((data or {}).get("totalFound") or 0):
+                break
+        except (TypeError, ValueError, AttributeError):
+            break
+    return _unique(out)
 
 
 def fetch_oracle(company: str, host: str, site: str) -> list[dict[str, str]]:
@@ -625,6 +714,13 @@ def fetch_pinpoint(slug: str, company: str) -> list[dict[str, str]]:
     return parse_pinpoint(_get_json(f"pp:{slug}", f"https://{slug}.pinpointhq.com/postings.json"), company, slug)
 
 
+def fetch_uni_rss(host: str, employer: str, city: str) -> list[dict[str, str]]:
+    import sources_us  # lazy (sources_us imports this module): its request adds certifi's CAs, some uni sites need them
+
+    payload = sources_us._request(f"uni:{host}", f"https://{host}/rss/rss.aspx", "application/rss+xml, text/xml")
+    return parse_stonefish_rss(payload, employer, city, host)
+
+
 def _unique(jobs: list[dict[str, str]]) -> list[dict[str, str]]:
     seen: set[str] = set()
     out = []
@@ -642,15 +738,19 @@ def index_tasks() -> list[tuple[str, str, Callable[[], list[dict[str, str]]], fl
         ("nhs", "NHS Jobs", fetch_nhs, NHS_REFRESH_SECONDS),
         ("teaching", "Teaching Vacancies", fetch_teaching_vacancies, TV_REFRESH_SECONDS),
     ]
-    for slug, company, kw in SR_KEYWORD_PULLS:
+    for slug, company, kw, *more in SR_KEYWORD_PULLS:
         tasks.append((f"smartrecruiters-uk:{slug}:{kw}", f"SmartRecruiters · {company}",
-                      (lambda s=slug, c=company, k=kw: fetch_sr_keyword(s, c, k)), EMPLOYER_REFRESH_SECONDS))
+                      (lambda s=slug, c=company, k=kw, n=(more[0] if more else 1): fetch_sr_keyword(s, c, k, n)),
+                      EMPLOYER_REFRESH_SECONDS))
     for slug, company in TEAMTAILOR_BOARDS:
         tasks.append((f"teamtailor:{slug}", f"Teamtailor · {company}",
                       (lambda s=slug, c=company: fetch_teamtailor(s, c)), EMPLOYER_REFRESH_SECONDS))
     for slug, company in PINPOINT_BOARDS:
         tasks.append((f"pinpoint:{slug}", f"Pinpoint · {company}",
                       (lambda s=slug, c=company: fetch_pinpoint(s, c)), EMPLOYER_REFRESH_SECONDS))
+    for host, employer, city in UNI_RSS:
+        tasks.append((f"uni:{host}", employer, (lambda h=host, e=employer, c=city: fetch_uni_rss(h, e, c)),
+                      UNI_REFRESH_SECONDS))
     if UNPUBLISHED_SOURCES:
         for key, company, host, site in ORACLE_EMPLOYERS:
             tasks.append((f"oracle:{key}", f"{company} careers",
@@ -673,6 +773,7 @@ _HEALTH_ROLE_RE = re.compile(
     r"optometrist|psycholog\w*|counsell?or|nhs|hospital|medical|theatre|odp|podiatr\w*|speech)\b", re.I)
 NHS_LIVE_CACHE_SECONDS = 20 * 60.0
 NHS_LIVE_DISTANCE_MILES = 20
+NHS_LIVE_LIMIT = 50  # one call, up to 50 jobs near the town (the feed's default is 10)
 _NHS_LIVE_CACHE: dict[tuple[str, str], tuple[float, list[dict[str, str]]]] = {}
 
 
@@ -696,7 +797,7 @@ def nhs_live_search(role: str, location: str | None, timeout: float = sources.LI
     hit = _NHS_LIVE_CACHE.get(key)
     if hit and time.time() - hit[0] < NHS_LIVE_CACHE_SECONDS:
         return [dict(j) for j in hit[1]]
-    params = {"keyword": key[0] or role, "page": 1}
+    params = {"keyword": key[0] or role, "page": 1, "limit": NHS_LIVE_LIMIT}
     if not places.is_country(loc):
         params.update({"location": loc, "distance": NHS_LIVE_DISTANCE_MILES})
     jobs = parse_nhs_xml(_get_xml("nhs", f"{NHS_SEARCH}?{urllib.parse.urlencode(params)}", timeout))

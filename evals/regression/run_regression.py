@@ -248,7 +248,7 @@ def run_scenario(scn: dict) -> dict:
                         rec("sponsors_rule", False, f"sponsor filter applied to a non-UK search ({search_country})", ti, say)
             for j in jobs:
                 pages_seen.add((j["url"], j["title"].lower()))
-            # Top 10 ('All N good matches' / 'Your top 10 of N good matches') is the same list the 'more' pages walk
+            # Top 20 ('All N good matches' / 'Your top 20 of N good matches') is the same list the 'more' pages walk
             # through, so it may hold a company's 2nd job (never a 3rd); a normal page is one job per company
             full_list = kind == "top10" or bool(re.search(r"good match", str(r.get("title", ""))))
             # a short page is topped up with a company's 2nd good job only when fewer than 3 companies are left
@@ -258,7 +258,7 @@ def run_scenario(scn: dict) -> dict:
             rec("one_per_company", not dups, f"repeated companies on one page: {dups}", ti, say)
             if kind == "top10":
                 fits = [ck.fit_of(j) for j in jobs]
-                rec("top10_rule", len(jobs) <= 10 and all(f is None or f >= 70 for f in fits), f"n={len(jobs)} fits={fits}", ti, say)
+                rec("top10_rule", len(jobs) <= 20 and all(f is None or f >= 70 for f in fits), f"n={len(jobs)} fits={fits}", ti, say)  # Top 20
             had_results = True
             had_search = True
             if kind in search_kinds | {"intake", "intake_or_search"}:

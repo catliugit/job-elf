@@ -31,6 +31,16 @@
   "slug": "airtable"
  },
  {
+  "name": "Airwallex",
+  "ats": "ashby",
+  "slug": "airwallex"
+ },
+ {
+  "name": "AKQA",
+  "ats": "greenhouse",
+  "slug": "akqa"
+ },
+ {
   "name": "Alan",
   "ats": "ashby",
   "slug": "alan"
@@ -47,14 +57,34 @@
   "country": "gb"
  },
  {
+  "name": "Artefact",
+  "ats": "greenhouse",
+  "slug": "artefact"
+ },
+ {
   "name": "Asana",
   "ats": "greenhouse",
   "slug": "asana"
  },
  {
+  "name": "ASOS",
+  "ats": "smartrecruiters",
+  "slug": "ASOS"
+ },
+ {
+  "name": "Auto Trader UK",
+  "ats": "greenhouse",
+  "slug": "autotrader"
+ },
+ {
   "name": "Back Market",
   "ats": "ashby",
   "slug": "backmarket"
+ },
+ {
+  "name": "Baringa",
+  "ats": "greenhouse",
+  "slug": "baringa"
  },
  {
   "name": "Beamery",
@@ -77,6 +107,11 @@
   "slug": "blankstreet"
  },
  {
+  "name": "Blenheim Chalcot",
+  "ats": "greenhouse",
+  "slug": "blenheimchalcot"
+ },
+ {
   "name": "Blockchain.com",
   "ats": "greenhouse",
   "slug": "blockchain"
@@ -85,6 +120,16 @@
   "name": "Bosch",
   "ats": "smartrecruiters",
   "slug": "BoschGroup"
+ },
+ {
+  "name": "Brainlabs",
+  "ats": "greenhouse",
+  "slug": "brainlabs"
+ },
+ {
+  "name": "Brandwatch",
+  "ats": "greenhouse",
+  "slug": "brandwatch"
  },
  {
   "name": "Brex",
@@ -102,6 +147,16 @@
   "slug": "bupa"
  },
  {
+  "name": "Canva",
+  "ats": "smartrecruiters",
+  "slug": "Canva"
+ },
+ {
+  "name": "Capco",
+  "ats": "greenhouse",
+  "slug": "capco"
+ },
+ {
   "name": "Celonis",
   "ats": "greenhouse",
   "slug": "celonis"
@@ -110,6 +165,11 @@
   "name": "Channable",
   "ats": "recruitee",
   "slug": "channable"
+ },
+ {
+  "name": "Charterhouse",
+  "ats": "workable",
+  "slug": "charterhouse-2"
  },
  {
   "name": "Cleo",
@@ -167,6 +227,11 @@
   "slug": "deliveroo"
  },
  {
+  "name": "Design Bridge and Partners",
+  "ats": "greenhouse",
+  "slug": "designbridge"
+ },
+ {
   "name": "Discord",
   "ats": "greenhouse",
   "slug": "discord"
@@ -190,6 +255,11 @@
   "name": "Duolingo",
   "ats": "greenhouse",
   "slug": "duolingo"
+ },
+ {
+  "name": "Ebury",
+  "ats": "greenhouse",
+  "slug": "ebury"
  },
  {
   "name": "Elastic",
@@ -222,6 +292,11 @@
   "name": "Faculty",
   "ats": "ashby",
   "slug": "faculty"
+ },
+ {
+  "name": "FanDuel",
+  "ats": "greenhouse",
+  "slug": "fanduel"
  },
  {
   "name": "Farfetch",
@@ -258,6 +333,11 @@
   "name": "Freetrade",
   "ats": "ashby",
   "slug": "freetrade"
+ },
+ {
+  "name": "Freshworks",
+  "ats": "smartrecruiters",
+  "slug": "Freshworks"
  },
  {
   "name": "Gemini",
@@ -299,6 +379,11 @@
   "name": "Gymshark",
   "ats": "greenhouse",
   "slug": "gymshark"
+ },
+ {
+  "name": "Harvey",
+  "ats": "ashby",
+  "slug": "harvey"
  },
  {
   "name": "HelloFresh",
@@ -346,6 +431,11 @@
   "slug": "kraken.com"
  },
  {
+  "name": "Landor",
+  "ats": "greenhouse",
+  "slug": "landor"
+ },
+ {
   "name": "Lantum",
   "ats": "workable",
   "slug": "lantum"
@@ -381,6 +471,11 @@
   "slug": "marshmallow"
  },
  {
+  "name": "Matillion",
+  "ats": "lever",
+  "slug": "matillion"
+ },
+ {
   "name": "Mirakl",
   "ats": "greenhouse",
   "slug": "mirakl"
@@ -399,6 +494,11 @@
   "name": "MongoDB",
   "ats": "greenhouse",
   "slug": "mongodb"
+ },
+ {
+  "name": "Monks",
+  "ats": "greenhouse",
+  "slug": "monks"
  },
  {
   "name": "Monzo",
@@ -426,10 +526,25 @@
   "slug": "n26"
  },
  {
+  "name": "n8n",
+  "ats": "ashby",
+  "slug": "n8n"
+ },
+ {
+  "name": "National Trust",
+  "ats": "smartrecruiters",
+  "slug": "NationalTrust"
+ },
+ {
   "name": "NBCUniversal",
   "ats": "smartrecruiters",
   "slug": "NBCUniversal3",
   "country": "gb"
+ },
+ {
+  "name": "Nory",
+  "ats": "ashby",
+  "slug": "nory"
  },
  {
   "name": "Notion",
@@ -445,6 +560,11 @@
   "name": "Ocado Group",
   "ats": "greenhouse",
   "slug": "ocadogroup"
+ },
+ {
+  "name": "Ogilvy",
+  "ats": "greenhouse",
+  "slug": "ogilvy"
  },
  {
   "name": "OpenAI",
@@ -512,6 +632,11 @@
   "slug": "posthog"
  },
  {
+  "name": "Preply",
+  "ats": "ashby",
+  "slug": "preply"
+ },
+ {
   "name": "Primark",
   "ats": "smartrecruiters",
   "slug": "Primark",
@@ -533,9 +658,19 @@
   "slug": "quantexa"
  },
  {
+  "name": "R/GA",
+  "ats": "greenhouse",
+  "slug": "rga"
+ },
+ {
   "name": "Ramp",
   "ats": "ashby",
   "slug": "ramp"
+ },
+ {
+  "name": "Red Badger",
+  "ats": "greenhouse",
+  "slug": "redbadger"
  },
  {
   "name": "Reddit",
@@ -546,6 +681,11 @@
   "name": "Replit",
   "ats": "ashby",
   "slug": "replit"
+ },
+ {
+  "name": "Retail Jobs UK",
+  "ats": "smartrecruiters",
+  "slug": "RetailJobsUK"
  },
  {
   "name": "Robinhood",
@@ -563,10 +703,20 @@
   "slug": "scaleai"
  },
  {
+  "name": "Scott Logic",
+  "ats": "lever",
+  "slug": "scottlogic"
+ },
+ {
   "name": "Securitas",
   "ats": "smartrecruiters",
   "slug": "Securitas",
   "country": "gb"
+ },
+ {
+  "name": "Sierra",
+  "ats": "ashby",
+  "slug": "sierra"
  },
  {
   "name": "SIXT",
@@ -588,6 +738,11 @@
   "name": "Stability AI",
   "ats": "greenhouse",
   "slug": "stabilityai"
+ },
+ {
+  "name": "Starling Bank",
+  "ats": "workable",
+  "slug": "starling-bank"
  },
  {
   "name": "Stream",
@@ -625,6 +780,16 @@
   "slug": "synthesia"
  },
  {
+  "name": "The Economist Group",
+  "ats": "greenhouse",
+  "slug": "theeconomistgroup"
+ },
+ {
+  "name": "THG",
+  "ats": "greenhouse",
+  "slug": "thehutgroup"
+ },
+ {
   "name": "Third Space Learning",
   "ats": "workable",
   "slug": "thirdspacelearning"
@@ -655,14 +820,35 @@
   "slug": "tractable"
  },
  {
+  "name": "Trading 212",
+  "ats": "ashby",
+  "slug": "trading212"
+ },
+ {
   "name": "Trainline",
   "ats": "ashby",
   "slug": "trainline"
  },
  {
+  "name": "Tripadvisor",
+  "ats": "greenhouse",
+  "slug": "tripadvisor"
+ },
+ {
   "name": "TrueLayer",
   "ats": "ashby",
   "slug": "truelayer"
+ },
+ {
+  "name": "Trustpilot",
+  "ats": "greenhouse",
+  "slug": "trustpilot"
+ },
+ {
+  "name": "Turner & Townsend",
+  "ats": "smartrecruiters",
+  "slug": "TurnerTownsend",
+  "country": "gb"
  },
  {
   "name": "Typeform",
@@ -680,6 +866,11 @@
   "slug": "vandebron"
  },
  {
+  "name": "Vanta",
+  "ats": "ashby",
+  "slug": "vanta"
+ },
+ {
   "name": "Vercel",
   "ats": "greenhouse",
   "slug": "vercel"
@@ -688,6 +879,16 @@
   "name": "Vestiaire Collective",
   "ats": "lever",
   "slug": "vestiairecollective"
+ },
+ {
+  "name": "Watershed",
+  "ats": "ashby",
+  "slug": "watershed"
+ },
+ {
+  "name": "Wayflyer",
+  "ats": "ashby",
+  "slug": "wayflyer"
  },
  {
   "name": "Wayve",
@@ -700,6 +901,11 @@
   "slug": "Wise"
  },
  {
+  "name": "WPP",
+  "ats": "greenhouse",
+  "slug": "wpp"
+ },
+ {
   "name": "Zapier",
   "ats": "ashby",
   "slug": "zapier"
@@ -708,6 +914,11 @@
   "name": "Zego",
   "ats": "ashby",
   "slug": "zego"
+ },
+ {
+  "name": "Zen Educate",
+  "ats": "lever",
+  "slug": "zeneducate"
  },
  {
   "name": "Zilch",

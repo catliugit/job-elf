@@ -123,7 +123,7 @@ class LocalizeTests(unittest.TestCase):
     def test_weak_exact_hit_falls_through_to_same_family(self):
         pool = {"graphic designer": [job(1, "Senior Graphic Designer")],
                 "brand designer": [job(2, "Junior Brand Designer, UK")]}
-        with patch.object(sources, "search_index", side_effect=lambda r, p, limit=None: pool.get(r.lower(), [])):
+        with patch.object(sources, "search_index", side_effect=lambda r, p, limit=None, near=None: pool.get(r.lower(), [])):
             role, place, note = agent._localize("graphic designer", "London", "the UK",
                                                 profile={"role": "graphic designer", "level": "junior", "skills": []})
         self.assertEqual((role, place), ("brand designer", "London"))
@@ -132,7 +132,7 @@ class LocalizeTests(unittest.TestCase):
     def test_bi_analyst_skips_off_role_hits(self):
         pool = {"business intelligence analyst": [job(1, "Business Systems Analyst - Workday")],
                 "data analyst": [job(2, "Data Analyst", desc="SQL")]}
-        with patch.object(sources, "search_index", side_effect=lambda r, p, limit=None: pool.get(r.lower(), [])):
+        with patch.object(sources, "search_index", side_effect=lambda r, p, limit=None, near=None: pool.get(r.lower(), [])):
             role, _, _ = agent._localize("BI analyst", "Manchester", "the UK",
                                          profile={"role": "BI analyst", "level": "mid", "skills": ["SQL"]})
         self.assertEqual(role, "data analyst")
@@ -172,7 +172,7 @@ class ChitChatAfterResultsTests(Base):
         self.assertIn("Updated: experience set to 2-4 years", r["text"])  # the rerun says why it changed
         r = self.say(tap("intake", "Skip, show my jobs"))
         self.assertIsNone(agent._get_state(S).get("intake"))
-        self.assertIn("top", r["title"].lower())
+        self.assertIn("good matches", r["title"].lower())  # the Top 20 list (all 12 good matches here)
 
     def test_stale_region_tap_after_results_asks_before_wiping(self):
         self.say("Data analyst jobs in London")

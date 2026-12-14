@@ -19,12 +19,12 @@ if __name__ == "__main__":
 
 class Top10Tests(unittest.TestCase):
     def test_top10_dedupes_and_caps(self):
-        ranked = [{"id": str(i), "title": "Data Analyst", "company": f"Co{i}", "location": "London", "score": 80, "url": "https://x"} for i in range(14)]
+        ranked = [{"id": str(i), "title": "Data Analyst", "company": f"Co{i}", "location": "London", "score": 80, "url": "https://x"} for i in range(24)]
         ranked.insert(1, {"id": "dup", "title": "Data Analyst", "company": "Co0 Group", "location": "London", "score": 80, "url": "https://x"})
         out = agent._top10_reply({"ranked": ranked, "role": "Data analyst", "location": "London"})
         text = str(out)
-        self.assertIn("10. ", text)
-        self.assertNotIn("11. ", text)
+        self.assertIn("20. ", text)  # Top 20 (was Top 10)
+        self.assertNotIn("21. ", text)
         self.assertNotIn("Co0 Group", text)
 
     def test_top10_only_70_plus(self):

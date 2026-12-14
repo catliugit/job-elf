@@ -256,6 +256,7 @@ def _countries_named(token: str) -> set:
     return out
 
 
+_WORK_MODE_RE = re.compile(r"\b(?:remote|hybrid|on-?site)\b|[-–]", re.I)  # 'UK - Remote' names the UK
 _NEXT_TOKEN_RE = re.compile(r"^[\s,(\-–]*([^,|;/()\n]*)")
 _PREV_TOKEN_RE = re.compile(r"([^,|;/()\n]*)[\s,(\-–]*$")
 
@@ -273,9 +274,16 @@ def in_city(location: str, city: str, country: str | None = None) -> bool:
         for m in _compiled(word).finditer(hay):
             nxt = _NEXT_TOKEN_RE.match(raw[m.end():])
             named = _countries_named(nxt.group(1)) if nxt else set()
+            prv = _PREV_TOKEN_RE.search(raw[:m.start()])
+            prev_token = prv.group(1) if prv else ""
             if not named:  # 'Alabama, Birmingham, Montgomery': the state/country can come just before the city
-                prv = _PREV_TOKEN_RE.search(raw[:m.start()])
-                named = _countries_named(prv.group(1)) if prv else set()
+                named = _countries_named(prev_token)
+            else:
+                # 'UK - Remote, Dublin, Spain': another country on each side makes this a list of places (Ashby's
+                # secondary locations), so 'Spain' is the next place, never the country Dublin is in
+                before = _countries_named(_WORK_MODE_RE.sub(" ", prev_token))
+                if before and not before & named:
+                    named = set()
             if not country or not named or country in named:
                 return True
     return False
