@@ -338,39 +338,7 @@ class SearchGoldenTests(SearchGoldenBase):
 
 # Tests the code fails today (first run 14 Dec 2026: 31 of 142). All "fixed by geo round" (root causes 5, 6, 7,
 # 9, 10, 11, 12, 13, 15, 20, 21, 23, 28 in docs/qa-2026-12-14/location-root-causes.md). Remove a name when it flips.
-EXPECTED_FAILURES: set = {
-    "JobLocationCityTests.test_city_dublin_oh_dublin",
-    "JobLocationCityTests.test_city_london_ontario_london",
-    "JobLocationCityTests.test_city_sf_nyc_sea_seattle",
-    "JobLocationCityTests.test_city_washington_d_c_washington_dc",
-    "JobLocationCityTests.test_city_washington_dc_united_states_washington_dc",
-    "JobLocationCountryTests.test_country_aberystwyth_sy23_1er",
-    "JobLocationCountryTests.test_country_amsterdam_nl",
-    "JobLocationCountryTests.test_country_bellevue_washington",
-    "JobLocationCountryTests.test_country_bengaluru",
-    "JobLocationCountryTests.test_country_berlin_de",
-    "JobLocationCountryTests.test_country_boston_pe21_7tw_united_kingdom",
-    "JobLocationCountryTests.test_country_fremantle_wa",
-    "JobLocationCountryTests.test_country_gurugram",
-    "JobLocationCountryTests.test_country_hamburg_de",
-    "JobLocationCountryTests.test_country_llanelli",
-    "JobLocationCountryTests.test_country_m_nchen",
-    "JobLocationCountryTests.test_country_perth_perthshire_united_kingdom",
-    "JobLocationCountryTests.test_country_portland_dt5_1aa_united_kingdom",
-    "JobLocationCountryTests.test_country_remote_latin_america",
-    "JobLocationCountryTests.test_country_sf_nyc_sea",
-    "JobLocationCountryTests.test_country_washington_d_c",
-    "JobLocationCountryTests.test_country_wrexham_ll13_7yp",
-    "RemoteOpenToTests.test_remote_remote_amer_united_kingdom",
-    "RemoteOpenToTests.test_remote_remote_latin_america_united_states",
-    "RemoteOpenToTests.test_remote_seoul_remote_united_kingdom",
-    "RemoteOpenToTests.test_remote_seoul_remote_united_states",
-    "SearchGoldenTests.test_accountant_in_st_louis_shows_no_uk_job",
-    "SearchGoldenTests.test_new_south_wales_is_parsed_whole",
-    "SearchGoldenTests.test_software_engineer_in_washington_state_does_not_lead_with_dc",
-    "SearchGoldenTests.test_software_engineer_in_washington_state_finds_seattle",
-    "SearchGoldenTests.test_teacher_in_new_south_wales_finds_sydney_not_bristol",
-}
+EXPECTED_FAILURES: set = set()  # all 31 fixed by the geo round (geo.py), 14 Dec 2026
 
 
 def _apply_expected_failures():

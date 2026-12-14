@@ -11,7 +11,7 @@ Published / documented sources:
   - NYC Jobs open data (data.cityofnewyork.us, Socrata dataset kpav-sd4t, no app token at this volume):
     the City of New York's current external postings, about 1,400, with pay. One trimmed call (~80 KB).
   - NEOGOV / governmentjobs.com public RSS job feeds (one per agency): US cities, counties, school
-    districts and states. Feeds carry full adverts, so only the first FEED_MAX_BYTES are read. The site stops
+    districts and states. Its terms ban scraping, so it is behind JOB_ELF_UNPUBLISHED_SOURCES (owner: off). Feeds carry full adverts, so only the first FEED_MAX_BYTES are read. The site stops
     answering bursts, so the agencies are fetched one at a time in ONE task (fetch_neogov_all), every 12h.
   - Socrata open data job postings for Calgary and Edmonton (Canada).
   - Public job-board APIs (Greenhouse / Lever / Ashby) for US non-tech employers: clinics, schools,
@@ -579,7 +579,8 @@ def index_tasks() -> list[tuple[str, str, Callable[[], list[dict[str, str]]], fl
     tasks: list[tuple[str, str, Callable[[], list[dict[str, str]]], float]] = [
         ("nyc-jobs", "NYC Jobs", fetch_nyc_jobs, NYC_REFRESH_SECONDS),
     ]
-    tasks.append(("neogov", "governmentjobs.com", fetch_neogov_all, GOV_REFRESH_SECONDS))
+    if sources_uk.UNPUBLISHED_SOURCES:  # governmentjobs.com's terms ban scraping: grey, behind the same switch
+        tasks.append(("neogov", "governmentjobs.com", fetch_neogov_all, GOV_REFRESH_SECONDS))
     for ats, slug, company in US_BOARDS:
         tasks.append((f"{ats}-us:{slug}", f"{sources._ATS_LABEL[ats]} · {company}",
                       (lambda a=ats, s=slug, c=company: fetch_board_us(a, s, c)), BOARD_REFRESH_SECONDS))

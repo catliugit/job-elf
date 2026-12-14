@@ -355,27 +355,32 @@ def search_links(topic: str, city: str | None, start: dt.date, end: dt.date) -> 
 # ---------------------------------------------------------------- replies
 
 def _live_events(role: str, city: str | None, start: dt.date, end: dt.date,
-                 now_iso: str | None) -> tuple[list[dict[str, Any]], bool]:
-    """-> (real events from events_live, reached_any_source). Never raises."""
+                 now_iso: str | None, exclude: Any = None) -> tuple[list[dict[str, Any]], bool, dict[str, Any]]:
+    """-> (real events from events_live, reached_any_source, the whole events_live result). Never raises.
+    `exclude` = urls already shown ('More events' pages through new ones)."""
     try:
         import events_live
         now = dt.datetime.fromisoformat(now_iso.replace("Z", "+00:00")) if now_iso else None
         if now is not None and now.tzinfo is None:
             now = now.replace(tzinfo=dt.timezone.utc)
-        out = events_live.find_events(role, city, start, end, now=now)
+        out = events_live.find_events(role, city, start, end, now=now, exclude=set(exclude or ()))
         _LAST_FAILED[:] = list(out.get("sources_failed") or [])
-        return out.get("events") or [], bool(out.get("sources_ok"))
+        return out.get("events") or [], bool(out.get("sources_ok")), out
     except Exception:  # noqa: BLE001 - live events are a bonus; the search links below always work
         _LAST_FAILED[:] = []
-        return [], False
+        return [], False, {}
 
 
 _LAST_FAILED: list[str] = []  # event sources that didn't answer for the last live lookup (this thread's reply)
 
 
 def event_line(e: dict[str, Any]) -> str:
-    """'[Title](url) · Tue 15 Dec, 18:30 · Venue, City · Eventbrite' (markdown, one line)."""
+    """'[Title](url) · Tue 15 Dec, 6:30pm · Venue, City · Free · Luma' (markdown, one line)."""
     title = re.sub(r"[\[\]]", "", str(e.get("title") or "Event"))[:90]
+    if e.get("where"):  # events_live already wrote the place ('Venue, City' or 'Online')
+        bits = [f"[{title}]({e.get('url')})", str(e.get("when") or e.get("date") or ""), str(e["where"]),
+                str(e.get("price_label") or ""), str(e.get("source") or "")]
+        return " · ".join(b for b in bits if b)
     venue = str(e.get("venue") or "").strip()
     city = str(e.get("city") or "").strip()
     if e.get("online") or venue.lower() == "online":
@@ -388,8 +393,10 @@ def event_line(e: dict[str, Any]) -> str:
 
 
 def events_reply(text: str, now_iso: str | None = None, *, default_role: str | None = None,
-                 default_city: str | None = None, live: bool = False, online_only: bool = False) -> dict[str, Any]:
-    """default_role/default_city (e.g. from the sender's last search) fill gaps in the text.
+                 default_city: str | None = None, live: bool = False, online_only: bool = False,
+                 exclude: Any = None) -> dict[str, Any]:
+    """default_role/default_city (e.g. from the sender's last search) fill gaps in the text. `exclude` = event urls
+    already shown, so a 'More events' tap gets new ones; "more" in the result = another page exists.
 
     live=True adds up to 3 REAL upcoming events (Luma + Eventbrite, via events_live) above the conference list
     and the search links. Off by default so offline callers/tests never touch the network for them."""
@@ -397,14 +404,18 @@ def events_reply(text: str, now_iso: str | None = None, *, default_role: str | N
     role, city = role or (default_role or ""), city or default_city
     start, end, label = parse_window(text, now_iso)
     topic = role or "tech"
-    where = city or "anywhere"
+    remote_city = bool(city) and str(city).lower().startswith(("remote", "online"))
+    where = "online" if remote_city else (city or "anywhere")  # 'Remote UK' reads as online, never as a place
     title = f"Job Elf · Local meetups: {topic} · {where} · {label}"
     # the confs.tech list is tech conferences only: never offer a Microsoft 365 conference to a care assistant
     techy = not role or bool(_TECH_RE.search(role) or _DESIGN_PRODUCT_RE.search(role))
     real: list[dict[str, Any]] = []
     reached = False
+    live_out: dict[str, Any] = {}
     if live:
-        real, reached = _live_events(role, city, start, end, now_iso)
+        got = _live_events(role, city, start, end, now_iso, exclude)
+        real, reached = got[0], got[1]
+        live_out = got[2] if len(got) > 2 else {}
     try:
         events, scope = find_conferences(role, city, start, end, online_only) if techy else ([], "none")
         failed = False
@@ -419,10 +430,15 @@ def events_reply(text: str, now_iso: str | None = None, *, default_role: str | N
         lines += ["", "_Real listings, checked just now. Dates can change, so open the link before you go._", ""]
     elif live:
         place = "online" if not city or city.lower().startswith("remote") else f"in {city}"
-        why = "I couldn't reach the event sites just now" if not reached else \
-            f"I couldn't find listed {topic} events {place} between {_day_month(start)} and {_day_month(end)}"
-        if reached and _LAST_FAILED:  # say a site was down, so 'none found' never sounds like 'none exist'
-            why += f" ({' and '.join(_LAST_FAILED)} didn't answer just now, so I only checked part of the listings)"
+        note = str(live_out.get("empty_note") or "")
+        if live_out.get("no_sources") and note:
+            why = note  # no open listing covers this place: say so, never 'the sites didn't answer'
+        elif not reached:
+            why = "I couldn't reach the event sites just now"
+        else:
+            why = note or f"I couldn't find listed {topic} events {place} between {_day_month(start)} and {_day_month(end)}"
+            if _LAST_FAILED:  # say a site was down, so 'none found' never sounds like 'none exist'
+                why += f" ({' and '.join(_LAST_FAILED)} didn't answer just now, so I only checked part of the listings)"
         lines += [f"_{why}, so here are searches to browse instead._", ""]
     lines += [f"Search links for meetups {'online' if not city or str(city).lower().startswith(('remote', 'online')) else 'near you'} "
               f"({_day_month(start)} to {_day_month(end)}).", ""]
@@ -446,7 +462,8 @@ def events_reply(text: str, now_iso: str | None = None, *, default_role: str | N
                    "venue": e.get("venue"), "city": e.get("city"), "link": e.get("url"), "source": e.get("source")}
                   for e in real]
     return {"title": title, "markdown": "\n".join(lines), "items": live_items + events + links,
-            "live_events": real}
+            "live_events": real, "more": bool(live_out.get("more")),
+            "empty_note": "" if real else str(live_out.get("empty_note") or "")}
 
 
 _DESIGN_PRODUCT_RE = re.compile(r"\b(design\w*|ux|ui|product|creative)\b", re.I)

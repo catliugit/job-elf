@@ -59,3 +59,14 @@ R2. Events: Luma + Meetup (link only, API needs OAuth) + ~20 more free sources; 
 R3. CV: offer "upload or copy-paste"; test both. Check ASI:One file attachments (chat ResourceContent) + card multiline paste box. (after location round; agent.py/cards.py)
 R4. Matching vs the job DESCRIPTION: requirements, years of experience, skills, role — "met 4/5" rule-based. (after location round; matcher.py)
 - Grey sources OFF (Cat, 14 Dec): Eventbrite + Luma reading, NEOGOV, unpublished big-employer feeds. Links to Eventbrite/Luma/Meetup searches stay. 'via {source}' attribution required on cards.
+
+## Location programme (Cat, 14 Dec ~21:10): "1000 tests, iterate until location works"
+L1. Answer key: 12 parallel labellers hand-label all 11,685 unique location strings (scratchpad/loc-truth/labels_*.json), independent of project code.
+L2. evals/location_eval.py: parser accuracy vs answer key + 1,000+ searches (place x role) scored for precision (shown jobs in the right place), recall (nearby jobs missed), honest widen labels, distances/Relocation, latency.
+L3. Loop: geo-builder phase 2 integration -> eval -> fix top failure cluster -> eval -> independent review; repeat until precision >= 99%, recall >= 95%.
+Live agent now runs from ~/code/job-elf-live (git worktree at the release commit); builders work in ~/code/job-elf. Release = commit -> clean-copy tests -> review -> move live worktree to the new commit -> restart.
+
+## 14 Dec night: Cat's accuracy push
+- Recruiters: exact role family + chosen city only. Show a pickable list (3–8) that links to agency desk/team pages listing real consultants. No search pages; no scraped LinkedIn profiles. evals/recruiter_eval.py: 1,000+ checks, target ≥99%.
+- Events: next 7 days, role + city relevant. Hundreds of verified free iCal/RSS feeds (Luma calendars, unis, libraries, councils, professional bodies). evals/events_eval.py: 1,000+ checks, target ≥99%.
+- Whole agent: evals/agent_eval.py, 5,000 seeded scenarios with deterministic checks (location, role, level, recruiters, events, latency, buttons). Fix→test loop to ≥99% per check.

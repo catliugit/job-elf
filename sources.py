@@ -21,6 +21,7 @@ Logs only source names and error types, never user text.
 from __future__ import annotations
 
 import concurrent.futures
+import contextlib
 import functools
 import json
 import logging
@@ -418,7 +419,7 @@ _ATS_LABEL = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "s
               "workable": "Workable", "recruitee": "Recruitee"}
 _FAST_ATS = {"smartrecruiters", "workable", "recruitee"}
 SR_MAX_PAGES = 2
-SR_MAX_PAGES_COUNTRY = 5  # a country-filtered (UK) board: up to 500 jobs, so Aramark's ~480 UK jobs all fit
+SR_MAX_PAGES_COUNTRY = 8  # a country-filtered (UK) board: up to 800 jobs (Home Instead, City & County, BaxterStorey have 500+)
 
 
 def load_companies(path: Path = COMPANIES_PATH) -> list[dict[str, str]]:
@@ -578,7 +579,63 @@ def _index_tasks() -> list[tuple[str, str, Callable[[], list[dict[str, str]]], f
     return tasks
 
 
+def source_name(label: str) -> str:
+    """The site a job came from, for 'via {source}' on cards: 'via Remote OK' -> 'Remote OK', 'Greenhouse · Monzo' ->
+    'Greenhouse', 'City of Seattle (governmentjobs.com)' -> 'governmentjobs.com', 'NHS Jobs' -> 'NHS Jobs'."""
+    label = re.sub(r"^via\s+", "", str(label or "").strip())
+    paren = re.search(r"\(([^)]*\.[a-z]{2,}[^)]*)\)$", label)
+    return paren.group(1) if paren else label.split(" · ", 1)[0].strip()
+
+
+def add_source_fields(jobs: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Every job keeps `source_name` and `source_url` (its page on that site), so a card can say 'via {source}'
+    (Remotive, Remote OK, Jobicy, Himalayas and WWR require it)."""
+    for j in jobs:
+        if isinstance(j, dict) and "source_name" not in j:
+            j["source_name"] = source_name(j.get("source", ""))
+            j["source_url"] = str(j.get("url") or "")
+    return jobs
+
+
+_UK_FEEDS = ("nhs", "teaching", "uni", "smartrecruiters-uk", "pinpoint", "teamtailor")
+_US_FEEDS = ("nyc-jobs", "neogov", "greenhouse-us", "lever-us", "ashby-us", "smartrecruiters-us", "workday-us")
+
+
+@functools.lru_cache(maxsize=1)
+def _company_countries() -> dict:
+    try:
+        return {f"{c['ats']}:{c['slug']}": str(c["country"]).upper() for c in load_companies() if c.get("country")}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def feed_country(key: str) -> str | None:
+    """The country (ISO2) a feed's jobs are in when the feed itself says so: UK-only boards, the -uk/-us pulls,
+    companies.json 'country'. geo reads 'Newcastle' on a UK board as Newcastle upon Tyne, not Australia's."""
+    kind = str(key or "").split(":", 1)[0]
+    if kind in _UK_FEEDS:
+        return "GB"
+    if kind in _US_FEEDS:
+        return "US"
+    return _company_countries().get(":".join(str(key or "").split(":")[:2]))
+
+
+def add_geo(key: str, jobs: list) -> None:
+    """Read every job's location once at ingest (geo.normalize is memoised per string and hint, so searches and
+    distances reuse it). The job keeps only its feed's country (`geo_hint`): job dicts are saved as JSON."""
+    import geo
+
+    hint = feed_country(key)
+    for j in jobs:
+        if isinstance(j, dict):
+            if hint:
+                j["geo_hint"] = hint
+            geo.normalize(str(j.get("location") or ""), j.get("geo_hint"))
+
+
 def _store(key: str, label: str, jobs: list[dict[str, str]]) -> None:
+    add_source_fields(jobs)
+    add_geo(key, jobs)
     with _LOCK:
         _FEEDS[key] = {"label": label, "jobs": jobs, "fetched": time.time()}
 
@@ -662,9 +719,17 @@ def load_snapshot(path: Path = INDEX_CACHE_PATH) -> int:
         feeds = data.get("feeds") or {}
     except (OSError, ValueError, AttributeError):
         return 0
+    try:
+        import sources_more  # lazy: grey feeds are not loaded while JOB_ELF_UNPUBLISHED_SOURCES is off
+
+        skip = sources_more.skip_feed
+    except Exception:  # noqa: BLE001
+        skip = lambda key: False  # noqa: E731
     with _LOCK:
         for key, feed in feeds.items():
-            if isinstance(feed, dict) and isinstance(feed.get("jobs"), list) and key not in _FEEDS:
+            if isinstance(feed, dict) and isinstance(feed.get("jobs"), list) and key not in _FEEDS and not skip(key):
+                add_source_fields(feed["jobs"])
+                add_geo(key, feed["jobs"])
                 _FEEDS[key] = feed
     return len(feeds)
 
@@ -746,7 +811,9 @@ _WORD_FAMILIES = [
 ]
 _FAMILY_OF = {w: i for i, fam in enumerate(_WORD_FAMILIES) for w in fam}
 # -er words whose bare stem is a different thing: 'officer' is not 'office', 'marketer' is not 'market'.
-_EXACT_BASES = {"market", "account", "engine", "office", "corn", "count"}
+_EXACT_BASES = {"market", "account", "engine", "office", "corn", "count", "labour", "labor"}
+# Verbs ads use for anything ('Join our team', 'Joining bonus'): their -er job ('joiner') never matches them
+_VERB_ONLY_BASES = {"join"}
 
 
 def _singular(w: str) -> str:
@@ -775,11 +842,11 @@ def _word_forms(w: str) -> frozenset:
     if w in _FAMILY_OF:
         forms.add(f"#fam{_FAMILY_OF[w]}")
     if w.endswith("er") and not w.endswith("eer") and len(w) >= 6:
-        stems = _stems(w[:-2])
+        stems = set() if w[:-2] in _VERB_ONLY_BASES else _stems(w[:-2])
         forms |= {"#" + c for c in stems} | {c for c in stems if c not in _EXACT_BASES}
     elif w.endswith("ing") and len(w) >= 7:
         base = w[:-3]
-        forms |= {"#" + c for c in _stems(base)}
+        forms |= set() if base in _VERB_ONLY_BASES else {"#" + c for c in _stems(base)}
         if base.endswith("er"):
             forms.add(base)
     return frozenset(forms)
@@ -923,18 +990,19 @@ def location_filter(jobs: list[dict[str, str]], location: str | None, min_hits: 
     def remote_ok(j: dict[str, str]) -> bool:
         # a remote top-up must be open to the searcher's country ('Remote (North America)' is not, for Cardiff)
         if home:
-            return places.remote_open_to(j.get("location", ""), home)
+            return places.remote_open_to(j.get("location", ""), home, j.get("geo_hint"))
         low = j.get("location", "").lower()
         return remote(j) and (any(_has_word(low, w) for w in REMOTE_OK_WORDS) or not re.search(r"\b(us|usa|united states|canada|americas|latam|apac|asia|australia|india|japan)\b", low))
 
     if "remote" in loc:  # "Remote UK" / "Remote Germany" / "Remote": only remote jobs open to that country
         country = places.remote_country(loc)
-        return [j for j in jobs if places.remote_open_to(j.get("location", ""), country)]
+        return [j for j in jobs if places.remote_open_to(j.get("location", ""), country, j.get("geo_hint"))]
 
     if places.is_country(loc):
-        city = [j for j in jobs if places.in_country(j.get("location", ""), loc)]
+        city = [j for j in jobs if places.in_country(j.get("location", ""), loc, j.get("geo_hint"))]
     else:
-        city = [j for j in jobs if places.in_city(j.get("location", ""), loc) or places.uk_board_city(j, loc)]
+        city = [j for j in jobs if places.in_place(j.get("location", ""), loc, hint=j.get("geo_hint"))
+                or places.uk_board_city(j, loc)]
     if len(city) >= min_hits:
         return city
     uk_city = any(loc == c.lower() for c in UK_CITIES)
@@ -986,26 +1054,70 @@ def match_title(job: dict[str, Any]) -> str:
 NEAR_FIRST_MILES = 50  # a search near a city (agent.NEAR_MILES): jobs this close come first, before the limit
 
 
+_SCAN = threading.local()  # per message: role -> the index jobs matching it (see role_scan_cache)
+
+
+@contextlib.contextmanager
+def role_scan_cache():
+    """While a message is handled, each role's scan of the index is done once and reused for every place and ring
+    (the city, the nearby towns, the nation, the country) and by every later search_index call in that message."""
+    _SCAN.hits = {}
+    try:
+        yield
+    finally:
+        _SCAN.hits = None
+
+
+def _role_pool(roles: list[str]) -> dict[str, list]:
+    """Index jobs per role, newest first, in ONE pass over the index for all the roles not scanned yet."""
+    cache = getattr(_SCAN, "hits", None)
+    out = {r: cache[r] for r in roles if cache is not None and r in cache}
+    todo = [r for r in dict.fromkeys(roles) if r not in out]
+    if todo:
+        with _LOCK:
+            pool = [j for f in _FEEDS.values() for j in f.get("jobs") or []]
+        found: dict[str, list] = {r: [] for r in todo}
+        seen: dict[str, set] = {r: set() for r in todo}
+        for j in pool:
+            title = match_title(j)
+            for r in todo:
+                if not role_matches(r, title):
+                    continue
+                # the same job can sit in two feeds (a company board and a keyword pull, or one university on two
+                # job-site hosts): same id or same apply link is the same job
+                url, jid, sn = str(j.get("url") or ""), j.get("id"), seen[r]
+                if jid in sn or (url and url in sn):
+                    continue
+                sn.add(jid or "")
+                if url:
+                    sn.add(url)
+                found[r].append(j)
+        for r, hits in found.items():
+            hits.sort(key=lambda j: j.get("created", ""), reverse=True)
+            out[r] = hits
+            if cache is not None:
+                cache[r] = hits
+    return out
+
+
+def prefetch_roles(roles: list[str]) -> None:
+    """Scan the index once for all these roles (only while a role_scan_cache is open)."""
+    if getattr(_SCAN, "hits", None) is not None:
+        _role_pool(list(roles))
+
+
 def search_index(role: str, location: str | None, limit: int = INDEX_HITS_LIMIT,
                  near: str | None = None) -> list[dict[str, str]]:
-    with _LOCK:
-        pool = [j for f in _FEEDS.values() for j in f.get("jobs") or []]
-    seen: set[str] = set()
-    hits = []
-    for j in pool:  # the same job can sit in two feeds (e.g. a company board and a keyword pull)
-        if j.get("id") in seen or not role_matches(role, match_title(j)):
-            continue
-        seen.add(j.get("id", ""))
-        hits.append(j)
+    hits = list(_role_pool([role])[role])
     # newest first, but the place's own jobs always come before the country/remote top-up, so a local job is never
     # cut off by the limit behind 80 newer jobs elsewhere
-    hits.sort(key=lambda j: j.get("created", ""), reverse=True)
     hits = location_filter(hits, location)
     if near and len(hits) > limit:
         # a country search around the user's city: jobs within NEAR_FIRST_MILES come first (newest first within each
         # group), so a Dunfermline job is never cut off by the limit behind 80 newer jobs across England
         import places
-        hits.sort(key=lambda j: (places.miles_between(j.get("location", ""), near) or 9999) > NEAR_FIRST_MILES)
+        hits.sort(key=lambda j: (places.miles_between(j.get("location", ""), near, j.get("geo_hint")) or 9999)
+                  > NEAR_FIRST_MILES)
     return [dict(j) for j in hits[:limit]]
 
 
@@ -1026,7 +1138,7 @@ def live_search(role: str, location: str | None, timeout: float = LIVE_TIMEOUT_S
         try:
             found = fut.result()
             ok.append(name)
-            jobs.extend(j for j in found if role_matches(role, j.get("title", "")))
+            jobs.extend(add_source_fields([j for j in found if role_matches(role, j.get("title", ""))]))
         except SkipSource:
             continue
         except Exception as exc:  # noqa: BLE001

@@ -392,10 +392,13 @@ class FetchTests(unittest.TestCase):
             off = {k.split(":")[0] for k, *_ in sources_us.index_tasks()}
         self.assertIn("workday-us", on)
         self.assertNotIn("workday-us", off)
-        self.assertTrue({"nyc-jobs", "neogov", "greenhouse-us", "smartrecruiters-us", "opendata"} <= off)
+        self.assertIn("neogov", on)  # governmentjobs.com bans scraping: owner decision 14 Dec, same switch
+        self.assertNotIn("neogov", off)
+        self.assertTrue({"nyc-jobs", "greenhouse-us", "smartrecruiters-us", "opendata"} <= off)
 
     def test_registered_in_background_index(self) -> None:
-        with patch.object(sources, "load_companies", return_value=[]):
+        with patch.object(sources, "load_companies", return_value=[]), \
+                patch.object(sources_uk, "UNPUBLISHED_SOURCES", True):
             keys = [t[0] for t in sources._index_tasks()]
         self.assertIn("nyc-jobs", keys)
         self.assertIn("neogov", keys)

@@ -9,6 +9,19 @@ from unittest import mock
 import events_live
 import extras
 
+_GREY = mock.patch.dict("os.environ", {"JOB_ELF_EVENTS_GREY": "on"})
+
+
+def setUpModule():
+    # These tests cover the legacy Luma-discover + Eventbrite readers, which are off by default since the Dec 2026
+    # owner decision (JOB_ELF_EVENTS_GREY). The default open-feed mode is tested in test_events_more / test_events_feeds.
+    _GREY.start()
+
+
+def tearDownModule():
+    _GREY.stop()
+
+
 NOW = dt.datetime(2026, 12, 14, 12, 0, tzinfo=dt.timezone.utc)
 NOW_ISO = "2026-12-14T12:00:00+00:00"
 
@@ -280,7 +293,9 @@ class EventsReplyLiveTests(Base):
     def test_nothing_found_is_said_honestly(self):
         with mock.patch("urllib.request.urlopen", _Fake(luma={"entries": []}, eb=_eb_page([]))):
             r = extras.events_reply("", NOW_ISO, default_role="teacher", default_city="Birmingham", live=True)
-        self.assertIn("couldn't find listed teacher events in Birmingham", r["markdown"])
+        # Dec 2026 spec (team lead): one honest line when nothing is listed, then the search links
+        self.assertIn("No open event listings near Birmingham this week yet", r["markdown"])
+        self.assertNotIn("couldn't reach", r["markdown"])
         self.assertIn("### Live search links", r["markdown"])
         self.assertEqual(r["live_events"], [])
 

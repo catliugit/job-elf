@@ -12,6 +12,7 @@ ASI:One silently falls back to text if a card is rejected.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from matcher import results_markdown, scanned_line, where_phrase
@@ -85,6 +86,56 @@ def _button(label: str, action: Any) -> dict[str, Any]:
         return {"type": "button", "label": label, "action": {"redirect": action}}
     sel = action if isinstance(action, dict) else {"action": str(action)}
     return {"type": "button", "label": label, "action": {"selection": sel}}
+
+
+MAX_CARD_BUTTONS = 12  # more than this on one card is a wall of choices on a phone
+# Buttons that belong to one job (several jobs on a card each have their own) and the way out of a card: never cut.
+_PER_JOB_BUTTON_RE = re.compile(r"prep me|not for me|^apply|^read post|^why \d", re.I)
+_KEEP_BUTTON_RE = re.compile(r"\bback\b|start over|new search|my jobs", re.I)
+
+
+def cap_buttons(metadata: dict[str, Any] | None, limit: int = MAX_CARD_BUTTONS) -> dict[str, Any] | None:
+    """At most `limit` action buttons on a card (per-job Apply / Prep / Not for me don't count). The first choices
+    and Back / Start over stay; the extra ones at the end go."""
+    if not metadata or not metadata.get("card_payload"):
+        return metadata
+    try:
+        payload = json.loads(metadata["card_payload"])
+    except (TypeError, ValueError):
+        return metadata
+    found: list[dict[str, Any]] = []
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            if node.get("type") == "button" and not _PER_JOB_BUTTON_RE.search(str(node.get("label") or "")):
+                found.append(node)
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    walk(payload)
+    if len(found) <= limit:
+        return metadata
+    keep = [b for b in found if _KEEP_BUTTON_RE.search(str(b.get("label") or ""))][:limit]
+    room = limit - len(keep)
+    keep_ids = {id(b) for b in keep} | {id(b) for b in [b for b in found if id(b) not in {id(k) for k in keep}][:room]}
+    drop = {id(b) for b in found} - keep_ids
+
+    def prune(node: Any) -> Any:
+        if isinstance(node, dict):
+            for k, v in list(node.items()):
+                node[k] = prune(v)
+            return node
+        if isinstance(node, list):
+            out = [prune(v) for v in node if not (isinstance(v, dict) and id(v) in drop)]
+            # a row or column left empty after the cut goes too
+            return [v for v in out if not (isinstance(v, dict) and v.get("type") == "group" and not v.get("children"))]
+        return node
+
+    metadata["card_payload"] = json.dumps(prune(payload), ensure_ascii=False, separators=(",", ":"))
+    return metadata
 
 
 def button_rows(buttons: list[tuple[str, Any]], per_row: int = 2) -> dict[str, Any]:
@@ -304,18 +355,21 @@ def events_card(title: str, events: list[dict[str, Any]], *, intro: str = "", li
     for i, e in enumerate(events):
         if i:
             children.append({"type": "divider"})
-        venue = "Online" if e.get("online") or str(e.get("venue") or "").lower() == "online" else \
-            ", ".join(x for x in [str(e.get("venue") or "")[:40], str(e.get("city") or "")] if x) or "See listing"
+        venue = str(e.get("where") or "") or ("Online" if e.get("online") or str(e.get("venue") or "").lower() == "online"
+                                              else ", ".join(x for x in [str(e.get("venue") or "")[:40],
+                                                                         str(e.get("city") or "")] if x) or "See listing")
         kids: list[dict[str, Any]] = [
             {"type": "heading", "value": str(e.get("title") or "Event")[:90], "level": 3},
-            {"type": "text", "value": " · ".join(x for x in [str(e.get("when") or e.get("date") or ""), venue] if x),
+            {"type": "text", "value": " · ".join(x for x in [str(e.get("when") or e.get("date") or ""), venue,
+                                                             str(e.get("price_label") or "")] if x),
              "style": "muted"},
             {"type": "group", "direction": "row", "gap": 1,
              "children": [{"type": "badge", "label": str(e.get("source") or "Listing"), "variant": "info"}]},
         ]
         url = str(e.get("url") or "")
         if url.startswith(("http://", "https://")):
-            kids.append({"type": "button", "label": "Open event ↗", "primary": True, "action": {"redirect": url}})
+            label = str(e.get("button_label") or "Open event")  # 'Open: Nurses Careers Fair', one per event
+            kids.append({"type": "button", "label": label + " ↗", "primary": True, "action": {"redirect": url}})
         children.append({"type": "group", "direction": "column", "gap": 1, "children": kids})
     link_btns = [(str(l.get("name"))[:40] + " ↗", str(l.get("link"))) for l in (links or [])
                  if str(l.get("link") or "").startswith(("http://", "https://"))][:4]

@@ -293,8 +293,8 @@ def split_city_region(place: str | None) -> tuple[str, str | None]:
     return (head.strip(), sorted(named)[0]) if len(named) == 1 and head.strip() else (p, None)
 
 
-def in_city(location: str, city: str, country: str | None = None) -> bool:
-    """True when a job location string is in this city (aliases and accents folded, country checked).
+def _words_in_city(location: str, city: str, country: str | None = None) -> bool:
+    """(Fallback for strings geo can't read.) True when a job location string is in this city (aliases and accents folded, country checked).
     A part of the world ('Europe') matches any of its countries; 'London, Ontario' is London in Canada."""
     region = region_countries(city)
     if region:
@@ -347,13 +347,8 @@ def _named_in(low: str, country: str) -> bool:
                for w in COUNTRY_WORDS[country] if len(w) > 2 or w in ("uk", "us", "nz"))
 
 
-def in_country(location: str, country: str) -> bool:
-    """True when a job location string is in this country (country words, or one of its cities). A UK nation
-    ('Scotland', 'Wales') is its own place: only jobs I can place in that nation count."""
-    nation = UK_NATIONS.get(re.sub(r"^the\s+", "", fold(country or "").strip()))
-    if nation:
-        # a place I can put in a nation is in the UK ('Aberystwyth SY23', 'Llandudno'); 'New England' is not England
-        return location_nation(location) == nation and (nation != "england" or in_country(location, "united kingdom"))
+def _old_in_country(location: str, country: str) -> bool:
+    """(Fallback for strings geo can't read.) Country words, or one of its cities, in the location."""
     c = canonical_country(country)
     if not c:
         return False
@@ -381,23 +376,24 @@ def in_country(location: str, country: str) -> bool:
             if (_CODE_OWNER.get(code, c) == c and not au_postcode) or any(
                     cc == c and city in low for city, cc in CITY_COUNTRY.items()):
                 return True
-    return any(in_city(location, city, c) for city, cc in CITY_COUNTRY.items() if cc == c and city in low)
+    return any(_words_in_city(location, city, c) for city, cc in CITY_COUNTRY.items() if cc == c and city in low)
 
 
 def uk_board_city(job: dict, place: str) -> bool:
     """A bare 'Perth' on NHS Jobs or Teaching Vacancies (UK-only boards) is in 'Perth, Scotland'."""
     head, named = split_city_region(place)
     return named == "united kingdom" and bool(re.search(r"\bNHS\b|Teaching Vacancies", str(job.get("source") or ""))) \
-        and in_city(str(job.get("location") or ""), head, named)
+        and in_city(str(job.get("location") or ""), head, named, "GB")
 
 
-def in_place(location: str, place: str, country: str | None = None) -> bool:
+def in_place(location: str, place: str, country: str | None = None, hint: str | None = None) -> bool:
     """Strict check: the job is in this place (a country, or a city inside `country`)."""
     if not (place or "").strip():
         return True
     if is_country(place):
-        return in_country(location, place)
-    return in_city(location, place, country)
+        return in_country(location, place, hint)
+    # a bare city is the one I'd search ('Manchester' is Manchester UK, never Manchester, NH)
+    return in_city(location, place, country or country_of(place), hint)
 
 
 # ---------- Remote jobs: who can take them ----------
@@ -434,8 +430,8 @@ def is_remote(location: str) -> bool:
     return bool(_REMOTE_WORD_RE.search(str(location or "")))
 
 
-def remote_open_to(location: str, country: str | None = None) -> bool:
-    """Is this a remote job someone living in `country` can take? With no country: only worldwide/unrestricted.
+def _words_remote_open_to(location: str, country: str | None = None) -> bool:
+    """(Fallback.) Is this a remote job someone living in `country` can take? With no country: only worldwide/unrestricted.
 
     'Remote', 'Remote (Worldwide)' -> open to all. 'Remote (Europe)' -> European countries. 'Remote - Mexico',
     'Remote (US)', 'Ontario - Remote' -> only that country. On-site jobs are never remote."""
@@ -623,8 +619,8 @@ def postcode_coords(location: str) -> tuple | None:
     return UK_POSTCODE_AREAS.get(m.group(1)) if m else None
 
 
-def miles_between(location: str, city: str) -> float | None:
-    """Miles from `city` to the nearest town named in a job location; for a town we don't know, its postcode area
+def _words_miles_between(location: str, city: str) -> float | None:
+    """(Fallback.) Miles from `city` to the nearest town named in a job location; for a town we don't know, its postcode area
     (None when we can't place either). A US city: the US towns (or state) named in the location."""
     us = _us_city(city)
     if us and not coords(city):
@@ -646,8 +642,8 @@ def miles_between(location: str, city: str) -> float | None:
     return min(dists) if dists else None
 
 
-def location_nation(location: str | None) -> str | None:
-    """The UK nation a job location is in ('Glasgow, G1 2AB, United Kingdom' -> 'scotland'), else None."""
+def _words_location_nation(location: str | None) -> str | None:
+    """(Fallback.) The UK nation a job location is in ('Glasgow, G1 2AB, United Kingdom' -> 'scotland'), else None."""
     loc = str(location or "")
     low = re.sub(r"\bnew south wales\b", " ", fold(loc))
     for word in ("northern ireland", "scotland", "wales", "england"):
@@ -823,10 +819,10 @@ def _us_points(location: str) -> list[tuple]:
     return [_STATE_CENTRES[c] for c in codes if in_country(location, "united states")]
 
 
-def in_us_state(location: str, code: str) -> bool:
-    """Is a job location in this US state ('Spokane, WA'; never 'Washington, DC' for Washington state)?"""
+def _words_in_us_state(location: str, code: str) -> bool:
+    """(Fallback.) Is a job location in this US state ('Spokane, WA'; never 'Washington, DC' for Washington state)?"""
     loc = str(location or "")
-    if not in_country(loc, "united states"):
+    if not _old_in_country(loc, "united states"):
         return False
     if re.search(r",\s*" + code + r"\b(?![a-z])", loc):
         return True
@@ -851,3 +847,185 @@ def uk_nation(place: str | None) -> str | None:
     if not c:
         return None
     return _nation_at(*c)
+
+
+# ---------- geo-backed checks (geo.py: the GeoNames gazetteer) ----------
+# The public checks below read a job location once with geo.normalize (memoised per string and feed hint) and
+# answer from its structured places. A string geo can't read at all falls back to the word-matching versions above.
+import geo  # noqa: E402
+
+_NATION_OF = {"ENG": "england", "SCT": "scotland", "WLS": "wales", "NIR": "northern ireland"}
+
+
+@lru_cache(maxsize=512)
+def iso_country(country: str | None) -> str | None:
+    """'united kingdom' / 'UK' / 'Germany' -> 'GB' / 'GB' / 'DE' (None when unknown)."""
+    if not country:
+        return None
+    c = canonical_country(country) or country
+    db = geo._db()
+    key = geo._key(c)
+    iso = db.country_key.get(key) or db.country_key.get(geo._key(country))
+    if not iso and len(str(country).strip()) == 2 and str(country).strip().upper() in db.countries:
+        iso = str(country).strip().upper()
+    return iso
+
+
+def job_geo(location: str | None, hint: str | None = None) -> dict:
+    """geo.normalize of a job location (cached); `hint` is the feed's country (ISO2) when it has one."""
+    return geo.normalize(str(location or ""), hint)
+
+
+def _usable(g: dict) -> bool:
+    return bool(g["locs"]) or not g["unknown"]
+
+
+def in_country(location: str, country: str, hint: str | None = None) -> bool:
+    """True when a job location string is in this country. A UK nation ('Scotland', 'Wales') is its own place:
+    only jobs I can place in that nation count."""
+    nation = UK_NATIONS.get(re.sub(r"^the\s+", "", fold(country or "").strip()))
+    if nation:
+        return location_nation(location, hint) == nation
+    iso = iso_country(country)
+    if not iso:
+        return False
+    g = job_geo(location, hint)
+    if not _usable(g):
+        return _old_in_country(location, country)
+    return iso in g["named_countries"] or any(lc["country"] == iso for lc in g["locs"])
+
+
+def location_nation(location: str | None, hint: str | None = None) -> str | None:
+    """The UK nation a job location is in ('Glasgow, G1 2AB, United Kingdom' -> 'scotland'), else None."""
+    g = job_geo(location, hint)
+    if not _usable(g):
+        return _words_location_nation(location)
+    for lc in g["locs"]:
+        if lc["country"] == "GB":
+            if lc["admin1"] in _NATION_OF:
+                return _NATION_OF[lc["admin1"]]
+            if lc["lat"] is not None:
+                return _nation_at(lc["lat"], lc["lon"])
+    return None
+
+
+def in_us_state(location: str, code: str, hint: str | None = None) -> bool:
+    """Is a job location in this US state ('Spokane, WA'; never 'Washington, DC' for Washington state)?"""
+    g = job_geo(location, hint)
+    if not _usable(g):
+        return _words_in_us_state(location, code)
+    return any(lc["country"] == "US" and lc["admin1"] == code for lc in g["locs"])
+
+
+def _city_cands(city: str, country: str | None) -> list:
+    """The cities a searched name can mean (all of them when no country is given: 'London' is London, Ontario too)."""
+    iso = iso_country(country) if country else None
+    p = geo.parse_place(city, iso)
+    cands = [c for c in (p.get("candidates") or [p]) if c.get("kind") == "city" and c.get("country")]
+    if iso:
+        cands = [c for c in cands if c["country"] == iso]
+    return cands
+
+
+def in_city(location: str, city: str, country: str | None = None, hint: str | None = None) -> bool:
+    """True when a job location string is in this city (aliases and accents folded, country checked).
+    A part of the world ('Europe') matches any of its countries; 'London, Ontario' is London in Canada.
+    In the city means the same named town, or a place in the city's inner half ('Kensington' is in London;
+    Bellevue, 7 miles from Seattle, is a nearby town, not Seattle)."""
+    region, state, city, country, cands = _city_spec(city, country)
+    if region:
+        return any(in_country(location, c, hint) for c in region)
+    if state:  # 'Washington state', 'California': a whole US state
+        return in_us_state(location, state, hint)
+    g = job_geo(location, hint)
+    if not cands or not _usable(g):
+        return _words_in_city(location, city, country)
+    low = None
+    for c, r, words in cands:
+        named = False
+        for lc in g["locs"]:
+            if lc["country"] != c["country"]:
+                continue
+            d = geo._hav(c["lat"], c["lon"], lc["lat"], lc["lon"]) if lc["lat"] is not None and c["lat"] is not None \
+                else None
+            if lc["city"] and fold(lc["city"]) == words[0] and (d is None or d <= r):
+                return True
+            if d is not None and d <= r / 2:
+                return True
+            if d is not None and d <= r:
+                if low is None:  # 'Queens, New York, NY': the city named next to a district of it
+                    low = fold(location)
+                    named = any(_compiled(w).search(low) for w in words if len(w) > 2)
+                if named:
+                    return True
+    return False
+
+
+@lru_cache(maxsize=4096)
+def _city_spec(city: str, country: str | None) -> tuple:
+    """What a searched city means, worked out once per search: (region countries, US state code, city, country,
+    ((candidate, radius, (folded names)), ...))."""
+    region = region_countries(city)
+    state = None if region else _state_code(city)
+    full = city
+    head, named = split_city_region(city)
+    if named:
+        city, country = head, named
+    found = []
+    if not (region or state):
+        # 'Newport, Wales', 'Portland, Maine': the qualifier picks the town (a country alone can't tell them apart)
+        found = _city_cands(full, None) if "," in full else []
+        found = found or _city_cands(city, country)
+    cands = tuple((c, geo.city_radius(c.get("pop") or 0), (fold(c["city"] or ""), fold(city).strip())) for c in found)
+    return region and tuple(region), state, city, country, cands
+
+
+def remote_open_to(location: str, country: str | None = None, hint: str | None = None) -> bool:
+    """Is this a remote job someone living in `country` can take? With no country: only worldwide/unrestricted.
+
+    'Remote', 'Remote (Worldwide)' -> open to all. 'Remote (Europe)' -> European countries. 'Remote - Mexico',
+    'Remote (US)', 'Ontario - Remote' -> only that country. On-site jobs are never remote."""
+    loc = str(location or "")
+    if not is_remote(loc):
+        return False
+    g = job_geo(loc, hint)
+    rc = g["remote_countries"] if g["remote"] else None
+    if rc is None:  # a restriction geo can't read ('Remote - Acme HQ'): the word rules decide
+        return _words_remote_open_to(loc, country)
+    if rc == "*":
+        return True
+    if not country:
+        return False
+    iso = iso_country(country)
+    if iso:
+        return iso in rc
+    area = REMOTE_REGIONS.get(fold(country).strip())  # 'Remote Europe': open to any of them
+    if area:
+        return any(iso_country(c) in rc for c in area)
+    return False
+
+
+@lru_cache(maxsize=4096)
+def _home_point(city: str) -> tuple | None:
+    """(lat, lon) of the user's city: my UK and US town lists first (as before), then the gazetteer."""
+    c = coords(city)
+    if c:
+        return c
+    us = _us_city(city)
+    if us:
+        return US_COORDS[us][:2]
+    head, named = split_city_region(city)
+    cands = _city_cands(head if named else city, named)
+    return (cands[0]["lat"], cands[0]["lon"]) if cands and cands[0].get("lat") is not None else None
+
+
+def miles_between(location: str, city: str, hint: str | None = None) -> float | None:
+    """Miles from `city` to the nearest place named in a job location (None when we can't place either)."""
+    home = _home_point(str(city or ""))
+    if not home:
+        return None
+    g = job_geo(location, hint)
+    d = geo.min_miles({"locs": [lc for lc in g["locs"] if not lc["remote"]]}, home[0], home[1])
+    if d is None:  # a town too small for the gazetteer ('Alys Beach, Florida'): its state's centre, as before
+        return _words_miles_between(location, city)
+    return d

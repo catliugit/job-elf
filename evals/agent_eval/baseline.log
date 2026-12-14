@@ -1,0 +1,93 @@
+5000 scenarios selected, 0 already done, 5000 to run, 6 workers
+  100/5000 done, 54s, eta 2627s
+  200/5000 done, 95s, eta 2281s
+  300/5000 done, 138s, eta 2155s
+  400/5000 done, 176s, eta 2029s
+  500/5000 done, 226s, eta 2031s
+  600/5000 done, 264s, eta 1938s
+  700/5000 done, 487s, eta 2991s
+  800/5000 done, 526s, eta 2764s
+  900/5000 done, 568s, eta 2586s
+  1000/5000 done, 615s, eta 2461s
+  1100/5000 done, 680s, eta 2410s
+  1200/5000 done, 766s, eta 2427s
+  1300/5000 done, 841s, eta 2395s
+  1400/5000 done, 924s, eta 2377s
+  1500/5000 done, 999s, eta 2332s
+  1600/5000 done, 1100s, eta 2337s
+  1700/5000 done, 1171s, eta 2274s
+  1800/5000 done, 1216s, eta 2163s
+  1900/5000 done, 1285s, eta 2096s
+  2000/5000 done, 1355s, eta 2033s
+  2100/5000 done, 1450s, eta 2003s
+  2200/5000 done, 1540s, eta 1960s
+  2300/5000 done, 1620s, eta 1902s
+  2400/5000 done, 1698s, eta 1839s
+  2500/5000 done, 1747s, eta 1747s
+  2600/5000 done, 1783s, eta 1646s
+  2700/5000 done, 1826s, eta 1555s
+  2800/5000 done, 1862s, eta 1463s
+  2900/5000 done, 2216s, eta 1605s
+  3000/5000 done, 2274s, eta 1516s
+  3100/5000 done, 2316s, eta 1420s
+  3200/5000 done, 2353s, eta 1323s
+  3300/5000 done, 2389s, eta 1231s
+  3400/5000 done, 2423s, eta 1140s
+  3500/5000 done, 2453s, eta 1051s
+  3600/5000 done, 2487s, eta 967s
+  3700/5000 done, 3114s, eta 1094s
+  3800/5000 done, 3147s, eta 994s
+  3900/5000 done, 3186s, eta 899s
+  4000/5000 done, 3227s, eta 807s
+  4100/5000 done, 3262s, eta 716s
+  4200/5000 done, 3300s, eta 629s
+  4300/5000 done, 3335s, eta 543s
+  4400/5000 done, 3434s, eta 468s
+  4500/5000 done, 3470s, eta 386s
+  4600/5000 done, 3506s, eta 305s
+  4700/5000 done, 3537s, eta 226s
+  4800/5000 done, 3799s, eta 158s
+  4900/5000 done, 3838s, eta 78s
+  5000/5000 done, 3872s, eta 0s
+re-timing 37 scenarios with slow replies, single process
+  re-timed 38 slow replies
+# Job Elf agent eval · run `baseline` · 2026-12-14 22:34:57
+
+**Scenario pass rate: 2666/5000 = 53.3%** (a scenario passes only if every check on every turn passes) · 7731 turns · 4271s wall
+
+Latency per reply (with parallel workers): p50 1.02s · p95 7.17s · max 31.68s; 38 slow replies passed when re-timed alone. Location answer key: /private/tmp/claude-501/s/901058814574/scratchpad/loc-truth (12 label files, 11685 strings)
+
+## Per-check pass rates (one record per applicable reply)
+
+| check | pass | fail | pass rate |
+|---|---:|---:|---:|
+| no_crash | 7731 | 0 | 100.0% |
+| latency | 8026 | 0 | 100.0% |
+| no_fallthrough | 8000 | 26 | 99.7% |
+| understood | 5110 | 721 | 87.6% |
+| place_echo | 5504 | 711 | 88.6% |
+| location | 2469 | 158 | 94.0% |
+| role | 2520 | 107 | 95.9% |
+| level | 2625 | 2 | 99.9% |
+| gap_none | 1246 | 1381 | 47.4% |
+| buttons | 7531 | 200 | 97.4% |
+| recruiters_links | 0 | 298 | 0.0% |
+| recruiters_match | 247 | 28 | 89.8% |
+
+Job-level accuracy (every shown job): level 100.0% of 5401 · location 95.0% of 5401 · role 96.6% of 5401
+Jobs with unverifiable location (no coordinates or unknown place; counted as pass): 10
+
+## Top 15 failure clusters (check : root signature)
+
+### 1. `gap_none` : `gap_none_without_cv` · 1381 failed replies in 1304 scenarios
+Likely root cause: matcher.py/cards.py skill-gap text for users with no CV
+- `ae0004` say: “switching careers: graduate analyst jobs in Copenhagen, I was a barista”
+  - Biggest gap: none shown with no CV
+  - reply: Job Elf · Your best match: analyst job in Copenhagen | 🎯 **Your best match: analyst job in Copenhagen** **1. Data Analyst - Trust** · Trustpilot · Copenhagen ✅ Good fit · **76% fit** · Salary not listed · Posted 13 days ago · _Job title matches your search_ ·   JOBS: Data Analyst - Trust @ Copenhage
+- `ae0010` say: “recent graduate, want a junior developer job in the UK”
+  - Biggest gap: none shown with no CV
+  - reply: Job Elf · Your top 3 developer jobs in the UK | 🎯 **Your top 3 developer jobs in the UK** **1. RLT Junior Software Developer (Fixed-Term, Optional Apprenticeship)** · River Learning Trust · Oxford, OX4 4SF, United Kingdom 🌟 Top pick · **84% fit** · 💷 £33k · Po  JOBS: RLT Junior Software Developer (F
+- `ae0011` say: “mobile developer jobs remote Europe”
+  - Biggest gap: none shown with no CV
+  - reply: Job Elf · Your best match: remote mobile developer job open to Europe | 🎯 **Your best match: remote mobile developer job open to Europe** **1. Senior Ruby Developer; Senior Mobile Developer** · Perry Street Software · Remote (EU/LatAm/US) ✅ Good fit · **75% fi  JOBS: Senior Ruby Developer; Senior Mo
+

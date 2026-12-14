@@ -1,0 +1,253 @@
+# GeoNames countryInfo (CC-BY 4.0, geonames.org): iso2 iso3 name continent population aliases
+AD	AND	Andorra	EU	82904	
+AE	ARE	United Arab Emirates	AS	11513149	UAE|U.A.E.|Emirates
+AF	AFG	Afghanistan	AS	43844111	
+AG	ATG	Antigua and Barbuda	NA	94209	
+AI	AIA	Anguilla	NA	13254	
+AL	ALB	Albania	EU	2349580	
+AM	ARM	Armenia	AS	3086700	
+AN	ANT	Netherlands Antilles	NA	300000	
+AO	AGO	Angola	AF	39040039	
+AQ	ATA	Antarctica	AN	0	
+AR	ARG	Argentina	SA	45851378	
+AS	ASM	American Samoa	OC	46029	
+AT	AUT	Austria	EU	9208163	Österreich|Osterreich
+AU	AUS	Australia	OC	27614411	
+AW	ABW	Aruba	NA	108785	
+AX	ALA	Aland Islands	EU	26711	
+AZ	AZE	Azerbaijan	AS	10246996	
+BA	BIH	Bosnia and Herzegovina	EU	3140095	Bosnia|Bosnia-Herzegovina
+BB	BRB	Barbados	NA	282623	
+BD	BGD	Bangladesh	AS	175686899	
+BE	BEL	Belgium	EU	11941781	
+BF	BFA	Burkina Faso	AF	24074580	
+BG	BGR	Bulgaria	EU	6433302	
+BH	BHR	Bahrain	AS	1600366	
+BI	BDI	Burundi	AF	14390003	
+BJ	BEN	Benin	AF	14814460	
+BL	BLM	Saint Barthelemy	NA	8450	
+BM	BMU	Bermuda	NA	64555	
+BN	BRN	Brunei	AS	466330	
+BO	BOL	Bolivia	SA	12581843	Bolivia, Plurinational State of
+BQ	BES	Bonaire, Saint Eustatius and Saba 	NA	18012	
+BR	BRA	Brazil	SA	212812405	Brasil
+BS	BHS	Bahamas	NA	403033	The Bahamas
+BT	BTN	Bhutan	AS	796682	
+BV	BVT	Bouvet Island	AN	0	
+BW	BWA	Botswana	AF	2562122	
+BY	BLR	Belarus	EU	9085991	
+BZ	BLZ	Belize	NA	422924	
+CA	CAN	Canada	NA	41651653	
+CC	CCK	Cocos Islands	AS	628	
+CD	COD	Democratic Republic of the Congo	AF	112832473	DRC|DR Congo|Democratic Republic of Congo
+CF	CAF	Central African Republic	AF	5513282	
+CG	COG	Republic of the Congo	AF	6484437	Republic of the Congo|Congo-Brazzaville
+CH	CHE	Switzerland	EU	9092436	Schweiz|Suisse|Svizzera
+CI	CIV	Ivory Coast	AF	32711547	Ivory Coast|Côte d'Ivoire|Cote d'Ivoire
+CK	COK	Cook Islands	OC	21388	
+CL	CHL	Chile	SA	19859921	
+CM	CMR	Cameroon	AF	29879337	
+CN	CHN	China	AS	1406585000	Mainland China|PRC|People's Republic of China
+CO	COL	Colombia	SA	53425635	
+CR	CRI	Costa Rica	NA	5152950	
+CS	SCG	Serbia and Montenegro	EU	10829175	
+CU	CUB	Cuba	NA	10937203	
+CV	CPV	Cabo Verde	AF	527326	Cape Verde
+CW	CUW	Curacao	NA	156263	
+CX	CXR	Christmas Island	OC	1500	
+CY	CYP	Cyprus	EU	1370754	
+CZ	CZE	Czechia	EU	10886878	Czech Republic|Czechia
+DE	DEU	Germany	EU	83491249	Deutschland
+DJ	DJI	Djibouti	AF	1184076	
+DK	DNK	Denmark	EU	6009169	Danmark
+DM	DMA	Dominica	NA	65871	
+DO	DOM	Dominican Republic	NA	11520487	
+DZ	DZA	Algeria	AF	47435312	
+EC	ECU	Ecuador	SA	18289896	
+EE	EST	Estonia	EU	1366475	
+EG	EGY	Egypt	AF	118365995	
+EH	ESH	Western Sahara	AF	273008	
+ER	ERI	Eritrea	AF	3607003	
+ES	ESP	Spain	EU	49355143	España|Espana
+ET	ETH	Ethiopia	AF	135472051	
+FI	FIN	Finland	EU	5646436	Suomi
+FJ	FJI	Fiji	OC	933154	
+FK	FLK	Falkland Islands	SA	2638	
+FM	FSM	Micronesia	OC	113683	Micronesia
+FO	FRO	Faroe Islands	EU	54900	
+FR	FRA	France	EU	68720337	
+GA	GAB	Gabon	AF	2593130	
+GB	GBR	United Kingdom	EU	69487000	UK|U.K.|Great Britain|Britain|United Kingdom of Great Britain and Northern Ireland
+GD	GRD	Grenada	NA	117303	
+GE	GEO	Georgia	AS	3935766	
+GF	GUF	French Guiana	SA	195506	
+GG	GGY	Guernsey	EU	65228	
+GH	GHA	Ghana	AF	35064272	
+GI	GIB	Gibraltar	EU	40126	
+GL	GRL	Greenland	NA	56831	
+GM	GMB	Gambia	AF	2822093	The Gambia
+GN	GIN	Guinea	AF	15099727	
+GP	GLP	Guadeloupe	NA	443000	
+GQ	GNQ	Equatorial Guinea	AF	1938431	
+GR	GRC	Greece	EU	10413962	
+GS	SGS	South Georgia and the South Sandwich Islands	AN	30	
+GT	GTM	Guatemala	NA	18687881	
+GU	GUM	Guam	OC	168999	
+GW	GNB	Guinea-Bissau	AF	2249515	
+GY	GUY	Guyana	SA	835986	
+HK	HKG	Hong Kong	AS	7498900	Hong Kong SAR|Hong Kong S.A.R.
+HM	HMD	Heard Island and McDonald Islands	AN	0	
+HN	HND	Honduras	NA	11005850	
+HR	HRV	Croatia	EU	3876200	
+HT	HTI	Haiti	NA	11906095	
+HU	HUN	Hungary	EU	9514251	
+ID	IDN	Indonesia	AS	285721236	
+IE	IRL	Ireland	EU	5484367	Eire|Republic of Ireland
+IL	ISR	Israel	AS	10122800	
+IM	IMN	Isle of Man	EU	84118	
+IN	IND	India	AS	1463865525	
+IO	IOT	British Indian Ocean Territory	AS	4000	
+IQ	IRQ	Iraq	AS	47020774	
+IR	IRN	Iran	AS	92417681	Islamic Republic of Iran
+IS	ISL	Iceland	EU	392404	
+IT	ITA	Italy	EU	58915656	Italia
+JE	JEY	Jersey	EU	90812	
+JM	JAM	Jamaica	NA	2837077	
+JO	JOR	Jordan	AS	11520684	
+JP	JPN	Japan	AS	123366734	
+KE	KEN	Kenya	AF	57532493	
+KG	KGZ	Kyrgyzstan	AS	7343064	
+KH	KHM	Cambodia	AS	17847982	
+KI	KIR	Kiribati	OC	136488	
+KM	COM	Comoros	AF	882847	
+KN	KNA	Saint Kitts and Nevis	NA	46922	
+KP	PRK	North Korea	AS	26571036	North Korea
+KR	KOR	South Korea	AS	51684564	Korea|South Korea|Republic of Korea|Korea, Republic of|Korea (South)
+KW	KWT	Kuwait	AS	4865298	
+KY	CYM	Cayman Islands	NA	75844	
+KZ	KAZ	Kazakhstan	AS	20843754	
+LA	LAO	Laos	AS	7873046	Lao PDR
+LB	LBN	Lebanon	AS	5849421	
+LC	LCA	Saint Lucia	NA	180149	
+LI	LIE	Liechtenstein	EU	41024	
+LK	LKA	Sri Lanka	AS	21756000	
+LR	LBR	Liberia	AF	5731206	
+LS	LSO	Lesotho	AF	2363325	
+LT	LTU	Lithuania	EU	2888774	
+LU	LUX	Luxembourg	EU	686970	
+LV	LVA	Latvia	EU	1847785	
+LY	LBY	Libya	AF	7458555	
+MA	MAR	Morocco	AF	38430770	
+MC	MCO	Monaco	EU	38341	
+MD	MDA	Moldova	EU	2360527	Republic of Moldova
+ME	MNE	Montenegro	EU	623129	
+MF	MAF	Saint Martin	NA	24941	
+MG	MDG	Madagascar	AF	32740678	
+MH	MHL	Marshall Islands	OC	36282	
+MK	MKD	North Macedonia	EU	1820909	Macedonia|North Macedonia
+ML	MLI	Mali	AF	25198821	
+MM	MMR	Myanmar	AS	54850648	Burma
+MN	MNG	Mongolia	AS	3568978	
+MO	MAC	Macao	AS	685900	Macau|Macao SAR
+MP	MNP	Northern Mariana Islands	OC	43541	
+MQ	MTQ	Martinique	NA	432900	
+MR	MRT	Mauritania	AF	5315065	
+MS	MSR	Montserrat	NA	9341	
+MT	MLT	Malta	EU	579704	
+MU	MUS	Mauritius	AF	1243741	
+MV	MDV	Maldives	AS	529676	
+MW	MWI	Malawi	AF	22216120	
+MX	MEX	Mexico	NA	131946900	México
+MY	MYS	Malaysia	AS	35977838	
+MZ	MOZ	Mozambique	AF	35631653	
+NA	NAM	Namibia	AF	3092816	
+NC	NCL	New Caledonia	OC	295333	
+NE	NER	Niger	AF	27917831	
+NF	NFK	Norfolk Island	OC	1828	
+NG	NGA	Nigeria	AF	237527782	
+NI	NIC	Nicaragua	NA	7007502	
+NL	NLD	The Netherlands	EU	18087633	Holland|The Netherlands|Nederland
+NO	NOR	Norway	EU	5610870	Norge
+NP	NPL	Nepal	AS	29618118	
+NR	NRU	Nauru	OC	12025	
+NU	NIU	Niue	OC	2166	
+NZ	NZL	New Zealand	OC	5324700	
+OM	OMN	Oman	AS	5494691	
+PA	PAN	Panama	NA	4571189	
+PE	PER	Peru	SA	34576665	
+PF	PYF	French Polynesia	OC	282465	
+PG	PNG	Papua New Guinea	OC	10762817	
+PH	PHL	Philippines	AS	116786962	The Philippines
+PK	PAK	Pakistan	AS	255219554	
+PL	POL	Poland	EU	36435861	Polska
+PM	SPM	Saint Pierre and Miquelon	NA	7012	
+PN	PCN	Pitcairn	OC	46	
+PR	PRI	Puerto Rico	NA	3184835	
+PS	PSE	Palestinian Territory	AS	5413596	Palestinian Territories|Palestine
+PT	PRT	Portugal	EU	10804871	
+PW	PLW	Palau	OC	17663	
+PY	PRY	Paraguay	SA	7013078	
+QA	QAT	Qatar	AS	2972215	
+RE	REU	Reunion	AF	776948	
+RO	ROU	Romania	EU	19020271	
+RS	SRB	Serbia	EU	6549143	
+RU	RUS	Russia	EU	143513328	Russian Federation
+RW	RWA	Rwanda	AF	14569341	
+SA	SAU	Saudi Arabia	AS	36973555	KSA|Kingdom of Saudi Arabia
+SB	SLB	Solomon Islands	OC	838645	
+SC	SYC	Seychelles	AF	122730	
+SD	SDN	Sudan	AF	51662147	
+SE	SWE	Sweden	EU	10596620	Sverige
+SG	SGP	Singapore	AS	6111175	
+SH	SHN	Saint Helena	AF	7460	
+SI	SVN	Slovenia	EU	2130986	
+SJ	SJM	Svalbard and Jan Mayen	EU	2550	
+SK	SVK	Slovakia	EU	5413813	Slovak Republic
+SL	SLE	Sierra Leone	AF	8819794	
+SM	SMR	San Marino	EU	34109	
+SN	SEN	Senegal	AF	18931966	
+SO	SOM	Somalia	AF	19654739	
+SR	SUR	Suriname	SA	639850	
+SS	SSD	South Sudan	AF	12188788	
+ST	STP	Sao Tome and Principe	AF	240254	
+SV	SLV	El Salvador	NA	6365503	
+SX	SXM	Sint Maarten	NA	43923	
+SY	SYR	Syria	AS	25620427	Syrian Arab Republic
+SZ	SWZ	Eswatini	AF	1256174	Swaziland
+TC	TCA	Turks and Caicos Islands	NA	46855	
+TD	TCD	Chad	AF	21003705	
+TF	ATF	French Southern Territories	AN	140	
+TG	TGO	Togo	AF	8591626	
+TH	THA	Thailand	AS	71619863	
+TJ	TJK	Tajikistan	AS	10786734	
+TK	TKL	Tokelau	OC	1466	
+TL	TLS	Timor Leste	OC	1418517	East Timor
+TM	TKM	Turkmenistan	AS	7618847	
+TN	TUN	Tunisia	AF	12348573	
+TO	TON	Tonga	OC	103742	
+TR	TUR	Turkey	AS	85878556	Türkiye|Turkiye|Turkey
+TT	TTO	Trinidad and Tobago	NA	1367764	
+TV	TUV	Tuvalu	OC	9492	
+TW	TWN	Taiwan	AS	23451837	Taiwan, Province of China|Republic of China
+TZ	TZA	Tanzania	AF	70545865	Tanzania, United Republic of
+UA	UKR	Ukraine	EU	38980376	
+UG	UGA	Uganda	AF	51384894	
+UM	UMI	United States Minor Outlying Islands	OC	0	
+US	USA	United States	NA	341784857	USA|U.S.|U.S.A.|America|United States of America|United States (US)|New England
+UY	URY	Uruguay	SA	3384688	
+UZ	UZB	Uzbekistan	AS	37053428	
+VA	VAT	Vatican	EU	921	Vatican|Vatican City|Holy See
+VC	VCT	Saint Vincent and the Grenadines	NA	99924	
+VE	VEN	Venezuela	SA	28516896	Venezuela, Bolivarian Republic of
+VG	VGB	British Virgin Islands	NA	39732	
+VI	VIR	U.S. Virgin Islands	NA	103792	
+VN	VNM	Vietnam	AS	101598527	Viet Nam
+VU	VUT	Vanuatu	OC	335169	
+WF	WLF	Wallis and Futuna	OC	16025	
+WS	WSM	Samoa	OC	219306	
+XK	XKX	Kosovo	EU	1576876	
+YE	YEM	Yemen	AS	41773878	
+YT	MYT	Mayotte	AF	279471	
+ZA	ZAF	South Africa	AF	64747319	
+ZM	ZMB	Zambia	AF	21913874	
+ZW	ZWE	Zimbabwe	AF	16950795	

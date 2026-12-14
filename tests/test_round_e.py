@@ -165,11 +165,12 @@ class AggregatorDedupeTest(unittest.TestCase):
 
 class UnpublishedSwitchTest(unittest.TestCase):
     def test_off_drops_every_unpublished_feed_uk_and_us(self) -> None:
-        unpublished = ("oracle:", "workday:", "workday-us:", "amazon")
+        # owner decision 14 Dec 2026: governmentjobs.com (NEOGOV) bans scraping, so it is behind the switch too
+        unpublished = ("oracle:", "workday:", "workday-us:", "amazon", "neogov")
         with patch.object(sources_uk, "UNPUBLISHED_SOURCES", False):
             keys = [k for k, *_ in sources_uk.index_tasks() + sources_us.index_tasks()]
         self.assertFalse([k for k in keys if k.startswith(unpublished)])
-        self.assertIn("neogov", keys)  # published RSS stays on
+        self.assertIn("nyc-jobs", keys)  # published open data stays on
         with patch.object(sources_uk, "UNPUBLISHED_SOURCES", True):
             keys = [k for k, *_ in sources_uk.index_tasks() + sources_us.index_tasks()]
         for prefix in unpublished:

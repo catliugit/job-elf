@@ -39,7 +39,7 @@ import memory
 import places
 import sources
 import visa
-from cards import (button_rows, events_card, people_card, question_card, quick_actions_card, results_card,
+from cards import (button_rows, cap_buttons, events_card, people_card, question_card, quick_actions_card, results_card,
                    search_form_card)
 from fetch_users_ping import track_shipmas_user
 from llm_client import resolve_llm_config
@@ -355,8 +355,9 @@ def _is_linkedin_only(text: str) -> bool:
     return bool(_LINKEDIN_RE.search(text)) and len(_LINKEDIN_RE.sub("", text).strip()) <= 60
 
 
-def _extras_reply(kind: str, state: dict, text: str = "", sender: str = "") -> dict:
-    """'events' / 'recruiters'. With no job known yet, ask for it first (never assume the user works in tech)."""
+def _extras_reply(kind: str, state: dict, text: str = "", sender: str = "", more: bool = False) -> dict:
+    """'events' / 'recruiters'. With no job known yet, ask for it first (never assume the user works in tech).
+    more=True ('📅 More events'): the next events for the same role and place, never one already shown."""
     try:
         import extras
     except ImportError:
@@ -412,11 +413,22 @@ def _extras_reply(kind: str, state: dict, text: str = "", sender: str = "") -> d
         home_c = _home_country(state)
         # online events for someone in the UK: tell the event finder their country, so US-only fairs stay out
         ev_city = city or (_remote_location(home_c) if home_c and (online_asked or state.get("role")) else None)
+        online_only = online_asked or (not city and places.is_remote(str(state.get("location") or "")))
+        q = state.get("events_query") if more else None
+        if q:  # 'More events': same role, place and window as the page before
+            role, city, ev_city, online_only, window = q["role"], q["city"], q["ev_city"], q["online_only"], q["window"]
+        seen = list(state.get("events_seen") or []) if q else []
         out = extras.events_reply(window, default_role=role, default_city=ev_city, live=_live_extras(),
-                                  online_only=online_asked or (not city and places.is_remote(str(state.get("location")
-                                                                                                    or ""))))
+                                  online_only=online_only, exclude=seen)
         body = re.sub(r"^\s*#{1,6}[^\n]*\n+", "", out["markdown"], count=1)  # title is added by _reply
         real = out.get("live_events") or []
+        state["events_seen"] = seen + [str(e.get("url")) for e in real if e.get("url")]
+        state["events_query"] = {"role": role, "city": city, "ev_city": ev_city, "online_only": online_only,
+                                 "window": window}
+        if sender and not _get_state(sender):
+            _set_state(sender, state)
+        if out.get("more"):
+            back.insert(0, ("📅 More events", "more_events"))
         where = city or "online"
         title = f"Job Elf · {_cap(role)} events {'in ' + where if city else 'online'}"
         links = [i for i in out.get("items") or [] if i.get("kind") != "event" and str(i.get("link", "")).startswith("http")
@@ -425,10 +437,14 @@ def _extras_reply(kind: str, state: dict, text: str = "", sender: str = "") -> d
             intro = (f"{len(real)} upcoming {_lc(role)} event{'s' if len(real) != 1 else ''} {'in ' + where if city else 'online'}"
                      f" I found just now. Dates can change, so open the listing before you go.")
             narr = intro + " 👇"
+        elif q:
+            intro = narr = f"That's every listed {_lc(role)} event I found {'in ' + where if city else 'online'} " \
+                           f"this week. The searches below have more."
         else:
-            m = re.search(r"^_(I couldn't[^_]*)_", body, re.M)
-            intro = ((m.group(1) if m else f"I didn't find listed {_lc(role)} events {'in ' + where if city else 'online'} "
-                     f"right now, so here are searches to browse instead")).rstrip(" .") + "."
+            m = re.search(r"^_(I couldn't[^_]*|No open event listings[^_]*)_", body, re.M)
+            intro = ((m.group(1) if m else out.get("empty_note") or
+                      f"I didn't find listed {_lc(role)} events {'in ' + where if city else 'online'} "
+                      f"right now, so here are searches to browse instead")).rstrip(" .") + "."
             narr = intro
         meta = events_card(title.replace("Job Elf · ", ""), real, intro=intro, links=links, buttons=back)
         return _reply(title, body, [], metadata=meta, narration=narr)
@@ -1656,6 +1672,15 @@ def _weaker_reply(sender: str, state: dict) -> dict:
 _CV_HEADER_RE = re.compile(r"^\s*[A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){1,3}\s*[-–—|,]\s*\S")
 
 
+def _cv_on_results(text: str, state: dict, request: dict) -> bool:
+    """A short 'about me' pasted once a search exists ('Experienced barista, 3 years at Costa. Latte art, cash
+    handling, customer service'): it adds to that search like a CV, never restarts the questions."""
+    if not state.get("role") or request.get("location") or len(text) < 60 or _question_not_search(text):
+        return False
+    skills = {str(x).lower() for x in (request.get("skills") or [])} | {x.lower() for x in _vocab_skills(text)}
+    return len(skills) >= 3 and bool(request.get("years") or re.search(r"\bexperience[ds]?\b", text, re.I))
+
+
 def _looks_like_cv(text: str) -> bool:
     text = str(text or "")
     if re.match(r"^\s*(?:my\s+)?(?:cv|resume)\s*[:\-]", text, re.I):
@@ -2369,6 +2394,11 @@ def _intake_answer_step(sender: str, state: dict, answer: str) -> dict:
     a = re.sub(r"^[^\w(]+", "", (answer or "").strip())  # drop a leading emoji/flag if the label text comes back
     if step in ("country", "city"):
         a = _CORRECTION_RE.sub("", a).strip() or a  # 'actually UK', 'no, Germany'
+    if step in ("country", "city", "role"):
+        m = _FOLLOW_UP_RE.match(a)  # 'how about Brussels?', 'what about nursing?' answer the question asked
+        x = _FOLLOW_TAIL_RE.sub("", m.group("x")).strip(" ,.?!") if m else ""
+        if x and (_resolve_place(x) if step != "role" else _looks_like_role(x)):
+            a = x
     skip = bool(_SKIP_RE.match(a))
     if not a and step:
         return _intake_question(step, it)
@@ -2384,7 +2414,7 @@ def _intake_answer_step(sender: str, state: dict, answer: str) -> dict:
         return ask(faq + " ")
     if step and step != "cv" and _question_not_search(a) and not _HELP_MID_RE.match(a) \
             and not (step in ("country", "city") and _resolve_place(a)):
-        return ask("Good question! I can only answer that once I've found your jobs. Let's keep going. ")
+        return ask("Let's find out. ")  # the question comes next ('Where do you want to work?')
     typo_from = ""
     if step in ("country", "city", "role") and not _looks_like_cv(a) and not _resolve_place(a) \
             and not _LEVEL_ANSWER_RE.match(a) and not _sector_of(a):
@@ -2607,13 +2637,14 @@ def _in_place(job: dict, place: str, country: str | None = None) -> bool:
     loc = str(job.get("location") or "")
     if not (place or "").strip():
         return True
-    if places.in_place(loc, place, country or None):
+    hint = job.get("geo_hint")
+    if places.in_place(loc, place, country or None, hint):
         return True
     if places.uk_board_city(job, place):
         return True  # 'Perth' on NHS Jobs (a UK-only board) is Perth, Scotland
     if not places.is_country(place) and not places.is_remote(place) and not places.is_remote(loc):
         home = places.canonical_country(country) if country else places.country_of(place)
-        miles = places.miles_between(loc, place) if home and places.in_country(loc, home) else None
+        miles = places.miles_between(loc, place, hint) if home and places.in_country(loc, home, hint) else None
         if miles is not None and miles < 5:
             return True  # 'Smethwick, B66' is part of Birmingham's built-up area (the fit breakdown says so too)
     if places.UK_NATIONS.get(places.fold(re.sub(r"^the\s+", "", place.strip()))):
@@ -2717,6 +2748,7 @@ def _localize_ring(role: str, city: str, country: str, profile: dict | None = No
     # the exact role close by beats a broader role in the city: 'Staff nurse' in Smethwick (4 miles) is a better
     # answer than 'Practice nurse' in Birmingham shown as a related role; the country ring comes last either way
     broader = _broader_roles(role)
+    sources.prefetch_roles([role] + list(broader))  # one pass over the index for every role and ring below
     local_rings = [rg for rg in rings if rg[0] == where[0] or rg[1]]
     wide_rings = [rg for rg in rings if rg not in local_rings]
     # ...but only a short commute away: a related role in the city ('brand designer' in London) beats the exact role
@@ -3622,7 +3654,10 @@ def _cv_reply(sender: str, state: dict, text: str) -> dict:
     - after a search: same role and the place the user chose, re-ranked with the CV's skills;
     - no search yet: the title comes from the CV header (not the person's name), then we ask where."""
     profile = _save_cv(state, text)
-    cv_role = profile["role"]
+    if not _looks_like_cv(text):  # a short 'about me': its typed skills count too ('Latte art, cash handling')
+        profile["skills"] = list(dict.fromkeys(list(profile["skills"]) + list(parse_request(text).get("skills") or [])))
+        state["cv_skills"] = profile["skills"]
+    cv_role = re.sub(r"^(?:experienced|skilled|qualified)\s+", "", str(profile["role"] or ""), flags=re.I) or None
     if not state.get("role"):
         known = {"cv": state["cv"], "skills": list(profile["skills"])}
         if cv_role:
@@ -3771,7 +3806,7 @@ def _smalltalk_reply(state: dict, text: str) -> dict:
     """Thanks / chit-chat once a search exists: a short on-brand reply that keeps the results and buttons."""
     role = state.get("role")
     if _is_thanks(text):
-        lead = "You're welcome! 🧝 " + (f"Your **{role}** search is still here." if role else "")
+        lead = "Anytime! Want to look for more? 🧝 " + (f"Your **{role}** search is still here." if role else "")
     else:
         lead = OFF_TOPIC + (f"Your **{role}** search is still here." if role else "")
     actions = ["Type a level (*junior*), skills (*Tableau and Excel*), or another city (*in Leeds*)."]
@@ -3808,7 +3843,7 @@ _REAL_WORDS = {"nursery", "nurseries", "nursing", "teaching", "caring", "cleanin
                "hospital", "kitchen", "store", "shop", "night", "nights", "days", "weekend", "weekends", "evening",
                "evenings", "shifts", "band", "trust", "dental", "veterinary", "packer", "picker", "door", "porter",
                "carer", "carers", "barista", "baristas", "waiter", "waitress", "steward", "housekeeper", "leaver",
-               "leavers", "network", "networking", "weekend",
+               "leavers", "network", "networking", "weekend", "career", "careers",  # 'Career change' is never 'carer'
                # school subjects: 'physics teacher' is never 'physicist teacher'
                "physics", "chemistry", "biology", "geography", "history", "maths", "math", "mathematics", "english",
                "science", "sciences", "music", "drama", "economics", "psychology", "sociology", "french", "spanish",
@@ -3855,6 +3890,16 @@ def _one_letter_off(word: str, vocab) -> list[str]:
     return []
 
 
+def _real_place_word(word: str) -> bool:
+    """A word the gazetteer knows by this very name as a country, state/province or city of 100k+ people
+    ('Londn' is only another spelling of London there, so it is still a typo)."""
+    import geo
+
+    w = places.fold(word).strip()
+    return any(places.fold(c.get("name") or "") == w and (c.get("kind") in ("country", "admin1") or (
+        c.get("kind") == "city" and (c.get("pop") or 0) >= 100000)) for c in geo.parse_place(word).get("candidates") or [])
+
+
 def _typo_fixed(text: str) -> tuple[str, list[tuple[str, str]]]:
     """Fix one-liner typos against known job words and places: 'data analist jobs in manchster' ->
     'data analyst jobs in Manchester'. Known words (skills, places, stop words) are never touched."""
@@ -3864,8 +3909,10 @@ def _typo_fixed(text: str) -> tuple[str, list[tuple[str, str]]]:
         return text, []  # a pasted ad or CV is not a one-line search: never spell-check thousands of words
     vocab, vocab_sorted, known = _typo_vocab()
     fixes, out = [], text
+    place_words = set(places.fold(str(matcher._find_location(text) or "")).split())  # 'Los' in 'Los Angeles'
     words = [w for w in dict.fromkeys(re.findall(r"[A-Za-z]{3,}", text))
-             if not (w.lower() in known or places.fold(w.lower()) in known or w.lower() in _COMMON_WORDS)]
+             if not (w.lower() in known or places.fold(w.lower()) in known or w.lower() in _COMMON_WORDS
+                     or places.fold(w) in place_words)]
     for w in words[:_TYPO_MAX_FIXES]:
         low = w.lower()
         swapped = _swapped_letters(low, _COMMON_WORDS)
@@ -3884,6 +3931,8 @@ def _typo_fixed(text: str) -> tuple[str, list[tuple[str, str]]]:
                 or _one_letter_off(low, vocab_sorted)
         if not hit and len(low) == 3:
             continue
+        if not hit and _real_place_word(w):
+            continue  # 'Washington' (state), 'Saskatchewan': a real place, never a misspelt one
         new = hit[0] if hit else (_suggest_place(low) if len(low) >= 5 and low not in _COMMON_WORDS else None)
         if new and new.lower() != low:
             fixes.append((w, new))
@@ -3897,6 +3946,7 @@ def _profile_of(state: dict, sender: str = "") -> dict:
     mem = memory.prefs(sender) if sender else {}
     skills = list(state.get("skills") or state.get("cv_skills") or mem.get("skills") or mem.get("cv_skills") or [])
     return {"role": _shown_role(state) or mem.get("role"), "skills": skills[:8],
+            "has_cv": bool(state.get("cv") or state.get("cv_skills") or mem.get("cv_skills")),
             "level": state.get("level") if state.get("role") else mem.get("level"),
             "location": state.get("location") if state.get("role") else mem.get("location")}
 
@@ -4181,7 +4231,9 @@ def _why_reply(sender: str, state: dict, job: dict | None) -> dict:
     meta = {"card_protocol_version": "1", "requires_card_interaction": "true", "card_kind": "custom",
             "card_payload": json.dumps({"root": {"type": "section", "title": f"Why {bd['score']}% · {_short(job.get('title'), 40)}",
                                                  "children": kids}}, ensure_ascii=False, separators=(",", ":"))}
-    narr = f"Here's how I scored {_short(_job_line(job), 60)} 👇 Biggest gap: {bd['gap'] or 'none'}."
+    narr = f"Here's how I scored {_short(_job_line(job), 60)} 👇 " + (
+        f"Biggest gap: {bd['gap']}." if bd["gap"] else
+        "No big gaps I can see from your CV." if bd.get("has_cv") else "Add your CV to see your gaps.")
     return _reply(f"Job Elf · Why {bd['score']}% fit", text, [], narration=narr, metadata=meta)
 
 
@@ -5082,7 +5134,8 @@ def _index_hits(role: str, place, near: str | None = None) -> list:
 def route_message(user_text: str, sender: str) -> dict:
     _REQUEST.hits = {}
     try:
-        return _route_and_remember(user_text, sender)
+        with sources.role_scan_cache():
+            return _route_and_remember(user_text, sender)
     finally:
         _REQUEST.hits = None
 
@@ -5094,6 +5147,8 @@ def _route_and_remember(user_text: str, sender: str) -> dict:
         card = _state_card(st)  # buttons come back under every reply, chosen from what makes sense now
         if card:
             reply["metadata"] = card
+    if reply.get("metadata"):
+        reply["metadata"] = cap_buttons(reply["metadata"])
     if reply.get("metadata") and st:
         st["last_card"] = {"title": reply.get("title"), "narration": reply.get("narration") or reply.get("text"),
                            "metadata": reply["metadata"]}
@@ -5377,6 +5432,8 @@ def _route_payload(sender: str, state: dict, payload: dict) -> dict:
         return _intake_start(sender, state, {"role": value, "sector": ""})
     if action in {"events", "recruiters"}:
         return _extras_reply(action, state, sender=sender)
+    if action == "more_events":
+        return _extras_reply("events", state, sender=sender, more=True)
     if action == "search" or payload.get("role"):
         return _form_search_reply(sender, payload, state)
     last = state.get("last_card")
@@ -5400,6 +5457,38 @@ _OTHER_USERS_RE = re.compile(
 _MAX_MESSAGE_CHARS = 20000
 
 
+_FOLLOW_UP_RE = re.compile(
+    r"^\s*(?:(?:ok(?:ay)?|hmm+|and|so|actually|or|no)[\s,]+)*(?:(?:what|how)\s+about|try(?:\s+searching)?|"
+    r"switch\s+to|change\s+(?:it\s+|the\s+(?:job|role)\s+)?to|(?:search|look)\s+for|maybe|for)\s+(?:an?\s+|some\s+)?"
+    r"(?P<x>.+?)\s*$", re.I)
+_FOLLOW_TAIL_RE = re.compile(r"(?:[\s,]+(?:instead|then|please|jobs?|roles?|positions?|openings?|too))+\s*[?.!]*\s*$|"
+                             r"\s*[?.!]+\s*$", re.I)
+
+
+def _follow_up_search(text: str, state: dict) -> str | None:
+    """A follow-up that changes one half of the search ('what about pharmacist?', 'try paralegal instead' keep the
+    place; 'in Manchester instead' keeps the job): the full search to run, else None."""
+    if not state.get("role") or state.get("intake") is not None or len(text) > 80:
+        return None
+    m = _FOLLOW_UP_RE.match(text) or re.match(r"^\s*(?P<x>.+?)[\s,]+instead\s*[?.!]*\s*$", text, re.I)
+    if not m:
+        return None
+    x = _FOLLOW_TAIL_RE.sub("", m.group("x")).strip(" ,.?!")
+    if not x or _level_only(x) or places.is_remote(x) or re.search(r"\b(?:remote|anywhere)\b", x, re.I):
+        return None
+    place_x = re.sub(r"^(?:in|near|around|at)\s+", "", x, flags=re.I)
+    if place_x != x or not _looks_like_role(x):
+        return f"{state['role']} jobs in {place_x}" if _resolve_place(place_x) else None
+    q = parse_request(f"{x} jobs")
+    if not (q.get("role") and _looks_like_role(str(q["role"]))) or q.get("location"):
+        return None
+    loc = str(state.get("location") or "")
+    if places.is_remote(loc):
+        return f"{x} jobs, {loc}"
+    where = _home_place(state)  # the city they chose, even when the last search widened to the country
+    return f"{x} jobs" + (f" in {where}" if where else "")
+
+
 def _route_message(user_text: str, sender: str) -> dict:
     """Route one inbound message to a Job Elf reply dict. Never sends chit-chat to an open LLM."""
     text = (user_text or "").strip()[:_MAX_MESSAGE_CHARS]  # a huge paste is cut before any regex runs on it
@@ -5408,6 +5497,10 @@ def _route_message(user_text: str, sender: str) -> dict:
 
     if payload is not None:
         return _route_payload(sender, state, payload)
+
+    follow = _follow_up_search(text, state)
+    if follow:  # 'what about pharmacist?' keeps the place; 'in Manchester instead' keeps the job
+        text = follow
 
     if _OTHER_USERS_RE.search(text) and len(text) <= 200:
         msg = ("I can't see anyone else's searches. Each chat is private, and I only use what you tell me here."
@@ -5624,7 +5717,7 @@ def _route_message(user_text: str, sender: str) -> dict:
     if _is_thanks(text):  # before any typo fixing: 'thank you so much' is never a search in Munich
         if state.get("role"):
             return _smalltalk_reply(state, text)
-        return _intake_start(sender, state, {}, "You're welcome! 🧝 ")
+        return _intake_start(sender, state, {}, "Anytime! Want to look for more? 🧝 ")
     if _is_linkedin_only(text):
         state["after_linkedin"] = True
         _set_state(sender, state)
@@ -5641,6 +5734,9 @@ def _route_message(user_text: str, sender: str) -> dict:
     if not _looks_like_cv(text) and (visa.SPONSOR_QUERY_RE.search(text) or _INTL_RE.search(text)):
         stripped = _strip_visa_words(text)
         req = parse_request(stripped) if stripped else {}
+        by_sentence = _sentence_search(text) if not req.get("role") else None
+        if by_sentence:  # '... in Manchester needing sponsorship. Data analyst, SQL and Excel'
+            stripped, req = by_sentence, parse_request(by_sentence)
         if not req.get("role"):  # 'I'm an international student ... looking for digital marketing in Leeds'
             whole = parse_request(text)
             if whole.get("role") and _looks_like_role(str(whole["role"])):
@@ -5703,7 +5799,7 @@ def _route_message(user_text: str, sender: str) -> dict:
         if new_state.get("ranked") and visa.is_loaded():
             return _sponsors_reply(sender, new_state, first_search=True)  # outside the UK: the register is UK-only
         return reply
-    if _looks_like_cv(text):
+    if _looks_like_cv(text) or _cv_on_results(text, state, request):
         return _cv_reply(sender, state, text)
     if not _looks_like_cv(text) and len(text) <= 300 and (not request.get("role") or _FOREIGN_RE.search(text)):
         foreign = _foreign_reply(sender, state, text, request)  # 'enfermera en Madrid', 'Pflegekraft Berlin'
@@ -5774,7 +5870,8 @@ def _route_message(user_text: str, sender: str) -> dict:
         first = not (state.get("role") or state.get("ranked") or state.get("intake"))
         return _intake_start(sender, state, known, ((INTRO_LINE if first else "") + ack) if ack else "")
     request = _fix_remote(request, text, state)
-    note = " ".join(n for n in (typo_note, abroad_note, _which_city_note(request)) if n)
+    request, city_note = _pick_city(request)
+    note = " ".join(n for n in (typo_note, abroad_note, city_note) if n)
     return _with_note(_place_search(sender, request, state, note=note), note)
 
 
@@ -5787,6 +5884,53 @@ def _which_city_note(request: dict) -> str:
     if not pair:
         return ""
     return f"I read {request['location']} as {pair[0]}. For {pair[1]}, send: {_lc(request.get('role'))} jobs in {pair[1]}."
+
+
+_US_LIKE = ("US", "CA", "AU")  # countries whose towns are told apart by state/province ('Portland, Oregon')
+_NATION_NAME = {"ENG": "England", "SCT": "Scotland", "WLS": "Wales", "NIR": "Northern Ireland"}
+
+
+def _city_label(c: dict) -> str:
+    """'Portland, Oregon', 'Cambridge, England', 'Cambridge, Massachusetts', 'Perth, Australia'."""
+    import geo
+
+    db = geo._db()
+    if c["country"] in _US_LIKE and c.get("admin1"):
+        region = db.a1_name.get((c["country"], c["admin1"])) or c["admin1"]
+        if c["country"] != "US" and places.is_country(db.countries[c["country"]][1]):
+            region = db.countries[c["country"]][1] if c["country"] == "AU" else region
+    elif c["country"] == "GB":
+        region = _NATION_NAME.get(c.get("admin1") or "", "UK")
+    else:
+        region = db.countries.get(c["country"], (None, c["country"]))[1]
+    return f"{c.get('city') or c.get('name')}, {region}"
+
+
+def _pick_city(request: dict) -> tuple[dict, str]:
+    """A town name several real places share ('Portland', 'Cambridge', 'Birmingham'): search the likeliest one and
+    say which, with how to ask for the other ('I read Portland as Portland, Oregon. For Portland, Maine, send: ...').
+    When both are in the same country, the search is pinned to the chosen one (the country can't tell them apart)."""
+    note = _which_city_note(request)
+    loc = str(request.get("location") or "").strip()
+    if note or not loc or "," in loc or places.is_country(loc) or places.is_remote(loc):
+        return request, note
+    import geo
+
+    p = geo.parse_place(loc)
+    cands = [c for c in p.get("candidates") or [] if c.get("kind") == "city" and c.get("country")]
+    if p.get("kind") != "city" or not p.get("ambiguous") or len(cands) < 2:
+        return request, ""
+    home = places.iso_country(places.country_of(loc) or "")
+    chosen = next((c for c in cands if c["country"] == home), cands[0])
+    alt = next((c for c in cands if c is not chosen and c.get("pop", 0) >= 40000
+                and (c["country"], c.get("admin1")) != (chosen["country"], chosen.get("admin1"))), None)
+    if alt is None or chosen.get("pop", 0) >= 20 * alt.get("pop", 1):
+        return request, ""  # 'London': London, Ontario is far smaller, no need to say
+    mine, other = _city_label(chosen), _city_label(alt)
+    if alt["country"] == chosen["country"] and chosen["country"] in _US_LIKE:
+        request = {**request, "location": mine}
+    role = _lc(request.get("role") or "")
+    return request, f"I read {loc} as {mine}. For {other}, send: {role + ' ' if role else ''}jobs in {other}."
 
 
 # Words that say 'I'm looking for a job' in other languages (French, Spanish, Portuguese, Italian, German, Dutch,
@@ -5874,6 +6018,25 @@ _VISA_FILLER_RE = re.compile(r"\b(?:i'?m|i am|im)\s+(?:an?\s+)?|\b(?:looking|sea
                              r"\b(?:i\s+)?(?:need|want|would like|require)\s+(?:an?\s+)?|\bbased\b|\bcurrently\b", re.I)
 
 
+def _sentence_search(text: str) -> str | None:
+    """A visa/student message in sentences ('International student in Manchester needing sponsorship. Data analyst,
+    SQL and Excel'): the sentence that names a job is the search, with the place and skills said anywhere in it."""
+    parts = [p for p in re.split(r"(?<=[.!?;])\s+|\n+", str(text or "")) if p.strip()]
+    if len(parts) < 2:
+        return None
+    role, loc, skills = None, None, []
+    for part in parts:
+        q = parse_request(_strip_visa_words(part) or part)
+        if not role and q.get("role") and _looks_like_role(str(q["role"])):
+            lvl = {"entry": "entry-level", "junior": "junior", "mid": "mid-level", "senior": "senior"}.get(q.get("level") or "")
+            role = f"{lvl} {q['role']}" if lvl and lvl.split("-")[0] not in str(q["role"]).lower() else str(q["role"])
+            skills += list(q.get("skills") or [])
+        loc = loc or q.get("location")
+    if not role:
+        return None
+    return f"{role} jobs" + (f" in {loc}" if loc else "") + (f", {', '.join(skills)}" if skills else "")
+
+
 def _strip_visa_words(text: str) -> str:
     """'I'm an international student in Canada looking for data analyst jobs' -> 'data analyst jobs in Canada':
     the visa words and filler go, and a place said first moves to the end (where the search parser expects it)."""
@@ -5887,7 +6050,7 @@ def _strip_visa_words(text: str) -> str:
         for k in (3, 2, 1):
             cand = " ".join(toks[:k])
             if "," not in cand and (places.is_country(cand) or places.is_known_city(cand)):
-                s = (" ".join(toks[k:]).strip(" ,") + " in " + cand).strip()
+                s = (" ".join(toks[k:]).strip(" ,.;") + " in " + cand).strip()
                 break
     return s
 

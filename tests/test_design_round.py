@@ -171,7 +171,7 @@ class TrustTests(Base):
         n = len(self.requests)
         r = self.say("thank you so much")
         self.assertEqual(len(self.requests), n)
-        self.assertIn("welcome", r["text"])
+        self.assertIn("Anytime! Want to look for more?", r["text"])  # launch readiness P6 wording
 
     def test_recruiter_role_is_a_job_search(self):
         r = self.say("Mid level recruiter Paris")
@@ -245,9 +245,12 @@ class ParseFixTests(unittest.TestCase):
 
     def test_apply_labels_and_salary_line(self):
         self.assertEqual(matcher.apply_label({"company": "Motorway"}), "Apply at Motorway")
-        self.assertEqual(matcher.apply_label({"company": "A very long company name Ltd"}), "Apply for this job")
-        self.assertEqual(matcher.apply_label({"company": "A very long company name Ltd", "title": "Senior Data Analyst, CRM"}),
-                         "Apply: Senior Data Analyst")  # screen readers hear different buttons
+        # P7 (launch readiness): the whole company name, never cut ('Apply at A very long company name Ltd')
+        self.assertEqual(matcher.apply_label({"company": "A very long company name Ltd"}),
+                         "Apply at A very long company name Ltd")
+        self.assertEqual(matcher.apply_label({"company": "", "title": "Senior Data Analyst, CRM"}),
+                         "Apply: Senior Data Analyst")  # no company: screen readers still hear different buttons
+        self.assertEqual(matcher.apply_label({"company": ""}), "Apply for this job")
         self.assertEqual(matcher.apply_label({"company": "X", "source": "Hacker News"}), "Read post (Hacker News)")
         self.assertEqual(matcher.salary_text({}), "Salary not listed")
         self.assertEqual(matcher.salary_text({"salary": "$76k-98k / $22-27/h"}, "New York"), "💵 $76k-98k")

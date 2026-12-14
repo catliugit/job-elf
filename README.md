@@ -26,7 +26,7 @@ Built for **[Merry Shipmas 2026](https://www.fetch.ai/events/hackathons/merry-sh
 
 ## Try it
 
-Open the agent in ASI:One and send `hi`, then tap through: **🇪🇺 Europe → 🇬🇧 United Kingdom → London → 📊 Data & AI → Data analyst → 🌿 2-4 years → 🚀 Skip, show my jobs**.
+Open the agent in ASI:One and send `hi`, then tap through: **🇬🇧 UK → London → Data analyst → 2-4 years → 🚀 Show my jobs**.
 
 Or skip the questions with one line:
 

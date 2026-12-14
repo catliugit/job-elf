@@ -80,7 +80,7 @@ SKILL_VOCAB = {
 }
 
 _JOB_NOUNS = {
-    "analyst", "engineer", "developer", "designer", "nurse", "nursing", "manager", "assistant",
+    "analyst", "engineer", "trainer", "controller", "developer", "designer", "nurse", "nursing", "manager", "assistant",
     "teacher", "teaching", "accountant", "scientist", "consultant", "officer", "executive",
     "coordinator", "administrator", "admin", "technician", "specialist", "writer", "marketer",
     "marketing", "sales", "architect", "researcher", "lawyer", "solicitor", "paralegal",
@@ -247,6 +247,9 @@ def _find_location(text: str) -> str | None:
         if country and country != "united kingdom":  # 'remote USA' -> 'Remote US'; no country -> UK
             return "Remote " + re.sub(r"^the\s+", "", places.country_display(country))
         return "Remote UK"
+    code = _postcode_place(text)
+    if code:
+        return code
     folded = places.fold(text)
     region = re.search(r"\b(?:in|across|around|throughout|within)\s+(?:the\s+)?" + _REGION_WORD_RE.pattern, folded)
     if region:  # 'jobs in North America' is the whole region (never 'America' = the US, never a city called Europe)
@@ -256,18 +259,40 @@ def _find_location(text: str) -> str | None:
         if m:
             found = display or (text[m.start():m.end()] if len(folded) == len(text) else name.title())
             # 'London, Ontario', 'Perth, Scotland': a state, province or country after the city names which one
-            after = re.match(r"\s*,\s*([A-Za-z][A-Za-z .]{1,30}?)\s*(?=[,.!?;]|$|\s+(?:and|or|please|for|with)\b)",
+            after = re.match(r"\s*,?\s*([A-Za-z][A-Za-z .]{1,30}?)\s*(?=[,.!?;]|$|\s+(?:and|or|please|for|with)\b)",
                              text[m.end():] if len(folded) == len(text) else folded[m.end():])
             if after:
                 named = places._countries_named(after.group(1))
                 home = places.country_of(found)
-                if len(named) == 1 and home not in named:
+                comma = bool(re.match(r"\s*,", text[m.end():] if len(folded) == len(text) else folded[m.end():]))
+                if len(named) == 1 and home not in named and (comma or after.group(1).strip().isupper()
+                                                              or after.group(1)[0].isupper()):
+                    return f"{found}, {after.group(1).strip()}"
+                if places.fold(after.group(1)).strip() in places.UK_NATIONS:
+                    return f"{found}, {after.group(1).strip()}"  # 'Newport, Wales', never the Isle of Wight's
+                import geo  # 'Portland, Maine': a state that picks another town of that name in the same country
+
+                both = geo.parse_place(f"{found}, {after.group(1).strip()}")
+                alone = geo.parse_place(found)
+                if both.get("kind") == "city" and alone.get("kind") == "city" and (
+                        both.get("country"), both.get("admin1")) != (alone.get("country"), alone.get("admin1")):
                     return f"{found}, {after.group(1).strip()}"
             return found
     town = _uk_town_in(folded)
     if town:
-        return town
+        return _with_nation(text, town)
     m = re.search(r"\b(?:in|near|around)\s+(?:the\s+)?([^\W\d_][\w'-]+(?:\s+[^\W\d_][\w'-]+)?)", text)
+    longer = re.search(r"\b(?:in|near|around)\s+(?:the\s+)?([^\W\d_][\w'.-]+(?:\s+[^\W\d_][\w'.-]+){1,3})", text)
+    if m and longer and longer.start() == m.start() and longer.group(1)[0].isupper():
+        # 'in New South Wales', 'in St. Louis': a place name longer than two words or with a dot, when the
+        # gazetteer knows the longer phrase
+        import geo
+
+        words = longer.group(1).split()
+        for n in range(len(words), 0, -1):
+            phrase = " ".join(words[:n]).rstrip(".,")
+            if (n > 2 or "." in phrase) and geo.parse_place(phrase).get("kind") not in (None, "unknown"):
+                return phrase
     if m and places.is_country(m.group(1)):  # 'in the UK', 'in the United Kingdom'
         return places.country_display(m.group(1))
     if m and not m.group(1)[0].isupper():
@@ -277,7 +302,76 @@ def _find_location(text: str) -> str | None:
         if country:
             return places.country_display(country)
     if m and not _vocab_skills(m.group(1)):  # "experience in SQL" is a skill, not a place
-        return m.group(1).strip()
+        import geo
+
+        fixed = geo.parse_place(m.group(1).strip()).get("corrected")  # 'in Las Veegas' -> Las Vegas
+        if not fixed and len(m.group(1).split()) == 2:
+            fixed = geo.parse_place(m.group(1).split()[0]).get("corrected")  # 'in Manchster please'
+        return fixed or m.group(1).strip()
+    return _place_at_end(text)
+
+
+# Words that are country names but far more often something else in a job search ('Jordan', 'Chad', 'Turkey').
+_NOT_PLACE_WORDS = {"jordan", "chad", "turkey", "guinea", "niger", "georgia country", "china", "japan", "panama",
+                    "cuba", "mali", "oman", "peru", "malta", "jersey", "guernsey", "man", "wales"}
+
+
+def _with_nation(text: str, town: str) -> str:
+    """'Newport, Wales': a UK nation said after the town stays with it (Newport on the Isle of Wight is not it)."""
+    m = re.search(re.escape(town) + r"\s*,\s*(Scotland|Wales|England|Northern Ireland)\b", text, re.I)
+    return f"{town}, {m.group(1).title()}" if m else town
+
+
+def _postcode_place(text: str) -> str | None:
+    """'jobs in 10001' -> 'New York'; 'retail jobs in SW1A 1AA' / 'near M1 1AE' -> the postcode's town."""
+    m = re.search(r"\b(?:in|near|around|nr)\s+(\d{5}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]?(?:\s*\d[A-Z]{2})?)\b", text) \
+        or re.search(r"(?<![\w-])([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\b", text) \
+        or re.search(r"(?<![\w-])(\d{5}(?:-\d{4})?)\s*[.!?]?\s*$", text)  # 'ux designer L1 8JQ', 'barista 10001'
+    if not m:
+        return None
+    import geo
+
+    p = geo.parse_place(m.group(1))
+    if p.get("kind") != "city" or not p.get("postcode"):
+        return None
+    if p.get("country") == "GB" and p.get("lat") is not None:
+        # the town the postcode is in ('SW1A' -> London, 'M1' -> Manchester), never a landmark the district is named by
+        towns = geo.nearest_towns(p["lat"], p["lon"], 25, 10000, 15, "GB")
+        inside = [t for t in towns if t["miles"] <= geo.city_radius(t["pop"])]
+        pick = max(inside, key=lambda t: t["pop"]) if inside else (towns[0] if towns else None)
+        if pick:
+            return pick["city"]
+    return p.get("city") or None
+
+
+def _place_at_end(text: str) -> str | None:
+    """A place said last with no 'in': 'jobs texas', 'nurse California', 'teacher Edinbrugh' (a misspelt big
+    place), 'barista 10001'. Only states/provinces, countries, ZIPs and misspelt places of 50k+ people: plain
+    city names are found by the known-city list, and a word that is only a small town is not taken."""
+    import geo
+    import places
+
+    words = re.findall(r"\d{5}(?:-\d{4})?|[^\W\d_][\w.'-]*", str(text or ""))
+    for n in (3, 2, 1):
+        if len(words) <= n:  # a role or 'jobs' must come first: a bare place is answered elsewhere
+            continue
+        phrase = " ".join(words[-n:]).rstrip(".")
+        if places.fold(phrase) in _NOT_PLACE_WORDS or _vocab_skills(phrase) or _looks_like_role(phrase):
+            continue  # 'kitchen porter' never ends in a town called Portel
+        p = geo.parse_place(phrase)
+        if p.get("kind") == "city" and p.get("postcode"):
+            return p.get("city")
+        if p.get("corrected") and n == 1:
+            return p["corrected"]
+        if p.get("kind") == "admin2" and not p.get("corrected") and n >= 2:
+            return p["name"]  # 'civil engineer jobs West Yorkshire'
+        if p.get("kind") in ("admin1", "country") and not p.get("corrected") and (
+                places.fold(p.get("name") or "") == places.fold(phrase) or n == 1
+                or re.search(r"\s(?:state|province)$", phrase, re.I)):
+            if p["kind"] == "country":
+                return places.country_display(phrase)
+            # 'nurse new york state': the state, never New York City
+            return p["name"] + (" state" if re.search(r"\sstate$", phrase, re.I) else "")
     return None
 
 
@@ -549,7 +643,41 @@ _FIELD_ROLES = [
     (r"kitchen(?:\s+work)?", "kitchen assistant"),
     (r"security", "security officer"),
     (r"(?:band\s*5|staff)\s+nurs\w*", "staff nurse"),
+    (r"ux(?:\s*/\s*ui)?\s+design|user\s+experience(?:\s+design)?", "UX designer"),
+    (r"software\s+(?:engineering|development)|coding|programming", "software engineer"),
+    (r"web\s+development", "web developer"),
+    (r"product\s+management", "product manager"),
+    (r"project\s+management", "project manager"),
+    (r"data\s+science", "data scientist"),
+    (r"data\s+(?:analysis|analytics)", "data analyst"),
+    (r"graphic\s+design", "graphic designer"),
+    (r"it\s+(?:support|help\s*desk)|help\s*desk", "IT support"),
 ]
+# A career change: 'career change to marketing', 'move into UX design', 'teacher to data analyst' -> the job wanted.
+_CAREER_MOVE_RE = re.compile(
+    r"\b(?:career\s+change|chang(?:e|ing)\s+careers?|switch(?:ing)?(?:\s+careers?)?|mov(?:e|ing)|"
+    r"transition(?:ing)?|pivot(?:ing)?|retrain(?:ing)?|get(?:ting)?)\s+(?:from\s+[a-z][a-z &/'-]{1,40}?\s+)?"
+    r"(?:in\s*to|into|to)\s+(?:be(?:coming)?\s+)?(?P<dst>[^,.;!?]+)", re.I)
+_SWITCH_RE = re.compile(r"^(?:from\s+)?(?:an?\s+)?(?P<src>[a-z][a-z &/'-]{1,40}?)\s+to\s+(?:an?\s+)?(?P<dst>[a-z][^,.;!?]*)",
+                        re.I)
+
+
+def _career_move_role(text: str, location: str | None) -> str | None:
+    """The job wanted in a career change ('Teacher to data analyst in Manchester' -> 'data analyst'), else None."""
+    def target(dst: str) -> str | None:
+        dst = re.split(r"\s+(?:in|near|around|based\s+in|jobs?|roles?|please)\b", dst, maxsplit=1, flags=re.I)[0]
+        return _target_phrase_role(dst, location) if dst.strip() else None
+
+    text = re.sub(r"\b(retrain(?:ing)?|re-train(?:ing)?)\s+as\b", "retrain into", text, flags=re.I)
+    for m in _CAREER_MOVE_RE.finditer(text):
+        role = target(m.group("dst"))
+        if role:
+            return role
+    m = _SWITCH_RE.match(text)
+    if m and _looks_like_role(m.group("src")) and not re.search(
+            r"\b(?:assistant|secretary|pa|ea|pas)\s*$", m.group("src"), re.I):  # 'Assistant to the CEO' is one job
+        return target(m.group("dst"))
+    return None
 # The job someone does now / did: 'I've been (working as) a waitress', "I'm a nurse", 'I qualified as a nurse'
 _PAST_ROLE_RE = re.compile(
     r"\b(?:i'?ve\s+been(?:\s+(?:working|employed))?(?:\s+as)?|i\s+have\s+been(?:\s+working)?(?:\s+as)?|"
@@ -641,6 +769,13 @@ def _workplace_role(text: str) -> str | None:
     return next((r for p, r in _WORKPLACE_ROLES if re.fullmatch(p, place, re.I)), None)
 
 
+_GRAD_WORDS_RE = re.compile(r"\b(?:i\s+(?:have\s+|'ve\s+)?)?(?:just|recently|newly)\s+graduated\b|"
+                            r"\b(?:(?:looking\s+for\s+)?(?:my|a)\s+)?first\s+job\b(?!\s+as\b)|"
+                            r"\b(?:a\s+)?(?:recent|new|fresh)\s+grad(?:uate)?s?\b|"
+                            r"\b(?:on\s+a\s+|for\s+a\s+)?grad(?:uate)?\s+(?:schemes?|programmes?|programs?)\b|"
+                            r"\bgrad\b(?!\s+school)", re.I)
+
+
 def parse_request(inp: Any) -> dict[str, Any]:
     """Regex/heuristics only (no LLM). Returns {role, location, skills, level, years}."""
     if isinstance(inp, dict):
@@ -662,6 +797,32 @@ def parse_request(inp: Any) -> dict[str, Any]:
     text = re.sub(r"\s+", " ", str(inp or "")).strip()
     text = _GREETING_PREFIX_RE.sub("", text, count=1).strip()  # 'hey Job Elf, data analyst jobs in Leeds'
     text = CORRECTION_PREFIX_RE.sub("", text, count=1).strip() or text  # 'I meant teacher', 'wait, barista'
+    grad_level = False
+    grad = _GRAD_WORDS_RE.search(text)
+    if grad:  # 'grad scheme marketing London', 'just graduated, data analyst in Leeds': a level, not the job
+        rest = re.sub(r"^[\s,.;:-]+|[\s,;:-]+$", "", re.sub(r"\s+", " ", _GRAD_WORDS_RE.sub(" ", text)))
+        rest = re.sub(r"\s+([,.;])", r"\1", rest)
+        rest = re.sub(r"^(?:(?:and|but|so|now|i|i'm|im|i\s+am|want|wanting|looking\s+for|need)\b[\s,]*)+", "", rest,
+                      flags=re.I)
+        out = parse_request(rest) if rest else {}
+        if out.get("role") and _looks_like_role(str(out["role"])):
+            return {**out, "level": out.get("level") or "entry"}
+        # no other job named: 'grad scheme jobs in London' is a graduate-scheme search; 'I just graduated, need a
+        # job in Leeds' has no job yet (ask which, at entry level)
+        scheme = r"\bgrad(?:uate)?\s+(?:schemes?|programmes?|programs?)(?:\s+jobs?)?\b|\bgrad\b(?!\s+school)"
+        if re.search(scheme, text, re.I):
+            text = re.sub(scheme, "graduate jobs", text, flags=re.I).replace("jobs jobs", "jobs")
+        else:
+            grad_level = True  # parse the rest as usual; 'graduated' or 'first job' is never the job
+            text = re.sub(r"\s+", " ", _GRAD_WORDS_RE.sub(" ", text)).strip(" ,.;:") or text
+            # 'first job: apprentice in Leeds': the level word is the search, as in 'apprentice jobs in Leeds'
+            text = re.sub(r"^(apprentice(?:ship)?s?|intern(?:ship)?s?|trainees?)\b(?!\s+jobs?\b)", r"\1 jobs", text,
+                          flags=re.I)
+    # 'receptionist (dental)', 'nurse (mental health)': the bracket says which kind of the job
+    text = re.sub(r"\b([a-z]+)\s*\(([a-z]+(?:\s[a-z]+)?)\)",
+                  lambda mm: f"{mm.group(2)} {mm.group(1)}" if mm.group(1).lower() in _JOB_NOUNS
+                  and mm.group(2).lower() not in {s.lower() for s in SKILL_VOCAB} | set(_LEVEL_WORDS) else mm.group(0),
+                  text, flags=re.I)
     text = re.sub(r"\b(entry|mid|senior|junior)[\s-]+level\b", r"\1-level", text, flags=re.I)  # one level word
     # 'three years' counts like '3 years'
     _nums = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8",
@@ -681,7 +842,12 @@ def parse_request(inp: Any) -> dict[str, Any]:
     tail = ""
     m = _ROLE_RE.search(text)
     from_story = False
-    if len(text.split()) >= 7:  # a sentence about yourself: the job you WANT, not the first job word in it
+    moved = _career_move_role(text, location)
+    if moved:
+        role, m, from_story = moved, None, True
+        if years is not None and not any(w in _LEVEL_WORDS for w in re.findall(r"[a-z-]+", text.lower())):
+            level = None  # 5 years in retail is not 5 years in admin
+    elif len(text.split()) >= 7:  # a sentence about yourself: the job you WANT, not the first job word in it
         wanted = _wanted_role(text, location)
         target = None if wanted else _story_target(text, location)
         from_story = bool(wanted or target)
@@ -752,6 +918,9 @@ def parse_request(inp: Any) -> dict[str, Any]:
     skills = _merge_skills(_split_skills(tail, location) if role else [], _vocab_skills(text))
     skills = [s for s in skills if not _boundary_search(role, s)]
 
+    if grad_level:
+        role = "" if re.match(r"graduat", role or "", re.I) else role
+        level = level or "entry"
     return {"role": role or None, "location": location, "skills": skills, "level": level, "years": years}
 
 
@@ -769,6 +938,8 @@ _B2B_SALES_RE = re.compile(r"\b(?:institutional|enterprise|b2b|inside sales|corp
 # Office jobs that share words with shop-floor titles: 'Customer Success Advisor', 'Retail Partnerships Manager'.
 _NOT_SHOP_FLOOR_RE = re.compile(r"\bcustomer\s+(?:success|support|experience)\b|\bpartnerships?\b|\bselection\b|"
                                r"\bintelligence\b|\barchitect\b|\bstrateg\w*|\baccount\s+manag\w*|\banalyst\b", re.I)
+# A shop-floor job ('Retail assistant', 'Sales assistant'): office customer service is a different job
+_SHOP_ROLE_RE = re.compile(r"\b(?:retail|shop|store)\b|^\s*(?:sales|customer)\s+(?:assistant|associate)\s*$", re.I)
 # Not a vacancy: a 'register your interest' form, a talent pool or a 'send us your CV' page.
 _NOT_A_VACANCY_RE = re.compile(r"\bregister\s+(?:your\s+)?interest\b|\bexpressions?\s+of\s+interest\b|"
                                r"(?<!recruiter, )(?<!recruiter )(?<!partner, )(?<!manager, )"
@@ -802,14 +973,15 @@ def _role_hit(role: str, title: str) -> float:
     fit = sources.role_fit(" ".join(words), title)
     if fit >= 0.99 and words[-1] == "assistant" and _ASSISTANT_TO_RE.search(title):
         return 0.5  # 'Assistant Sales Manager', 'Assistant Store Manager': a manager's job, not a shop-floor assistant
-    other_field = re.search(rf"\b{re.escape(words[0])}\s+(support|marketing|sales|success|operations|ops|design)\s+"
+    other_field = re.search(rf"\b{re.escape(words[0])}\s+(support|marketing|sales|success|operations|ops|design|care)\s+"
                             rf"{re.escape(words[-1])}", title, re.I) if len(words) >= 2 else None
     if fit >= 0.99 and other_field and other_field.group(1).lower() not in words and not re.search(
             rf"\b{re.escape(' '.join(words))}", title, re.I):
         return 0.5  # 'Product Support Manager', 'Product Marketing Manager' are other jobs than a product manager
-    if fit >= 0.99 and re.search(r"\b(?:retail|shop|store)\b", role, re.I) and (
+    if fit >= 0.99 and _SHOP_ROLE_RE.search(role) and (
             _B2B_SALES_RE.search(title) or _NOT_SHOP_FLOOR_RE.search(title) or (
-                re.search(r"\bcustomer\s+care\b", title, re.I) and not re.search(r"\b(?:retail|store|shop)\b", title, re.I))
+                re.search(r"\bcustomer\s+(?:care|service)\b", title, re.I)
+                and not re.search(r"\b(?:retail|store|shop)\b", title, re.I))
             or (not re.search(r"\b(?:manager|supervisor|lead|head)\b", role, re.I)
                 and re.search(r"\b(?:manager|supervisor|director|head|lead)\b", title, re.I))):
         # 'Institutional Sales Associate, Crypto', 'Customer Care Assistant': office jobs, not a shop floor job;
@@ -1257,6 +1429,10 @@ def keyword_score(profile: dict[str, Any], job: dict[str, str]) -> dict[str, Any
         if score > TITLE_ONLY_MAX:
             caps.append("title_only")
         score = min(score, TITLE_ONLY_MAX)
+    if not profile.get("level") and _SENIOR_TITLE_RE.search(_level_title(title)) and not _SENIOR_TITLE_RE.search(role):
+        if score > TOP_PICK_FIT - 1:  # I don't know your level: a senior job is never your Top pick
+            caps.append("level_unknown")
+        score = min(score, TOP_PICK_FIT - 1)
     if not level_ok(profile.get("level"), title, role):  # a junior / 2-4 years user: never a 70%+ 'good match'
         if score > 69:
             caps.append("level")
@@ -1735,12 +1911,12 @@ def is_forum_post(job: dict[str, Any]) -> bool:
 
 
 def apply_label(job: dict[str, Any]) -> str:
-    """'Apply at Motorway' (a screen reader can tell three Apply buttons apart); an unknown or long company name ->
-    'Apply: Senior Data Analyst'; forum posts say 'Read post (Hacker News)'."""
+    """'Apply at Motorway', the whole company name (a screen reader can tell three Apply buttons apart); no company
+    -> 'Apply: Senior Data Analyst'; forum posts say 'Read post (Hacker News)'."""
     if is_forum_post(job):
         return "Read post (Hacker News)"
-    company = str(job.get("company") or "").strip()
-    if company and len(company) <= 18:
+    company = " ".join(str(job.get("company") or "").split())
+    if company:
         return f"Apply at {company}"
     words = re.findall(r"[^\s,|/()–-]+", str(job.get("title") or ""))[:3]
     return "Apply: " + " ".join(words) if words else "Apply for this job"
@@ -1778,6 +1954,8 @@ def short_location(loc: Any, n: int = 40, prefer: Any = None) -> str:
     raw = str(loc or "")
     parts = [p.strip() for p in re.split(r"\s*[;|]\s*|,\s+(?=[A-Z])", raw) if p.strip()]
     parts = list(dict.fromkeys(parts))
+    if len(parts) > 1 and not re.search(r"[;|]", raw) and len(places.job_geo(raw)["locs"]) <= 1:
+        parts = [", ".join(parts)]  # 'Sydney, New South Wales, Australia' is one place, never 'NSW +2 more'
     s = " ".join((", ".join(parts) if parts else raw.strip()).split())
     if len(s) <= n and not (prefer and len(parts) > 1):
         return s
@@ -2488,7 +2666,8 @@ def fit_breakdown(job: dict[str, Any], profile: dict[str, Any], *, sponsors: boo
             why_cap = {"title_only": ("the ad lists none of your skills" if desc_complete(job) else
                                       "I couldn't confirm your skills in the part of the ad I have"),
                        "level": "the level is above yours",
-                       "92": "no ad scores above 92% on words alone"}
+                       "92": "no ad scores above 92% on words alone",
+                       "level_unknown": "a senior title, and you haven't told me your level"}
             caps = [why_cap[c] for c in parts.get("caps") or [] if c in why_cap]
             how += f" = {raw}, capped at {score}%" + (f" ({caps[-1]})" if caps else "")
         elif raw != score:
@@ -2497,10 +2676,16 @@ def fit_breakdown(job: dict[str, Any], profile: dict[str, Any], *, sponsors: boo
         how = f"{score}% fit: scored by AI, checked against the same signals."
     gap_list.sort(key=lambda g: g[0])
     no_salary = not str(job.get("salary") or "").strip()
+    has_cv = bool(profile.get("has_cv"))
     gap, tip = (gap_list[0][1], gap_list[0][2]) if gap_list else (
         "", "Ask for the salary range before the first interview." if no_salary else
-        "This one ticks your boxes: apply soon, and mirror two phrases from the ad in your CV summary.")
-    return {"rows": rows, "how": how, "gap": gap, "tip": tip, "score": score}
+        "This one ticks your boxes: apply soon, and mirror two phrases from the ad in your CV summary." if has_cv else
+        "Apply soon, and mirror two phrases from the ad in your CV summary.")
+    # with no CV I can't see your gaps, so I never say there are none: what matched, and how to see more
+    title_lead = "Title match" if role_hit >= 0.99 and not job.get("related") else (
+        "Partial title match" if role_hit > 0 else "Related title")
+    return {"rows": rows, "how": how, "gap": gap, "tip": tip, "score": score, "has_cv": has_cv,
+            "title_lead": title_lead}
 
 
 def breakdown_lines(bd: dict[str, Any]) -> list[str]:
@@ -2508,6 +2693,7 @@ def breakdown_lines(bd: dict[str, Any]) -> list[str]:
     lines = [f"{m} {t}" for m, t in bd["rows"]]
     lines.append(bd["how"])
     lines.append(f"Biggest gap: {bd['gap']}." if bd.get("gap") else
-                 "Biggest gap: none I can see from what you've told me.")
+                 "Biggest gap: none I can see from your CV." if bd.get("has_cv") else
+                 f"{bd.get('title_lead') or 'Title match'}. Add your CV to see your gaps.")
     lines.append(f"Tip: {bd['tip']}")
     return lines
