@@ -6095,6 +6095,9 @@ def main() -> None:
         return
 
     agent = create_uagent()
+    import watchdog
+
+    watchdog.install(agent.name)  # restart in place if the mailbox stays unreachable
     print(f"Starting Fetch.ai agent: {agent.name}")
     print(f"Agentverse address: {agent.address}")
     print(f"Agentverse profile: https://agentverse.ai/agents/details/{agent.address}/profile")
