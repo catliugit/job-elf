@@ -178,7 +178,8 @@ class IndexTests(unittest.TestCase):
         self.assertIn("3", got)
         self.assertNotIn("4", got)
         self.assertEqual([j["id"] for j in sources.location_filter(jobs, "Remote UK")], ["3"])
-        self.assertEqual([j["id"] for j in sources.location_filter(jobs, "San Francisco")], ["4", "3"])
+        # a remote top-up must be open to the searcher's country: 'Remote (Europe)' is not, for San Francisco
+        self.assertEqual([j["id"] for j in sources.location_filter(jobs, "San Francisco")], ["4"])
 
     def test_refresh_isolates_failing_feed(self) -> None:
         companies = [{"name": "Monzo", "ats": "greenhouse", "slug": "monzo"}, {"name": "Zopa", "ats": "lever", "slug": "zopa"}]
@@ -218,7 +219,9 @@ class IndexTests(unittest.TestCase):
         b = {"id": "gh-monzo-1", "title": "data analyst ", "company": "MONZO", "source": "Greenhouse · Monzo"}
         c = {"id": "1", "title": "Other", "company": "Other"}
         merged = sources.merge_jobs([a], [b], [c])
-        self.assertEqual([j["source"] for j in merged], ["Adzuna"])
+        # one copy of the Monzo job, and it is the employer's own posting (Adzuna is an aggregator, round A review)
+        self.assertEqual([j.get("source") for j in merged], ["Greenhouse · Monzo", None])
+        self.assertEqual(len({j["id"] for j in merged}), len(merged))
 
     def test_live_source_failure_is_isolated(self) -> None:
         def boom(*_a, **_k):
@@ -296,7 +299,8 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
             res = matcher.find_matches("Data analyst jobs in London, SQL")
         self.assertIsNone(res["error"])
         by_source = {j["source"] for j in res["ranked"]}
-        self.assertEqual(by_source, {"Adzuna", "Lever · Zopa", "The Muse"})  # Greenhouse Monzo deduped vs Adzuna
+        # Monzo deduped: the employer's Greenhouse posting is kept over the Adzuna copy (round A review)
+        self.assertEqual(by_source, {"Greenhouse · Monzo", "Lever · Zopa", "The Muse"})
         self.assertEqual(res["n_sources"], 4)
         self.assertEqual(res["n_scanned"], 2 + 1 + 1)
 

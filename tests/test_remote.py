@@ -82,7 +82,7 @@ class RemoteFlowTests(unittest.TestCase):
                     "mode": "quick match", "latency_ms": 1, "model": None, "n_sources": 1, "widened": False}
 
         patches = [patch.object(agent, "find_matches", side_effect=fm),
-                   patch.object(agent.sources, "search_index", side_effect=lambda r, p: [
+                   patch.object(agent.sources, "search_index", side_effect=lambda r, p, near=None: [
                        j for j in MIXED if not p or places.in_place(j["location"], p)]),
                    patch.object(agent.sources, "enabled", return_value=True),
                    patch.object(agent, "_auto_extras", return_value="")]

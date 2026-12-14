@@ -99,7 +99,9 @@ WORKDAY_EMPLOYERS = (  # (key, company, host, tenant, site)
 )
 AMAZON_QUERY = "warehouse"
 TEAMTAILOR_BOARDS = (("pret", "Pret A Manger"), ("huel", "Huel"), ("atis", "Atis"), ("yonder", "Yonder"),
-                     ("pizzapilgrims", "Pizza Pilgrims"))  # checked live Dec 2026
+                     ("pizzapilgrims", "Pizza Pilgrims"),  # checked live Dec 2026
+                     # retail (UK stores) and Oatly (mostly US/EU), checked live 14 Dec 2026: 33, 21, 20 jobs
+                     ("whitestuff", "White Stuff"), ("jojomamanbebe", "JoJo Maman Bébé"), ("oatly", "Oatly"))
 # University vacancy RSS (Stonefish): (host, employer, city). Only feeds that listed jobs when checked (Dec 2026).
 UNI_RSS = (
     ("jobs.leeds.ac.uk", "University of Leeds", "Leeds"),
@@ -110,7 +112,8 @@ UNI_RSS = (
     ("jobs.surrey.ac.uk", "University of Surrey", "Guildford"),
     ("jobs.aston.ac.uk", "Aston University", "Birmingham"),
     ("jobs.lincoln.ac.uk", "University of Lincoln", "Lincoln"),
-    ("jobs.uclan.ac.uk", "University of Central Lancashire", "Preston"),
+    ("jobs.lancashire.ac.uk", "University of Lancashire (UCLan)", "Preston"),  # was jobs.uclan.ac.uk (redirects)
+    ("hr-jobs.lancs.ac.uk", "Lancaster University", "Lancaster"),
     ("jobs.derby.ac.uk", "University of Derby", "Derby"),
     ("jobs.cumbria.ac.uk", "University of Cumbria", "Carlisle"),
     ("jobs.bcu.ac.uk", "Birmingham City University", "Birmingham"),
@@ -127,7 +130,11 @@ UNI_RSS = (
     ("jobs.kent.ac.uk", "University of Kent", "Canterbury"),
     ("jobs.gre.ac.uk", "University of Greenwich", "London"),
 )
-PINPOINT_BOARDS = (("crisis", "Crisis"),)
+PINPOINT_BOARDS = (("crisis", "Crisis"),
+                   # home care, retail, EV charging; checked live 14 Dec 2026: 277, 27, 9, 17 UK jobs.
+                   # Not added: mariecurie / nspcc serve Pinpoint's demo board (no real jobs).
+                   ("helpinghands", "Helping Hands"), ("homeinstead", "Home Instead"), ("lush", "Lush"),
+                   ("pod-point", "Pod Point"))
 PINPOINT_DEMO_TITLE = "head of dei - uk"  # Pinpoint serves demo postings for unknown boards
 
 _BLOCKED_UNTIL: dict[str, float] = {}

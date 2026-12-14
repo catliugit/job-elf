@@ -506,7 +506,7 @@ def _strip_extras_words(text: str) -> str:
     t = re.sub(r"\b(?:these|those|them|they|it|ones?|here|there|above|shown|companies|employers)\b", " ", t,
                flags=re.I)
     t = _REF_RE.sub(" ", t)  # 'about job 1', 'the second one': a job on screen, never a topic called 'job'
-    t = re.sub(r"\b(?:job|ones?|should|would|could|can|do|does|be|is|are|hiring|recruiting|network|"
+    t = re.sub(r"\b(?:job|ones?|should|would|could|can|do|does|be|is|are|hires?|hired|hiring|recruits?|recruiting|employs?|network|"
                r"in\s+this\s+field|this\s+field)\b", " ", t, flags=re.I)
     t = re.sub(r"\b(?:how|what|where|when|why|who|which|i|i'?m|me|get|go|start|find|any|some|online|virtual(?:ly)?|"
                r"webinars?|for|to|more|better|best|good|meet|on\s+zoom|from\s+home|please|pls)\b", " ", t, flags=re.I)
@@ -722,7 +722,7 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
         if not kept and not result.get("error"):
             result["error"] = "no_results"
     home_city = request.get("home_city") if isinstance(request, dict) else None
-    if home_city and places.coords(home_city) and (strict or "") != home_city:
+    if home_city and places.has_coords(home_city) and (strict or "") != home_city:
         for j in result.get("ranked") or []:  # a widened search says how far each job is from the user's city
             miles = places.miles_between(j.get("location", ""), home_city)
             if miles is None and places.is_country(re.sub(r"\+\s*\d+\s+more", "", str(j.get("location") or "")).strip()):
@@ -1581,8 +1581,14 @@ def _more_reply(sender: str, state: dict) -> dict:
     batch = next_unseen(_strong_capped(state["ranked"]), state.get("seen", []), backfill=True)
     footer = f"path: {state.get('path', 'quick')} | scanned {state.get('n_scanned') or state.get('n_jobs', 0)} live jobs"
     if not batch:
-        text = (f"That's every good match for **{jobs_phrase(_lc(_shown_role(state)), state.get('location') or 'anywhere + remote')}"
-                f"{_sponsor_words(state)}** right now.")
+        if state.get("near") and state.get("city"):  # the search covered the towns near the city, not the country
+            shown = places.country_display(state.get("country") or "") if state.get("country") else ""
+            text = (f"That's every good match for **{_lc(_shown_role(state))} jobs within {state['near']} miles of "
+                    f"{state['city']}{_sponsor_words(state)}** right now."
+                    + (f" Tap **All of {shown}** to search the whole country." if shown else ""))
+        else:
+            text = (f"That's every good match for **{jobs_phrase(_lc(_shown_role(state)), state.get('location') or 'anywhere + remote')}"
+                    f"{_sponsor_words(state)}** right now.")
         if state.get("weak") and next_unseen(state["weak"], state.get("weak_seen") or []):
             text += " Tap **Show weaker matches** to see the ones under 70% fit."
         return _reply("Job Elf · That's every live match", text, [f"Send a new search, e.g. {EXAMPLE_SEARCH}."],
@@ -2603,11 +2609,15 @@ def _in_place(job: dict, place: str, country: str | None = None) -> bool:
         return True
     if places.in_place(loc, place, country or None):
         return True
+    if places.uk_board_city(job, place):
+        return True  # 'Perth' on NHS Jobs (a UK-only board) is Perth, Scotland
     if not places.is_country(place) and not places.is_remote(place) and not places.is_remote(loc):
         home = places.canonical_country(country) if country else places.country_of(place)
         miles = places.miles_between(loc, place) if home and places.in_country(loc, home) else None
         if miles is not None and miles < 5:
             return True  # 'Smethwick, B66' is part of Birmingham's built-up area (the fit breakdown says so too)
+    if places.UK_NATIONS.get(places.fold(re.sub(r"^the\s+", "", place.strip()))):
+        return False  # 'Scotland': only jobs placed in Scotland (never a London job via the UK's city list)
     return places.is_country(place) and any(places.in_city(loc, c, place)
                                             for c in CITY_BUTTONS.get(places.canonical_country(place) or "", []))
 
@@ -2636,7 +2646,23 @@ def _strong_hits(hits: list, profile: dict | None, role: str, place: str | None,
 
 def _near_cities(city: str, country: str) -> bool:
     """Can we widen this city search to a ring of nearby towns? (We know where the city is.)"""
-    return bool(city and places.coords(city) and _place_country(country or city) == "united kingdom")
+    return bool(city and places.has_coords(city)
+                and _place_country(country or city) in ("united kingdom", "united states"))
+
+
+def _middle_ring(city: str, country: str) -> str | None:
+    """Between the nearby towns and the whole country: the city's UK nation ('Scotland') or US state
+    ('Washington state'), so an Edinburgh search tries Scotland before England, Seattle tries Washington state."""
+    home = _place_country(country or city)
+    if not city or places.is_country(city):
+        return None
+    if home == "united kingdom":  # England is most of the UK: an English city goes straight to the whole UK
+        nation = places.uk_nation(city)
+        return nation.title() if nation and nation != "england" else None
+    if home == "united states":
+        code = places.state_of(city)
+        return places.state_place(code) if code else None
+    return None
 
 
 class _Local(tuple):
@@ -2665,9 +2691,15 @@ def _localize_ring(role: str, city: str, country: str, profile: dict | None = No
     where = [p for p in (city, country) if p]
     if not where:
         return role, None, "", None
+    middle = _middle_ring(city, country) if len(where) > 1 else None
 
     def here(r: str, place: str, near: str | None = None, radius: float = NEAR_MILES) -> list:
-        hits = _index_hits(r, place, near)
+        if place == middle:  # the nation/state ring: filter the country searches this message makes anyway
+            # (cached per message), so it costs no extra scan of the whole index
+            both = _index_hits(r, country, city if _near_cities(city, country) else None) + _index_hits(r, country)
+            hits = list({str(j.get("id")) if isinstance(j, dict) else str(j): j for j in both}.values())
+        else:
+            hits = _index_hits(r, place, near)
         hits = [j for j in hits if not isinstance(j, dict) or not j.get("location") or _in_place(j, place, country)]
         if near:
             hits = [j for j in hits if isinstance(j, dict)
@@ -2678,6 +2710,8 @@ def _localize_ring(role: str, city: str, country: str, profile: dict | None = No
     rings = [(where[0], None)]
     if city and country and _near_cities(city, country):
         rings.append((country, city))
+    if middle:
+        rings.append((middle, None))  # the nation / state before the whole country
     if len(where) > 1:
         rings.append((country, None))
     # the exact role close by beats a broader role in the city: 'Staff nurse' in Smethwick (4 miles) is a better
@@ -2713,9 +2747,11 @@ def _localize_ring(role: str, city: str, country: str, profile: dict | None = No
         else:
             note = (f"No {none_word} {_lc(role)} jobs in {where[0]} right now, so these are the closest match: "
                     f"{r} jobs in {shown}.")
-        if first is None and not near:  # the nearby ring is only used when it has a good match
+        if first is None and not near and place != middle:  # the nearby ring and the nation/state ring are
+            # only used when they have a good match (else the whole country, where remote jobs count too)
             first = (r, place, note, near)
-        if _strong_hits(hits, profile, r, place, near):
+        # the nation/state ring counts the commute from the city too, exactly as the results will
+        if _strong_hits(hits, profile, r, place, near or (city if place == middle else None)):
             return r, place, note, near
     return first
 
@@ -5032,7 +5068,8 @@ def _index_hits(role: str, place, near: str | None = None) -> list:
     from several places (the ring search, the related-role tip and its button), and each scan reads the whole index.
     With `near` (the nearby-towns ring) the jobs close to that city come first, so the hit limit never drops them."""
     def ask() -> list:
-        return sources.search_index(role, place, near=near) if near else sources.search_index(role, place)
+        hits = sources.search_index(role, place, near=near) if near else sources.search_index(role, place)
+        return [j for j in hits if not (isinstance(j, dict) and matcher.not_a_vacancy(j.get("title", "")))]
     cache = getattr(_REQUEST, "hits", None)
     if cache is None:
         return ask()
@@ -5706,7 +5743,8 @@ def _route_message(user_text: str, sender: str) -> dict:
         if _is_chitchat(text) and not _GREETING_RE.match(text):
             return _intake_start(sender, state, {}, OFF_TOPIC)
         loc = request.get("location")
-        if loc and len(text.split()) >= 6 and not places.is_remote(loc):
+        if loc and not places.is_remote(loc) and (len(text.split()) >= 6 or re.search(
+                r"\b(?:jobs?|work|roles?|vacanc\w*|positions?|openings?)\s+(?:in|near|around|across)\b", text, re.I)):
             # 'I'm from Nigeria studying an MSc and need a part time job in Coventry': keep the place, ask the job
             place = _resolve_place(loc)
             if place and (place.get("city") or place.get("country")):
@@ -5724,6 +5762,10 @@ def _route_message(user_text: str, sender: str) -> dict:
                    "skills": list(request.get("skills") or [])}
         note = typo_note
         return _with_note(_place_search(sender, request, state, note=note), note)
+    if not request.get("location") and _WORLDWIDE_WORDS_RE.search(text):
+        # 'Marketing jobs anywhere': the same search as the 'Remote / anywhere' button (remote first, on-site labelled)
+        return _with_note(_place_search(sender, {**request, "location": None}, state, cv_text=state.get("cv", ""),
+                                        city="", country="", note=typo_note), typo_note)
     if not request.get("location"):  # role only: ask where -> experience -> CV before searching
         known = _intake_known_from(request, state)
         ack = f"Got it: **{_lc(_tidy_role(str(request['role'])))}** jobs. " if known.get("role") else ""
@@ -5732,8 +5774,19 @@ def _route_message(user_text: str, sender: str) -> dict:
         first = not (state.get("role") or state.get("ranked") or state.get("intake"))
         return _intake_start(sender, state, known, ((INTRO_LINE if first else "") + ack) if ack else "")
     request = _fix_remote(request, text, state)
-    note = " ".join(n for n in (typo_note, abroad_note) if n)
+    note = " ".join(n for n in (typo_note, abroad_note, _which_city_note(request)) if n)
     return _with_note(_place_search(sender, request, state, note=note), note)
+
+
+# A city name two countries share where I pick one: say which, and how to ask for the other ('Perth, Scotland').
+_TWO_PLACE_CITIES = {"perth": ("Perth, Australia", "Perth, Scotland")}
+
+
+def _which_city_note(request: dict) -> str:
+    pair = _TWO_PLACE_CITIES.get(places.fold(str(request.get("location") or "")).strip())
+    if not pair:
+        return ""
+    return f"I read {request['location']} as {pair[0]}. For {pair[1]}, send: {_lc(request.get('role'))} jobs in {pair[1]}."
 
 
 # Words that say 'I'm looking for a job' in other languages (French, Spanish, Portuguese, Italian, German, Dutch,
@@ -5845,8 +5898,9 @@ _UK_WORDS_RE = re.compile(r"\b(?:uk|u\.k\.|united kingdom|britain|england|scotla
 
 
 def _fix_remote(request: dict, text: str, state: dict) -> dict:
-    """The parser reads a bare 'remote' as 'Remote UK'. 'Remote / anywhere' means open worldwide (never jobs locked
-    to one country), and a user who already chose another country means remote there. 'anywhere' is never a skill."""
+    """The parser reads a bare 'remote' as 'Remote UK'. With no country named or chosen it means open worldwide (never
+    jobs locked to one country, never assumed UK); a user who already chose a country means remote there.
+    'anywhere' is never a skill."""
     skills = [k for k in request.get("skills") or [] if not re.search(r"\b(?:anywhere|worldwide|remote|global)\b", k, re.I)]
     request = {**request, "skills": skills}
     if str(request.get("location") or "") != "Remote UK" or _UK_WORDS_RE.search(text or ""):
@@ -5854,9 +5908,9 @@ def _fix_remote(request: dict, text: str, state: dict) -> dict:
     if _WORLDWIDE_WORDS_RE.search(text or ""):
         return {**request, "location": "Remote"}
     home = _home_country(state)
-    if home and places.canonical_country(home) not in (None, "united kingdom"):
+    if home and places.canonical_country(home):  # the country they chose before (the UK too)
         return {**request, "location": _remote_location(places.canonical_country(home))}
-    return request
+    return {**request, "location": "Remote"}  # no country named or chosen: remote jobs open to anyone
 
 
 def _with_note(reply: dict, note: str) -> dict:
@@ -5877,8 +5931,9 @@ def _recruiter_job_search(text: str) -> bool:
                  r"(?:good\s+|local\s+)?recruiters?\b(?!\s+(?:jobs?|roles?|positions?|vacanc|openings?|in\s+\w+\s+jobs))",
                  text, re.I) and not re.search(r"\b(?:jobs?|roles?|positions?|vacanc\w*)\b", text, re.I):
         return False  # 'find me a recruiter': someone to talk to, never a search for recruiter jobs
-    return not re.search(r"\brecruiters\b|\brecruiters?\s+(?:for|at)\b|\b(?:contact|message|reach out|who|people|"
-                         r"talk to|speak to|connect with)\b", text, re.I)
+    return not re.search(r"\brecruiters\b|\brecruiters?\s+(?:for|at|that|who|which)\b|\b(?:contact|message|reach out|who|"
+                         r"which|people|talk to|speak to|connect with)\b|"
+                         r"\brecruiters?\s+(?:who\s+|that\s+)?(?:hire|hires|hiring)\b", text, re.I)
 
 
 async def run_specialist_task(

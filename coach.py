@@ -579,7 +579,7 @@ _FIELD_QUESTIONS = [
     (re.compile(r"design|ux|ui|creative|graphic|illustrat|brand", re.I),
      ["Walk me through one project in your portfolio, from brief to final design.",
       "How do you handle feedback you disagree with?"]),
-    (re.compile(r"data|analy|scien|statist|bi\b|insight", re.I),
+    (re.compile(r"data|analy|scien|statist|\bbi\b|business intelligence|insight", re.I),
      ["Tell me about an analysis that changed a decision.",
       "How do you explain a number to someone who isn't technical?"]),
     (re.compile(r"engineer|developer|software|devops|programm|frontend|backend|full ?stack", re.I),
@@ -630,8 +630,12 @@ def prep_for(job: dict, profile: dict) -> dict:
         qs.append(f"Is your {regs[0]} current? Have the number or certificate ready to show them.")
     for s in [x for x in (matched or asks) if not _registration(x)][:1]:
         qs.append(f"Tell me about a time you used {s} to solve a real problem. What was the result?")
-    field = next((q for rx, q in _FIELD_QUESTIONS if rx.search(title)), None) or \
-        next((q for rx, q in _FIELD_QUESTIONS if rx.search(str(profile.get("role") or ""))),
+    # the user's own field first when the title is in it too: 'Data Analyst - Software Engineering' for a data
+    # analyst is a data job (never 'tell me about a bug or outage'); else the title's field, else the user's
+    user_role = str(profile.get("role") or "")
+    field = next((q for rx, q in _FIELD_QUESTIONS if user_role and rx.search(user_role) and rx.search(title)), None) or \
+        next((q for rx, q in _FIELD_QUESTIONS if rx.search(title)), None) or \
+        next((q for rx, q in _FIELD_QUESTIONS if rx.search(user_role)),
              ["Tell me about a piece of work you're proud of and your part in it.",
               "How do you prioritise when everything feels urgent?"])
     qs += field

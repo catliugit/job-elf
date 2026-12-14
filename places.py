@@ -221,10 +221,16 @@ def country_of(place: str) -> str | None:
     c = canonical_country(place)
     if c:
         return c
+    head, named = split_city_region(place)
+    if named:
+        return named
     return CITY_COUNTRY.get(canonical_city(place))
 
 
 def country_display(country: str) -> str:
+    nation = UK_NATIONS.get(re.sub(r"^the\s+", "", fold(country or "").strip()))
+    if nation:
+        return nation.title()
     c = canonical_country(country) or fold(country)
     return _COUNTRY_DISPLAY.get(c, c.title())
 
@@ -261,8 +267,46 @@ _NEXT_TOKEN_RE = re.compile(r"^[\s,(\-–]*([^,|;/()\n]*)")
 _PREV_TOKEN_RE = re.compile(r"([^,|;/()\n]*)[\s,(\-–]*$")
 
 
+# Parts of the world a person can search ('Software engineer jobs in North America'): the countries I know there.
+PLACE_REGIONS = {
+    "europe": "europe", "north america": "north america", "south america": "south america",
+    "latin america": "latin america", "asia": "asia", "africa": "africa", "middle east": "middle east",
+    "oceania": "oceania", "apac": "apac", "asia pacific": "asia pacific", "emea": "emea",
+}
+UK_NATIONS = {"scotland": "scotland", "wales": "wales", "northern ireland": "northern ireland", "england": "england"}
+
+
+def region_countries(place: str | None) -> list[str]:
+    """'Europe' -> the European countries I know; [] for anything that isn't a part of the world."""
+    key = PLACE_REGIONS.get(re.sub(r"^the\s+", "", fold(place or "").strip()))
+    return list(REMOTE_REGIONS.get(key, [])) if key else []
+
+
+def split_city_region(place: str | None) -> tuple[str, str | None]:
+    """'London, Ontario' -> ('London', 'canada'); 'Perth, Scotland' -> ('Perth', 'united kingdom');
+    'London' -> ('London', None). Only a state, province or country after the comma counts."""
+    p = str(place or "")
+    if "," not in p:
+        return p, None
+    head, tail = p.split(",", 1)
+    named = _countries_named(tail)
+    return (head.strip(), sorted(named)[0]) if len(named) == 1 and head.strip() else (p, None)
+
+
 def in_city(location: str, city: str, country: str | None = None) -> bool:
-    """True when a job location string is in this city (aliases and accents folded, country checked)."""
+    """True when a job location string is in this city (aliases and accents folded, country checked).
+    A part of the world ('Europe') matches any of its countries; 'London, Ontario' is London in Canada."""
+    region = region_countries(city)
+    if region:
+        return any(in_country(location, c) for c in region)
+    state = _state_code(city)
+    if state:  # 'Washington state', 'California': a whole US state
+        return in_us_state(location, state)
+    head, named = split_city_region(city)
+    # 'London, Ontario': a bare 'London' is London UK, so only a location that names Canada counts
+    must_name = bool(named) and country_of(head) not in (None, named)
+    if named:
+        city, country = head, named
     raw = unicodedata.normalize("NFKD", str(location or "")).replace("ß", "ss")
     raw = "".join(c for c in raw if not unicodedata.combining(c))  # same length as its lowercase fold
     low = raw.lower()
@@ -284,13 +328,31 @@ def in_city(location: str, city: str, country: str | None = None) -> bool:
                 before = _countries_named(_WORK_MODE_RE.sub(" ", prev_token))
                 if before and not before & named:
                     named = set()
+            if must_name and country not in named:
+                # 'Perth, PH1 1NX' names no country, but a UK postcode does ('Perth, Scotland' = the Scottish one)
+                if not (country == "united kingdom" and postcode_coords(raw)):
+                    continue
             if not country or not named or country in named:
                 return True
     return False
 
 
+# A state code two countries use ('WA'): the country it means when nothing else in the location says otherwise.
+_CODE_OWNER = {"WA": "united states"}
+
+
+def _named_in(low: str, country: str) -> bool:
+    """A country's own name (never a 2-letter code) is written in this folded location."""
+    return any(_compiled(w).search(_masked(low, w, frozenset(COUNTRY_WORDS[country])))
+               for w in COUNTRY_WORDS[country] if len(w) > 2 or w in ("uk", "us", "nz"))
+
+
 def in_country(location: str, country: str) -> bool:
-    """True when a job location string is in this country (country words, or one of its cities)."""
+    """True when a job location string is in this country (country words, or one of its cities). A UK nation
+    ('Scotland', 'Wales') is its own place: only jobs I can place in that nation count."""
+    nation = UK_NATIONS.get(re.sub(r"^the\s+", "", fold(country or "").strip()))
+    if nation:
+        return in_country(location, "united kingdom") and location_nation(location) == nation
     c = canonical_country(country)
     if not c:
         return False
@@ -304,11 +366,28 @@ def in_country(location: str, country: str) -> bool:
     for code in _REGION_CODES.get(c, ()):
         if re.search(r",\s*" + code + r"\b(?![a-z])", raw):
             # 'WA' is Washington and Western Australia: an ambiguous code doesn't count next to the other
-            # country's city ("Seattle, WA" is not in Australia)
+            # country's name or city ("Seattle, WA", "Yakima, WA, United States" are not in Australia), and for
+            # the country that rarely uses it, only next to one of its own cities ("Perth, WA"; "Kirkland, WA" is US)
             others = [o for o, codes in _REGION_CODES.items() if o != c and code in codes]
-            if not any(cc in others and city in low for city, cc in CITY_COUNTRY.items()):
+            if not others:
+                return True
+            if any(_named_in(low, o) for o in others) or any(
+                    cc in others and city in low for city, cc in CITY_COUNTRY.items()):
+                continue
+            au_postcode = bool(re.search(r",\s*" + code + r"\s+\d{4}\b(?!\d)", raw))  # 'Bunbury, WA 6230'
+            if c == "australia" and au_postcode:
+                return True
+            if (_CODE_OWNER.get(code, c) == c and not au_postcode) or any(
+                    cc == c and city in low for city, cc in CITY_COUNTRY.items()):
                 return True
     return any(in_city(location, city, c) for city, cc in CITY_COUNTRY.items() if cc == c and city in low)
+
+
+def uk_board_city(job: dict, place: str) -> bool:
+    """A bare 'Perth' on NHS Jobs or Teaching Vacancies (UK-only boards) is in 'Perth, Scotland'."""
+    head, named = split_city_region(place)
+    return named == "united kingdom" and bool(re.search(r"\bNHS\b|Teaching Vacancies", str(job.get("source") or ""))) \
+        and in_city(str(job.get("location") or ""), head, named)
 
 
 def in_place(location: str, place: str, country: str | None = None) -> bool:
@@ -371,6 +450,9 @@ def remote_open_to(location: str, country: str | None = None) -> bool:
     if not named and not regions and not other:
         return True  # plain "Remote": no restriction named
     target = canonical_country(country) if country else None
+    if not target and country and fold(country).strip() in REMOTE_REGIONS:  # 'Remote Europe': open to any of them
+        area = set(REMOTE_REGIONS[fold(country).strip()])
+        return bool(named & area) or any(area & set(REMOTE_REGIONS[r]) for r in regions)
     if not target:
         return False
     return target in named or any(target in REMOTE_REGIONS[r] for r in regions)
@@ -380,6 +462,8 @@ def remote_country(location: str) -> str | None:
     """'Remote UK' -> 'united kingdom', 'Remote (Germany)' -> 'germany', 'Remote' -> None."""
     rest = _REMOTE_WORD_RE.sub(" ", str(location or ""))
     rest = re.sub(r"[()\-–,·:]|\b(?:only|jobs?|roles?|open to|in)\b", " ", rest, flags=re.I).strip()
+    if rest and PLACE_REGIONS.get(fold(rest)):  # 'Remote Europe' -> 'europe' (remote_open_to takes a region too)
+        return PLACE_REGIONS[fold(rest)]
     return country_of(rest) if rest else None
 
 
@@ -540,7 +624,11 @@ def postcode_coords(location: str) -> tuple | None:
 
 def miles_between(location: str, city: str) -> float | None:
     """Miles from `city` to the nearest town named in a job location; for a town we don't know, its postcode area
-    (None when we can't place either)."""
+    (None when we can't place either). A US city: the US towns (or state) named in the location."""
+    us = _us_city(city)
+    if us and not coords(city):
+        pts = _us_points(location)
+        return min(_haversine_miles(US_COORDS[us][:2], p) for p in pts) if pts else None
     home = coords(city)
     if not home:
         return None
@@ -557,6 +645,184 @@ def miles_between(location: str, city: str) -> float | None:
     return min(dists) if dists else None
 
 
+def location_nation(location: str | None) -> str | None:
+    """The UK nation a job location is in ('Glasgow, G1 2AB, United Kingdom' -> 'scotland'), else None."""
+    loc = str(location or "")
+    low = re.sub(r"\bnew south wales\b", " ", fold(loc))
+    for word in ("northern ireland", "scotland", "wales", "england"):
+        if _compiled(word).search(low):
+            return word
+    if _WELSH_PLACE_RE.search(low):  # a Welsh county or town name ('Aberystwyth, Dyfed', 'Llanelli')
+        return "wales"
+    m = _POSTCODE_RE.search(loc)  # a full postcode beats a town name ('Newport, PO30' is the Isle of Wight)
+    if not m:
+        for town in location_towns(loc):
+            nation = uk_nation(town)
+            if nation:
+                return nation
+        m = _DISTRICT_RE.search(loc) if re.search(r"\b(?:united kingdom|uk|england|scotland|wales)\b", loc, re.I) else None
+    if not m:
+        return None
+    if m.group(1) == "TD" and m.group(2) == "15":
+        return "england"  # Berwick-upon-Tweed
+    district = int(re.match(r"\d+", m.group(2)).group(0))
+    if m.group(1) == "SY":  # Shrewsbury/Oswestry (SY1-14) are England, Powys/Ceredigion (SY15-25) Wales
+        return "wales" if district >= 15 else "england"
+    if m.group(1) == "CH":  # Chester and the Wirral are England, Flintshire (CH5-8) Wales
+        return "wales" if 5 <= district <= 8 else "england"
+    return _POSTCODE_NATION.get(m.group(1), "england")
+
+
+# Welsh counties (old and new) and towns that job ads name without a postcode.
+_WELSH_PLACE_RE = re.compile(
+    r"\b(?:(?:mid|south|west|vale of) glamorgan|glamorgan|dyfed|gwynedd|powys|clwyd|gwent|anglesey|ynys mon|"
+    r"carmarthenshire|pembrokeshire|ceredigion|conwy|denbighshire|flintshire|wrexham|monmouthshire|torfaen|"
+    r"caerphilly|rhondda|merthyr tydfil|neath|port talbot|bridgend|aberystwyth|carmarthen|haverfordwest|"
+    r"caernarfon|pontypridd|aberdare|abergavenny|ammanford|porthmadog|rhyl|holyhead|llan[a-z]+)\b")
+
+
+# Postcode areas wholly in Scotland, Wales or Northern Ireland (SY and CH straddle the Welsh border: by district).
+_POSTCODE_NATION = {**{a: "scotland" for a in ("AB", "DD", "DG", "EH", "FK", "G", "HS", "IV", "KA", "KW", "KY", "ML",
+                                               "PA", "PH", "TD", "ZE")},
+                    **{a: "wales" for a in ("CF", "LD", "LL", "NP", "SA")}, "BT": "northern ireland"}
+
+
+def _nation_at(lat: float, lon: float) -> str:
+    """Rough borders: enough to tell Liverpool (England) from Wrexham (Wales) and Carlisle from Dumfries."""
+    if lon < -5.3 and 54.0 < lat < 55.4:
+        return "northern ireland"
+    if lat >= 55.85 or (lat >= 55.0 and lon < -2.05):
+        return "scotland"
+    if 51.35 <= lat <= 53.45 and lon <= (-3.1 if lat > 53.3 else -2.95 if lat > 52.0 else -2.65):
+        return "wales"
+    return "england"
+
+
+# ---------- US distances and states: widen a US city search to nearby towns, then the state, then the country ----------
+US_STATES = {
+    "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
+    "CT": "Connecticut", "DE": "Delaware", "DC": "District of Columbia", "FL": "Florida", "GA": "Georgia",
+    "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky",
+    "LA": "Louisiana", "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota",
+    "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada", "NH": "New Hampshire",
+    "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina", "ND": "North Dakota",
+    "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania", "RI": "Rhode Island",
+    "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont",
+    "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming",
+}
+# Rough centre of each state: a fallback distance when a US job names only its state ('Remote, TX' is not remote).
+_STATE_CENTRES = {
+    "AL": (32.8, -86.8), "AK": (61.4, -152.3), "AZ": (34.2, -111.7), "AR": (34.9, -92.4), "CA": (37.2, -119.5),
+    "CO": (39.0, -105.5), "CT": (41.6, -72.7), "DE": (39.0, -75.5), "DC": (38.9, -77.0), "FL": (28.6, -82.4),
+    "GA": (32.7, -83.4), "HI": (20.8, -156.3), "ID": (44.4, -114.6), "IL": (40.0, -89.2), "IN": (39.9, -86.3),
+    "IA": (42.1, -93.5), "KS": (38.5, -98.4), "KY": (37.5, -85.3), "LA": (31.1, -92.0), "ME": (45.4, -69.2),
+    "MD": (39.0, -76.8), "MA": (42.3, -71.8), "MI": (44.3, -85.4), "MN": (46.3, -94.3), "MS": (32.7, -89.7),
+    "MO": (38.4, -92.5), "MT": (47.0, -109.6), "NE": (41.5, -99.8), "NV": (39.3, -116.6), "NH": (43.7, -71.6),
+    "NJ": (40.2, -74.7), "NM": (34.4, -106.1), "NY": (42.9, -75.5), "NC": (35.6, -79.4), "ND": (47.5, -100.5),
+    "OH": (40.3, -82.8), "OK": (35.6, -97.5), "OR": (43.9, -120.6), "PA": (40.9, -77.8), "RI": (41.7, -71.5),
+    "SC": (33.9, -80.9), "SD": (44.4, -100.2), "TN": (35.9, -86.4), "TX": (31.5, -99.3), "UT": (39.3, -111.7),
+    "VT": (44.1, -72.7), "VA": (37.5, -78.9), "WA": (47.4, -120.5), "WV": (38.6, -80.6), "WI": (44.6, -89.9),
+    "WY": (43.0, -107.6),
+}
+# US cities and the towns around them that job ads name: folded name -> (lat, lon, state).
+US_COORDS = {
+    "new york": (40.71, -74.01, "NY"), "brooklyn": (40.68, -73.94, "NY"), "queens": (40.73, -73.79, "NY"),
+    "bronx": (40.84, -73.86, "NY"), "manhattan": (40.78, -73.97, "NY"), "jersey city": (40.73, -74.08, "NJ"),
+    "hoboken": (40.74, -74.03, "NJ"), "newark": (40.74, -74.17, "NJ"), "stamford": (41.05, -73.54, "CT"),
+    "white plains": (41.03, -73.76, "NY"), "san francisco": (37.77, -122.42, "CA"), "oakland": (37.80, -122.27, "CA"),
+    "berkeley": (37.87, -122.27, "CA"), "san jose": (37.34, -121.89, "CA"), "palo alto": (37.44, -122.14, "CA"),
+    "mountain view": (37.39, -122.08, "CA"), "menlo park": (37.45, -122.18, "CA"), "sunnyvale": (37.37, -122.04, "CA"),
+    "santa clara": (37.35, -121.96, "CA"), "cupertino": (37.32, -122.03, "CA"), "redwood city": (37.49, -122.24, "CA"),
+    "san mateo": (37.56, -122.32, "CA"), "south san francisco": (37.65, -122.41, "CA"), "fremont": (37.55, -121.99, "CA"),
+    "sacramento": (38.58, -121.49, "CA"), "los angeles": (34.05, -118.24, "CA"), "santa monica": (34.02, -118.49, "CA"),
+    "pasadena": (34.15, -118.14, "CA"), "burbank": (34.18, -118.31, "CA"), "culver city": (34.02, -118.40, "CA"),
+    "long beach": (33.77, -118.19, "CA"), "irvine": (33.68, -117.83, "CA"), "san diego": (32.72, -117.16, "CA"),
+    "seattle": (47.61, -122.33, "WA"), "bellevue": (47.61, -122.20, "WA"), "redmond": (47.67, -122.12, "WA"),
+    "kirkland": (47.68, -122.21, "WA"), "tacoma": (47.25, -122.44, "WA"), "everett": (47.98, -122.20, "WA"),
+    "renton": (47.48, -122.22, "WA"), "bothell": (47.76, -122.21, "WA"), "issaquah": (47.53, -122.03, "WA"),
+    "lynnwood": (47.82, -122.32, "WA"), "olympia": (47.04, -122.90, "WA"), "spokane": (47.66, -117.43, "WA"),
+    "yakima": (46.60, -120.51, "WA"), "bellingham": (48.75, -122.48, "WA"), "wenatchee": (47.42, -120.31, "WA"), "kent": (47.38, -122.23, "WA"), "tukwila": (47.47, -122.26, "WA"),
+    "portland": (45.52, -122.68, "OR"), "boston": (42.36, -71.06, "MA"), "somerville": (42.39, -71.10, "MA"),
+    "waltham": (42.38, -71.24, "MA"), "chicago": (41.88, -87.63, "IL"), "evanston": (42.05, -87.69, "IL"),
+    "naperville": (41.75, -88.15, "IL"), "schaumburg": (42.03, -88.08, "IL"), "austin": (30.27, -97.74, "TX"),
+    "round rock": (30.51, -97.68, "TX"), "dallas": (32.78, -96.80, "TX"), "plano": (33.02, -96.70, "TX"),
+    "irving": (32.81, -96.95, "TX"), "fort worth": (32.76, -97.33, "TX"), "frisco": (33.15, -96.82, "TX"),
+    "houston": (29.76, -95.37, "TX"), "san antonio": (29.42, -98.49, "TX"), "denver": (39.74, -104.99, "CO"),
+    "boulder": (40.01, -105.27, "CO"), "atlanta": (33.75, -84.39, "GA"), "miami": (25.76, -80.19, "FL"),
+    "tampa": (27.95, -82.46, "FL"), "orlando": (28.54, -81.38, "FL"), "washington dc": (38.91, -77.04, "DC"),
+    "arlington": (38.88, -77.10, "VA"), "alexandria": (38.80, -77.05, "VA"), "reston": (38.96, -77.36, "VA"),
+    "bethesda": (38.98, -77.10, "MD"), "baltimore": (39.29, -76.61, "MD"), "philadelphia": (39.95, -75.17, "PA"),
+    "pittsburgh": (40.44, -79.99, "PA"), "raleigh": (35.78, -78.64, "NC"), "durham": (35.99, -78.90, "NC"),
+    "charlotte": (35.23, -80.84, "NC"), "nashville": (36.16, -86.78, "TN"), "salt lake city": (40.76, -111.89, "UT"),
+    "minneapolis": (44.98, -93.27, "MN"), "detroit": (42.33, -83.05, "MI"), "st louis": (38.63, -90.20, "MO"),
+    "saint louis": (38.63, -90.20, "MO"), "kansas city": (39.10, -94.58, "MO"), "phoenix": (33.45, -112.07, "AZ"),
+    "tempe": (33.43, -111.94, "AZ"), "scottsdale": (33.49, -111.93, "AZ"), "las vegas": (36.17, -115.14, "NV"),
+    "columbus": (39.96, -83.00, "OH"), "cleveland": (41.50, -81.69, "OH"), "cincinnati": (39.10, -84.51, "OH"),
+    "indianapolis": (39.77, -86.16, "IN"), "new orleans": (29.95, -90.07, "LA"), "honolulu": (21.31, -157.86, "HI"),
+}
+_US_NAMES = sorted(US_COORDS, key=len, reverse=True)
+
+
+def _us_city(place: str | None) -> str | None:
+    p = re.sub(r"[.,]", "", canonical_city(place or "")).strip()
+    p = {"nyc": "new york", "new york city": "new york", "sf": "san francisco", "washington": "washington dc"}.get(p, p)
+    return p if p in US_COORDS and (p not in UK_COORDS or country_of(place or "") == "united states") else None
+
+
+def has_coords(place: str | None) -> bool:
+    """Do I know where this city is (a UK town, or a US city), so a search can widen in miles around it?"""
+    return bool(coords(place or "") or _us_city(place))
+
+
+def state_of(place: str | None) -> str | None:
+    """'Seattle' -> 'WA' (a US city I know)."""
+    c = _us_city(place)
+    return US_COORDS[c][2] if c else None
+
+
+def state_place(code: str) -> str:
+    """The place string for a whole state: 'Washington state', 'New York state', 'California'."""
+    name = US_STATES[code]
+    return f"{name} state" if name in ("Washington", "New York") else name
+
+
+def _state_code(place: str | None) -> str | None:
+    p = re.sub(r"\s+state$", "", fold(place or "").strip())
+    if not p or p in ("washington", "new york") and not re.search(r"state$", fold(place or "").strip()):
+        return None  # 'Washington' alone is DC, 'New York' alone the city
+    return next((code for code, name in US_STATES.items() if fold(name) == p), None)
+
+
+def _us_points(location: str) -> list[tuple]:
+    """(lat, lon) of US towns named in a job location, else its state's centre ('St. Louis, MO' -> St. Louis)."""
+    low = re.sub(r"[.]", "", fold(location))
+    pts = []
+    for name in _US_NAMES:
+        if _compiled(name).search(low):
+            pts.append(US_COORDS[name][:2])
+            low = _compiled(name).sub(" ", low)
+    if pts:
+        return pts
+    codes = [c for c in _STATE_CENTRES if re.search(r",\s*" + c + r"\b(?![a-z])", str(location or ""))]
+    codes += [c for c, name in US_STATES.items() if c not in codes and name not in ("Washington", "New York")
+              and _compiled(fold(name)).search(low)]  # 'Alys Beach, Florida, United States'
+    return [_STATE_CENTRES[c] for c in codes if in_country(location, "united states")]
+
+
+def in_us_state(location: str, code: str) -> bool:
+    """Is a job location in this US state ('Spokane, WA'; never 'Washington, DC' for Washington state)?"""
+    loc = str(location or "")
+    if not in_country(loc, "united states"):
+        return False
+    if re.search(r",\s*" + code + r"\b(?![a-z])", loc):
+        return True
+    low = fold(loc)
+    if any(_compiled(n).search(low) and US_COORDS[n][2] == code for n in _US_NAMES):
+        return True
+    name = fold(US_STATES[code])
+    return bool(_compiled(name).search(low)) and not (code == "WA" and re.search(r"\bwashington,?\s*d\.?c\b", low))
+
+
 def uk_nation(place: str | None) -> str | None:
     """'england' / 'scotland' / 'wales' / 'northern ireland' for a UK town I can place, else None. Rough borders from
     coordinates: enough to pick the right job board (Teaching Vacancies is England-only, NHS Jobs England and Wales)."""
@@ -570,11 +836,4 @@ def uk_nation(place: str | None) -> str | None:
     c = coords(p)
     if not c:
         return None
-    lat, lon = c
-    if lon < -5.3 and 54.0 < lat < 55.4:
-        return "northern ireland"
-    if lat >= 55.85 or (lat >= 55.0 and lon < -2.05):
-        return "scotland"
-    if lon <= -2.95 and 51.35 <= lat <= 53.45:
-        return "wales"
-    return "england"
+    return _nation_at(*c)

@@ -101,7 +101,9 @@ _NOISE_RE = re.compile(
     r"webinars?|more|better|meet|people|"
     # advice and 'coming up' words: 'any tips for networking as a teacher?', 'any job fairs coming up?'
     r"tips?|advice|as|coming\s+up|coming|soon|there|fairs?|careers?\s+fairs?|want|like|need|to|help|"
-    r"field|industry|area|this|that|these|those)\b", re.I)
+    r"field|industry|area|this|that|these|those|"
+    # 'which recruiters hire chefs', 'agencies that recruit nurses': the verb is never part of the field
+    r"hires?|hiring|hired|recruits?|recruiting|employs?|employing|placing|who)\b", re.I)
 
 
 def _day_month(d) -> str:
@@ -822,6 +824,13 @@ _SCHOOL_RE = re.compile(r"\bschools?\b|\bacadem(?:y|ies)\b|\bcollege\b|\bprimary
                         r"\bsixth form\b", re.I)
 _CARE_RE = re.compile(r"\bcare (?:homes?|group|services?|uk)\b|\bhome ?care\b|\bdomiciliary\b|\bsupported living\b|"
                       r"\bcare\s+(?:ltd|limited)\b", re.I)
+# Care providers that advertise on NHS Jobs but are not the NHS: 'Aria Care', 'Agincare', 'Barchester Healthcare'
+_CARE_PROVIDER_RE = re.compile(
+    r"\b(?:aria care|agincare|barchester|hc-?one|care uk|four seasons health ?care|care concern|maria mallaband|"
+    r"porthaven|runwood|hallmark care|avery healthcare|home instead|sanctuary care|anchor hanover|\bmha\b|"
+    r"bupa care|caring homes|kingsley healthcare|colten care|cinnamon care|care south|country court|"
+    r"(?:care|nursing|residential) homes?|care group|care services|home ?care|domiciliary care|supported living)\b",
+    re.I)
 _RETAILERS = re.compile(r"\b(?:tesco|sainsbury'?s?|asda|morrisons|marks (?:&|and) spencer|m&s|next(?: plc)?|john lewis|"
                         r"waitrose|primark|boots|aldi|lidl|co-?op|argos|b&q|currys|h&m|zara|superdrug|iceland|"
                         r"poundland|tk ?maxx|greggs|jd sports|sports direct|frasers|wilko|the range|home bargains|"
@@ -840,7 +849,8 @@ _CARE_ROLE_RE = re.compile(r"carer|care (?:assistant|worker)|support worker|heal
 _NURSE_ROLE_RE = re.compile(r"nurs|midwi|\bhca\b|healthcare assistant|sister|charge nurse|ward", re.I)
 _ATS_TECH = ("greenhouse.io", "lever.co", "ashbyhq.com", "workable.com", "recruitee.com", "teamtailor.com",
              "pinpointhq.com", "ycombinator.com")
-_AGGREGATORS = ("remotive.com", "remoteok.com", "himalayas.app", "jobicy.com", "arbeitnow.com", "themuse.com",
+_AGGREGATORS = ("remotive.com", "remoteok.com", "himalayas.app", "jobicy.com", "arbeitnow.", "themuse.com",
+                "weworkremotely.com", "workingnomads.com",
                 "news.ycombinator.com", "adzuna", "linkedin.com", "indeed.", "glassdoor.", "reed.co.uk",
                 "totaljobs.com", "cv-library.co.uk", "google.com")
 # Shared careers platforms: the bare host is the platform's own site, never the employer's careers page
@@ -857,6 +867,9 @@ _CAREERS_PATHS = {"careers", "career", "jobs", "join", "join-us", "joinus", "wor
 def employer_kind(company: str = "", source: str = "", role: str = "", url: str = "") -> str:
     """'nhs' | 'school' | 'care' | 'retail' | 'hospitality' | 'tech' | 'general' (drives who to contact)."""
     company, source, role, url = (str(x or "") for x in (company, source, role, url))
+    if (_CARE_PROVIDER_RE.search(company) or _CARE_RE.search(company)) and not re.search(
+            r"\bnhs\b|\btrust\b|childcare|primary care", company, re.I):
+        return "care"  # a care home group, even when its ad is on NHS Jobs
     if re.search(r"\bnhs\b", source, re.I) or "jobs.nhs.uk" in url or _NHS_RE.search(company):
         return "nhs"
     if re.search(r"teaching", source, re.I) or "teaching-vacancies" in url or _SCHOOL_RE.search(company):

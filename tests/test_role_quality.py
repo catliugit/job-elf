@@ -59,7 +59,7 @@ class BroaderRoleTests(unittest.TestCase):
     def test_localize_says_none_instead_of_generic_jobs(self):
         calls = []
 
-        def si(role, place):
+        def si(role, place, near=None):  # near: the nearby-towns ring (US cities have one too)
             calls.append(role)
             return [{"id": "1", "location": place}] if role == "manager" else []
         with patch.object(agent.sources, "search_index", side_effect=si):

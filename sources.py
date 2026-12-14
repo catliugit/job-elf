@@ -418,6 +418,7 @@ _ATS_LABEL = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "s
               "workable": "Workable", "recruitee": "Recruitee"}
 _FAST_ATS = {"smartrecruiters", "workable", "recruitee"}
 SR_MAX_PAGES = 2
+SR_MAX_PAGES_COUNTRY = 5  # a country-filtered (UK) board: up to 500 jobs, so Aramark's ~480 UK jobs all fit
 
 
 def load_companies(path: Path = COMPANIES_PATH) -> list[dict[str, str]]:
@@ -436,7 +437,7 @@ def fetch_board(company: dict[str, str], timeout: float = BOARD_TIMEOUT_SECONDS)
     if company.get("country"):
         url += "&country=" + urllib.parse.quote(str(company["country"]))
     out: list[dict[str, str]] = []
-    for page in range(SR_MAX_PAGES):
+    for page in range(SR_MAX_PAGES_COUNTRY if company.get("country") else SR_MAX_PAGES):
         data = fetch_json(f"{url}&offset={page * 100}", timeout)
         out.extend(parser(data, company["name"], company["slug"]))
         if (page + 1) * 100 >= int((data or {}).get("totalFound") or 0):
@@ -568,6 +569,12 @@ def _index_tasks() -> list[tuple[str, str, Callable[[], list[dict[str, str]]], f
         tasks.extend(sources_remote.index_tasks())
     except Exception as exc:  # noqa: BLE001 - the extra remote feeds must never break the rest of the index
         LOGGER.warning("remote sources unavailable: %s", type(exc).__name__)
+    try:
+        import sources_more  # lazy: Workable XML, more ATS boards, JSON-LD careers sites
+
+        tasks.extend(sources_more.index_tasks())
+    except Exception as exc:  # noqa: BLE001 - the extra feeds must never break the rest of the index
+        LOGGER.warning("more sources unavailable: %s", type(exc).__name__)
     return tasks
 
 
@@ -800,6 +807,10 @@ _ROLE_SYNONYMS = [
     ("retail assistant", "shop assistant"), ("retail assistant", "store assistant"),
     ("retail assistant", "sales associate"), ("retail assistant", "customer advisor"),
     ("retail assistant", "retail colleague"), ("retail assistant", "store colleague"),
+    # US shop-floor titles: 'Store Associate', 'Retail Sales Floor Support', 'Stylist (Retail)'
+    ("retail assistant", "retail associate"), ("retail assistant", "store associate"),
+    ("retail assistant", "sales floor"), ("retail assistant", "retail stylist"),
+    ("retail assistant", "retail sales advisor"), ("retail assistant", "retail advisor"),
     ("warehouse operative", "warehouse associate"), ("warehouse operative", "warehouse worker"),
     ("warehouse operative", "warehouse assistant"), ("warehouse operative", "warehouse colleague"),
     ("warehouse operative", "warehouse team member"),
@@ -902,14 +913,19 @@ def location_filter(jobs: list[dict[str, str]], location: str | None, min_hits: 
     def remote(j: dict[str, str]) -> bool:
         return "remote" in j.get("location", "").lower()
 
-    def remote_ok(j: dict[str, str]) -> bool:
-        low = j.get("location", "").lower()
-        return remote(j) and (any(_has_word(low, w) for w in REMOTE_OK_WORDS) or not re.search(r"\b(us|usa|united states|canada|americas|latam|apac|asia|australia|india|japan)\b", low))
-
     loc = (location or "").strip().lower()
     if not loc:
         return list(jobs)  # no location given: anywhere + remote, no UK bias
     import places
+
+    home = places.country_of(loc)
+
+    def remote_ok(j: dict[str, str]) -> bool:
+        # a remote top-up must be open to the searcher's country ('Remote (North America)' is not, for Cardiff)
+        if home:
+            return places.remote_open_to(j.get("location", ""), home)
+        low = j.get("location", "").lower()
+        return remote(j) and (any(_has_word(low, w) for w in REMOTE_OK_WORDS) or not re.search(r"\b(us|usa|united states|canada|americas|latam|apac|asia|australia|india|japan)\b", low))
 
     if "remote" in loc:  # "Remote UK" / "Remote Germany" / "Remote": only remote jobs open to that country
         country = places.remote_country(loc)
@@ -918,7 +934,7 @@ def location_filter(jobs: list[dict[str, str]], location: str | None, min_hits: 
     if places.is_country(loc):
         city = [j for j in jobs if places.in_country(j.get("location", ""), loc)]
     else:
-        city = [j for j in jobs if places.in_city(j.get("location", ""), loc)]
+        city = [j for j in jobs if places.in_city(j.get("location", ""), loc) or places.uk_board_city(j, loc)]
     if len(city) >= min_hits:
         return city
     uk_city = any(loc == c.lower() for c in UK_CITIES)
@@ -932,11 +948,16 @@ _PHASE_WORD = {"infant": "primary", "infants": "primary", "junior school": "prim
                "high school": "secondary", "sixth form": "secondary", "special school": "special"}
 
 
+@functools.lru_cache(maxsize=65536)
+def _school_company(company: str) -> bool:
+    """Cached: this runs for every job on every index scan, and company names repeat."""
+    return bool(re.search(r"\b(school|academy|college)\b", company, re.I))
+
+
 def school_phase(job: dict[str, Any]) -> str:
     """'primary' / 'secondary' / 'nursery' / 'special' for a school job whose title leaves the phase out ('Class Teacher'
     at 'Blenheim Primary School'), read from the school's name and then the ad's opening words; '' when unknown."""
-    if "teaching" not in str(job.get("source") or "").lower() and not re.search(
-            r"\b(school|academy|college)\b", str(job.get("company") or ""), re.I):
+    if "teaching" not in str(job.get("source") or "").lower() and not _school_company(str(job.get("company") or "")):
         return ""
     for hay in (str(job.get("company") or ""), str(job.get("description") or "")[:300]):
         m = _PHASE_RE.search(hay)
@@ -953,6 +974,9 @@ def match_title(job: dict[str, Any]) -> str:
     """The text a role is matched against: the title (or a forum post's first line), with a school's phase in front
     when the title leaves it out, so 'Primary teacher' finds 'Class Teacher' at a primary school."""
     base = str(job.get("match_text") or job.get("title") or "")
+    # 'Seasonal Stylist (Retail) (Part-time)': the field in brackets belongs to the job name ('Retail ... Stylist')
+    if "(" in base and re.search(r"\((?:retail|store)\)", base, re.I):  # cheap check first: this runs per job per scan
+        base = re.sub(r"^([^()]*?)\s*\((retail|store)\)", r"\2 \1", base, flags=re.I)
     phase = school_phase(job)
     if phase and not re.search(rf"\b{phase}\b", base, re.I):
         return f"{phase.title()} {base}"
@@ -1016,9 +1040,21 @@ def live_search(role: str, location: str | None, timeout: float = LIVE_TIMEOUT_S
     return location_filter(jobs, location) if jobs else jobs, ok
 
 
+AGGREGATOR_SOURCES = ("Arbeitnow", "Remotive", "Himalayas", "Jobicy", "via Remote OK", "We Work Remotely",
+                      "Working Nomads", "Hacker News", "The Muse", "Adzuna")
+
+
+def is_aggregator(job: dict[str, str]) -> bool:
+    return str(job.get("source") or "").startswith(AGGREGATOR_SOURCES)
+
+
 def merge_jobs(*lists: list[dict[str, str]]) -> list[dict[str, str]]:
-    """Concatenate in priority order, dedupe on (title, company), keep ids unique."""
-    merged = dedupe_jobs([j for lst in lists for j in lst])
+    """Concatenate in priority order, dedupe on (title, company), keep ids unique. When the same job comes from an
+    aggregator (Arbeitnow, Remotive...) and from the employer's own board, the employer's posting is kept."""
+    flat = [j for lst in lists for j in lst]
+    # stable: employer postings go first so dedupe keeps them, then the original order is restored
+    order = {id(j): i for i, j in enumerate(flat)}
+    merged = sorted(dedupe_jobs(sorted(flat, key=is_aggregator)), key=lambda j: order[id(j)])
     seen: set[str] = set()
     out = []
     for job in merged:

@@ -8,7 +8,8 @@
  {
   "name": "Accor",
   "ats": "smartrecruiters",
-  "slug": "Accor"
+  "slug": "AccorHotel",
+  "country": "gb"
  },
  {
   "name": "Accurx",
@@ -147,6 +148,12 @@
   "slug": "bupa"
  },
  {
+  "name": "Busaba",
+  "ats": "smartrecruiters",
+  "slug": "Busaba",
+  "country": "gb"
+ },
+ {
   "name": "Canva",
   "ats": "smartrecruiters",
   "slug": "Canva"
@@ -170,6 +177,11 @@
   "name": "Charterhouse",
   "ats": "workable",
   "slug": "charterhouse-2"
+ },
+ {
+  "name": "Checkatrade",
+  "ats": "ashby",
+  "slug": "checkatrade"
  },
  {
   "name": "Cleo",
@@ -360,6 +372,12 @@
   "slug": "gocardless"
  },
  {
+  "name": "Gousto",
+  "ats": "smartrecruiters",
+  "slug": "Gousto",
+  "country": "gb"
+ },
+ {
   "name": "Granola",
   "ats": "ashby",
   "slug": "granola"
@@ -511,6 +529,12 @@
   "slug": "moonpig"
  },
  {
+  "name": "Motel One",
+  "ats": "smartrecruiters",
+  "slug": "MotelOne",
+  "country": "gb"
+ },
+ {
   "name": "Motorway",
   "ats": "ashby",
   "slug": "motorway"
@@ -565,6 +589,11 @@
   "name": "Ogilvy",
   "ats": "greenhouse",
   "slug": "ogilvy"
+ },
+ {
+  "name": "Oliver Agency",
+  "ats": "greenhouse",
+  "slug": "oliver"
  },
  {
   "name": "OpenAI",
@@ -728,11 +757,6 @@
   "name": "Snyk",
   "ats": "ashby",
   "slug": "snyk"
- },
- {
-  "name": "Sodexo",
-  "ats": "smartrecruiters",
-  "slug": "Sodexo"
  },
  {
   "name": "Stability AI",
