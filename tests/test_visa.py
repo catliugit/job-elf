@@ -1,3 +1,4 @@
+import json
 import unittest
 
 import agent
@@ -55,19 +56,23 @@ class VisaTest(unittest.TestCase):
         self.assertNotIn("🛂", md)
 
     def test_uk_only_badge(self):
-        self.assertEqual(visa.badge_for(_job(1, "Revolut")), "🛂 Visa sponsor")
-        self.assertEqual(visa.badge_for(_job(1, "Monzo", "Remote UK")), "🛂 Possible visa sponsor")
+        self.assertEqual(visa.badge_for(_job(1, "Revolut")), "🛂 Sponsors UK visas")
+        self.assertEqual(visa.badge_for(_job(1, "Monzo", "Remote UK")), "🛂 Possibly a sponsor: check the ad")
         self.assertIsNone(visa.badge_for(_job(1, "Revolut", "Berlin, Germany")))
 
     def test_footnote_markdown_and_card(self):
-        result = {"role": "Analyst", "location": "London", "mode": "quick",
+        result = {"role": "Analyst", "location": "London", "mode": "quick", "show_visa": True,
                   "matches": [_job(1, "Revolut"), _job(2, "Nobody Ltd")]}
         md = matcher.results_markdown(result)
-        self.assertIn("🛂 Visa sponsor", md)
+        self.assertIn("🛂 Sponsors UK visas", md)
         self.assertIn(visa.FOOTNOTE, md)
         _, meta = cards.results_card(result)
-        self.assertIn("🛂 Visa sponsor", meta["card_payload"])
-        self.assertIn("not a guarantee", meta["card_payload"])
+        self.assertIn("🛂 Sponsors UK visas", meta["card_payload"])
+        self.assertIn("Check the job ad", meta["card_payload"])
+        self.assertIn("£41,700", meta["card_payload"])
+        self.assertIn("visa sponsors only", json.loads(meta["card_payload"])["root"]["title"])
+        hidden = matcher.results_markdown({**result, "show_visa": False})  # badges only once visas come up
+        self.assertNotIn("🛂", hidden)
         plain = matcher.results_markdown({**result, "matches": [_job(2, "Nobody Ltd")]})
         self.assertNotIn(visa.FOOTNOTE, plain)
 
@@ -83,11 +88,14 @@ class VisaTest(unittest.TestCase):
             self.assertIn("Analyst 2", text)
             self.assertNotIn("Analyst 1**", text)
             self.assertNotIn("Analyst 4", text)
-            self.assertLess(text.index("Analyst 3"), text.index("Analyst 2"))  # licensed first
+            # design round 4: best fit first, confirmed and possible sponsors mixed (Monzo 'possible' ranks above
+            # Revolut 'licensed' here because it was higher in the fit order)
+            self.assertLess(text.index("Analyst 2"), text.index("Analyst 3"))
 
     def test_filter_needs_search(self):
-        reply = agent.route_message("visa sponsors", "visa-test")
-        self.assertIn("recent search", str(reply))
+        reply = agent.route_message("visa sponsors", "visa-test")  # no search yet: ask, with the filter on
+        self.assertIn("sponsor UK visas", str(reply))
+        self.assertTrue(agent._get_state("visa-test")["intake"]["sponsors"])
 
     def test_query_phrase_stripped(self):
         self.assertEqual(visa.SPONSOR_QUERY_RE.sub("", "Software engineer jobs in London that sponsor visas").strip(),

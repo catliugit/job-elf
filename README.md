@@ -30,8 +30,10 @@ Open the agent in ASI:One and send `hi`, then tap through: **🇪🇺 Europe →
 
 Or skip the questions with one line:
 
+- `Nurse jobs in Birmingham`
+- `Primary teacher jobs in Leeds`
+- `Software engineer jobs in London, Python`
 - `Data analyst jobs in Manchester, SQL and Python`
-- `Junior graphic designer jobs in London, Figma`
 - `Software engineer jobs in Berlin, Python`
 - `Remote marketing coordinator, social media and analytics`
 - `Software engineer jobs in London that sponsor visas`

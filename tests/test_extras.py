@@ -99,8 +99,14 @@ class EventsTests(Base):
         self.assertNotIn("Manchester Data Day", names)  # 20 Dec is outside 12-19 Dec
         self.assertNotIn("Past Data", names)
         self.assertNotIn("Next Year Data", names)
-        self.assertTrue(r["title"].startswith("Job Elf · Events"))
-        self.assertIn("confs.tech", r["markdown"])
+        self.assertTrue(r["title"].startswith("Job Elf · Local meetups"))
+        self.assertIn("Conferences", r["markdown"])  # tech/data roles still get the confs.tech list
+
+    def test_no_tech_conferences_for_non_tech_roles(self):
+        r = extras.events_reply("", NOW, default_role="care assistant", default_city="Glasgow")
+        self.assertNotIn("Conferences", r["markdown"])
+        self.assertFalse([i for i in r["items"] if i["kind"] == "conference"])
+        self.assertIn("Local meetups", r["title"])
 
     def test_city_filter_and_country_fallback(self):
         with mock.patch("urllib.request.urlopen", _Fake()):
@@ -161,14 +167,15 @@ class EventsTests(Base):
 class RecruiterTests(unittest.TestCase):
     def test_without_companies(self):
         r = extras.recruiters_reply("who should I contact for data analyst roles in London")
-        self.assertTrue(r["title"].startswith("Job Elf · 10 people to contact"))
-        self.assertEqual(len(r["items"]), 10)
+        self.assertTrue(r["title"].startswith("Job Elf · LinkedIn searches: recruiters for"))
+        self.assertIn("Each link opens a LinkedIn search", r["markdown"])
+        self.assertEqual(len(r["items"]), 5)
         names = [i["name"] for i in r["items"]]
         self.assertIn("Technical Recruiter data London", names)
         self.assertIn("Talent Acquisition data analyst London", names)
         self.assertIn("Head of Data London", names)
         self.assertIn("Analytics Manager London", names)
-        self.assertEqual(len(set(n.lower() for n in names)), 10)
+        self.assertEqual(len(set(n.lower() for n in names)), 5)
         self.assertIn("never scrapes LinkedIn", r["markdown"])
         self.assertIn("Tip:", r["markdown"])
 
@@ -177,11 +184,11 @@ class RecruiterTests(unittest.TestCase):
         names = [i["name"] for i in r["items"]]
         self.assertEqual(names[:4], ["Engineering Manager Monzo", "Recruiter Monzo",
                                      "Engineering Manager Marks & Spencer", "Recruiter Marks & Spencer"])
-        self.assertEqual(len(r["items"]), 10)
+        self.assertEqual(len(r["items"]), 5)
 
     def test_cap_with_many_companies(self):
         r = extras.recruiters_reply("hiring managers for design", [f"Co{i}" for i in range(20)])
-        self.assertEqual(len(r["items"]), 10)
+        self.assertEqual(len(r["items"]), 5)
         self.assertIn("Head of Design Co0", [i["name"] for i in r["items"]])
 
     def test_link_encoding(self):
@@ -195,7 +202,7 @@ class RecruiterTests(unittest.TestCase):
         r = extras.recruiters_reply("who should I contact?", ["Monzo"], default_role="data analyst",
                                     default_city="London")
         self.assertIn("Head of Data Monzo", [i["name"] for i in r["items"]])
-        self.assertIn("data analyst · London", r["title"])
+        self.assertIn("data analyst jobs in London", r["title"])
 
     def test_role_titles(self):
         self.assertEqual(extras.hiring_manager_titles("marketing executive")[0], "Head of Marketing")

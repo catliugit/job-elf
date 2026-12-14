@@ -7,8 +7,12 @@ Background index (refreshed in a daemon thread, queries never touch the network 
   - Hacker News "Ask HN: Who is hiring?" (official Algolia API)
   - Remotive (their terms ask for <= 4 calls/day, so it refreshes every 6h) and Arbeitnow (no search param)
   - Remote feeds: Himalayas, Jobicy, Remote OK (their terms: link back to Remote OK and credit it as source)
+  - UK non-tech sources from sources_uk.py: NHS Jobs, Teaching Vacancies, SmartRecruiters keyword pulls
+    (Greene King, Aramark), Teamtailor/Pinpoint boards, and (behind one flag) the M&S / Morrisons /
+    Sainsbury's / Next / Asda / John Lewis / Amazon careers-site endpoints
 Live at query time (concurrent, short timeout, failures skipped):
   - The Muse public jobs API (Adzuna is called from matcher.find_matches alongside this)
+  - NHS Jobs, only for health/care roles (sources_uk.nhs_live_search; other roles make no call)
 
 Every job has the jobs.py shape plus a `source` label, e.g. "Greenhouse · Monzo".
 Logs only source names and error types, never user text.
@@ -511,8 +515,21 @@ def muse_search(role: str, location: str | None, timeout: float = LIVE_TIMEOUT_S
     return parse_muse(fetch_json(url, timeout))
 
 
+class SkipSource(Exception):
+    """A live source that doesn't apply to this search (e.g. NHS Jobs for a developer role): no call made,
+    not counted as a source that answered, nothing logged."""
+
+
+def nhs_search(role: str, location: str | None, timeout: float = LIVE_TIMEOUT_SECONDS) -> list[dict[str, str]]:
+    import sources_uk  # lazy: sources_uk imports this module
+
+    if not sources_uk.is_health_role(role) or not (location or "").strip():
+        raise SkipSource("NHS Jobs")
+    return sources_uk.nhs_live_search(role, location, timeout)
+
+
 # Live (query-time) sources other than Adzuna: name -> fn(role, location, timeout).
-LIVE_SOURCES: dict[str, Callable[..., list[dict[str, str]]]] = {"The Muse": muse_search}
+LIVE_SOURCES: dict[str, Callable[..., list[dict[str, str]]]] = {"The Muse": muse_search, "NHS Jobs": nhs_search}
 
 
 # ---------------------------------------------------------------------------
@@ -533,6 +550,12 @@ def _index_tasks() -> list[tuple[str, str, Callable[[], list[dict[str, str]]], f
     tasks.append(("remoteok", "Remote OK", fetch_remoteok, REFRESH_SECONDS))
     tasks.append(("arbeitnow", "Arbeitnow", fetch_arbeitnow, REFRESH_SECONDS))
     tasks.append(("remotive", "Remotive", fetch_remotive, SLOW_FEED_REFRESH_SECONDS))
+    try:
+        import sources_uk  # lazy: sources_uk imports this module
+
+        tasks.extend(sources_uk.index_tasks())
+    except Exception as exc:  # noqa: BLE001 - the UK feeds must never break the rest of the index
+        LOGGER.warning("uk sources unavailable: %s", type(exc).__name__)
     return tasks
 
 
@@ -591,10 +614,21 @@ def log_source_counts(elapsed: float, ok: int, due: int) -> None:
                 ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
 
 
+SNAPSHOT_KEEP_SECONDS = 3 * 24 * 3600  # a feed from another process is kept in the snapshot for up to 3 days
+
+
 def save_snapshot(path: Path = INDEX_CACHE_PATH) -> None:
     try:
         with _LOCK:
             data = {"saved": time.time(), "feeds": dict(_FEEDS)}
+        try:  # keep feeds another process wrote that this one doesn't know (an older copy must never drop UK feeds)
+            old = json.loads(path.read_text(encoding="utf-8")).get("feeds") or {}
+            for key, feed in old.items():
+                if key not in data["feeds"] and isinstance(feed, dict) and isinstance(feed.get("jobs"), list) \
+                        and time.time() - float(feed.get("fetched") or 0) < SNAPSHOT_KEEP_SECONDS:
+                    data["feeds"][key] = feed
+        except (OSError, ValueError, AttributeError, TypeError):
+            pass
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
@@ -644,6 +678,12 @@ def warm_up(cap_seconds: float = 8.0) -> None:
 
 def enabled() -> bool:
     return _STATE["enabled"]
+
+
+def network_enabled() -> bool:
+    """Query-time network calls outside a job search (NHS Jobs for a town, live events) are allowed: the real
+    switch, not the enabled() function tests patch to fake an index (so offline tests never go online)."""
+    return bool(_STATE["enabled"])
 
 
 def set_enabled(value: bool) -> None:
@@ -739,9 +779,27 @@ def _tok_match(a: str, b: str) -> bool:
 
 
 # Phrases that name the same job: 'UX researcher' = 'User researcher', 'UI designer' = 'User interface designer'.
+# UK frontline titles differ by employer: supermarkets say 'Customer Assistant' for a retail/shop assistant,
+# Amazon says 'Warehouse Associate', care homes say 'Care Worker' or 'Carer' for a care assistant.
 _ROLE_SYNONYMS = [
     ("user researcher", "ux researcher"), ("user research", "ux research"),
     ("user experience", "ux"), ("user interface", "ui"), ("business intelligence", "bi"),
+    ("retail assistant", "customer assistant"), ("retail assistant", "sales assistant"),
+    ("retail assistant", "shop assistant"), ("retail assistant", "store assistant"),
+    ("retail assistant", "sales associate"), ("retail assistant", "customer advisor"),
+    ("retail assistant", "retail colleague"), ("retail assistant", "store colleague"),
+    ("warehouse operative", "warehouse associate"), ("warehouse operative", "warehouse worker"),
+    ("warehouse operative", "warehouse assistant"), ("warehouse operative", "warehouse colleague"),
+    ("warehouse operative", "warehouse team member"),
+    ("care assistant", "care worker"), ("care assistant", "carer"), ("care assistant", "healthcare assistant"),
+    ("care assistant", "care support worker"), ("security officer", "security guard"),
+    ("hca", "healthcare assistant"), ("rgn", "registered nurse"), ("ta", "teaching assistant"),
+    ("chef", "cook"),
+    # warehouse, security, nursing and school wording people actually type
+    ("picker packer", "warehouse operative"), ("order picker", "warehouse operative"),
+    ("door supervisor", "security officer"), ("newly qualified nurse", "staff nurse"),
+    ("primary school teacher", "primary teacher"), ("secondary school teacher", "secondary teacher"),
+    ("kitchen porter", "kitchen assistant"),
 ]
 # A title splits into parts that each name one thing: 'Executive Assistant, Marketing',
 # 'Software Engineer II – Platform Observability & Analytics', 'Company | Role | Location'.
@@ -757,12 +815,16 @@ def role_variants(role: str) -> list[str]:
 def _role_variants(role: str) -> tuple:
     base = " ".join(_tokens(role))
     out = [base]
-    for a, b in _ROLE_SYNONYMS:
-        for src, dst in ((a, b), (b, a)):
-            for v in list(out):
-                new = re.sub(rf"(?<![a-z0-9]){re.escape(src)}(?![a-z0-9])", dst, v)
-                if new != v and new not in out:
-                    out.append(new)
+    for _ in range(3):  # a few passes so chains work both ways ('carer' -> 'care assistant' -> 'care worker')
+        size = len(out)
+        for a, b in _ROLE_SYNONYMS:
+            for src, dst in ((a, b), (b, a)):
+                for v in list(out):
+                    new = re.sub(rf"(?<![a-z0-9]){re.escape(src)}(?![a-z0-9])", dst, v)
+                    if new != v and new not in out:
+                        out.append(new)
+        if len(out) == size:
+            break
     return tuple(v for v in out if v)
 
 
@@ -787,12 +849,22 @@ def role_fit(role: str, title: str) -> float:
     return best
 
 
+@functools.lru_cache(maxsize=131072)
+def _title_forms(title: str) -> frozenset:
+    """Every form any word of this title can match on (see _word_forms): w matches the title's words iff
+    _word_forms(w) meets this set. Cached, so a search over the whole index stays fast with many synonyms."""
+    forms: set = set()
+    for h in _tokens(title):
+        forms |= _word_forms(h)
+    return frozenset(forms)
+
+
 def role_matches(role: str, title: str) -> bool:
-    have = _tokens(title)
+    have = _title_forms(title or "")
     for i, variant in enumerate(_role_variants(role)):
         want = variant.split()
         slack = 1 if len(want) >= 3 and i == 0 else 0  # 3+ word roles may miss one word (never via a synonym)
-        if sum(1 for w in want if any(_tok_match(w, h) for h in have)) < len(want) - slack:
+        if sum(1 for w in want if not _word_forms(w).isdisjoint(have)) < len(want) - slack:
             continue  # quick bag-of-words check first
         for hits in _segment_hits(want, title):
             n = sum(hits)
@@ -842,18 +914,65 @@ def location_filter(jobs: list[dict[str, str]], location: str | None, min_hits: 
     return city + extra
 
 
+_PHASE_RE = re.compile(r"\b(primary|infants?|junior school|first school|nursery|secondary|high school|sixth form|"
+                       r"special school)\b", re.I)
+_PHASE_WORD = {"infant": "primary", "infants": "primary", "junior school": "primary", "first school": "primary",
+               "high school": "secondary", "sixth form": "secondary", "special school": "special"}
+
+
+def school_phase(job: dict[str, Any]) -> str:
+    """'primary' / 'secondary' / 'nursery' / 'special' for a school job whose title leaves the phase out ('Class Teacher'
+    at 'Blenheim Primary School'), read from the school's name and then the ad's opening words; '' when unknown."""
+    if "teaching" not in str(job.get("source") or "").lower() and not re.search(
+            r"\b(school|academy|college)\b", str(job.get("company") or ""), re.I):
+        return ""
+    for hay in (str(job.get("company") or ""), str(job.get("description") or "")[:300]):
+        m = _PHASE_RE.search(hay)
+        if m:
+            word = m.group(1).lower()
+            return _PHASE_WORD.get(word, word)
+    if re.search(r"\b(ks1|ks2|key stage [12]|eyfs|reception class|year [1-6])\b",
+                 str(job.get("description") or "")[:600], re.I):
+        return "primary"
+    return ""
+
+
+def match_title(job: dict[str, Any]) -> str:
+    """The text a role is matched against: the title (or a forum post's first line), with a school's phase in front
+    when the title leaves it out, so 'Primary teacher' finds 'Class Teacher' at a primary school."""
+    base = str(job.get("match_text") or job.get("title") or "")
+    phase = school_phase(job)
+    if phase and not re.search(rf"\b{phase}\b", base, re.I):
+        return f"{phase.title()} {base}"
+    return base
+
+
 def search_index(role: str, location: str | None, limit: int = INDEX_HITS_LIMIT) -> list[dict[str, str]]:
     with _LOCK:
         pool = [j for f in _FEEDS.values() for j in f.get("jobs") or []]
-    hits = [j for j in pool if role_matches(role, j.get("match_text") or j.get("title", ""))]
-    hits = location_filter(hits, location)
+    seen: set[str] = set()
+    hits = []
+    for j in pool:  # the same job can sit in two feeds (e.g. a company board and a keyword pull)
+        if j.get("id") in seen or not role_matches(role, match_title(j)):
+            continue
+        seen.add(j.get("id", ""))
+        hits.append(j)
+    # newest first, but the place's own jobs always come before the country/remote top-up, so a local job is never
+    # cut off by the limit behind 80 newer jobs elsewhere
     hits.sort(key=lambda j: j.get("created", ""), reverse=True)
+    hits = location_filter(hits, location)
     return [dict(j) for j in hits[:limit]]
+
+
+LIVE_FAIL_TTL = 1800  # a live source that errors is paused this long (seconds): never hit a failing site per search
+_LIVE_PAUSED: dict[str, float] = {}
 
 
 def live_search(role: str, location: str | None, timeout: float = LIVE_TIMEOUT_SECONDS) -> tuple[list[dict[str, str]], list[str]]:
     """Run LIVE_SOURCES concurrently. Returns (role-matching jobs, names of sources that answered)."""
-    futures = {_LIVE_EXECUTOR.submit(fn, role, location, timeout): name for name, fn in LIVE_SOURCES.items()}
+    now = time.time()
+    futures = {_LIVE_EXECUTOR.submit(fn, role, location, timeout): name for name, fn in LIVE_SOURCES.items()
+               if _LIVE_PAUSED.get(name, 0) <= now}
     jobs: list[dict[str, str]] = []
     ok: list[str] = []
     done, not_done = concurrent.futures.wait(futures, timeout=timeout + 0.3)
@@ -863,11 +982,16 @@ def live_search(role: str, location: str | None, timeout: float = LIVE_TIMEOUT_S
             found = fut.result()
             ok.append(name)
             jobs.extend(j for j in found if role_matches(role, j.get("title", "")))
+        except SkipSource:
+            continue
         except Exception as exc:  # noqa: BLE001
-            LOGGER.warning("live source failed: %s %s", name, type(exc).__name__)
+            LOGGER.warning("live source failed: %s %s (paused %ds)", name, type(exc).__name__, LIVE_FAIL_TTL)
+            _LIVE_PAUSED[name] = now + LIVE_FAIL_TTL
     for fut in not_done:
         fut.cancel()
-        LOGGER.warning("live source failed: %s TimeoutError", futures[fut])
+        name = futures[fut]
+        LOGGER.warning("live source failed: %s TimeoutError (paused %ds)", name, LIVE_FAIL_TTL)
+        _LIVE_PAUSED[name] = now + LIVE_FAIL_TTL  # a slow site is paused too, never waited on per search
     return location_filter(jobs, location) if jobs else jobs, ok
 
 

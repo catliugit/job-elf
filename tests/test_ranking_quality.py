@@ -67,7 +67,7 @@ class SeniorityAndParseTests(unittest.TestCase):
         senior = matcher.keyword_score(profile, job(1, "Senior Graphic Designer"))
         junior = matcher.keyword_score(profile, job(2, "Junior Graphic Designer"))
         self.assertGreater(junior["score"], senior["score"] + 15)
-        self.assertIn("junior-friendly", junior["why"])
+        self.assertIn("junior-friendly", junior["why"].lower())
 
     def test_junior_title_penalised_for_senior_query(self) -> None:
         profile = {"role": "data analyst", "skills": [], "level": "senior", "location": None}
@@ -101,12 +101,13 @@ class CalibrationAndWhyTests(unittest.TestCase):
         why = matcher.keyword_score(self.profile, job(1, "Data Analyst", desc="We use SQL and Python"))["why"]
         self.assertIn("SQL", why)
         self.assertIn("Python", why)
-        self.assertIn("in London", why)
+        self.assertNotIn("in London", why)  # never just echo the search back
 
     def test_why_never_cites_skills_missing_from_job(self) -> None:
         why = matcher.keyword_score(self.profile, job(1, "Data Analyst", desc="Excel only"))["why"]
-        self.assertNotIn("SQL", why)
-        self.assertNotIn("Python", why)
+        self.assertNotIn("Ad asks for", why)
+        self.assertIn("The ad doesn't list SQL or Python", why)  # what's missing is said, never claimed
+        self.assertIn("Title match only", why)
 
 
 class NoLocationTests(unittest.TestCase):
@@ -128,8 +129,8 @@ class NoLocationTests(unittest.TestCase):
         reply = agent.route_message("in the city please", "no-role-tester")
         self.assertIn("where", reply["text"])  # no role: guided questions with bubbles
         self.assertIsNotNone(reply["metadata"])
-        self.assertIn("Software engineer jobs in Berlin, Python", reply["text"])
-        self.assertIn("live jobs worldwide", reply["text"])
+        self.assertIn("Job Elf", reply["text"])
+        self.assertIn("Tap one, or type a city", reply["text"])
 
 
 if __name__ == "__main__":

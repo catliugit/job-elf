@@ -25,8 +25,13 @@ CACHE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "v
 REFRESH_SECONDS = 24 * 3600
 TIMEOUT = 30
 KEEP_ROUTES = ("skilled worker", "global business mobility", "scale-up")
-FOOTNOTE = "🛂 = company is on the UK Home Office sponsor register (not a guarantee this role sponsors)."
-BADGES = {"licensed": "🛂 Visa sponsor", "possible": "🛂 Possible visa sponsor"}
+FOOTNOTE = "🛂 = this company is licensed to sponsor UK visas. Check the job ad to confirm this role does."
+SALARY_NOTE = ("Sponsorship usually also needs a salary of at least £41,700 (check gov.uk), so ask the employer "
+               "before you apply.")
+BADGES = {"licensed": "🛂 Sponsors UK visas", "possible": "🛂 Possibly a sponsor: check the ad"}
+POSSIBLE_NOTE = ("'Possibly a sponsor' = a company with a very similar name is on the register, so check the ad "
+                 "says it sponsors visas.")
+BADGE_VARIANTS = {BADGES["licensed"]: "success", BADGES["possible"]: "warning"}
 
 _SUFFIXES = {
     "ltd", "limited", "plc", "llp", "lp", "uk", "group", "holdings", "holding", "inc", "incorporated",
@@ -205,14 +210,15 @@ def badge_for(job: dict, search_location: str | None = None) -> str | None:
 
 
 def filter_sponsors(jobs: list[dict]) -> list[dict]:
-    """UK jobs at licensed then possible sponsors (stable order within each group)."""
-    licensed, possible = [], []
-    for j in jobs:
-        if not is_uk(j.get("location")):
-            continue
-        s = sponsor_status(str(j.get("company") or ""))
-        (licensed if s == "licensed" else possible if s == "possible" else []).append(j)
-    return licensed + possible
+    """UK jobs at licensed or possible sponsors, in the order given (the fit order: a 88% job is never shown
+    after a 73% one just because its sponsor match is the 'possible' kind)."""
+    return [j for j in jobs if is_uk(j.get("location"))
+            and sponsor_status(str(j.get("company") or "")) in ("licensed", "possible")]
+
+
+def count_licensed(jobs: list[dict]) -> int:
+    """How many of these jobs are at a confirmed (licensed) sponsor; 'possible' name matches never count."""
+    return sum(1 for j in jobs if sponsor_status(str(j.get("company") or "")) == "licensed")
 
 
 SPONSOR_CMD_RE = re.compile(

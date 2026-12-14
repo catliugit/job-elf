@@ -108,12 +108,13 @@ class RemoteFlowTests(unittest.TestCase):
         self.assertIn("open to India", r["title"])
         for bad in ("Mexico", "Poland", "Luxembourg", "HYBRID", "Mumbai", "REMOTE (US)", "London"):
             self.assertNotIn(bad, r["text"], bad)
+        top = self.say("top 10")["text"]  # the first page is 3; the full list has every remote role open to India
         for good in ("Remote (India)", "Remote (Worldwide)", "Remote, APAC"):
-            self.assertIn(good, r["text"], good)
+            self.assertIn(good, top, good)
         state = agent._get_state(S)
         self.assertEqual((state["city"], state["country"]), ("Bangalore", "India"))
         # top10 / more keep the same label
-        self.assertIn("remote Software engineer jobs open to India", self.say(tap("top10"))["text"])
+        self.assertIn("remote software engineer jobs open to India", self.say(tap("top10"))["text"])
 
     def test_remote_button_then_sponsors_for_australia_is_not_uk(self):
         self.ranked = [job(1, "Remote, APAC"), job(2, "Remote (Australia)"), job(3, "Sydney, Australia")]
@@ -157,7 +158,8 @@ class RemoteFlowTests(unittest.TestCase):
                         "Skip, show my jobs")
         self.assertNotIn("anywhere + remote", r["text"])
         self.assertIn("anywhere (incl. remote)", r["text"])
-        self.assertLess(r["text"].index("Remote"), r["text"].index("London"))
+        self.assertIn("Remote", r["text"])
+        self.assertNotIn("London", r["text"])  # a good remote job exists, so on-site jobs abroad don't pad the list
 
 
 if __name__ == "__main__":

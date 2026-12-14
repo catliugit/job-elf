@@ -20,18 +20,19 @@ class OneCompanyPerPageTests(Base):
         self.ranked[:] = make_jobs(6, company_fn=lambda i: names[i])
         r = self.say("Data analyst jobs in London")
         comps = shown_companies(r["text"])
-        self.assertEqual(len(comps), len(set(comps)), comps)
-        self.assertEqual(comps.count("Wise"), 1)
-        self.assertIn("say **more**", r["text"])
-        self.assertNotIn("that's every one", r["text"])
+        self.assertEqual(comps, ["Zopa", "Motorway", "Wise"])
+        self.assertIn("See 3 more good matches", r["metadata"]["card_payload"])
         more = self.say(tap("more"))
-        self.assertEqual(shown_companies(more["text"]), ["Wise"])
-        self.assertIn("every live", self.say(tap("more"))["text"])
+        self.assertEqual(shown_companies(more["text"]), ["Trainline", "Back Market", "Wise"])  # Wise's 2nd role
+        self.assertIn("every live", self.say(tap("more"))["title"])
 
-    def test_every_one_only_when_nothing_is_held_back(self):
+    def test_more_button_only_when_something_is_held_back(self):
+        self.ranked[:] = make_jobs(3)
+        r = self.say("Data analyst jobs in London")
+        self.assertNotIn('"action":"more"', r["metadata"]["card_payload"])
         self.ranked[:] = make_jobs(4)
         r = self.say("Data analyst jobs in London")
-        self.assertIn("that's every one live right now", r["text"])
+        self.assertIn("See 1 more good match", r["metadata"]["card_payload"])
 
     def test_more_pages_never_repeat_a_company(self):
         names = ["Databricks", "Databricks", "SumUp", "SumUp", "N26", "Celonis", "Celonis", "GitLab", "GitLab",
@@ -104,7 +105,10 @@ class RemoteAnywhereTests(Base):
                           for j, loc in zip(make_jobs(2), ["Valbonne, France", "Remote"])]
         r = self.guided()
         self.assertNotIn("No strong remote", r["text"])
-        self.assertLess(r["text"].index("Remote"), r["text"].index("Valbonne"))
+        self.assertIn("Remote", r["text"])
+        # known issue: an on-site job abroad must not pad a 'Remote / anywhere' list that has good remote jobs
+        self.assertNotIn("Valbonne", r["text"])
+        self.assertNotIn("Valbonne", agent._top10_reply(agent._get_state(S))["text"])
 
 
 class PeopleLinksFollowTheSearchTests(unittest.TestCase):

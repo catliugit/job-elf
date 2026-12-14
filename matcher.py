@@ -57,7 +57,7 @@ WORLD_CITIES = {
 _UK_TOKENS = ("united kingdom", "uk", "england", "scotland", "wales", "northern ireland", "gb")
 _REMOTE_JOB_RE = re.compile(r"\b(remote|anywhere|worldwide|work from home|wfh)\b", re.IGNORECASE)
 _SENIOR_TITLE_RE = re.compile(r"\b(senior|sr|snr|lead|principal|head|staff|director|vp)\b", re.IGNORECASE)
-_JUNIOR_TITLE_RE = re.compile(r"\b(junior|jr|graduate|grad|entry[- ]level|trainee|intern|internship|apprentice|werkstudent\w*)\b", re.IGNORECASE)
+_JUNIOR_TITLE_RE = re.compile(r"\b(junior|jr|graduate|grad|entry[- ]level|trainee|intern|internship|apprentice|apprenticeship|werkstudent\w*)\b", re.IGNORECASE)
 _GENERIC_TITLE_RE = re.compile(r"\b(general application|open application|talent (?:pool|community)|various (?:roles|positions)|future opportunities|speculative)\b", re.IGNORECASE)
 _LEGAL_SUFFIX_RE = re.compile(r"\b(ltd|limited|group|inc|plc|llc|uk|gmbh|ag|co|company|holdings|the)\b")
 
@@ -91,6 +91,17 @@ _JOB_NOUNS = {
     "photographer", "animator", "statistician", "economist", "intern", "apprentice", "midwife",
     "paramedic", "dentist", "veterinary", "pilot", "translator", "journalist", "strategist",
     "success", "representative",
+    # trades, care, hospitality and other everyday jobs (so 'Carpenter London' parses without 'jobs in')
+    "carpenter", "joiner", "welder", "builder", "bricklayer", "roofer", "painter", "decorator", "plasterer",
+    "gardener", "landscaper", "labourer", "laborer", "caretaker", "porter", "cook", "baker", "butcher", "waiter",
+    "waitress", "bartender", "housekeeper", "nanny", "childminder", "cashier", "attendant", "firefighter",
+    "hairdresser", "stylist", "beautician", "counsellor", "counselor", "psychologist", "optometrist", "optician",
+    "radiographer", "sonographer", "dietitian", "nutritionist", "surgeon", "physician", "hygienist", "librarian",
+    "actuary", "auditor", "underwriter", "broker", "banker", "trader", "estimator", "inspector", "machinist",
+    "fitter", "installer", "biologist", "chemist", "physicist", "ecologist", "geologist", "receptionist",
+    "courier", "guard", "steward",
+    # warehouse, retail and early-years titles people type in one line ('warehouse picker in Coventry')
+    "picker", "packer", "supervisor", "practitioner", "operator", "sorter", "loader", "handler",
 }
 
 _ROLE_STOPWORDS = {
@@ -99,7 +110,10 @@ _ROLE_STOPWORDS = {
     "am", "give", "latest", "best", "top", "3", "three", "live", "uk", "remote", "hybrid", "job",
     "jobs", "role", "roles", "hi", "hello", "hey", "elf",
     # filler around a changed mind: "actually customer success", "maybe a nurse instead"
-    "actually", "instead", "maybe", "rather", "just", "ok", "okay", "um", "erm", "oh", "perhaps", "ideally",
+    "actually", "instead", "maybe", "rather", "just", "ok", "okay", "um", "erm", "oh", "perhaps", "ideally", "so",
+    "like", "would", "i'd", "love", "pls", "plz", "pleeease", "thx",
+    # left over from 'I don't want to work weekends': never a job title
+    "to", "do", "not", "don't", "dont", "never",
 }
 
 _LEVEL_WORDS = {
@@ -129,7 +143,14 @@ def text_has_skill(hay: str, skill: str) -> bool:
     if _boundary_search(hay, skill):
         return True
     tokens = [t for t in re.findall(r"[a-z0-9+#]+", skill.lower()) if len(t) > 2 or t.isdigit()]
-    return len(tokens) > 1 and all(_boundary_search(hay, t) for t in tokens)
+    if len(tokens) < 2:
+        return False
+    # every word close together ('user research' -> 'user ... research' within ~60 chars), never words
+    # scattered across a whole job ad
+    low = str(hay or "").lower()
+    first = [m.start() for m in re.finditer(r"(?<![a-z0-9+#])" + re.escape(tokens[0]), low)]
+    return any(all(re.search(r"(?<![a-z0-9+#])" + re.escape(t), low[max(0, i - 60): i + 60]) for t in tokens[1:])
+               for i in first)
 
 
 def _known_city_names() -> list[tuple[str, str]]:
@@ -173,11 +194,44 @@ def _named_country(text: str, after_in: bool = False) -> str | None:
     return None
 
 
+# UK towns I have coordinates for that are also everyday words or names: only after 'in/near'
+_AMBIGUOUS_TOWNS = {"rugby", "burton", "dudley", "stafford", "lancaster", "bath", "barrow", "reading", "chester",
+                    "heathrow", "gatwick", "leeming", "catterick", "durham", "lincoln", "marlow", "ashford", "hatfield",
+                    "darlington", "kettering", "telford", "redditch", "wigan", "bolton", "crewe", "worthing", "erith"}
+
+
+def _uk_town_in(folded: str) -> str | None:
+    """A UK town from my coordinates list ('Smethwick nurse jobs', 'care jobs in walsall'), said first, last or after
+    'in/near' in a short message (a town that is also a word or a name only counts after 'in/near')."""
+    import places
+
+    towns = places.UK_COORDS
+    m = re.search(r"\b(?:in|near|around|nr)\s+([a-z][a-z' -]{2,30}?)\s*(?:[,.!?;]|$|\s+(?:area|please|pls|and|or)\b)",
+                  folded)
+    if m:
+        cand = m.group(1).strip()
+        for n in (3, 2, 1):
+            head = " ".join(cand.split()[:n])
+            if head in towns:
+                return head.title()
+    words = re.findall(r"[a-z][a-z'-]*", folded)
+    if not words or len(words) > 7:
+        return None
+    for n in (3, 2, 1):
+        for cand in (" ".join(words[:n]), " ".join(words[-n:])):
+            if cand in towns and cand not in _AMBIGUOUS_TOWNS:
+                return cand.title()
+    return None
+
+
 def _find_location(text: str) -> str | None:
     lower = text.lower()
     import places
 
-    if re.search(r"\bremote(?:ly)?\b|\bwork from home\b|\bwfh\b", lower):
+    if re.search(r"\bremote(?:ly)?\b|\bwork from home\b|\bwfh\b", lower) and not (
+            re.search(r"\bor\s+(?:fully\s+)?remote(?:ly)?\b", lower) and _find_location(
+                re.sub(r"\bor\s+(?:fully\s+)?remote(?:ly)?\b", " ", text, flags=re.I))):
+        # 'in Leeds or remote': the named city is the search (remote is a 'nice to have')
         country = _named_country(text)
         if country and country != "united kingdom":  # 'remote USA' -> 'Remote US'; no country -> UK
             return "Remote " + re.sub(r"^the\s+", "", places.country_display(country))
@@ -189,6 +243,9 @@ def _find_location(text: str) -> str | None:
             if display:
                 return display
             return text[m.start():m.end()] if len(folded) == len(text) else name.title()
+    town = _uk_town_in(folded)
+    if town:
+        return town
     m = re.search(r"\b(?:in|near|around)\s+(?:the\s+)?([^\W\d_][\w'-]+(?:\s+[^\W\d_][\w'-]+)?)", text)
     if m and places.is_country(m.group(1)):  # 'in the UK', 'in the United Kingdom'
         return places.country_display(m.group(1))
@@ -209,6 +266,9 @@ def _level_from(text: str, years: int | None) -> str | None:
             return _LEVEL_WORDS[word]
     if years is not None:
         return "junior" if years < 2 else ("mid" if years < 5 else "senior")
+    if re.search(r"\b(?:no|without|zero)\s+(?:previous\s+|prior\s+)?experience\b|\bnewly qualified\b|\bfirst job\b",
+                 text, re.I):
+        return "entry"
     return None
 
 
@@ -235,7 +295,60 @@ def _vocab_skills(text: str, strict: bool = False) -> list[str]:
     return found
 
 
+# 'I have no experience, teaching assistant', "I'm a retail supervisor with 3 years in Glasgow, looking for store
+# manager": the job wanted is the LAST clause that names a job, never the whole sentence.
+_CLAUSE_SPLIT_RE = re.compile(r"[,;:.!?]\s*|\s+(?:looking|searching|hoping|aiming|wanting)\s+(?:for|to\s+(?:find|get|be|become)"
+                              r"(?:\s+an?)?)\s+|\s+(?:seeking|want(?:ing)?\s+(?:to\s+(?:be|become)\s+)?(?:an?\s+)?|"
+                              r"interested\s+in)\s+", re.I)
+_ROLE_FILLER_RE = re.compile(r"\b(?:i\s+(?:have|had|got|am|was|do|work(?:ed)?(?:\s+as)?)|i'?m|i'?ve|have|has|had|got|"
+                             r"currently|recently|newly\s+graduated|with\s+\d+\s*\+?\s*(?:years?|yrs?).*$|"
+                             r"(?:key\s+stage|ks)\s*[1-5]\b)", re.I)
+
+
+def _last_role_clause(raw: str) -> str:
+    parts = [p for p in _CLAUSE_SPLIT_RE.split(str(raw or "")) if p and p.strip()]
+    if len(parts) <= 1:
+        return raw
+    for part in reversed(parts):
+        if _looks_like_role(" ".join(re.findall(r"[A-Za-z]+", part))):
+            return part
+    return raw
+
+
+_NEGATION_RE = re.compile(r"\b(?:don'?t|doesn'?t|didn'?t|won'?t|can'?t|isn'?t|wouldn'?t|do\s+not|does\s+not|"
+                          r"never)\b", re.I)
+# hours and shift words are about the job's pattern, never part of its title ('Night shift warehouse picker')
+_SHIFT_WORDS_RE = re.compile(r"\b(?:(?:night|day|late|early|evening|weekend|twilight|morning)s?\s+shifts?|"
+                             r"part[- ]?time|full[- ]?time|zero[- ]hours?|temporary|temp|permanent|seasonal|"
+                             r"weekends?|nights)\b", re.I)
+
+
+# A move word in front of the job, never part of its title: 'get into marketing', 'back to data analyst'
+_MOVE_LEAD_RE = re.compile(r"\b(?:(?:get(?:ting)?|mov(?:e|ing)|go(?:ing)?|switch(?:ing)?|break(?:ing)?|"
+                           r"transition(?:ing)?|com(?:e|ing)|head(?:ing)?)\s+(?:back\s+)?in(?:to)?|back\s+(?:in)?to|into)\b",
+                           re.I)
+# Story words that are never a job title: 'from Nigeria', 'studying an MSc'
+_STORY_BITS_RE = re.compile(r"\b(?:from\s+[A-Za-z]+|studying(?:\s+(?:an?|my|for\s+an?))?(?:\s+[A-Za-z]+)?|"
+                            r"doing\s+(?:an?|my)\s+[A-Za-z]+)\b", re.I)
+
+
 def _clean_role(raw: str, location: str | None) -> str:
+    raw = _last_role_clause(raw)
+    raw = _MOVE_LEAD_RE.sub(" ", raw)
+    raw = re.sub(r"\b(?:a|as)[\s-]+levels?\b|\bgcses?\b", " ", raw, flags=re.I)  # 'A level physics teacher' -> 'physics teacher'
+    raw = _NEGATION_RE.sub(" ", raw)
+    raw = _SHIFT_WORDS_RE.sub(" ", raw)
+    # 'KS2 teacher' is a primary teacher, 'KS4 teacher' a secondary one (how school ads say it)
+    raw = re.sub(r"\b(?:key\s+stage|ks)\s*[12]\b(?:\s*(?:/|and|&)\s*(?:ks)?\s*[12]\b)?", "primary", raw, flags=re.I)
+    raw = re.sub(r"\b(?:key\s+stage|ks)\s*[345]\b(?:\s*(?:/|and|&)\s*(?:ks)?\s*[345]\b)?", "secondary", raw, flags=re.I)
+    raw = _ROLE_FILLER_RE.sub(" ", raw)
+    raw = re.sub(r"\b(primary|secondary|nursery|infant|junior)\s+school\s+(teachers?|teaching assistants?)\b",
+                 r"\1 \2", raw, flags=re.I)  # 'primary school teacher' -> 'primary teacher' (how ads say it)
+    raw = re.sub(r"\b(\w+)(?:\s+\1\b)+", r"\1", raw, flags=re.I)  # 'KS2 primary teacher' -> never 'primary primary'
+
+    raw = re.sub(r"\bnewly\s+qualified\s+nurse", "staff nurse", raw, flags=re.I)  # a band 5 / staff nurse job
+    raw = re.sub(r"\b(?:no|without|little|zero)\s+(?:previous\s+|prior\s+)?experience(?:\s+(?:needed|required))?\b",
+                 " ", raw, flags=re.I)  # 'No experience nurse jobs': a level, never part of the title
     words = re.findall(r"[A-Za-z][A-Za-z+#/&'-]*", raw)
     loc_words = set((location or "").lower().split())
     kept = [
@@ -257,8 +370,8 @@ def _split_skills(tail: str, location: str | None) -> list[str]:
     for part in parts:
         item = part.strip(" .!?-:")
         item = re.sub(r"^(?:skills?(?:\s+in)?|experience\s+(?:in|with)|know|knows|i\s+know)\s+", "", item, flags=re.I)
-        if not item or _YEARS_RE.search(item):
-            continue
+        if not item or _YEARS_RE.search(item) or re.fullmatch(r"\d+(?:\.\d+)?\s*(?:yrs?|years?)?", item, re.I):
+            continue  # '5+ years' splits on '+' into '5' and 'years': never a skill
         low = item.lower()
         if low in _LEVEL_WORDS or low in {"experience", "please", "thanks", "uk", "remote", "remotely", "hybrid", "onsite", "wfh"}:
             continue
@@ -271,8 +384,13 @@ def _split_skills(tail: str, location: str | None) -> list[str]:
         place = re.sub(r"^(?:(?:remote(?:ly)?|only|open to|based)\s+)*(?:in\s+)?(?:the\s+)?", "", low).strip()
         if places.is_country(place) or (place != low and not place):  # 'USA', 'remote US', 'remote in the US'
             continue
-        if re.match(r"^skills?$", low):
-            continue
+        if re.match(r"^skills?$", low) or re.match(r"^(?:band|grade|level|key stage|ks|year)\s*\d*[a-z]?$", low):
+            continue  # 'band 5', 'grade 3', 'KS2': a pay band or school stage, never a skill
+        if _NOT_SKILL_RE.search(item) or _named_country(item) or not re.search(r"[a-z0-9]", low):
+            continue  # 'need visa sponsorship', 'United Kingdom asap', 'remote in the US 🙏'
+        item = re.sub(r"[^\w\s+#./&'-]", "", item).strip()
+        if not item or (len(item.split()) > 3 and not _vocab_skills(item)):
+            continue  # free text, not a skill
         skills.append(item)
     return skills
 
@@ -302,6 +420,206 @@ def _level_from_form(value: str) -> str | None:
     return _level_from(low, None)
 
 
+_GREETING_PREFIX_RE = re.compile(
+    r"^\s*(?:(?:hi|hello|hey|hiya|yo|howdy|good (?:morning|afternoon|evening))\b[\s,!.:-]*)?"
+    r"(?:@?job[\s-]?elf\b[\s,!.:-]*)?(?=\S)", re.IGNORECASE)
+# A change of mind in front of the real answer: 'I meant teacher', 'actually make it Manchester', 'wait, barista'
+CORRECTION_PREFIX_RE = re.compile(
+    r"^\s*(?:(?:no+|nope|nah|sorry|oops|wait|hold on|hmm+|oh|ah|ok|okay)\s*[,!.:;-]+\s*|"  # 'no, london'
+    r"(?:actually|i meant|i mean|meant|rather|instead|make (?:it|that)|change (?:it|that)(?: to)?|"
+    r"switch (?:it )?to|let'?s (?:do|try)|scratch that)\b[\s,!.:;-]*)+(?=\S)", re.IGNORECASE)
+# Not skills: visa asks, filler and urgency words left over after the role and place
+_NOT_SKILL_RE = re.compile(r"\b(?:visas?|sponsor\w*|tier\s*2|skilled worker|asap|urgent(?:ly)?|immediately|"
+                           r"right now|thanks?|thank you|cheers|please|pls|"
+                           # hours and contract words are about the job's pattern, never a skill to match
+                           r"part[- ]?time|full[- ]?time|shifts?|nights?|weekends?|evenings?|days|daytime|flexible|"
+                           r"temp|temporary|permanent|perm|contract|seasonal|zero[- ]hours?|hours|overtime|"
+                           r"no experience|experience (?:needed|required)|immediate start|start (?:now|asap)|"
+                           r"near me|local|nearby|walking distance|well paid|good pay)\b", re.IGNORECASE)
+
+
+# The job someone WANTS in a long self-description: 'I'm looking for my first job as a nurse near Leeds',
+# 'looking for a supervisor job in Manchester', 'I want to become a teaching assistant'. It wins over the first
+# job word in the sentence ('I just finished my nursing degree...', "I'm a retail worker...").
+_WANTED_ROLE_RE = re.compile(
+    r"\b(?:(?:job|work|position|role|career|post|placement|employment)\s+as\s+(?:an?\s+)?|"
+    r"(?:want|like|love|hope|hoping|looking|plan|planning)\s+to\s+(?:work|start|train|retrain)\s+as\s+(?:an?\s+)?|"
+    r"(?<!used to )(?<!used\sto\s)(?:become|be)\s+an?\s+|"
+    r"(?:looking|searching|hoping|applying)\s+for\s+(?:an?\s+|my\s+first\s+|some\s+|a\s+new\s+|new\s+|any\s+)?"
+    r"(?=(?:[\w'-]+\s+){1,3}?(?:jobs?|roles?|positions?|vacanc\w*|posts?)\b))"
+    r"(?!(?:an?\s+|my\s+)?(?:first\s+|new\s+)?(?:jobs?|work|roles?|positions?|posts?)\b)"
+    r"(?P<role>[a-z][a-z /&'-]{1,50}?)"
+    r"(?=\s+(?:jobs?|roles?|positions?|vacanc\w*|posts?|work|in|near|around|somewhere|anywhere|based|with|please|"
+    r"at|for|from|ideally|preferably|or|and|but|who|that)\b|\s*[,.;!?]|\s*$)", re.I)
+# Generic heads that take their field from what the person does now: "I'm a retail worker ... a supervisor job"
+_FIELDLESS_HEADS = {"supervisor", "manager", "assistant", "team leader", "leader", "lead", "assistant manager",
+                    "deputy manager", "shift supervisor", "shift leader", "trainee", "apprentice"}
+# Where someone worked -> the everyday job there ("I used to work in a shop" -> retail assistant)
+_WORKPLACE_ROLES = [
+    (r"shops?|stores?|supermarkets?|retail", "retail assistant"),
+    (r"caf[eé]s?|coffee\s+shops?", "barista"),
+    (r"pubs?|bars?", "bar staff"),
+    (r"restaurants?", "waiter"),
+    (r"kitchens?", "kitchen assistant"),
+    (r"warehouses?", "warehouse operative"),
+    (r"(?:care|nursing|residential)\s+homes?|care", "care assistant"),
+    (r"offices?", "administrator"),
+    (r"schools?|classrooms?", "teaching assistant"),
+    (r"nurser(?:y|ies)", "nursery practitioner"),
+    (r"call\s+cent(?:re|er)s?|contact\s+cent(?:re|er)s?", "customer service advisor"),
+    (r"factor(?:y|ies)", "production operative"),
+    (r"hotels?", "hotel receptionist"),
+    (r"(?:hair\s+)?salons?", "hairdresser"),
+    (r"hospitals?", "healthcare assistant"),
+]
+_WORKPLACE_RE = re.compile(
+    r"\b(?:work(?:ed|ing|s)?|jobs?|experience|shifts?|employed)\s+(?:in|at)\s+(?:an?\s+|the\s+)?"
+    r"(?:local\s+|big\s+|busy\s+|small\s+|little\s+)?(?P<place>" +
+    "|".join(f"(?:{p})" for p, _ in _WORKPLACE_ROLES) + r")\b", re.I)
+
+
+def _wanted_role(text: str, location: str | None) -> str | None:
+    """The job named after 'job as a' / 'looking for a ... job' in a longer sentence (None if there isn't one)."""
+    best = None
+    for m in _WANTED_ROLE_RE.finditer(text):
+        cand = _clean_role(m.group("role"), location)
+        if cand and len(cand.split()) <= 4 and _looks_like_role(cand):
+            best = cand
+    if not best:
+        return None
+    if best.lower() in _FIELDLESS_HEADS:  # 'supervisor' from a retail worker -> 'retail supervisor'
+        m = _IAM_RE.search(text)
+        field = (m.group("role").split() or [""])[0].lower() if m else ""
+        if field and field.isalpha() and field not in _JOB_NOUNS and field not in _ROLE_STOPWORDS \
+                and field not in _LEVEL_WORDS and len(field) >= 3 and field not in best.lower():
+            best = f"{field} {best}"
+    return best
+
+
+# A long self-description ("I've been a waitress for three years and now I'd like to move into a receptionist job
+# in Bristol"): the job wanted follows a 'target' phrase. The words before it are the story, never the title.
+_TARGET_CUE_RE = re.compile(
+    r"\b(?:mov(?:e|ing)\s+(?:in)?to|switch(?:ing)?\s+(?:in)?to|get(?:ting)?\s+into|chang(?:e|ing)\s+to|"
+    r"retrain(?:ing)?\s+as|go(?:ing)?\s+into|(?:look|search|hop|apply)(?:ing)?\s+for|"
+    r"want(?:s|ed)?(?:\s+to\s+(?:get\s+paid\s+(?:for\s+)?doing|do|find|get|be|become|work\s+(?:in|as)))?|"
+    r"(?:would|'d)\s+(?:like|love)(?:\s+to\s+(?:get\s+paid\s+(?:for\s+)?doing|do|find|get|be|become|work\s+(?:in|as)))?|"
+    r"(?:a\s+)?(?:job|career|role|work)\s+in|interested\s+in|"
+    # 'something in an office', 'something less physical ... like admin or receptionist'
+    r"(?:something|anything)(?:\s+(?!in\b|like\b|as\b)[\w'-]+){0,6}?\s+(?:in|like|such\s+as|as)(?:\s+an?)?)\b\s*", re.I)
+# Where the wanted job's words stop: the place, a comma, hours, an 'if possible'
+_TARGET_STOP_RE = re.compile(
+    r"\s+(?:in|near|around|close\s+to|somewhere|anywhere|based|across|within|ideally|preferably|if|so|because|"
+    r"as\s+soon|asap|next|this|starting|from|that|which|where|but|please|now|maybe|like|for)\b|\s*[,.;!?(]|\s+-\s|\s*$",
+    re.I)
+# A field with no job noun -> the everyday job title in it ('care work' -> care assistant)
+_FIELD_ROLES = [
+    (r"(?:mental\s+health)(?:\s+support)?", "mental health support worker"),
+    (r"(?:social\s+)?care(?:\s+work)?|caring", "care assistant"),
+    (r"support\s+work", "support worker"),
+    (r"school\s+(?:office|admin(?:istration)?|reception)", "school administrator"),
+    (r"admin(?:istration)?|office(?:\s+work)?|clerical", "administrator"),
+    (r"retail|shop(?:\s+work)?|tills?", "retail assistant"),
+    (r"reception", "receptionist"),
+    (r"customer\s+service(?:s)?", "customer service advisor"),
+    (r"childcare|early\s+years|nursery(?:\s+work)?", "nursery practitioner"),
+    (r"warehouse(?:\s+work)?", "warehouse operative"),
+    (r"cleaning", "cleaner"),
+    (r"hospitality", "hospitality team member"),
+    (r"kitchen(?:\s+work)?", "kitchen assistant"),
+    (r"security", "security officer"),
+    (r"(?:band\s*5|staff)\s+nurs\w*", "staff nurse"),
+]
+# The job someone does now / did: 'I've been (working as) a waitress', "I'm a nurse", 'I qualified as a nurse'
+_PAST_ROLE_RE = re.compile(
+    r"\b(?:i'?ve\s+been(?:\s+(?:working|employed))?(?:\s+as)?|i\s+have\s+been(?:\s+working)?(?:\s+as)?|"
+    r"i\s+(?:work|worked)\s+as|i(?:'m|\s+am)(?:\s+(?:currently|now|working\s+as))?|i\s+was|"
+    r"(?:newly\s+)?qualified\s+as|trained\s+as)\s+(?:an?\s+)?(?P<role>[a-z][a-z /&'-]{2,40}?)"
+    r"(?=\s+(?:for|in|at|with|since|and|but|looking|based|who|so|now)\b|\s*[,.;!?]|\s*$)", re.I)
+_FIRST_PERSON_RE = re.compile(r"\b(?:i'?m|i\s+am|i'?ve|i\s+have|i\s+want|i'?d|i\s+would|i\s+worked|i\s+work|"
+                              r"i\s+qualified|i\s+live|my)\b", re.I)
+
+
+def _field_role(phrase: str) -> str | None:
+    p = re.sub(r"\s+", " ", phrase.strip().lower())
+    for pat, role in _FIELD_ROLES:
+        if re.fullmatch(r"(?:(?:a|an|some|the)\s+)?(?:" + pat + r")(?:\s+(?:jobs?|roles?|work|positions?))?", p):
+            return role
+    return None
+
+
+def _target_phrase_role(phrase: str, location: str | None) -> str | None:
+    """'a receptionist job' -> 'receptionist'; 'part time school office or admin work' -> 'school administrator'."""
+    phrase = _SHIFT_WORDS_RE.sub(" ", phrase)
+    phrase = re.sub(r"^\s*(?:(?:a|an|some|my|first|new|the|something|anything|job|jobs|work|into|in\s+to)\s+)*", "",
+                    phrase, flags=re.I)
+    for part in re.split(r"\s+(?:or|and|/)\s+|/", phrase):
+        part = re.sub(r"\s+(?:jobs?|roles?|work|positions?|posts?|vacanc\w*)\s*$", "", part.strip(), flags=re.I)
+        if not part:
+            continue
+        mapped = _field_role(part)
+        if mapped:
+            return mapped
+        cand = _clean_role(part, location)
+        words = cand.split()
+        idx = [i for i, w in enumerate(words) if w.lower().rstrip("s") in _JOB_NOUNS or w.lower() in _JOB_NOUNS]
+        if cand and idx and len(words) <= 5:
+            if idx[-1] < len(words) - 1 and words[idx[-1] + 1].lower() not in {"de", "du", "of"}:
+                words = words[:idx[-1] + 1]
+            return " ".join(words)
+    return None
+
+
+def _story_target(text: str, location: str | None) -> str | None:
+    """Only the job WANTED in a long first-person message ('... but I really want to get into marketing')."""
+    if len(text.split()) < 9 or not _FIRST_PERSON_RE.search(text):
+        return None
+    best = None
+    for m in _TARGET_CUE_RE.finditer(text):
+        rest = text[m.end():]
+        stop = _TARGET_STOP_RE.search(rest)
+        phrase = rest[:stop.start()] if stop else rest
+        if not phrase.strip() or len(phrase.split()) > 8:
+            continue
+        cand = _target_phrase_role(phrase, location)
+        if cand:
+            best = cand
+    return best
+
+
+def _story_role(text: str, location: str | None) -> str | None:
+    """The job wanted in a long first-person message, or the job they do now when no target is said."""
+    if len(text.split()) < 9 or not _FIRST_PERSON_RE.search(text):
+        return None
+    best = None
+    for m in _TARGET_CUE_RE.finditer(text):
+        rest = text[m.end():]
+        stop = _TARGET_STOP_RE.search(rest)
+        phrase = rest[:stop.start()] if stop else rest
+        if not phrase.strip() or len(phrase.split()) > 8:
+            continue
+        cand = _target_phrase_role(phrase, location)
+        if cand:
+            best = cand  # the LAST target wins ('I want to leave retail ... and I'd like a receptionist job')
+    if best:
+        return best
+    for m in _PAST_ROLE_RE.finditer(text):
+        raw = m.group("role")
+        if re.search(r"\bnurse\b", raw, re.I) and re.search(r"\bqualified\b", m.group(0), re.I):
+            return "staff nurse"  # a newly qualified nurse wants a band 5 / staff nurse job
+        cand = _target_phrase_role(raw, location)
+        if cand:
+            return cand
+    return None
+
+
+def _workplace_role(text: str) -> str | None:
+    m = _WORKPLACE_RE.search(text)
+    if not m:
+        return None
+    place = m.group("place")
+    return next((r for p, r in _WORKPLACE_ROLES if re.fullmatch(p, place, re.I)), None)
+
+
 def parse_request(inp: Any) -> dict[str, Any]:
     """Regex/heuristics only (no LLM). Returns {role, location, skills, level, years}."""
     if isinstance(inp, dict):
@@ -321,8 +639,19 @@ def parse_request(inp: Any) -> dict[str, Any]:
         }
 
     text = re.sub(r"\s+", " ", str(inp or "")).strip()
+    text = _GREETING_PREFIX_RE.sub("", text, count=1).strip()  # 'hey Job Elf, data analyst jobs in Leeds'
+    text = CORRECTION_PREFIX_RE.sub("", text, count=1).strip() or text  # 'I meant teacher', 'wait, barista'
     text = re.sub(r"\b(entry|mid|senior|junior)[\s-]+level\b", r"\1-level", text, flags=re.I)  # one level word
-    years_m = _YEARS_RE.search(text)
+    # 'three years' counts like '3 years'
+    _nums = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8",
+             "nine": "9", "ten": "10", "a couple of": "2", "a few": "3"}
+    text = re.sub(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|a couple of|a few)(?=\s+(?:years?|yrs?)\b)",
+                  lambda mm: _nums[mm.group(1).lower()], text, flags=re.I)
+    # 'returning to work after 5 years', 'a 3 year break': time away is not experience
+    years_m = next((y for y in _YEARS_RE.finditer(text) if not re.search(
+        r"\b(?:after|break\s+of|gap\s+of|off\s+(?:work\s+)?for|out\s+of\s+work\s+for|away\s+for|out\s+for)\s*(?:about\s+|"
+        r"almost\s+|nearly\s+|over\s+)?$", text[:y.start()], re.I)
+        and not re.match(r"\s*(?:break|gap|off|out)\b", text[y.end():], re.I)), None)
     years = int(years_m.group(1)) if years_m else None
     location = _find_location(text)
     level = _level_from(text, years)
@@ -330,8 +659,31 @@ def parse_request(inp: Any) -> dict[str, Any]:
     role = ""
     tail = ""
     m = _ROLE_RE.search(text)
+    from_story = False
+    if len(text.split()) >= 7:  # a sentence about yourself: the job you WANT, not the first job word in it
+        wanted = _wanted_role(text, location)
+        target = None if wanted else _story_target(text, location)
+        from_story = bool(wanted or target)
+        if wanted:
+            role, m = wanted, None
+        elif target:
+            # 'I used to be a chef ... something in an office like admin': the job they want, not the one they did
+            role, m = target, None
+            if years is not None and not any(w in _LEVEL_WORDS for w in re.findall(r"[a-z-]+", text.lower())):
+                level = None  # 10 years in retail is not 10 years in admin
+        elif not (m and _looks_like_role(_clean_role(m.group("role"), location))
+                  and len(_clean_role(m.group("role"), location).split()) <= 4):
+            story = _story_role(text, location)  # 'I've been a waitress ... move into a receptionist job in Bristol'
+            if story:
+                role, m, from_story = story, None, True
     if m:
         role = _clean_role(m.group("role"), location)
+        tail = text[m.end():]
+    if not role and m and re.search(r"\b(graduate|grad|apprentice(?:ship)?|internship|intern|trainee)s?\b",
+                                    m.group("role"), re.I):
+        # 'Graduate jobs in Edinburgh': the level word IS the search (graduate schemes, apprenticeships)
+        role = re.search(r"\b(graduate|apprentice|intern|trainee)", m.group("role").lower()
+                         .replace("grad ", "graduate ").replace("internship", "intern")).group(1)
         tail = text[m.end():]
     if not role:
         m2 = _IAM_RE.search(text)
@@ -341,15 +693,26 @@ def parse_request(inp: Any) -> dict[str, Any]:
                 role = candidate
                 tail = text[m2.end():]
     if not role:
-        head = re.split(r"[,;]| in | near ", text, maxsplit=1, flags=re.IGNORECASE)[0]
+        # the first clause: 'Senior plumber New York. I know Gas Safe' -> 'Senior plumber New York'
+        head = re.split(r"[,;:]|\.\s| [-–—] | in | near ", text, maxsplit=1, flags=re.IGNORECASE)[0]
         candidate = _clean_role(head, location)
         if candidate and len(candidate.split()) <= 5 and _looks_like_role(candidate):
             role = candidate
             tail = text[len(head):]
+    if role and not from_story and len(text.split()) >= 7 and not _looks_like_role(role) and (
+            _STORY_BITS_RE.search(role) or (_FIRST_PERSON_RE.search(text) and len(role.split()) >= 4)):
+        role, tail = "", ""  # 'from nigeria studying msc in and': a life story, not a job title (ask which job)
+    if not role or not _looks_like_role(role):
+        # "I used to work in a shop and I'm looking for something part time": the everyday job at that workplace
+        at_work = _workplace_role(text) if len(text.split()) >= 6 else None
+        if at_work:
+            role, tail = at_work, ""
 
     # "data analyst London SQL Python": words after the last job noun are skills, not part of the role.
     words = role.split()
     noun_idx = [i for i, w in enumerate(words) if w.lower().rstrip("s") in _JOB_NOUNS or w.lower() in _JOB_NOUNS]
+    if noun_idx and noun_idx[-1] < len(words) - 1 and words[noun_idx[-1] + 1].lower() in {"de", "du", "of", "la", "le"}:
+        noun_idx = []  # 'Chef de partie', 'Head of operations': one title, nothing after it is a skill
     if noun_idx and noun_idx[-1] < len(words) - 1:
         trailing = " ".join(words[noun_idx[-1] + 1:])
         role = " ".join(words[:noun_idx[-1] + 1])
@@ -360,10 +723,19 @@ def parse_request(inp: Any) -> dict[str, Any]:
 
     # Tail skills: drop the leading "in <city>" fragment, keep comma lists.
     tail = re.sub(r"^\s*(?:in|near|around)\s+[\w' -]+?(?=,|;|\bwith\b|\busing\b|$)", "", tail, flags=re.I)
+    if location is None and role:  # 'Junior frontend developer UK', 'graphic designer United Kingdom asap'
+        country = _named_country(text)
+        if country:
+            import places
+            location = places.country_display(country)
     skills = _merge_skills(_split_skills(tail, location) if role else [], _vocab_skills(text))
     skills = [s for s in skills if not _boundary_search(role, s)]
 
     return {"role": role or None, "location": location, "skills": skills, "level": level, "years": years}
+
+
+# Words that turn the same job noun into a different job (and a different registration)
+_OTHER_KIND = {"nurse": {"nursery", "dental", "veterinary", "vet"}}
 
 
 def _role_hit(role: str, title: str) -> float:
@@ -373,7 +745,55 @@ def _role_hit(role: str, title: str) -> float:
     words = [w for w in re.findall(r"[a-z0-9+#]+", role.lower()) if w not in _ROLE_STOPWORDS]
     if not words:
         return 0.0
-    return sources.role_fit(" ".join(words), title)
+    fit = sources.role_fit(" ".join(words), title)
+    quals = _OTHER_KIND.get(words[-1].rstrip("s"), set())
+    if fit >= 0.99 and quals & (set(re.findall(r"[a-z]+", str(title or "").lower())) - set(words)):
+        return 0.5  # 'Nursery Nurse' or 'Dental Nurse' for a nurse: a different job with the same noun
+    if fit >= 0.99 and _other_job_head(" ".join(words), title):
+        return 0.5  # 'Teaching Assistant' for a teacher, 'Nursing Administrator' for a nurse: a different job
+    if fit >= 0.99:
+        # the field only after 'in'/'of': 'Apprenticeship Skills Co-ordinator in Plumbing', 'Head of Nursing' are
+        # other jobs in that field, unless the part before names the job too ('Nurse in Charge')
+        m = re.search(r"^(?P<head>.+?)\s+(?:in|of)\s+(?P<tail>.+)$", str(title or ""), re.I)
+        if m and sources.role_fit(" ".join(words), m.group("head")) < 0.99 \
+                and sources.role_fit(" ".join(words), m.group("tail")) >= 0.99:
+            return 0.5
+    return fit
+
+
+# Job nouns that make a title a different job when the user's own job noun is only there as '-ing'/'-y' form:
+# 'Teaching Assistant' is not a teacher, 'Nursing Administrator' is not a nurse, 'Pharmacy Technician' not a
+# pharmacist. (When the title has the user's own noun too, e.g. 'Teacher and Assistant Head', it still counts.)
+_OTHER_HEADS = {"assistant", "assistants", "administrator", "admin", "technician", "coordinator", "co-ordinator",
+                "receptionist", "secretary", "clerk", "officer", "manager", "director", "supervisor",
+                "apprentice", "trainer", "educator", "lecturer", "recruiter", "consultant", "advisor", "adviser",
+                "porter", "cleaner", "driver", "scientist", "researcher", "engineer", "developer", "designer",
+                "analyst", "practitioner", "associate", "worker", "operative", "planner",
+                # teaching a trade is a different job: 'Programme Tutor in Plumbing' is not a plumber job
+                "tutor", "tutors", "teacher", "instructor", "assessor", "mentor", "verifier", "lecturers", "programme",
+                "curriculum"}
+
+
+def _other_job_head(role: str, title: str) -> bool:
+    toks = set(re.findall(r"[a-z]+", str(title or "").lower()))
+    heads = {v.split()[-1] for v in sources.role_variants(role) if v.split()}
+    if any(h in toks or h + "s" in toks or h + "es" in toks for h in heads):
+        return False  # the user's own job noun is in the title
+    return bool((toks & _OTHER_HEADS) - set(re.findall(r"[a-z]+", role.lower())))
+
+
+# Skills that only make sense as a gap for one family of roles ('NHS' is never a software engineer's gap,
+# 'Figma' never a marketer's): skill set -> role pattern that may be told about it.
+_GAP_FAMILIES = [
+    ({"nhs", "nmc", "safeguarding", "patient care", "phlebotomy", "qts"},
+     re.compile(r"nurs|care|health|teach|tutor|pharm|doctor|clinic|medic|midwi|physio|therap|social|support worker|"
+                r"paramedic|dent|school|lectur", re.I)),
+    ({"figma", "adobe", "photoshop", "illustrator", "indesign", "after effects", "sketch", "ui", "ux"},
+     re.compile(r"design|\bux\b|\bui\b|front ?end|web|creative|animat|artist|illustrat|video|graphic", re.I)),
+    ({"crm", "salesforce", "hubspot", "seo", "google analytics", "copywriting"},
+     re.compile(r"market|sales|account (?:exec|manag)|business development|customer|growth|seo|content|copy|crm|"
+                r"social media|e-?commerce|brand|communications|\bpr\b", re.I)),
+]
 
 
 def _gap_skills(profile_skills: list[str], hay: str, role: str = "") -> list[str]:
@@ -381,10 +801,15 @@ def _gap_skills(profile_skills: list[str], hay: str, role: str = "") -> list[str
     tech_role = bool(_TECH_ROLE_RE.search(role or ""))
     gaps = []
     for label in _vocab_skills(hay, strict=True):
-        if any(label.lower() in h or h in label.lower() for h in have):
+        low = label.lower()
+        if any(low in h or h in low for h in have):
             continue
-        if role and not tech_role and label.lower() in _DEV_STACK:
+        if role and not tech_role and low in _DEV_STACK:
             continue
+        if role and any(low in fam and not rx.search(role) for fam, rx in _GAP_FAMILIES):
+            continue
+        if low in {"ux", "ui"} and re.search(r"\b(?:ux|ui)\b", " ".join(have), re.I):
+            continue  # never 'gap: UI' for a UX designer
         gaps.append(label)
     return gaps[:3]
 
@@ -420,14 +845,103 @@ def location_fit(want: str | None, job_location: str) -> tuple[int, str]:
     return -15, ""
 
 
-_EXEC_TITLE_RE = re.compile(r"\b(principal|head|director|vp|vice president|chief)\b", re.IGNORECASE)
+# Jobs done on site (shifts, patients, customers, a building): 'ask about hybrid' is never a useful tip for these.
+ONSITE_ROLE_RE = re.compile(
+    r"\b(nurs\w*|carer|care|chef|cook|commis|barista|waiter|waitress|waiting|bar|kitchen|retail|shop|store|sales assistant|"
+    r"customer assistant|cashier|warehouse|picker|packer|driver|delivery|security officer|security guard|door supervisor|cleaner|cleaning|"
+    r"teach\w*|porter|hospitality|front of house|housekeep\w*|midwi\w*|paramedic|pharmac\w*|healthcare|support worker|"
+    r"receptionist|electrician|plumber|mechanic|labourer|construction|operative|forklift|caretaker|nanny|childcare|"
+    r"nursery|hairdress\w*|beauty|physio\w*|dental|vet\w*|lifeguard|steward|crew|team member)\b", re.I)
+
+
+def distance_adj(miles: Any) -> int:
+    """Fit penalty for a job outside the user's city: a short commute costs little, a move costs a lot."""
+    if not isinstance(miles, (int, float)) or miles <= 10:
+        return 0
+    return -3 if miles <= 25 else -6 if miles <= 50 else -10 if miles <= 100 else -14
+
+
+def apply_distance(job: dict[str, Any]) -> None:
+    """Take the commute off a scored job's fit % once (its 'Why this %' place line shows the same number)."""
+    adj = distance_adj(job.get("miles"))
+    if not adj or job.get("dist_adj") is not None or job.get("score") is None:
+        return
+    job["dist_adj"] = adj
+    try:
+        job["score"] = max(5, int(job["score"]) + adj)
+    except (TypeError, ValueError):
+        return
+    parts = job.get("fit_parts")
+    if isinstance(parts, dict):
+        job["fit_parts"] = {**parts, "place": int(parts.get("place") or 0) + adj,
+                            "raw": int(parts.get("raw") or 0) + adj}
+
+
+def apply_wide_place(job: dict[str, Any], home_city: str) -> None:
+    """A search widened past the user's city: remember the city, so 'Why this %' says how far the job is (or that I
+    can't tell) instead of a tick for 'in the UK'."""
+    if not job.get("wide_from"):
+        job["wide_from"] = home_city
+    parts = job.get("fit_parts")
+    if job.get("miles") is not None or job.get("wide_adj") is not None or not isinstance(parts, dict):
+        return
+    # I can't tell how far it is ('United Kingdom', a county): being somewhere in the country earns no place points
+    pts = int(parts.get("place") or 0)
+    if pts <= 0 or job.get("score") is None:
+        return
+    job["wide_adj"] = -pts
+    raw = int(parts.get("raw") or 0) - pts
+    try:
+        job["score"] = max(5, min(int(job["score"]), raw))
+    except (TypeError, ValueError):
+        return
+    job["fit_parts"] = {**parts, "place": 0, "raw": raw}
+
+
+_EXEC_TITLE_RE = re.compile(r"\b(principal|head|headteacher|deputy|director|vp|vice president|chief)\b",
+                            re.IGNORECASE)
 _MID_TOO_HIGH_RE = re.compile(r"\b(lead|staff)\b", re.IGNORECASE)
 _PLAIN_SENIOR_RE = re.compile(r"\b(senior|sr|snr)\b", re.IGNORECASE)
-_ABOVE_JUNIOR_RE = re.compile(r"\b(manager|architect)\b", re.IGNORECASE)
+_ABOVE_JUNIOR_RE = re.compile(r"\b(manager|architect|higher level|hlta|deputy|team leader|specialist nurse|"
+                              r"band\s*[6-9]|ward sister|sister|charge nurse|"
+                              r"advanced practitioner|sous chef|head chef|chef de partie|junior sous chef)\b",
+                              re.IGNORECASE)
+# Starter titles a senior user (5+ years) is above: 'Assistant Cook' for a senior chef
+_BELOW_SENIOR_RE = re.compile(r"\b(assistant cook|assistant chef|commis(?: chef)?|kitchen assistant|kitchen porter|"
+                              r"trainee|apprentice\w*)\b", re.IGNORECASE)
+_MIDWEIGHT_RE = re.compile(r"\b(midweight|mid-weight|intermediate|ii|iii)\b", re.IGNORECASE)
+_OFFICER_RE = re.compile(r"\b(officer|supervisor)\b", re.IGNORECASE)  # above an entry-level start ('Training Officer')
+# Titles a junior or 2-4 years user should never see as a 70%+ 'good match' (they wait behind 'Show weaker matches')
+_ABOVE_MID_RE = re.compile(r"\b(senior|sr|snr|lead|principal|head|headteacher|deputy|staff|director|vp|chief)\b",
+                           re.IGNORECASE)
+
+
+# NHS-style grades in a title: Band 6+ / Sister / Charge Nurse is a senior post; preceptorship or 'newly qualified'
+# is a first post (so a 10-year nurse and a new graduate don't get the same list)
+_SENIOR_BAND_RE = re.compile(r"\b(band\s*[6-9]|ward sister|sister|charge nurse|clinical lead|team leader)\b", re.I)
+_ENTRY_BAND_RE = re.compile(r"\b(preceptorship|newly qualified|nqn|nqt|ect|early career|band\s*[2-4]|"
+                            r"no experience (?:needed|required))\b", re.I)
+
+
+def _not_in_role(words: list[str], role: str) -> list[str]:
+    """Level words in a title that the user's own role doesn't name ('manager' is fine for 'Marketing manager')."""
+    return [w for w in words if not re.search(rf"\b{re.escape(w)}\b", role or "", re.I)]
+
+
+# 'Staff' is a level only in front of a specialist title ('Staff Engineer', 'Staff Data Scientist'). In 'Bar & Waiting
+# Staff', 'Kitchen Staff', 'Staff Nurse' or 'Retail Staff' it just means crew or employee.
+_STAFF_LEVEL_NEXT = (r"(?:software|engineer\w*|data|product|machine|ml|ai|research\w*|backend|back-end|frontend|front-end|"
+                     r"full[- ]?stack|platform|site|security|designer|ux|ui|scientist|developer|infrastructure|"
+                     r"technical|analytics|mobile|ios|android|cloud|devops|sre|systems?|applied|quantitative|"
+                     r"solutions?|frontend|web|database|network\w*|firmware|hardware|game|graphics)")
 
 
 def _level_title(title: str) -> str:
-    return re.sub(r"\bstaff\s+nurse", "nurse", str(title or ""), flags=re.I)
+    t = re.sub(r"\bstaff\s+nurse", "nurse", str(title or ""), flags=re.I)
+    # 'Staff+ Engineer', 'Member of Technical Staff (Software Engineer)' stay a level; 'Kitchen Staff' doesn't
+    # 'Staff Brand Designer' (one word between) is a level too
+    return re.sub(rf"(?<!technical )\bstaff\b(?![+])(?![\s(,:–-]+(?:[A-Za-z&]+\s+)?{_STAFF_LEVEL_NEXT}\b)", " ", t,
+                  flags=re.I)
 
 
 def level_ok(level: str | None, title: str, role: str = "") -> bool:
@@ -435,26 +949,34 @@ def level_ok(level: str | None, title: str, role: str = "") -> bool:
     (2-4 years) user never sees Head/Director/Principal roles, unless their own role names that level."""
     t, r = _level_title(title), str(role or "")
     if level in {"entry", "junior"}:
-        bad = [m.group(0).lower() for rx in (_SENIOR_TITLE_RE, _ABOVE_JUNIOR_RE) for m in rx.finditer(t)]
+        bad = [m.group(0).lower() for rx in (_SENIOR_TITLE_RE, _ABOVE_JUNIOR_RE, _MIDWEIGHT_RE, _OFFICER_RE)
+               for m in rx.finditer(t)]
     elif level == "mid":
-        bad = [m.group(0).lower() for m in _EXEC_TITLE_RE.finditer(t)]
+        bad = [m.group(0).lower() for m in _ABOVE_MID_RE.finditer(t)]
+    elif level == "senior":  # a senior user never sees internships, graduate or junior roles
+        bad = [m.group(0).lower() for m in _JUNIOR_TITLE_RE.finditer(t)]
     else:
         return True
     return all(re.search(rf"\b{re.escape(b)}\b", r, re.I) for b in bad)
 
 
-def level_fit(level: str | None, title: str) -> tuple[int, str]:
-    """Penalty for a seniority mismatch between the query level and the job title."""
+def level_fit(level: str | None, title: str, role: str = "") -> tuple[int, str]:
+    """Penalty for a seniority mismatch between the query level and the job title. A level word the user's own
+    role names ('manager' in 'Marketing manager', 'lead' in 'Team lead') is never a mismatch."""
     title = _level_title(title)
+
+    def hits(*rxs) -> list[str]:
+        return _not_in_role([m.group(0).lower() for rx in rxs for m in rx.finditer(title)], role)
+
     if level in {"entry", "junior"}:
-        if _SENIOR_TITLE_RE.search(title) or _ABOVE_JUNIOR_RE.search(title):
+        if hits(_SENIOR_TITLE_RE, _ABOVE_JUNIOR_RE, _MIDWEIGHT_RE, _OFFICER_RE):
             return -20, ""
-        if _JUNIOR_TITLE_RE.search(title):
+        if _JUNIOR_TITLE_RE.search(title) or _ENTRY_BAND_RE.search(title):
             return 5, "junior-friendly" if level == "junior" else "entry level"
     if level == "mid":
-        if _EXEC_TITLE_RE.search(title) or _MID_TOO_HIGH_RE.search(title):
+        if hits(_EXEC_TITLE_RE, _MID_TOO_HIGH_RE):
             return -15, ""
-        if _JUNIOR_TITLE_RE.search(title):
+        if hits(_JUNIOR_TITLE_RE):
             return -10, ""
         if _PLAIN_SENIOR_RE.search(title):
             return -6, ""
@@ -463,19 +985,165 @@ def level_fit(level: str | None, title: str) -> tuple[int, str]:
     if level == "senior":
         if _JUNIOR_TITLE_RE.search(title):
             return -15, ""
-        if _SENIOR_TITLE_RE.search(title):
+        if hits(_BELOW_SENIOR_RE):
+            return -10, ""
+        if _SENIOR_TITLE_RE.search(title) or _SENIOR_BAND_RE.search(title):
             return 4, "senior level"
+        if _ENTRY_BAND_RE.search(title):
+            return -6, ""  # a preceptorship or newly-qualified post for someone with 5+ years
+    if not level and hits(_EXEC_TITLE_RE):  # level unknown: a Director / Head of role never leads a plain search
+        # school leadership (Deputy Head, Headteacher) is a different post from the class teacher searched for
+        return (-10 if re.search(r"\b(?:deputy|head\s*teacher|headteacher|assistant head)\b", title, re.I) else -6), ""
     return 0, ""
 
 
-def _recency_adj(created: str) -> int:
-    """+3 for postings from the last week, -3 for ones older than a month (unknown dates: 0)."""
+def is_step_up(title: str, role: str = "") -> bool:
+    """A step-up post for the job searched for ('Higher Level Teaching Assistant', 'Sous Chef', 'Senior Carer')."""
+    t = _level_title(title)
+    return bool(_not_in_role([m.group(0).lower() for rx in (_PLAIN_SENIOR_RE, _ABOVE_JUNIOR_RE)
+                              for m in rx.finditer(t)], role))
+
+
+def age_days(created: Any) -> int | None:
+    """Days since a job was posted ('2026-12-11T09:00:00Z', 'Fri, 11 Dec 2026 09:00:00 GMT', epoch seconds), or None
+    when the date is missing or unreadable. A date in the future counts as today."""
+    if created in (None, ""):
+        return None
+    posted = None
+    if isinstance(created, (int, float)) and created > 0:
+        ts = created / 1000 if created > 10 ** 11 else created
+        posted = datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).date()
+    else:
+        raw = str(created).strip()
+        try:
+            posted = datetime.date.fromisoformat(raw[:10])
+        except ValueError:
+            try:
+                from email.utils import parsedate_to_datetime
+                posted = parsedate_to_datetime(raw).date()
+            except (TypeError, ValueError, IndexError):
+                return None
+    return max(0, (datetime.date.today() - posted).days)
+
+
+FRESH_MAX_DAYS = 30  # older ads are hidden from the top list (unless that leaves fewer than 3 jobs)
+CLOSING_SOON_DAYS = 3
+STALE_MAX_DAYS = 120  # older ads never reach the top list, even when nothing fresher is live
+
+
+def days_to_close(closes: Any) -> int | None:
+    """Days until a job's closing date (0 = closes today, negative = already closed), or None when not listed."""
+    raw = str(closes or "").strip()
+    if not raw:
+        return None
     try:
-        posted = datetime.date.fromisoformat(str(created or "")[:10])
+        return (datetime.date.fromisoformat(raw[:10]) - datetime.date.today()).days
     except ValueError:
+        return None
+
+
+def is_closed(job: dict[str, Any]) -> bool:
+    """The ad's closing date has passed (jobs with no closing date are never 'closed')."""
+    left = days_to_close(job.get("closes"))
+    return left is not None and left < 0
+
+
+def closes_text(closes: Any) -> str:
+    """'Closes today' / 'Closes tomorrow' / 'Closes in 5 days' / 'Closes 12 Jan' / '' (no date or already closed)."""
+    left = days_to_close(closes)
+    if left is None or left < 0:
+        return ""
+    if left == 0:
+        return "Closes today"
+    if left == 1:
+        return "Closes tomorrow"
+    if left <= 14:
+        return f"Closes in {left} days"
+    d = datetime.date.fromisoformat(str(closes).strip()[:10])
+    return f"Closes {d.day} {d.strftime('%b')}"
+
+
+def dates_text(job: dict[str, Any]) -> str:
+    """'Posted 3 days ago · Closes in 5 days' (the closing part only when the ad gives one)."""
+    close = closes_text(job.get("closes"))
+    return posted_text(job.get("created")) + (f" · {close}" if close else "")
+
+
+def posted_text(created: Any) -> str:
+    """'Posted today' / 'Posted yesterday' / 'Posted 3 days ago' / 'Posted 2 weeks ago' / 'Posted 3 months ago' /
+    'Date not listed'."""
+    age = age_days(created)
+    if age is None:
+        return "Date not listed"
+    if age == 0:
+        return "Posted today"
+    if age == 1:
+        return "Posted yesterday"
+    if age < 14:
+        return f"Posted {age} days ago"
+    if age < 60:
+        return f"Posted {age // 7} weeks ago"
+    return f"Posted {age // 30} months ago"
+
+
+def fresh_variant(created: Any) -> str:
+    """Badge colour: green for this week, blue up to a month, amber for older (or no date: blue)."""
+    age = age_days(created)
+    if age is None:
+        return "info"
+    return "success" if age <= 7 else ("info" if age <= FRESH_MAX_DAYS else "warning")
+
+
+def _recency_adj(created: str) -> int:
+    """+4 for postings from the last 2 days, +3 for the last week, -3 for ones older than a month, -8 past 3 months
+    (unknown: 0)."""
+    age = age_days(created)
+    if age is None:
         return 0
-    age = (datetime.date.today() - posted).days
-    return 3 if age <= 7 else (-3 if age > 30 else 0)
+    return 4 if age <= 2 else (3 if age <= 7 else (-8 if age > 90 else (-3 if age > FRESH_MAX_DAYS else 0)))
+
+
+def fresh_first(jobs: list[dict[str, Any]], keep_min: int = TOP_K) -> tuple[list[dict[str, Any]], int]:
+    """Hide ads older than FRESH_MAX_DAYS (a job with no date is kept) unless that leaves fewer than `keep_min`.
+    Returns (jobs, n_old_kept): n_old_kept > 0 means old ads were kept and the user should be told."""
+    jobs = [j for j in jobs if not is_closed(j)]  # past its closing date: never shown, however good the fit
+    # an 'evergreen' ad posted months ago is almost always filled or a talent pool: never a top match
+    jobs = [j for j in jobs if (age_days(j.get("created")) or 0) <= STALE_MAX_DAYS]
+    old = [j for j in jobs if (age_days(j.get("created")) or 0) > FRESH_MAX_DAYS]
+    if not old:
+        return jobs, 0
+    fresh = [j for j in jobs if (age_days(j.get("created")) or 0) <= FRESH_MAX_DAYS]
+    if len(fresh) >= keep_min:
+        return fresh, 0
+    return jobs, len(old)
+
+
+TITLE_ONLY_MAX = 74  # fit cap when the user gave skills and the ad matches none of them
+DESC_CLIPPED_AT = 590  # the shortest description cap a source uses (UK feeds keep 600 chars, others 1,500)
+DESC_MIN_FULL = 800  # a summary feed's description shorter than this is a summary or stub, never the whole ad
+# Feeds that only carry a type/department stub or a short summary, never the full advert text
+_SUMMARY_SOURCE_RE = re.compile(r"^(?:smartrecruiters|workable|nhs jobs|amazon jobs)\b|\bcareers$", re.I)
+_JOB_TYPE_RE = re.compile(r"^(?:full[- ]?time|part[- ]?time|permanent|temporary|contract|fixed[- ]term|on-?site|"
+                          r"hybrid|remote|internship|seasonal|casual|bank)$", re.I)
+
+
+def _is_stub(desc: str, source: str) -> bool:
+    """'Full-time · Analyst', 'Part-time · Hospitality', 'On-site': a feed's type/department label, not ad text."""
+    if _SUMMARY_SOURCE_RE.search(source.strip()) and len(desc) < DESC_MIN_FULL:
+        return True
+    segs = [x.strip() for x in desc.split("·") if x.strip()]
+    if any(_JOB_TYPE_RE.match(x) for x in segs) and all(len(x.split()) <= 5 for x in segs):
+        return True
+    return False
+
+
+def desc_complete(job: dict[str, Any]) -> bool:
+    """Do I have the whole ad text? A description cut short by a source ends in '...' at its cap, and a job with no
+    description at all tells me nothing, so neither can prove a skill is missing."""
+    desc = str(job.get("description") or "").rstrip()
+    if not desc or job.get("desc_clipped") or _is_stub(desc, str(job.get("source") or "")):
+        return False
+    return not (len(desc) >= DESC_CLIPPED_AT and desc.endswith(("...", "…")))
 
 
 def keyword_score(profile: dict[str, Any], job: dict[str, str]) -> dict[str, Any]:
@@ -485,6 +1153,10 @@ def keyword_score(profile: dict[str, Any], job: dict[str, str]) -> dict[str, Any
     skills = list(profile.get("skills") or [])
     role = str(profile.get("role") or "")
     role_hit = _role_hit(role, title)
+    if role_hit < 0.99 and role:  # 'Primary teacher' vs 'Class Teacher' at a primary school: the phase counts
+        phased = sources.match_title({**job, "match_text": ""})
+        if phased != title:
+            role_hit = max(role_hit, _role_hit(role, phased))
     matched = [s for s in skills if text_has_skill(hay, s)]
     # A title match alone sits in the 70s. Your skills (typed or from a CV) lift a job: a full match of a short
     # list or 3+ matches from a long CV list reach the top of the band, so a job that uses your skills always
@@ -492,28 +1164,63 @@ def keyword_score(profile: dict[str, Any], job: dict[str, str]) -> dict[str, Any
     ratio = 25 * len(matched) / len(skills) if skills else 0
     skill_part = max(ratio, min(25, 8 * len(matched)))
     score = 20 + 50 * role_hit + skill_part
-    level_adj, level_note = level_fit(profile.get("level"), title)
+    level_adj, level_note = level_fit(profile.get("level"), title, role)
     loc_adj, loc_note = location_fit(profile.get("location"), job.get("location", ""))
-    score += level_adj + loc_adj + _recency_adj(job.get("created", ""))
-    if _GENERIC_TITLE_RE.search(title) or len(re.findall(r"[a-z]{3,}", title.lower())) <= 1:
+    fresh_adj = _recency_adj(job.get("created", ""))
+    score += level_adj + loc_adj + fresh_adj
+    # a vague title ('General application', or a lone word like 'Analyst' for 'Data analyst'); a one-word title that IS
+    # the user's whole role ('Physiotherapist' for 'physiotherapist') is exact, never vague
+    generic = bool(_GENERIC_TITLE_RE.search(title)) or (len(re.findall(r"[a-z]{3,}", title.lower())) <= 1
+                                                        and role_hit < 0.99)
+    if generic:
         score -= 10
+    caps = []
+    if score > 92:
+        caps.append("92")
     score = min(92, score)
+    title_only = bool(skills) and not matched
+    if title_only:  # you told me your skills and the ad lists none of them: a title match is 'worth a look' at most
+        if score > TITLE_ONLY_MAX:
+            caps.append("title_only")
+        score = min(score, TITLE_ONLY_MAX)
+    if not level_ok(profile.get("level"), title, role):  # a junior / 2-4 years user: never a 70%+ 'good match'
+        if score > 69:
+            caps.append("level")
+        score = min(score, 69)
 
+    # The why line explains the match (what's there and what isn't); it never just repeats the search back.
     parts = []
     if matched:
-        parts.append("Uses your " + ", ".join(matched[:3]))
-    if role_hit >= 0.99:
-        parts.append(f"title fits {role}")
-    elif role_hit > 0:
+        shown = matched[:3]
+        parts.append(f"Ad asks for {_join_and(shown)} (you have {'it' if len(shown) == 1 else 'them'})")
+    missing = [x for x in skills if x not in matched and len(x) <= 25][:2]
+    if missing and len(skills) <= 6:  # typed skills (a long CV list would make this line a wall of gaps)
+        # only claim 'doesn't list' when I've read the whole ad; a clipped preview might mention them further down
+        parts.append(("The ad doesn't list " if desc_complete(job) else "I couldn't see ")
+                     + " or ".join(missing) + ("" if desc_complete(job) else " in the part of the ad I have"))
+    if title_only:
+        parts.append("Title match only: check the skills in the ad")
+    if profile.get("level") != "senior" and _SENIOR_TITLE_RE.search(_level_title(title)) \
+            and not _SENIOR_TITLE_RE.search(role):
+        parts.append("⚠ Senior role (usually 5+ yrs)")
+    elif 0 < role_hit < 0.99:
         parts.append(f"partly fits {role}")
-    parts += [n for n in (level_note, loc_note) if n]
-    why = " · ".join(parts) if parts else "Related role from your search"
+    parts += [n for n in (level_note, loc_note) if n and not n.startswith("in ")]  # 'in London' just echoes the search
+    if not parts:
+        parts.append("Job title matches your search" if role_hit >= 0.99 else "Related role from your search")
+    why = " · ".join(parts)
     why = why[:1].upper() + why[1:]
     return {
         "score": int(max(5, round(score))),
-        "why": _short_why(why, 20),
+        "why": _short_why(why, 28),
         "missing_skills": _gap_skills(skills + [role], hay, role),  # never "gap: UX" for a UX designer,
         "matched_skills": matched,
+        # the same numbers the score was built from, so 'Why this %' can show how it adds up
+        "fit_parts": {"base": 20, "role": round(50 * role_hit), "role_hit": round(role_hit, 2),
+                      "skills": round(skill_part), "level": level_adj, "place": loc_adj, "fresh": fresh_adj,
+                      "generic": -10 if generic else 0, "caps": caps,
+                      "raw": round(20 + 50 * role_hit + skill_part + level_adj + loc_adj + fresh_adj
+                                   - (10 if generic else 0))},
     }
 
 
@@ -643,12 +1350,22 @@ def _biggest_gap(matches: list[dict[str, Any]]) -> str | None:
             labels.setdefault(key, skill)
     if not counter:
         return None
-    return labels[counter.most_common(1)[0][0]]
+    key, n = counter.most_common(1)[0]
+    return labels[key] if n >= 2 else None  # one job asking for it is not a pattern worth telling you about
 
 
-def next_unseen(ranked: list[dict[str, Any]], seen_ids: Iterable[str], k: int = TOP_K) -> list[dict[str, Any]]:
+def gap_count(matches: list[dict[str, Any]], gap: str | None) -> int:
+    """How many of these jobs ask for `gap` (a skill the user hasn't listed)."""
+    g = str(gap or "").lower()
+    return sum(1 for m in matches if g and g in [s.lower() for s in m.get("missing_skills") or []])
+
+
+def next_unseen(ranked: list[dict[str, Any]], seen_ids: Iterable[str], k: int = TOP_K,
+                backfill: bool = False) -> list[dict[str, Any]]:
     """Next k unseen jobs, at most one per company stem per page ('Whalar' == 'Whalar Group'). A company's
-    other jobs wait for the next page, so a page is shorter rather than repeating a company."""
+    other jobs wait for the next page, so a page is shorter rather than repeating a company.
+    backfill=True: when fewer than k different companies are left, a company's next job fills the gap (after the
+    one-per-company picks), so a page is never short while good matches are waiting."""
     seen = set(seen_ids)
     picked: list[dict[str, Any]] = []
     stems: set[str] = set()
@@ -661,7 +1378,15 @@ def next_unseen(ranked: list[dict[str, Any]], seen_ids: Iterable[str], k: int = 
         stems.add(stem)
         picked.append(job)
         if len(picked) == k:
-            break
+            return picked
+    if backfill:
+        ids = {j["id"] for j in picked}
+        for job in ranked:
+            if len(picked) == k:
+                break
+            if job["id"] not in seen and job["id"] not in ids:
+                picked.append(job)
+                ids.add(job["id"])
     return picked
 
 
@@ -865,6 +1590,8 @@ def where_phrase(location: str | None) -> str:
         return "anywhere (incl. remote)"
     if loc.lower() == "uk-wide + remote":
         return "UK-wide (incl. remote)"
+    if loc.lower().startswith("near "):  # the nearby-towns ring around the user's city
+        return loc
     if places.is_remote(loc):
         country = places.remote_country(loc)
         return f"remote, open to {places.country_display(country)}" if country else "remote, worldwide"
@@ -891,43 +1618,179 @@ def jobs_phrase(role: Any, location: str | None, n: int | None = None) -> str:
     return f"{role} {noun} {where_phrase(loc)}"
 
 
-def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> str:
-    """Full plain-text version of a result (also the card narration fallback)."""
+def fit_label(job: dict[str, Any]) -> str:
+    """One unit everywhere (card badge and text): '84% fit'; a related (not exact) role says so."""
+    score = int(job.get("score", 0) or 0)
+    return f"{score}% fit · Related role" if job.get("related") else f"{score}% fit"
+
+
+def is_forum_post(job: dict[str, Any]) -> bool:
+    """A Hacker News 'Who is hiring' comment, not an ad the company posted itself."""
+    return bool(re.search(r"hacker ?news|\bhn\b", str(job.get("source") or ""), re.I)
+                or "ycombinator.com" in str(job.get("url") or ""))
+
+
+def apply_label(job: dict[str, Any]) -> str:
+    """'Apply at Motorway' (a screen reader can tell three Apply buttons apart); an unknown or long company name ->
+    'Apply: Senior Data Analyst'; forum posts say 'Read post (Hacker News)'."""
+    if is_forum_post(job):
+        return "Read post (Hacker News)"
+    company = str(job.get("company") or "").strip()
+    if company and len(company) <= 18:
+        return f"Apply at {company}"
+    words = re.findall(r"[^\s,|/()–-]+", str(job.get("title") or ""))[:3]
+    return "Apply: " + " ".join(words) if words else "Apply for this job"
+
+
+def _loc_match_words(prefer: Any) -> list[str]:
+    """Words that make a location part 'the one the user searched for': the city/country (and their aliases)."""
+    import places
+
+    p = re.sub(r"^the\s+", "", str(prefer or "").strip(), flags=re.I)
+    if not p or p.lower() in {"anywhere + remote", "uk-wide + remote"}:
+        return []
+    words: list[str] = []
+    if places.is_remote(p):
+        words.append("remote")
+        p = places.remote_country(p) or ""
+    if p:
+        canon = places.canonical_country(p)
+        if canon:
+            words += [canon] + [a for a, c in places.COUNTRY_ALIASES.items() if c == canon]
+            if canon == "united kingdom":
+                words += ["england", "scotland", "wales", "northern ireland", "uk"]
+            elif canon == "united states":
+                words += ["usa", "us", "united states"]
+        else:
+            words += [places.fold(v) for v in places.city_variants(p)] + [places.fold(p)]
+    return [w for w in dict.fromkeys(words) if w]
+
+
+def short_location(loc: Any, n: int = 40, prefer: Any = None) -> str:
+    """'Zilch UK, Zilch UK' -> 'Zilch UK'; a 400-character location blob is cut to ~n characters, keeping the part that
+    matches the search (`prefer`: 'New York', 'Remote UK', 'United Kingdom') and any 'Remote' visible."""
+    import places
+
+    raw = str(loc or "")
+    parts = [p.strip() for p in re.split(r"\s*[;|]\s*|,\s+(?=[A-Z])", raw) if p.strip()]
+    parts = list(dict.fromkeys(parts))
+    s = " ".join((", ".join(parts) if parts else raw.strip()).split())
+    if len(s) <= n:
+        return s
+    words = _loc_match_words(prefer)
+    if places.is_remote(raw) and "remote" not in words:
+        words.append("remote")
+
+    want_country = places.canonical_country(re.sub(r"^the\s+", "", str(prefer or ""))) or (
+        places.remote_country(str(prefer or "")) if places.is_remote(str(prefer or "")) else None)
+
+    def hit(part: str) -> bool:
+        low = places.fold(part)
+        if want_country and places.country_of(part.strip()) == want_country:  # 'London' on a UK search
+            return True
+        return any(re.search(rf"(?<![a-z]){re.escape(w)}(?![a-z])", low) for w in words)
+
+    keep = [p for p in parts if hit(p)]
+    if keep and all(places.is_country(k) for k in keep):
+        keep = []  # 'United Kingdom +2 more' hides the town on a UK-wide search: show the town parts first
+    if keep:
+        rest = len(parts) - len(keep)
+        head = ", ".join(keep)
+        more = f" +{rest} more" if rest else ""
+        if len(head) + len(more) <= n + 12:
+            return head + more
+        return _whole_parts(keep, n, rest)
+    return _whole_parts(parts or [s], n, 0)
+
+
+def _whole_parts(parts: list[str], n: int, extra: int) -> str:
+    """Whole place names up to ~n characters, then '+N more' (never 'United K…' cut mid-word)."""
+    out: list[str] = []
+    for p in parts:
+        if out and len(", ".join(out + [p])) > n:
+            break
+        out.append(p)
+    rest = len(parts) - len(out) + extra
+    head = ", ".join(out)
+    if len(head) > n + 12:  # one very long name: cut at a word boundary
+        head = head[:n].rsplit(" ", 1)[0].rstrip(" ,;-") + "…"
+    return head + (f" +{rest} more" if rest else "")
+
+
+def distance_text(job: dict[str, Any]) -> str:
+    """'~38 miles away' for a job outside the user's own city (set when a search was widened), else ''."""
+    miles = job.get("miles")
+    return f"~{int(miles)} miles away" if isinstance(miles, (int, float)) and miles >= 5 else ""
+
+
+def salary_text(job: dict[str, Any], search_location: str | None = None) -> str:
+    """'£50K-£60K' with its currency icon (first pay band only), or 'Salary not listed'."""
+    sal = str(job.get("salary") or "").strip()
+    if not sal:
+        return "Salary not listed"
+    first = re.split(r"\s*/\s*(?=[£$€])|\s*;\s*", sal)[0]
+    return salary_label(first, search_location)
+
+
+def gap_line(result: dict[str, Any]) -> str:
+    """'💡 2 of these 3 jobs ask for Tableau. If you've used it, add it to your CV.' (or '' when no pattern)."""
+    gap = result.get("biggest_gap")
     matches = result.get("matches") or []
+    n = gap_count(matches, gap)
+    if not gap or n < 2:
+        return ""
+    return f"💡 {n} of these {len(matches)} jobs ask for {gap}. If you've used it, add it to your CV."
+
+
+FIT_EXPLAINER = ("Fit % = how well the job title and skills match what you told me. Add your CV for a sharper score. "
+                 "Green 80%+ = strong, blue 70-79% = worth a look.")
+
+
+def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> str:
+    """Full plain-text version of a result (used when no card can be shown)."""
+    matches = result.get("matches") or []
+    where = result.get("requested_location") or result.get("location")
     lines = [
         heading
-        or (f"Your best **{result.get('role')}** match {_where_words(result.get('location'))} ({result.get('mode')}):"
+        or (f"Your best **{result.get('role')}** match {_where_words(result.get('location'))}:"
             if len(matches) == 1 else
-            f"Your top {len(matches)} **{jobs_phrase(result.get('role'), result.get('location'))}** "
-            f"({result.get('mode')}):")
+            f"Your top {len(matches)} **{jobs_phrase(result.get('role'), result.get('location'))}**:")
     ]
     if result.get("widened"):
         lines.append(f"_No live results {where_phrase(result.get('requested_location'))}, so I searched more widely._")
     any_visa = False
-    for idx, job in enumerate(matches, start=1):
+    for idx, job in enumerate(matches, start=int(result.get("start") or 1)):
         lines.append("")
-        meta = " · ".join(x for x in [job.get("company"), job.get("location")] if x)
+        meta = " · ".join(x for x in [job.get("company"), short_location(job.get("location"), prefer=where),
+                                      distance_text(job)] if x)
         lines.append(f"**{idx}. {job.get('title')}**" + (f" · {meta}" if meta else ""))
-        bits = [f"{score_badge(int(job.get('score', 0)))} **{job.get('score', 0)}% fit**"]
-        if job.get("salary"):
-            bits.append(salary_label(job["salary"], result.get("requested_location") or result.get("location")))
-        visa_badge = visa.badge_for(job, result.get("requested_location") or result.get("location"))
+        bits = [f"**{fit_label(job)}**", salary_text(job, where), dates_text(job)]
+        visa_badge = visa.badge_for(job, where) if result.get("show_visa") else None
         if visa_badge:
             any_visa = True
             bits.append(visa_badge)
         if job.get("why"):
             bits.append(f"_{job['why']}_")
         if job.get("url"):
-            bits.append(f"[Apply ↗]({job['url']})")
-        if job.get("source"):
-            bits.append("via " + re.sub(r"^via\s+", "", str(job["source"]), flags=re.I))
+            bits.append(f"[{apply_label(job)} ↗]({job['url']})")
         lines.append(" · ".join(bits))
-    if result.get("biggest_gap"):
+    pay = result.get("typical_pay") or ""
+    if pay:
         lines.append("")
-        lines.append(f"💡 **Biggest gap:** {result['biggest_gap']} (comes up in these roles)")
+        lines.append(pay)
+    gap = gap_line(result)
+    if gap:
+        lines.append("")
+        lines.append(gap)
+    if matches and result.get("profile"):
+        lines.append("")
+        lines.append("_Type **why 1** to see how a fit % adds up, **prep 1** for interview questions, "
+                     "or **not for me 1** to hide a job._")
     if any_visa:
+        badges = {visa.badge_for(j, where) for j in matches}
         lines.append("")
-        lines.append(visa.FOOTNOTE)
+        lines.append(" ".join(x for x in (visa.FOOTNOTE if visa.BADGES["licensed"] in badges else "",
+                                          visa.POSSIBLE_NOTE if visa.BADGES["possible"] in badges else "") if x))
     lines.append("")
     lines.append(scanned_line(result))
     return "\n".join(lines)
@@ -935,8 +1798,7 @@ def results_markdown(result: dict[str, Any], *, heading: str | None = None) -> s
 
 def scanned_line(result: dict[str, Any]) -> str:
     n = int(result.get("n_scanned") or result.get("n_jobs") or 0)
-    k = int(result.get("n_sources") or (1 if n else 0))
-    return f"_Scanned {n:,} live jobs from {k} source{'' if k == 1 else 's'}._"
+    return f"_Checked {n:,} live jobs today._"
 
 
 # ---------------------------------------------------------------------------
@@ -1250,3 +2112,282 @@ def find_jobs(text: str, deadline_s: float = 11.0) -> dict:
     result["jobs"] = ranked
     result["gap"] = skill_gap(ranked[:10], query["skills"])
     return _done()
+
+
+# ---------------------------------------------------------------------------
+# Pay, 'what you want more of', and the 'Why this %' breakdown (all offline, no network).
+# ---------------------------------------------------------------------------
+
+_PAY_NUM_RE = re.compile(r"([£$€])\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*([kK])?")
+_HOURLY_RE = re.compile(r"\b(?:per hour|an hour|/\s*h(?:ou)?r|p/?h|hourly)\b", re.I)
+_DAILY_RE = re.compile(r"\b(?:per day|a day|/\s*day|daily|p/?d)\b", re.I)
+
+
+def parse_pay(salary: Any) -> tuple[str, float, float, str] | None:
+    """'£30,000 - £40,000' -> ('£', 30000, 40000, 'year'); '£12.50 per hour' -> ('£', 12.5, 12.5, 'hour');
+    '$120K-$150K' -> ('$', 120000, 150000, 'year'). The first pay band only; None when there's no number."""
+    sal = str(salary or "")
+    first = re.split(r"\s*/\s*(?=[£$€])|\s*;\s*", sal)[0]
+    nums = []
+    cur = ""
+    for m in _PAY_NUM_RE.finditer(first):
+        cur = cur or m.group(1)
+        if m.group(1) != cur:
+            break
+        n = float(m.group(2).replace(",", ""))
+        if m.group(3):
+            n *= 1000
+        nums.append(n)
+    if not nums:
+        return None
+    lo, hi = min(nums[:2]), max(nums[:2])
+    if _HOURLY_RE.search(first) or hi < 200:
+        period = "hour"
+    elif _DAILY_RE.search(first) or hi < 2000:
+        period = "day"
+    else:
+        period = "year"
+    return cur, lo, hi, period
+
+
+def _money(cur: str, n: float, period: str) -> str:
+    if period == "year":
+        return f"{cur}{round(n / 1000):,}K"
+    return f"{cur}{n:,.2f}".replace(".00", "")
+
+
+def typical_pay(jobs: list[dict[str, Any]]) -> tuple[str, int] | None:
+    """('£32K-£45K a year', 6) from the listings that show pay (the most common currency + period, at least 2
+    listings); None when too few jobs list pay."""
+    groups: dict[tuple[str, str], list[float]] = {}
+    for j in jobs:
+        if re.search(r"part-time pay", str(j.get("salary") or ""), re.I):
+            continue  # a term-time / part-time actual salary is not the going rate for the job
+        p = parse_pay(j.get("salary"))
+        if p:
+            groups.setdefault((p[0], p[3]), []).append((p[1] + p[2]) / 2)
+    if not groups:
+        return None
+    (cur, period), vals = max(groups.items(), key=lambda kv: len(kv[1]))
+    if len(vals) < 2:
+        return None
+    vals.sort()
+    n = len(vals)
+    lo, hi = (vals[int(0.25 * (n - 1))], vals[int(round(0.75 * (n - 1)))]) if n >= 4 else (vals[0], vals[-1])
+    unit = {"year": "a year", "day": "a day", "hour": "an hour"}[period]
+    if _money(cur, lo, period) == _money(cur, hi, period):
+        return f"about {_money(cur, lo, period)} {unit}", n
+    return f"{_money(cur, lo, period)}-{_money(cur, hi, period)} {unit}", n
+
+
+def typical_pay_line(jobs: list[dict[str, Any]]) -> str:
+    """'💷 Typical pay here: £32K-£45K a year (from 6 live listings)' or ''."""
+    tp = typical_pay(jobs)
+    if not tp:
+        return ""
+    icon = {"£": "💷", "€": "💶", "$": "💵"}.get(tp[0].replace("about ", "")[:1], "💰")
+    return f"{icon} Typical pay here: {tp[0]} (from {tp[1]} live listings)"
+
+
+# The optional 'What do you want more of in your next job?' answer: label -> words in an ad that point to it.
+WANT_MORE = {
+    # people the job serves, not the 'team' or 'support' every ad mentions
+    "Working with people": re.compile(r"\b(?:customer[- ]facing|customers?|clients?|patients?|communit(?:y|ies)|"
+                                      r"members of the public|the public|students?|pupils?|children|guests?|"
+                                      r"residents?|service users?|families|front of house|face[- ]to[- ]face)\b",
+                                      re.I),
+    "Building things": re.compile(r"\b(?:build\w*|develop\w*|create|creating|design\w*|craft\w*|launch\w*|"
+                                  r"make|making|prototyp\w+|ship\w*)\b", re.I),
+    "Stability": re.compile(r"\b(?:permanent|pension|established|public sector|nhs|government|council|"
+                            r"long[- ]term|secure|job security|local authority|civil service|"
+                            r"(?:primary |secondary |infant |junior |special )?school|academy|academies|university|"
+                            r"hospital|teachers'? pension|lgps)\b", re.I),
+    "Higher pay": None,  # judged from the listed salary, not words
+    "Learning": re.compile(r"\b(?:training|mentor\w*|learn\w*|coaching|career development|apprentice\w*|"
+                           r"graduate scheme|progression|certification|study)\b", re.I),
+    "Flexibility": re.compile(r"\b(?:flexib\w+|remote|hybrid|part[- ]time|4[- ]day|four[- ]day|"
+                              r"work from home|compressed hours)\b", re.I),
+}
+WANT_MORE_WORDS = {"Working with people": "more time with people", "Building things": "building things",
+                   "Stability": "stability", "Higher pay": "higher pay", "Learning": "learning on the job",
+                   "Flexibility": "flexibility"}
+
+
+def want_more_hit(job: dict[str, Any], want: str | None, pay_floor: float | None = None) -> bool:
+    """Does this ad offer what the user wants more of? 'Higher pay' = the pay is listed and in the top half of the
+    listings (pay_floor = the median of the listings' pay)."""
+    if not want or want not in WANT_MORE:
+        return False
+    if want == "Higher pay":
+        p = parse_pay(job.get("salary"))
+        return bool(p and p[3] == "year" and (pay_floor is None or (p[1] + p[2]) / 2 >= pay_floor))
+    hay = f"{job.get('title', '')} {job.get('company', '')} {job.get('location', '')} {job.get('description', '')}"
+    return bool(WANT_MORE[want].search(hay))
+
+
+def pay_median(jobs: list[dict[str, Any]]) -> float | None:
+    vals = sorted((p[1] + p[2]) / 2 for p in (parse_pay(j.get("salary")) for j in jobs) if p and p[3] == "year")
+    return vals[len(vals) // 2] if vals else None
+
+
+_LEVEL_NAMES = {"entry": "entry level", "junior": "junior, 0-1 years", "mid": "mid level, 2-4 years",
+                "senior": "senior, 5+ years"}
+
+
+def fit_breakdown(job: dict[str, Any], profile: dict[str, Any], *, sponsors: bool = False,
+                  search_location: str | None = None) -> dict[str, Any]:
+    """'Why this %': one tick line per criterion, how the fit % adds up, the ONE biggest gap and one tip.
+    rows = [(mark, text)] with mark ✅ (good), ⚠️ (a gap), ➖ (unknown / not used)."""
+    import places
+
+    role = str(profile.get("role") or "")
+    title = str(job.get("title") or "")
+    score = int(job.get("score") or 0)
+    parts = job.get("fit_parts") or keyword_score(profile, job).get("fit_parts") or {}
+    role_hit = float(parts.get("role_hit", _role_hit(role, title) if role else 0))
+    skills = list(profile.get("skills") or [])
+    matched = list(job.get("matched_skills") or [])
+    gaps = [g for g in job.get("missing_skills") or [] if g.lower() != role.lower()]
+    rows: list[tuple[str, str]] = []
+    gap_list: list[tuple[int, str, str]] = []  # (priority, gap, tip)
+
+    # role
+    if job.get("related"):
+        rows.append(("⚠️", f"Role: related to {role}, not the same job"))
+        gap_list.append((1, "it's a related role, not the job you asked for",
+                         "Read the duties: if most of them are things you've done, apply and say so in line one."))
+    elif role_hit >= 0.99:
+        rows.append(("✅", f"Role: the title matches {role}"))
+    elif role_hit > 0:
+        rows.append(("⚠️", f"Role: partly matches {role}"))
+        gap_list.append((2, "the title only partly matches your role",
+                         f"Use the ad's own job title words in your CV summary if they're true for you."))
+    else:
+        rows.append(("⚠️", "Role: a related title"))
+    # skills
+    if matched:
+        rows.append(("✅", f"Skills: the ad asks for {_join_and(matched[:4])}, and you have them"))
+    elif skills and not desc_complete(job):  # a clipped preview can't prove a skill is missing
+        rows.append(("⚠️", f"Skills: I couldn't see {_join_and(skills[:3])} in the part of the ad I have"))
+        gap_list.append((3, "I couldn't see your skills in the ad preview",
+                         "Open the full ad: if it uses them, put them in your first 3 CV lines."))
+    elif skills:
+        rows.append(("⚠️", f"Skills: the ad doesn't mention {_join_and(skills[:3])}"))
+        gap_list.append((3, "the ad doesn't mention your skills",
+                         "Check the full ad: if it does use them, put them in your first 3 CV lines."))
+    else:
+        rows.append(("➖", "Skills: you haven't shared any yet (add your CV for a sharper score)"))
+    if gaps:
+        rows.append(("⚠️", f"Missing: the ad also asks for {_join_and(gaps[:3])}"))
+        gap_list.append((2, f"{gaps[0]} (the ad asks for it, you haven't listed it)",
+                         f"If you've used {gaps[0]} at all (a course, a project, volunteering), add it to your CV. "
+                         f"If not, a free beginner course this week gives you something honest to say."))
+    # level
+    level = profile.get("level")
+    if not level and int(parts.get("level") or 0) < 0:
+        rows.append(("⚠️", "Level: a very senior title, and you haven't told me your experience"))
+    elif not level:
+        rows.append(("➖", "Level: you haven't told me your experience"))
+    elif not level_ok(level, title, role) or int(parts.get("level") or 0) < 0:
+        senior_title = bool(_SENIOR_TITLE_RE.search(_level_title(title)) or _EXEC_TITLE_RE.search(title))
+        side = "above" if senior_title or level in {"entry", "junior", "mid"} and not _JUNIOR_TITLE_RE.search(title) \
+            else "below"
+        rows.append(("⚠️", f"Level: looks {side} yours ({_LEVEL_NAMES.get(level, level)})"))
+        gap_list.append((0, f"the level looks {side} yours",
+                         "Apply only if you meet most of the must-haves; otherwise look for the same title "
+                         + ("without 'Senior' or 'Lead'." if side == "above" else "at a more senior level.")))
+    else:
+        rows.append(("✅", f"Level: fits you ({_LEVEL_NAMES.get(level, level)})"))
+    # location
+    loc = str(job.get("location") or "")
+    want = str(profile.get("location") or search_location or "")
+    if places.is_remote(loc):
+        rows.append(("✅", "Place: remote" + ("" if places.remote_open_to(loc) else ", for some countries only")))
+    elif job.get("wide_from") and not isinstance(job.get("miles"), (int, float)):
+        rows.append(("➖", f"Place: {short_location(loc, 30) or 'not clear'} (I can't tell how far that is from "
+                           f"{job['wide_from']})"))
+    elif job.get("wide_from") and job["miles"] < 5:
+        rows.append(("✅", f"Place: in {job['wide_from']}"))
+    elif isinstance(job.get("miles"), (int, float)) and job["miles"] >= 5:
+        miles = int(job["miles"])
+        rows.append(("⚠️", f"Place: ~{miles} miles from your city"))
+        if miles > 60:
+            gap_list.append((1, f"it's ~{miles} miles away, a move rather than a commute",
+                             "Apply only if you'd move there, and say so in your first line."))
+        elif ONSITE_ROLE_RE.search(f"{role} {title}"):
+            gap_list.append((4, "it's a commute from your city",
+                             "Check the journey time and cost for the shift times before you apply."))
+        else:
+            gap_list.append((4, "it's a commute from your city", "Check the commute or ask if hybrid work is possible."))
+    elif want and not places.is_remote(want) and places.in_place(loc, re.sub(r"^the\s+", "", want)):
+        rows.append(("✅", f"Place: in {re.sub(r'^the ', '', want)}"))
+    elif loc:
+        rows.append(("➖", f"Place: {short_location(loc, 30)}"))
+    # visa
+    if sponsors:
+        badge = visa.badge_for(job, search_location)
+        if badge == visa.BADGES["licensed"]:
+            rows.append(("✅", "Visa: this company is licensed to sponsor UK visas"))
+        elif badge:
+            rows.append(("⚠️", "Visa: possibly a sponsor (a similar name is on the register)"))
+        else:
+            rows.append(("⚠️", "Visa: not on the UK sponsor register"))
+            gap_list.append((0, "the company isn't on the UK visa sponsor register",
+                             "Ask the recruiter if they sponsor before you spend time on the application."))
+    # freshness
+    age = age_days(job.get("created"))
+    if age is None:
+        rows.append(("➖", "Freshness: date not listed"))
+    elif age <= 14:
+        rows.append(("✅", f"Freshness: {posted_text(job.get('created')).lower()}"))
+    else:
+        rows.append(("⚠️", f"Freshness: {posted_text(job.get('created')).lower()}"))
+        gap_list.append((5, "the ad is a few weeks old", "Apply soon, or check on the company site that it's still open."))
+    left = days_to_close(job.get("closes"))
+    if left is not None and left >= 0:
+        soon = left <= CLOSING_SOON_DAYS
+        rows.append(("⚠️" if soon else "✅", f"Deadline: {closes_text(job.get('closes')).lower()}"))
+        if soon:
+            gap_list.append((1, f"applications {closes_text(job.get('closes')).lower()}",
+                             "Apply today: a short, tailored application beats a perfect late one."))
+    # salary
+    if str(job.get("salary") or "").strip():
+        rows.append(("✅", f"Salary: listed ({salary_text(job, search_location).split(' ', 1)[-1]})"))
+    else:
+        rows.append(("➖", "Salary: not listed"))
+        gap_list.append((6, "the salary isn't listed", "Ask for the salary range before the first interview."))
+
+    # how the % adds up (only the keyword score's own numbers; an AI-adjusted score says so)
+    if parts and not job.get("llm_scored"):
+        adj = {k: int(parts.get(k) or 0) for k in ("level", "place", "fresh", "generic")}
+        raw = int(parts.get("raw", sum(int(parts.get(k) or 0) for k in ("base", "role", "skills")) + sum(adj.values())))
+        skill_pts = raw - int(parts.get("base", 20)) - int(parts.get("role") or 0) - sum(adj.values())  # rounding
+        how = f"How {score}% adds up: title {parts.get('role', 0)} + skills {skill_pts} + base {parts.get('base', 20)}"
+        for key, word in (("level", "level"), ("place", "place"), ("fresh", "freshness"), ("generic", "vague title")):
+            if adj[key]:
+                how += f" {'+' if adj[key] > 0 else '-'} {word} {abs(adj[key])}"
+        if raw > score:
+            why_cap = {"title_only": ("the ad lists none of your skills" if desc_complete(job) else
+                                      "I couldn't confirm your skills in the part of the ad I have"),
+                       "level": "the level is above yours",
+                       "92": "no ad scores above 92% on words alone"}
+            caps = [why_cap[c] for c in parts.get("caps") or [] if c in why_cap]
+            how += f" = {raw}, capped at {score}%" + (f" ({caps[-1]})" if caps else "")
+        elif raw != score:
+            how += f" = {raw}, adjusted to {score}%"
+    else:
+        how = f"{score}% fit: scored by AI, checked against the same signals."
+    gap_list.sort(key=lambda g: g[0])
+    gap, tip = (gap_list[0][1], gap_list[0][2]) if gap_list else (
+        "", "This one ticks your boxes: apply soon, and mirror two phrases from the ad in your CV summary.")
+    return {"rows": rows, "how": how, "gap": gap, "tip": tip, "score": score}
+
+
+def breakdown_lines(bd: dict[str, Any]) -> list[str]:
+    """Plain lines for a card or a text reply."""
+    lines = [f"{m} {t}" for m, t in bd["rows"]]
+    lines.append(bd["how"])
+    if bd.get("gap"):
+        lines.append(f"Biggest gap: {bd['gap']}.")
+    lines.append(f"Tip: {bd['tip']}")
+    return lines

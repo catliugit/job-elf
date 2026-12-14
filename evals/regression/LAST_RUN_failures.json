@@ -1,0 +1,26 @@
+{
+ "failures": [
+  {
+   "id": "nontech_role-039",
+   "family": "nontech_role",
+   "check": "honest_none",
+   "ok": false,
+   "detail": "says none reach 70%, but exact-title level-ok jobs here: ['Teacher of Science (Temporary) @ Wetherby, Leeds LS22 6JS, United Kingdom', 'Teacher (SEN) @ Manchester, M12 4GR, United Kingdom', 'KS2 Teacher @ Pontefract, WF7 7JH, United Kingdom']",
+   "turn": 0,
+   "say": "secondary maths teacher jobs in Manchester",
+   "signature": "honest_none:70% claim"
+  }
+ ],
+ "transcripts": {
+  "nontech_role-039": [
+   {
+    "say": "secondary maths teacher jobs in Manchester",
+    "kind": "search",
+    "title": "Job Elf · No close matches yet",
+    "latency_s": 0.73,
+    "n_jobs": 0,
+    "text": "_No strong secondary maths teacher jobs in Manchester right now._\n\nNone of the live **secondary maths teacher jobs in Manchester** reach 70% fit for you right now, and I won't pad your results with weak or off-role matches. Tap **Show weake"
+   }
+  ]
+ }
+}

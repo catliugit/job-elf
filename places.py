@@ -314,7 +314,7 @@ def in_place(location: str, place: str, country: str | None = None) -> bool:
 
 # ---------- Remote jobs: who can take them ----------
 _REMOTE_WORD_RE = re.compile(r"\b(?:remote(?:ly)?|work from home|wfh|distributed|telecommute)\b", re.I)
-_WORLDWIDE_RE = re.compile(r"\b(?:worldwide|anywhere|global(?:ly)?|world ?wide|international)\b", re.I)
+_WORLDWIDE_RE = re.compile(r"\b(?:worldwide|anywhere(?!\s+in\b)|global(?:ly)?|world ?wide|international)\b", re.I)
 _EUROPE = ["united kingdom", "ireland", "germany", "france", "netherlands", "spain", "portugal", "italy", "poland",
            "switzerland", "austria", "belgium", "sweden", "denmark", "norway", "finland", "czech republic"]
 _EU = [c for c in _EUROPE if c not in ("united kingdom", "switzerland", "norway")]
@@ -373,3 +373,200 @@ def remote_country(location: str) -> str | None:
     rest = _REMOTE_WORD_RE.sub(" ", str(location or ""))
     rest = re.sub(r"[()\-–,·:]|\b(?:only|jobs?|roles?|open to|in)\b", " ", rest, flags=re.I).strip()
     return country_of(rest) if rest else None
+
+
+# ---------- Distance: widen a city search in rings (nearby towns first, then the whole country) ----------
+# Approximate (lat, lon) of UK cities and the towns that show up in job locations. Folded names.
+UK_COORDS = {
+    "london": (51.51, -0.13), "manchester": (53.48, -2.24), "birmingham": (52.49, -1.89), "leeds": (53.80, -1.55),
+    "glasgow": (55.86, -4.25), "edinburgh": (55.95, -3.19), "bristol": (51.45, -2.59), "liverpool": (53.41, -2.98),
+    "sheffield": (53.38, -1.47), "newcastle": (54.98, -1.62), "newcastle upon tyne": (54.98, -1.62),
+    "nottingham": (52.95, -1.15), "leicester": (52.64, -1.13), "coventry": (52.41, -1.51), "cardiff": (51.48, -3.18),
+    "belfast": (54.60, -5.93), "southampton": (50.90, -1.40), "portsmouth": (50.82, -1.09), "brighton": (50.82, -0.14),
+    "reading": (51.45, -0.97), "oxford": (51.75, -1.26), "cambridge": (52.21, 0.12), "milton keynes": (52.04, -0.76),
+    "derby": (52.92, -1.48), "stoke on trent": (53.00, -2.18), "stoke-on-trent": (53.00, -2.18),
+    "wolverhampton": (52.59, -2.13), "york": (53.96, -1.08), "hull": (53.74, -0.33), "kingston upon hull": (53.74, -0.33),
+    "bradford": (53.80, -1.75), "preston": (53.76, -2.70), "chester": (53.19, -2.89), "aberdeen": (57.15, -2.09),
+    "dundee": (56.46, -2.97), "inverness": (57.48, -4.22), "stirling": (56.12, -3.94), "swansea": (51.62, -3.94),
+    "newport": (51.58, -2.99), "exeter": (50.72, -3.53), "plymouth": (50.38, -4.14), "bath": (51.38, -2.36),
+    "norwich": (52.63, 1.30), "ipswich": (52.06, 1.16), "chelmsford": (51.74, 0.47), "luton": (51.88, -0.42),
+    "bedford": (52.14, -0.47), "northampton": (52.24, -0.90), "watford": (51.66, -0.40), "slough": (51.51, -0.59),
+    "windsor": (51.48, -0.61), "maidenhead": (51.52, -0.72), "guildford": (51.24, -0.57), "woking": (51.32, -0.56),
+    "croydon": (51.37, -0.10), "hatfield": (51.76, -0.23), "stevenage": (51.90, -0.20), "swindon": (51.56, -1.78),
+    "gloucester": (51.86, -2.24), "cheltenham": (51.90, -2.08), "worcester": (52.19, -2.22), "shrewsbury": (52.71, -2.75),
+    "macclesfield": (53.26, -2.13), "crewe": (53.10, -2.44), "warrington": (53.39, -2.60), "st helens": (53.45, -2.74),
+    "bolton": (53.58, -2.43), "wigan": (53.55, -2.63), "stockport": (53.41, -2.16), "salford": (53.49, -2.29),
+    "blackburn": (53.75, -2.48), "blackpool": (53.82, -3.05), "lancaster": (54.05, -2.80), "southport": (53.65, -3.01),
+    "huddersfield": (53.65, -1.78), "halifax": (53.72, -1.86), "wakefield": (53.68, -1.50), "castleford": (53.72, -1.36),
+    "keighley": (53.87, -1.91), "harrogate": (53.99, -1.54), "doncaster": (53.52, -1.13), "rotherham": (53.43, -1.36),
+    "barnsley": (53.55, -1.48), "lincoln": (53.23, -0.54), "grimsby": (53.57, -0.08), "middlesbrough": (54.58, -1.23),
+    "sunderland": (54.91, -1.38), "durham": (54.78, -1.58), "darlington": (54.52, -1.55), "carlisle": (54.89, -2.93),
+    "northallerton": (54.34, -1.43), "thirsk": (54.23, -1.34), "catterick": (54.38, -1.67),
+    "catterick garrison": (54.38, -1.72), "leeming": (54.30, -1.53), "barrow": (54.11, -3.23),
+    "barrow-in-furness": (54.11, -3.23), "shirebrook": (53.20, -1.22), "mansfield": (53.14, -1.20),
+    "chesterfield": (53.24, -1.42), "burton": (52.80, -1.64), "burton-on-trent": (52.80, -1.64),
+    "burton upon trent": (52.80, -1.64), "stafford": (52.81, -2.12), "telford": (52.68, -2.45),
+    "kettering": (52.40, -0.73), "rugby": (52.37, -1.26), "solihull": (52.41, -1.78), "walsall": (52.59, -1.98),
+    "west bromwich": (52.52, -1.99), "smethwick": (52.49, -1.97), "oldbury": (52.50, -2.02),
+    "sutton coldfield": (52.56, -1.82), "halesowen": (52.45, -2.05), "stourbridge": (52.46, -2.15), "dudley": (52.51, -2.08), "redditch": (52.31, -1.94), "banbury": (52.06, -1.34),
+    "bicester": (51.90, -1.15), "abingdon": (51.67, -1.28), "didcot": (51.61, -1.24), "high wycombe": (51.63, -0.75),
+    "marlow": (51.57, -0.77), "aylesbury": (51.82, -0.81), "hemel hempstead": (51.75, -0.47),
+    "st albans": (51.75, -0.34), "hitchin": (51.95, -0.28), "leighton buzzard": (51.92, -0.66),
+    "basingstoke": (51.27, -1.09), "winchester": (51.06, -1.31), "farnborough": (51.29, -0.75),
+    "bracknell": (51.41, -0.75), "egham": (51.43, -0.55), "staines": (51.43, -0.51), "twickenham": (51.45, -0.33),
+    "brentford": (51.49, -0.31), "uxbridge": (51.55, -0.48), "ruislip": (51.57, -0.42), "northwood": (51.61, -0.42),
+    "west drayton": (51.51, -0.47), "heathrow": (51.47, -0.45), "erith": (51.48, 0.18), "dartford": (51.45, 0.21),
+    "maidstone": (51.27, 0.52), "gillingham": (51.39, 0.55), "canterbury": (51.28, 1.08), "ashford": (51.15, 0.87),
+    "crawley": (51.11, -0.19), "gatwick": (51.15, -0.18), "horsham": (51.06, -0.33), "eastbourne": (50.77, 0.28),
+    "worthing": (50.82, -0.37), "chichester": (50.84, -0.78), "bognor regis": (50.78, -0.68), "havant": (50.85, -0.98),
+    "waterlooville": (50.88, -1.03), "poole": (50.72, -1.98), "bournemouth": (50.72, -1.88), "wimborne": (50.80, -1.98),
+    "salisbury": (51.07, -1.79), "yeovil": (50.94, -2.63), "taunton": (51.02, -3.10), "colchester": (51.89, 0.90),
+    "cambourne": (52.22, -0.07), "peterborough": (52.57, -0.24), "huntingdon": (52.33, -0.18),
+    "stoke gifford": (51.51, -2.54), "filton": (51.51, -2.58), "clifton": (51.46, -2.62), "usk": (51.70, -2.90),
+    "cwmbran": (51.65, -3.02), "bridgend": (51.50, -3.58), "crosskeys": (51.62, -3.13), "wrexham": (53.05, -3.00),
+    "bangor": (53.23, -4.13), "ellesmere port": (53.28, -2.90), "bromborough": (53.33, -2.98),
+    "birkenhead": (53.39, -3.01), "linlithgow": (55.98, -3.60), "livingston": (55.90, -3.52),
+    "st andrews": (56.34, -2.80), "st. andrews": (56.34, -2.80), "arbroath": (56.56, -2.58), "perth": (56.40, -3.43),
+    "falkirk": (56.00, -3.78), "paisley": (55.85, -4.42), "ardersier": (57.57, -4.04), "derry": (54.99, -7.31),
+    "londonderry": (54.99, -7.31), "ballymena": (54.86, -6.28), "lisburn": (54.52, -6.04), "beverley": (53.84, -0.43),
+    "scunthorpe": (53.59, -0.65), "cheshunt": (51.70, -0.03), "harlow": (51.77, 0.09), "enfield": (51.65, -0.08),
+    "stansted": (51.89, 0.20), "beckwithshaw": (53.97, -1.60), "langstone": (51.60, -2.90), "freshbrook": (51.56, -1.84),
+    "farnham common": (51.56, -0.62), "barnwood": (51.86, -2.21),
+    # West Midlands towns NHS and school ads name (postcode-area centres put them ~7 miles too close to Birmingham)
+    "lichfield": (52.68, -1.83), "kidderminster": (52.39, -2.25), "smethwick": (52.49, -1.97),
+    "sutton coldfield": (52.57, -1.82), "bromsgrove": (52.34, -2.06), "tamworth": (52.63, -1.69),
+    "cannock": (52.69, -2.03), "stourbridge": (52.46, -2.15), "burton upon trent": (52.80, -1.64),
+    "nuneaton": (52.52, -1.47), "rugby": (52.37, -1.26), "leamington spa": (52.29, -1.54), "warwick": (52.28, -1.58),
+    "stafford": (52.81, -2.12), "telford": (52.68, -2.45), "worcester": (52.19, -2.22), "hereford": (52.06, -2.72),
+    # distribution-centre and store towns retailers name in job titles
+    "speke": (53.34, -2.85), "hadleigh": (52.04, 0.95), "corby": (52.49, -0.69), "northwich": (53.26, -2.52),
+    "bury st edmunds": (52.25, 0.71), "daventry": (52.26, -1.16), "thurrock": (51.49, 0.35), "crick": (52.35, -1.14),
+    "sherburn in elmet": (53.80, -1.25), "castle donington": (52.84, -1.34), "faversham": (51.32, 0.89),
+    "hinckley": (52.54, -1.37), "widnes": (53.36, -2.73), "stoke-on-trent": (53.00, -2.18), "chepstow": (51.64, -2.67),
+}
+
+
+def _haversine_miles(a: tuple, b: tuple) -> float:
+    import math
+
+    lat1, lon1, lat2, lon2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    return 3958.8 * 2 * math.asin(math.sqrt(h))
+
+
+def coords(place: str) -> tuple | None:
+    """(lat, lon) of a UK city/town we know, by its name or an alias."""
+    p = fold(place).strip(" .")
+    return UK_COORDS.get(p) or UK_COORDS.get(canonical_city(p))
+
+
+def location_towns(location: str) -> list[str]:
+    """Known towns named in a job location, in order: 'Shirebrook, England, United Kingdom' -> ['shirebrook']."""
+    out = []
+    for seg in re.split(r"[,|;/()\n]|\s[-–]\s|\bor\b", fold(location)):
+        seg = re.sub(r"\b(?:uk|united kingdom|england|scotland|wales|office|hq|area|hybrid|remote)\b", " ", seg)
+        seg = " ".join(seg.split())
+        if seg in UK_COORDS or canonical_city(seg) in UK_COORDS:
+            out.append(seg)
+    return out
+
+
+def towns_in_text(text: str) -> list[str]:
+    """Known UK towns named anywhere in free text, longest name first at each spot: 'Store Manager Inverness Store'
+    -> ['inverness'], 'New Lichfield Distribution Centre' -> ['lichfield']."""
+    words = re.findall(r"[a-z]+(?:'[a-z]+)?", fold(text))
+    out, i = [], 0
+    while i < len(words):
+        for n in (3, 2, 1):
+            name = " ".join(words[i:i + n])
+            if len(words[i:i + n]) == n and len(name) >= 4 and (name in UK_COORDS or canonical_city(name) in UK_COORDS):
+                out.append(name)
+                i += n - 1
+                break
+        i += 1
+    return list(dict.fromkeys(out))
+
+
+# Rough centre of each UK postcode area (a fallback for towns we don't know: 'Sutton in Ashfield, NG17 4JL').
+# Good to ~15 miles, which is enough for a 50-mile 'nearby towns' ring and for 'about N miles away'.
+UK_POSTCODE_AREAS = {
+    "AB": (57.15, -2.10), "AL": (51.75, -0.33), "B": (52.48, -1.90), "BA": (51.30, -2.50), "BB": (53.75, -2.40),
+    "BD": (53.80, -1.85), "BH": (50.75, -1.90), "BL": (53.58, -2.45), "BN": (50.85, -0.20), "BR": (51.38, 0.03),
+    "BS": (51.45, -2.60), "BT": (54.60, -6.20), "CA": (54.80, -3.00), "CB": (52.20, 0.15), "CF": (51.50, -3.30),
+    "CH": (53.20, -2.95), "CM": (51.75, 0.45), "CO": (51.90, 0.85), "CR": (51.36, -0.10), "CT": (51.25, 1.15),
+    "CV": (52.40, -1.50), "CW": (53.15, -2.45), "DA": (51.43, 0.20), "DD": (56.50, -2.95), "DE": (52.90, -1.50),
+    "DG": (55.10, -3.80), "DH": (54.80, -1.60), "DL": (54.50, -1.60), "DN": (53.55, -0.90), "DT": (50.75, -2.40),
+    "DY": (52.47, -2.10), "E": (51.53, -0.03), "EC": (51.52, -0.10), "EH": (55.93, -3.20), "EN": (51.68, -0.10),
+    "EX": (50.75, -3.60), "FK": (56.05, -3.90), "FY": (53.82, -3.00), "G": (55.86, -4.25), "GL": (51.80, -2.20),
+    "GU": (51.25, -0.75), "HA": (51.58, -0.35), "HD": (53.63, -1.80), "HG": (54.00, -1.55), "HP": (51.75, -0.65),
+    "HR": (52.05, -2.75), "HS": (58.00, -6.80), "HU": (53.78, -0.40), "HX": (53.72, -1.88), "IG": (51.57, 0.08),
+    "IP": (52.15, 1.10), "IV": (57.50, -4.50), "KA": (55.60, -4.50), "KT": (51.37, -0.30), "KW": (58.70, -3.30),
+    "KY": (56.20, -3.15), "L": (53.41, -2.95), "LA": (54.15, -2.75), "LD": (52.25, -3.40), "LE": (52.63, -1.13),
+    "LL": (53.10, -3.80), "LN": (53.23, -0.40), "LS": (53.82, -1.55), "LU": (51.88, -0.42), "M": (53.47, -2.24),
+    "ME": (51.35, 0.55), "MK": (52.03, -0.75), "ML": (55.75, -3.90), "N": (51.58, -0.10), "NE": (55.00, -1.60),
+    "NG": (53.00, -1.10), "NN": (52.30, -0.85), "NP": (51.65, -3.00), "NR": (52.65, 1.25), "NW": (51.55, -0.20),
+    "OL": (53.55, -2.10), "OX": (51.80, -1.30), "PA": (55.85, -4.60), "PE": (52.60, -0.20), "PH": (56.60, -3.60),
+    "PL": (50.40, -4.20), "PO": (50.82, -1.10), "PR": (53.75, -2.75), "RG": (51.42, -1.05), "RH": (51.15, -0.20),
+    "RM": (51.55, 0.20), "S": (53.38, -1.45), "SA": (51.75, -4.10), "SE": (51.47, -0.06), "SG": (51.95, -0.20),
+    "SK": (53.35, -2.05), "SL": (51.50, -0.65), "SM": (51.36, -0.18), "SN": (51.55, -1.85), "SO": (50.95, -1.40),
+    "SP": (51.10, -1.80), "SR": (54.88, -1.40), "SS": (51.55, 0.65), "ST": (52.95, -2.10), "SW": (51.46, -0.17),
+    "SY": (52.65, -3.00), "TA": (51.00, -3.10), "TD": (55.60, -2.60), "TF": (52.70, -2.45), "TN": (51.10, 0.35),
+    "TQ": (50.45, -3.60), "TR": (50.25, -5.10), "TS": (54.57, -1.25), "TW": (51.45, -0.35), "UB": (51.53, -0.42),
+    "W": (51.51, -0.20), "WA": (53.40, -2.55), "WC": (51.52, -0.12), "WD": (51.65, -0.40), "WF": (53.68, -1.45),
+    "WN": (53.55, -2.65), "WR": (52.20, -2.20), "WS": (52.60, -1.95), "WV": (52.60, -2.15), "YO": (54.00, -1.00),
+    "ZE": (60.30, -1.25),
+}
+_POSTCODE_RE = re.compile(r"\b([A-Z]{1,2})(\d{1,2}[A-Z]?)\s*\d[A-Z]{2}\b")
+_DISTRICT_RE = re.compile(r"(?:^|[\s,(])([A-Z]{1,2})(\d{1,2}[A-Z]?)(?=\s*(?:[,)]|$))")
+
+
+def postcode_coords(location: str) -> tuple | None:
+    """Rough (lat, lon) from a UK postcode or postcode district in a job location ('..., NG17 4JL, United Kingdom',
+    'Pudsey LS28'), else None. A bare district only counts when the location is clearly in the UK."""
+    loc = str(location or "")
+    m = _POSTCODE_RE.search(loc)
+    if not m and re.search(r"\b(?:united kingdom|uk|england|scotland|wales)\b", loc, re.I):
+        m = _DISTRICT_RE.search(loc)
+    return UK_POSTCODE_AREAS.get(m.group(1)) if m else None
+
+
+def miles_between(location: str, city: str) -> float | None:
+    """Miles from `city` to the nearest town named in a job location; for a town we don't know, its postcode area
+    (None when we can't place either)."""
+    home = coords(city)
+    if not home:
+        return None
+    pc = postcode_coords(location)
+    pts = [coords(t) for t in location_towns(location) if coords(t)]
+    if pc and pts:
+        # two towns share a name ('Newport, PO30 5QT' is on the Isle of Wight, not in Wales): the postcode decides
+        pts = [p for p in pts if _haversine_miles(p, pc) <= 70] or [pc]
+    dists = [_haversine_miles(home, p) for p in pts]
+    if not dists and pc:
+        dists = [_haversine_miles(home, pc)]
+    if not dists:  # a town inside a longer place name: 'Glasgow Silverburn', 'Manchester Arndale'
+        dists = [_haversine_miles(home, coords(t)) for t in towns_in_text(location) if coords(t)]
+    return min(dists) if dists else None
+
+
+def uk_nation(place: str | None) -> str | None:
+    """'england' / 'scotland' / 'wales' / 'northern ireland' for a UK town I can place, else None. Rough borders from
+    coordinates: enough to pick the right job board (Teaching Vacancies is England-only, NHS Jobs England and Wales)."""
+    p = str(place or "")
+    if re.search(r"\bscotland\b", p, re.I):
+        return "scotland"
+    if re.search(r"\bwales\b", p, re.I):
+        return "wales"
+    if re.search(r"\bnorthern ireland\b", p, re.I):
+        return "northern ireland"
+    c = coords(p)
+    if not c:
+        return None
+    lat, lon = c
+    if lon < -5.3 and 54.0 < lat < 55.4:
+        return "northern ireland"
+    if lat >= 55.85 or (lat >= 55.0 and lon < -2.05):
+        return "scotland"
+    if lon <= -2.95 and 51.35 <= lat <= 53.45:
+        return "wales"
+    return "england"

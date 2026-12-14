@@ -27,7 +27,7 @@ class SweepRegressionTests(unittest.TestCase):
                    "url": "https://x"} for i in range(4)]
         r = agent._top10_reply({"ranked": ranked, "role": "data analyst", "location": "London"})
         self.assertIsNotNone(r["metadata"])
-        self.assertIn("Top 10", r["metadata"]["card_payload"])  # quick-action button present
+        self.assertIn("Change search", r["metadata"]["card_payload"])  # action buttons present
 
     def test_single_match_grammar(self):
         md = matcher.results_markdown({"role": "Nurse", "location": "Leeds", "mode": "quick match",
@@ -38,7 +38,7 @@ class SweepRegressionTests(unittest.TestCase):
     def test_off_topic_starts_guided_questions(self):
         r = agent.route_message("tell me a joke", "sweep-junk")
         self.assertIn("where", r["text"])
-        self.assertIn("Europe", r["metadata"]["card_payload"])
+        self.assertIn("Other country", r["metadata"]["card_payload"])
 
 
 class StayLocalTests(unittest.TestCase):
@@ -65,8 +65,17 @@ class GapTests(unittest.TestCase):
         self.assertNotIn("UX", s["missing_skills"])
 
     def test_cv_skills_never_lower_the_score(self):
-        job = {"title": "Data Analyst", "description": "Join our team in London.", "location": "London"}
+        # a job that asks for any of your CV skills is never scored lower for adding the CV
+        job = {"title": "Data Analyst", "description": "Join our team in London. SQL a plus.", "location": "London"}
         base = matcher.keyword_score({"role": "Data analyst", "skills": [], "location": "London", "level": None}, job)
         cv = matcher.keyword_score({"role": "Data analyst", "skills": ["SQL", "Python", "Tableau", "dbt"],
                                     "location": "London", "level": None}, job)
         self.assertGreaterEqual(cv["score"], base["score"])
+
+    def test_title_only_match_is_capped_once_skills_are_known(self):
+        # design round 4: you gave skills and the ad lists none of them -> 'worth a look' at most (74%), said plainly
+        job = {"title": "Data Analyst", "description": "Join our team in London.", "location": "London"}
+        cv = matcher.keyword_score({"role": "Data analyst", "skills": ["SQL", "Python", "Tableau", "dbt"],
+                                    "location": "London", "level": None}, job)
+        self.assertLessEqual(cv["score"], matcher.TITLE_ONLY_MAX)
+        self.assertIn("Title match only: check the skills in the ad", cv["why"])

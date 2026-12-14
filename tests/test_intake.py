@@ -14,7 +14,7 @@ class IntakeTests(unittest.TestCase):
     def test_hi_asks_region_with_buttons(self):
         r = agent.route_message("hi", self.S)
         self.assertIn("where", r["text"])
-        self.assertIn("Europe", r["metadata"]["card_payload"])
+        self.assertIn("Other country", r["metadata"]["card_payload"])
         self.assertIn('"action":"intake"', r["metadata"]["card_payload"])
 
     def test_full_flow_then_search(self):
@@ -23,7 +23,7 @@ class IntakeTests(unittest.TestCase):
             r = agent.route_message(json.dumps({"action": "intake", "value": "Europe"}), self.S)
             self.assertIn("United Kingdom", r["metadata"]["card_payload"])
             self.assertIn("city", agent.route_message("United Kingdom", self.S)["text"])
-            self.assertIn("industry", agent.route_message("London", self.S)["text"])
+            self.assertIn("job", agent.route_message("London", self.S)["text"])
             r = agent.route_message("Design & creative", self.S)
             self.assertIn("Graphic designer", r["metadata"]["card_payload"])
             self.assertIn("experience", agent.route_message("graphic designer", self.S)["text"])
@@ -38,7 +38,7 @@ class IntakeTests(unittest.TestCase):
     def test_typed_city_and_title_skip_steps(self):
         with patch.object(agent, "_search_reply", return_value={"title": "Job Elf · Top", "text": "ok"}) as sr:
             agent.route_message("hi", self.S)
-            self.assertIn("industry", agent.route_message("Toronto", self.S)["text"])
+            self.assertIn("job", agent.route_message("Toronto", self.S)["text"])
             self.assertIn("experience", agent.route_message("UX designer", self.S)["text"])
             agent.route_message("5+ years", self.S)
             agent.route_message("skip", self.S)

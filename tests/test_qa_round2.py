@@ -62,7 +62,9 @@ class ScoringTests(unittest.TestCase):
     def test_mid_level_is_not_shown_exec_roles_and_senior_scores_lower(self):
         self.assertFalse(matcher.level_ok("mid", "Director of Product Design"))
         self.assertFalse(matcher.level_ok("mid", "Product Designer, Enterprise (Staff/Principal-level)"))
-        self.assertTrue(matcher.level_ok("mid", "Senior Product Designer"))
+        # design round 4: a 2-4 years user never sees a Senior title as a 70%+ 'good match' (it waits behind
+        # 'Show weaker matches'), the same rule as Lead/Staff/Principal
+        self.assertFalse(matcher.level_ok("mid", "Senior Product Designer"))
         prof = {"role": "graphic designer", "skills": [], "location": "London", "level": "mid"}
         self.assertLess(matcher.keyword_score(prof, job(1, "Senior Graphic Designer"))["score"],
                         matcher.keyword_score(prof, job(2, "Graphic Designer"))["score"])
@@ -149,7 +151,9 @@ class ChitChatAfterResultsTests(Base):
             self.assertTrue(agent._get_state(S).get("ranked"), t)
         n = len(self.requests)
         self.say("in Leeds")
-        self.assertEqual(len(self.requests), n + 1)
+        # one search in Leeds (plus one UK-wide retry, nearby towns first, when nothing in Leeds survives the filter)
+        self.assertIn(len(self.requests), (n + 1, n + 2))
+        self.assertEqual(self.requests[n]["location"], "Leeds")
         self.assertEqual(self.requests[-1]["role"], "Data analyst")
 
     def test_level_and_skills_refine(self):
@@ -165,9 +169,21 @@ class ChitChatAfterResultsTests(Base):
         r = self.say(tap("intake", "2-4 years"))
         self.assertNotIn("as a place", r["text"])
         self.assertEqual(self.requests[-1]["level"], "mid")
+        self.assertIn("Updated: experience set to 2-4 years", r["text"])  # the rerun says why it changed
         r = self.say(tap("intake", "Skip, show my jobs"))
         self.assertIsNone(agent._get_state(S).get("intake"))
-        self.assertIn("Top", r["title"])
+        self.assertIn("top", r["title"].lower())
+
+    def test_stale_region_tap_after_results_asks_before_wiping(self):
+        self.say("Data analyst jobs in London")
+        r = self.say(tap("intake", "Europe"))
+        self.assertIn("Start a new search for **Europe**", r["text"])
+        self.assertTrue(agent._get_state(S).get("ranked"))  # results kept until the user says yes
+        self.assertIn("Keep my results", r["metadata"]["card_payload"])
+        self.say(tap("keep"))
+        self.assertTrue(agent._get_state(S).get("ranked"))
+        self.say(tap("intake_restart", "Europe"))
+        self.assertEqual(self.step(), "country")
 
 
 class IntakeRobustTests(Base):
@@ -208,7 +224,7 @@ class IntakeRobustTests(Base):
         self.assertIn("sponsor", r["text"].lower())
         self.say(tap("intake", "London"))
         self.say("I need a visa sponsor")
-        self.assertEqual(self.step(), "sector")
+        self.assertEqual(self.step(), "role")
 
 
 class NoResultsFollowUpTests(Base):

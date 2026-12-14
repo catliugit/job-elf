@@ -73,7 +73,7 @@ class FitPromiseTests(Base):
         self.ranked[:] = make_jobs(4)
         self.ranked[3]["company"], self.ranked[3]["title"] = "Co0", self.ranked[0]["title"]
         r = self.say("Data analyst jobs in London")
-        self.assertIn("every one live", r["text"])
+        self.assertNotIn('"action":"more"', r["metadata"]["card_payload"])  # nothing held back: no 'more' button
         more = self.say(tap("more"))
         self.assertIn("every live", more["title"])
         self.assertNotIn("Next", more["text"])
@@ -85,12 +85,13 @@ class FitPromiseTests(Base):
             self.assertNotIn("Weak", self.say(tap("more"))["text"])
         self.assertNotIn("Weak", self.say(tap("top10"))["text"])
 
-    def test_top10_reply_includes_people_and_events(self):
+    def test_top10_reply_is_not_buried_under_extras(self):
         self.ranked[:] = make_jobs(12)
         self.say("Data analyst jobs in London")
         with patch.object(agent, "_auto_extras", return_value="\n\n👥 **People to contact:** x"):
             r = self.say(tap("top10"))
-        self.assertIn("People to contact", r["text"])
+        self.assertNotIn("People to contact", r["text"])
+        self.assertIn("Data Analyst 9", r["text"])
 
 
 class SkillGapTests(unittest.TestCase):
@@ -123,8 +124,8 @@ class PeopleAndDisplayTests(unittest.TestCase):
     def test_source_label_not_doubled(self):
         md = matcher.results_markdown({"role": "Nurse", "location": "Leeds", "mode": "quick match", "matches": [
             {"id": "1", "title": "Nurse", "score": 80, "source": "via Remote OK"}]})
-        self.assertIn("via Remote OK", md)
-        self.assertNotIn("via via", md)
+        self.assertNotIn("via ", md)  # source names (Remote OK, Ashby...) mean nothing to most users
+        self.assertIn("Salary not listed", md)
 
     def test_birmingham_alabama_is_not_birmingham_uk(self):
         self.assertFalse(places.in_place("Alabama, Birmingham, Montgomery, Dothan, Alabama", "Birmingham", "United Kingdom"))

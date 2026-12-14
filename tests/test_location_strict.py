@@ -128,11 +128,22 @@ class OneLinerStaysLocalTests(Base):
 
     def test_no_city_jobs_falls_back_to_same_country_with_note(self):
         self.ranked = [job(1, "Paris, France"), job(2, "London"), job(3, "Toronto, ON, Canada"),
-                       job(4, "Leeds, United Kingdom")]
+                       job(5, "Bristol, United Kingdom")]
         r = self.say("Data analyst jobs in Manchester")
-        self.assertIn("No live Data analyst jobs in Manchester", r["text"])
+        self.assertIn("No live data analyst jobs in Manchester", r["text"])
+        self.assertIn("so here's all of the UK. Check each job's location.", r["text"])
         self.assertIn("London", r["text"])
+        self.assertIn("Bristol", r["text"])
+        self.assertIn("miles away", r["text"])  # each job says how far it is from Manchester
+        self.assertEqual(agent._get_state(S)["city"], "Manchester")  # the user's own city is kept
+
+    def test_no_city_jobs_tries_towns_nearby_first(self):
+        # design round 4: widen in rings: towns within 50 miles first, then the whole country
+        self.ranked = [job(1, "Paris, France"), job(2, "London"), job(4, "Leeds, United Kingdom")]
+        r = self.say("Data analyst jobs in Manchester")
+        self.assertIn("so here are jobs within 50 miles: Leeds", r["text"])
         self.assertIn("Leeds", r["text"])
+        self.assertNotIn("London", r["text"].split("Checked")[0].split("50 miles")[1])  # 160 miles away: not shown
         self.assertNotIn("Paris", r["text"])
         self.assertNotIn("Toronto", r["text"])
 

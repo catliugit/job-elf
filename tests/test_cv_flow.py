@@ -2,7 +2,7 @@
 import unittest
 
 import agent
-from test_qa_conversations import S, Base
+from test_qa_conversations import S, Base, tap
 
 DATA_CV = ("Jane Smith - Data Analyst\nLondon, UK\njane.smith@example.com\n\nPROFILE\n"
            + "Data analyst with 3 years of experience turning business data into dashboards for commercial teams. " * 6
@@ -50,12 +50,11 @@ class CvFlowTests(Base):
 
     def test_cv_first_message_uses_title_not_name_and_skips_cv_step(self):
         r = self.say(ENG_CV)
-        self.assertIn("Software engineer", r["text"])
+        self.assertIn("software engineer", r["text"].lower())
         self.assertNotIn("Rahul", r["text"])
-        self.assertIn("Bangalore", self.card(r))  # the CV's city is offered, not assumed
+        self.assertIn("Yes, Bangalore", self.card(r))  # the CV's city is offered ('Search there?'), not assumed
         self.assertFalse(self.requests)
-        self.say("India")
-        self.say("Bangalore")
+        self.say(tap("intake", "Bangalore"))  # one tap: level is already known from the CV
         self.assertTrue(self.requests)  # never asks for the CV again
         req = self.requests[-1]
         self.assertEqual(req["role"], "Software engineer")

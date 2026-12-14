@@ -8,10 +8,11 @@ import agent
 S = "qa-user"
 
 
-def tap(action, value=None):
+def tap(action, value=None, **extra):
     d = {"action": action}
     if value is not None:
         d["value"] = value
+    d.update(extra)
     return json.dumps(d, separators=(",", ":"))
 
 
@@ -66,19 +67,19 @@ class GuidedOrderTests(Base):
         for g in ("hi", "Hello!", "hey", "good morning", "start"):
             agent._SENDER_STATE.clear()
             r = self.say(g)
-            self.assertIn("Europe", self.card(r), g)
-            self.assertEqual(self.step(), "continent", g)
+            self.assertIn("Other country", self.card(r), g)
+            self.assertEqual(self.step(), "country", g)
 
     def test_off_topic_starts_with_region(self):
         for t in ("tell me a joke", "what's the weather", "asdfgh"):
             agent._SENDER_STATE.clear()
             self.say(t)
-            self.assertEqual(self.step(), "continent", t)
+            self.assertEqual(self.step(), "country", t)
 
     def test_steps_asked_in_order(self):
         seen = [self.step() if self.say("hi") else None]
         for ans, expect in [(tap("intake", "Europe"), "country"), (tap("intake", "United Kingdom"), "city"),
-                            (tap("intake", "London"), "sector"), (tap("intake", "Data & AI"), "role"),
+                            (tap("intake", "London"), "role"), (tap("intake", "Data & AI"), "role"),
                             (tap("intake", "Data analyst"), "level"), (tap("intake", "2-4 years"), "cv")]:
             self.say(ans)
             seen.append(self.step())
@@ -94,7 +95,8 @@ class GuidedOrderTests(Base):
         self.say("hi")
         for a in ("Europe", "United Kingdom", "London", "Data & AI", "Data analyst", "5+ years"):
             r = self.say(tap("intake", a))
-        self.assertIn("Skip, show my jobs", self.card(r))
+        self.assertIn("Show my jobs", self.card(r))
+        self.assertIn("Last step (optional)", self.card(r))
 
     def test_full_button_flow_runs_search_in_chosen_city(self):
         self.say("hi")
@@ -116,7 +118,7 @@ class TypedAnswerTests(Base):
     def test_typed_city_at_region_step_skips_to_industry_or_country(self):
         self.say("hi")
         self.say("Toronto")
-        self.assertEqual(self.step(), "sector")  # region + country answered, city known
+        self.assertEqual(self.step(), "role")  # region + country answered, city known
 
     def test_typed_country_at_region_step_asks_city(self):
         self.say("hi")
@@ -134,7 +136,7 @@ class TypedAnswerTests(Base):
         self.say("hi")
         self.say("Europe")
         self.say("Paris")  # a city typed at the country step fills city + country and skips the city question
-        self.assertEqual(self.step(), "sector")
+        self.assertEqual(self.step(), "role")
         it = agent._get_state(S)["intake"]
         self.assertEqual((it["city"], it["country"]), ("Paris", "France"))
 
@@ -148,7 +150,7 @@ class TypedAnswerTests(Base):
     def test_remote_anywhere_button_skips_city(self):
         self.say("hi")
         self.say(tap("intake", "Remote / anywhere"))
-        self.assertEqual(self.step(), "sector")
+        self.assertEqual(self.step(), "role")
 
     def test_emoji_prefixed_country_value(self):
         self.say("hi")
@@ -237,7 +239,7 @@ class EdgeBugProbeTests(Base):
     def test_empty_button_value_at_region_step_reasks_region(self):
         self.say("hi")
         self.say(tap("intake", ""))
-        self.assertEqual(self.step(), "continent")
+        self.assertEqual(self.step(), "country")
 
     def test_emoji_prefixed_operations_and_hr_sector(self):
         self.say("hi")
@@ -278,7 +280,7 @@ class EdgeBugProbeTests(Base):
     def test_typed_unlisted_city_at_region_step_is_not_treated_as_country_then_city_question(self):
         self.say("hi")
         self.say("Leeds")
-        self.assertEqual(self.step(), "sector")
+        self.assertEqual(self.step(), "role")
 
     def test_typed_country_with_known_cities_at_region_step_asks_city(self):
         self.say("hi")
@@ -305,8 +307,8 @@ class CancelAndInterruptTests(Base):
     def test_top10_mid_intake_without_search_asks_for_search(self):
         self.say("hi")
         r = self.say("top 10")
-        self.assertIn("recent search", r["text"])
-        self.assertNotIn("intake", agent._get_state(S))
+        self.assertIn("last search", r["text"])
+        self.assertNotIn("HELP", r["text"])
 
     def test_top10_mid_intake_with_prior_search_lists_jobs(self):
         self.say("Data analyst jobs in London, SQL")
@@ -322,13 +324,16 @@ class CancelAndInterruptTests(Base):
 
     def test_more_mid_intake_exits_intake(self):
         self.say("hi")
-        self.say("more")
-        self.assertNotIn("intake", agent._get_state(S))
+        self.say("United Kingdom")
+        r = self.say("more")
+        self.assertIn("last search", r["text"])  # nothing to show more of: a fresh first question, no help wall
+        self.assertFalse(agent._get_state(S)["intake"].get("country"))
 
-    def test_events_mid_intake_exits_intake(self):
+    def test_events_mid_intake_asks_for_the_job_first(self):
         self.say("hi")
-        self.say("events")
-        self.assertNotIn("intake", agent._get_state(S))
+        r = self.say("events")
+        self.assertIn("Tell me the job first", r["text"])
+        self.assertNotIn("tech", r["title"].lower())  # never assumes the user works in tech
 
     def test_oneliner_mid_intake_searches(self):
         self.say("hi")
@@ -351,7 +356,7 @@ class OneLinerTests(Base):
 
     def test_role_only_asks_where_not_role(self):
         self.say("data analyst jobs")
-        self.assertEqual(self.step(), "continent")
+        self.assertEqual(self.step(), "country")
         self.assertEqual(agent._get_state(S)["intake"]["role"].lower(), "data analyst")
 
     def test_role_only_flow_never_asks_role_or_sector(self):
@@ -375,11 +380,15 @@ class ResultsTests(Base):
         super().setUp()
         self.ranked = make_jobs(12)
 
-    def test_all_70_plus_up_to_ten_shown(self):
+    def test_first_reply_is_top_3_and_button_counts_the_rest(self):
+        # the product promise: your top 3 first; the rest is one tap away with a live count
         r = self.say("Data analyst jobs in London")
-        self.assertIn("top 10", r["text"])
-        self.assertIn("Data Analyst 9", r["text"])
-        self.assertNotIn("Data Analyst 10", r["text"])
+        self.assertIn("top 3", r["text"])
+        self.assertIn("Data Analyst 2", r["text"])
+        self.assertNotIn("Data Analyst 3", r["text"])
+        self.assertIn("See 3 more good matches", r["metadata"]["card_payload"])
+        self.assertNotIn("70%+", r["metadata"]["card_payload"])
+        self.assertIn("Your top 10", self.say("top 10")["text"])  # typed 'top 10' still works
 
     def test_below_70_excluded_when_enough_good(self):
         self.ranked[:] = make_jobs(5) + make_jobs(5, score=40)
@@ -398,7 +407,10 @@ class ResultsTests(Base):
         r = self.say("Data analyst jobs in London")
         self.assertEqual(len(agent._get_state(S)["seen"]), 2)
         self.assertNotIn("Weak", r["text"])
-        self.assertIn("70%+ fit", r["text"])
+        self.assertIn("top 2", r["text"])
+        self.assertNotIn("See ", r["metadata"]["card_payload"].split("Apply at")[-1].split("Change search")[0]
+                         if False else "")  # no 'more' button when nothing else is good
+        self.assertNotIn('"action":"more"', r["metadata"]["card_payload"])
 
     def test_none_good_says_so_and_shows_no_weak_jobs(self):
         # QA: results promise 70%+ fit, so sub-70% jobs are never listed; say so honestly instead
@@ -416,21 +428,25 @@ class ResultsTests(Base):
             self.assertNotIn("seen all", t["text"])
 
     def test_one_per_company_per_page_max_two_overall(self):
-        # QA round 3: one job per company on a page; a company's 2nd job waits for 'more', a 3rd never shows
+        # QA round 3: one job per company on a page; a company's 2nd job waits for 'more', a 3rd never shows.
+        # Design round 4: Top 10 is that same page order, so it holds the 2nd Acme job too (never a 3rd).
         self.ranked[:] = make_jobs(10, company_fn=lambda i: "Acme" if i < 6 else f"Co{i}")
-        picked = agent._pick_top10(self.ranked)
-        self.assertEqual(sum(1 for j in picked if j["company"] == "Acme"), 1)
-        later = agent._second_roles(self.ranked, picked)
+        order = agent._paged_order(self.ranked)
+        first_page = order[:agent.FIRST_PAGE]
+        self.assertEqual(sum(1 for j in first_page if j["company"] == "Acme"), 1)
+        self.assertEqual(sum(1 for j in order if j["company"] == "Acme"), 2)
+        self.assertEqual(agent._pick_top10(self.ranked), order[:10])
+        later = agent._second_roles(self.ranked, first_page)
         self.assertEqual(sum(1 for j in later if j["company"] == "Acme"), 1)
 
     def test_pick_top10_caps_at_ten(self):
         self.assertEqual(len(agent._pick_top10(make_jobs(30))), 10)
 
-    def test_extras_appended_automatically(self):
-        with patch.object(agent, "_auto_extras", return_value="\n\n### 👥 10 people to contact\nx\n\n### 📅 Events near you\ny"):
+    def test_results_are_not_buried_under_extras(self):
+        # people and events links are no longer appended under every result (buttons and typed words cover them)
+        with patch.object(agent, "_auto_extras", return_value="\n\n### 👥 10 people to contact\nx"):
             r = self.say("Data analyst jobs in London")
-        self.assertIn("10 people to contact", r["text"])
-        self.assertIn("Events near you", r["text"])
+        self.assertNotIn("people to contact", r["text"])
 
     def test_auto_extras_survive_extras_failure(self):
         with patch("extras.recruiters_reply", side_effect=RuntimeError("boom")), \
@@ -472,10 +488,10 @@ class CommandTests(Base):
         self.say("Data analyst jobs in London, SQL")
 
     def test_top10_command(self):
-        self.assertIn("Top 10", self.say("top 10")["title"])
+        self.assertIn("top 10", self.say("top 10")["title"])
 
     def test_top10_button(self):
-        self.assertIn("Top 10", self.say(tap("top10"))["title"])
+        self.assertIn("top 10", self.say(tap("top10"))["title"])
 
     def test_more_returns_next_batch(self):
         r = self.say("more")
@@ -537,7 +553,7 @@ class CommandTests(Base):
     def test_after_delete_more_asks_for_new_search(self):
         self.say("delete my data")
         self.say("yes")
-        self.assertIn("recent search", self.say("more")["text"])
+        self.assertIn("last search", self.say("more")["text"])
 
     def test_pasted_cv_after_search_reranks(self):
         n = len(self.requests)
@@ -570,14 +586,14 @@ class CommandTests(Base):
         agent._SENDER_STATE.clear()
         r = self.say("CV: " + "SQL Python Tableau analyst. " * 100)
         self.assertIn("saved your CV", r["text"])
-        self.assertEqual(self.step(), "continent")
+        self.assertEqual(self.step(), "country")
         self.assertTrue(agent._get_state(S).get("cv"))
 
     def test_cv_with_no_search_then_hi_keeps_working(self):
         agent._SENDER_STATE.clear()
         self.say("CV: " + "SQL Python Tableau analyst. " * 30)
         self.say("hi")
-        self.assertEqual(self.step(), "continent")
+        self.assertEqual(self.step(), "country")
 
     def test_linkedin_link_only(self):
         r = self.say("https://www.linkedin.com/in/someone")
@@ -586,19 +602,21 @@ class CommandTests(Base):
 
 class NoStateTests(Base):
     def test_more_without_state(self):
-        self.assertIn("recent search", self.say("more")["text"])
+        self.assertIn("last search", self.say("more")["text"])
 
     def test_top10_without_state(self):
-        self.assertIn("recent search", self.say("top 10")["text"])
+        self.assertIn("last search", self.say("top 10")["text"])
 
     def test_top10_button_without_state(self):
-        self.assertIn("recent search", self.say(tap("top10"))["text"])
+        self.assertIn("last search", self.say(tap("top10"))["text"])
 
     def test_more_button_without_state(self):
-        self.assertIn("recent search", self.say(tap("more"))["text"])
+        self.assertIn("last search", self.say(tap("more"))["text"])
 
     def test_sponsors_without_state(self):
-        self.assertIn("recent search", self.say("visa sponsors")["text"])
+        r = self.say("visa sponsors")  # no search yet: start the questions with the sponsor filter on
+        self.assertIn("sponsor UK visas", r["text"])
+        self.assertTrue(agent._get_state(S)["intake"].get("sponsors"))
 
     def test_remote_without_state_asks_role(self):
         r = self.say("remote only")
@@ -655,7 +673,7 @@ class IsolationTests(Base):
         self.say("hi", "b")
         self.say("Europe", "a")
         self.assertEqual(self.step("a"), "country")
-        self.assertEqual(self.step("b"), "continent")
+        self.assertEqual(self.step("b"), "country")
 
     def test_empty_sender_does_not_crash(self):
         self.assertIn("title", agent.route_message("hi", ""))
@@ -669,12 +687,12 @@ class IsolationTests(Base):
     def test_restart_after_completed_search(self):
         self.say("Data analyst jobs in London")
         self.say("hi")
-        self.assertEqual(self.step(), "continent")
+        self.assertEqual(self.step(), "country")
 
     def test_state_expires_after_ttl(self):
         self.say("Data analyst jobs in London")
         with patch.object(agent.time, "monotonic", return_value=agent.time.monotonic() + 99999):
-            self.assertIn("recent search", self.say("more")["text"])
+            self.assertIn("last search", self.say("more")["text"])
 
     def test_intake_state_machine_never_loops_forever(self):
         self.say("hi")

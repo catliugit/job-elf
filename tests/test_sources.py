@@ -275,15 +275,15 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
         with patch.dict(sources.LIVE_SOURCES, {}, clear=True), \
              patch.object(matcher, "resolve_llm_config", return_value=NO_LLM):
             reply = agent.route_message("Data analyst jobs in London, SQL and Python, junior", "agent1qmulti")
-        self.assertTrue(reply["title"].startswith("Job Elf · Top"), reply["title"])
+        self.assertTrue(reply["title"].startswith("Job Elf · Your"), reply["title"])
         self.assertNotIn("not connected", reply["title"])
-        self.assertIn("via Greenhouse · Monzo", reply["text"])
+        self.assertIn("Monzo", reply["text"])
         # Zopa (Lever) scores below 70% fit, so it is never listed, not even later under "more"
         ranked = agent._get_state("agent1qmulti")["ranked"]
         self.assertNotIn("via Lever · Zopa", " ".join(f"via {j.get('source')}" for j in ranked))
         self.assertNotIn("Zopa", reply["text"])
         self.assertNotIn("Who to message ↗", reply["text"])  # per-job link removed; people section instead
-        self.assertIn("Scanned 2 live jobs from 2 sources", reply["text"])
+        self.assertIn("Checked 2 live jobs today", reply["text"])
         payload = json.dumps(reply["metadata"])
         self.assertNotIn("Who to message", payload)
 
@@ -313,8 +313,9 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
                   "matches": [{"id": "1", "title": "Data Analyst", "company": "Monzo", "location": "London",
                                "url": "https://x", "score": 80, "why": "w", "source": "Greenhouse · Monzo"}]}
         text, meta = cards.results_card(result)
-        self.assertIn("Scanned 100 live jobs from 5 sources", text)
-        self.assertIn("via Greenhouse · Monzo", meta["card_payload"])
+        self.assertIn("Checked 100 live jobs today", text)
+        self.assertNotIn("via Greenhouse", meta["card_payload"])  # source names mean nothing to most users
+        self.assertIn("Apply at Monzo", meta["card_payload"])
         self.assertNotIn("linkedin.com/search/results/people", meta["card_payload"])  # per-job link removed
 
 
