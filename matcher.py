@@ -1675,7 +1675,7 @@ def short_location(loc: Any, n: int = 40, prefer: Any = None) -> str:
     parts = [p.strip() for p in re.split(r"\s*[;|]\s*|,\s+(?=[A-Z])", raw) if p.strip()]
     parts = list(dict.fromkeys(parts))
     s = " ".join((", ".join(parts) if parts else raw.strip()).split())
-    if len(s) <= n:
+    if len(s) <= n and not (prefer and len(parts) > 1):
         return s
     words = _loc_match_words(prefer)
     if places.is_remote(raw) and "remote" not in words:
@@ -1691,6 +1691,16 @@ def short_location(loc: Any, n: int = 40, prefer: Any = None) -> str:
         return any(re.search(rf"(?<![a-z]){re.escape(w)}(?![a-z])", low) for w in words)
 
     keep = [p for p in parts if hit(p)]
+    if len(s) <= n:  # short enough: only reorder so the searched city comes first ('New York +2 more', not 'San Francisco…')
+        if not keep or hit(parts[0]) or all(places.is_country(k) for k in keep):
+            return s
+        code = re.compile(r"^[A-Z]{2,3}$")  # 'NY', 'TX', 'UK': part of the place before it, never a place of its own
+        shown = []
+        for i, p in enumerate(parts):
+            if p in keep:
+                shown.append(p + (", " + parts[i + 1] if i + 1 < len(parts) and code.match(parts[i + 1]) else ""))
+        rest = sum(1 for p in parts if p not in keep and not code.match(p))
+        return ", ".join(shown) + (f" +{rest} more" if rest else "")
     if keep and all(places.is_country(k) for k in keep):
         keep = []  # 'United Kingdom +2 more' hides the town on a UK-wide search: show the town parts first
     if keep:

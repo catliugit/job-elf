@@ -54,10 +54,14 @@ class ButtonStateTests(Base):
     def test_results_buttons_at_most_five_and_more_has_live_count(self):
         r = self.say("Data analyst jobs in London")
         sel = [b for b in buttons(r) if "selection" in b["action"]]
-        self.assertLessEqual(len(sel), 5)
         self.assertIn("See 3 more good matches", labels(r))  # 12 jobs, one per company, 3 shown: 3 on the next page
         self.assertIn("Change search", labels(r))
-        self.assertFalse(any("Top 10" in l or "70%+" in l for l in labels(r)))
+        # Cat's call (14 Dec): keep a visible Top 10 list; events and contacts always visible too
+        self.assertIn("🏆 Top 10 (70%+ fit)", labels(r))
+        self.assertIn("📅 Events near me", labels(r))
+        self.assertIn("👥 Who to contact", labels(r))
+        main = [l for l in labels(r) if not l.startswith(("Apply", "🎤", "👎", "📅", "👥", "⚙️", "🔍"))]
+        self.assertLessEqual(len(main), 6, main)
 
     def test_no_results_buttons_lead_somewhere(self):
         self.ranked[:] = []

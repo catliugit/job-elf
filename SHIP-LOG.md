@@ -35,3 +35,8 @@ Public build history (may be summarized for Wrapped). Log every deployed version
 - **Verification:** 751 unit tests and 7 smoke tests pass; regression suite 700/701 scenarios (15,828/15,829 checks). The 1 failure is a strict check on today's data: no maths teacher jobs in Manchester today. Before/after on 15 requests: nurse Birmingham, care assistant Leeds and primary teacher Leeds went from no results to real local jobs.
 - **Telemetry check:** server-side hashed users ping unchanged.
 - **Journey note (optional, for Wrapped):** The first users we imagined were tech people; the moment we tested as a nurse and a teacher, the agent had nothing to say. Adding free public job feeds mattered more than any clever feature.
+
+## v3.1 (2026-12-14)
+
+- **What shipped:** Fixes from the builder's own test in ASI:One ("admin in New York showed California, and my features were gone"): similar job titles in the same city come before the same title country-wide (admin, receptionist, office, customer service, bookkeeping, HR, operations families); the searched city is shown first on multi-city jobs; Events near me, Who to contact and quick recruiter/event links are visible on every results card again; "Top 10 (70%+ fit)" is back when there are more than 3 good matches, else "Show close matches".
+- **Verification:** 754 unit tests and 7 smoke tests pass; regression 700/701 (same data-dependent maths-teacher check as v3).

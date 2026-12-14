@@ -387,7 +387,10 @@ class ResultsTests(Base):
         self.assertIn("Data Analyst 2", r["text"])
         self.assertNotIn("Data Analyst 3", r["text"])
         self.assertIn("See 3 more good matches", r["metadata"]["card_payload"])
-        self.assertNotIn("70%+", r["metadata"]["card_payload"])
+        import json as _json
+        root = _json.loads(r["metadata"]["card_payload"])["root"]
+        self.assertNotIn("70%+", root["title"])  # never in titles; only the Top 10 button names the cut-off
+        self.assertEqual(r["metadata"]["card_payload"].count("70%+"), 1)
         self.assertIn("Your top 10", self.say("top 10")["text"])  # typed 'top 10' still works
 
     def test_below_70_excluded_when_enough_good(self):

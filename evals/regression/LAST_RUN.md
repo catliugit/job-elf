@@ -1,8 +1,8 @@
-# Job Elf regression run · 2026-12-14 06:56:02
+# Job Elf regression run · 2026-12-14 07:10:54
 
-**700/701 scenarios passed** · 1803 turns · 15828/15829 checks passed (1 failed) · 81s wall · seed 20261213
+**700/701 scenarios passed** · 1803 turns · 15813/15814 checks passed (1 failed) · 93s wall · seed 20261213
 
-Latency per reply: p50 0.0s · p95 1.11s · max 3.26s (limit 12s)
+Latency per reply: p50 0.01s · p95 1.22s · max 6.01s (limit 12s)
 
 Run: `cd /Users/catliu/code/job-elf && .venv/bin/python -I evals/regression/run_regression.py`
 
@@ -15,19 +15,19 @@ Run: `cd /Users/catliu/code/job-elf && .venv/bin/python -I evals/regression/run_
 | latency | 1803 | 0 | 0.0% |
 | card_valid | 1803 | 0 | 0.0% |
 | on_topic | 301 | 0 | 0.0% |
-| understood | 776 | 0 | 0.0% |
-| role_family | 1071 | 0 | 0.0% |
-| location | 1071 | 0 | 0.0% |
-| level | 1071 | 0 | 0.0% |
-| one_per_company | 478 | 0 | 0.0% |
-| more_no_repeat | 94 | 0 | 0.0% |
-| fit_cap | 1071 | 0 | 0.0% |
+| understood | 775 | 0 | 0.0% |
+| role_family | 1069 | 0 | 0.0% |
+| location | 1069 | 0 | 0.0% |
+| level | 1069 | 0 | 0.0% |
+| one_per_company | 477 | 0 | 0.0% |
+| more_no_repeat | 91 | 0 | 0.0% |
+| fit_cap | 1069 | 0 | 0.0% |
 | why_skills | 54 | 0 | 0.0% |
-| currency | 1071 | 0 | 0.0% |
-| honest_none | 776 | 1 | 0.1% |
-| sponsors_rule | 34 | 0 | 0.0% |
+| currency | 1069 | 0 | 0.0% |
+| honest_none | 777 | 1 | 0.1% |
+| sponsors_rule | 32 | 0 | 0.0% |
 | top10_rule | 17 | 0 | 0.0% |
-| state_kept | 362 | 0 | 0.0% |
+| state_kept | 363 | 0 | 0.0% |
 | intake_kept | 20 | 0 | 0.0% |
 | stale_safe | 27 | 0 | 0.0% |
 | malformed_safe | 20 | 0 | 0.0% |
@@ -55,16 +55,16 @@ Run: `cd /Users/catliu/code/job-elf && .venv/bin/python -I evals/regression/run_
 | more_x3 | 40 | 40 | 0 / 1474 |
 | no_search_cmd | 4 | 4 | 0 / 28 |
 | nontech_role | 58 | 57 | 1 / 671 |
-| not_for_me | 19 | 19 | 0 / 1043 |
+| not_for_me | 19 | 19 | 0 / 1037 |
 | offtopic | 15 | 15 | 0 / 75 |
 | people | 18 | 18 | 0 / 375 |
 | preferences | 13 | 13 | 0 / 372 |
 | prep_me | 9 | 9 | 0 / 219 |
 | returning | 12 | 12 | 0 / 302 |
-| sponsors | 35 | 35 | 0 / 818 |
+| sponsors | 35 | 35 | 0 / 804 |
 | stale_chain | 1 | 1 | 0 / 49 |
 | stale_tap | 25 | 25 | 0 / 293 |
-| top10 | 30 | 30 | 0 / 744 |
+| top10 | 30 | 30 | 0 / 749 |
 | typo | 35 | 35 | 0 / 402 |
 | why_fit | 14 | 14 | 0 / 377 |
 

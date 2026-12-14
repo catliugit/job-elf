@@ -619,6 +619,29 @@ def _auto_extras(state: dict) -> str:
     return ("\n\n" + "\n\n".join(out)) if out else ""
 
 
+def _quick_links(state: dict, batch: list) -> list:
+    """Up to 2 people links (recruiter / hiring manager at the first job's employer) and up to 2 event links, shown
+    on every results card so nobody has to find a button. Links only (LinkedIn searches, public event pages)."""
+    out: list = []
+    try:
+        import extras
+        companies = [j.get("company") for j in batch if j.get("company")][:2]
+        rec = extras.recruiters_reply("", companies, default_role=state.get("role"),
+                                      default_city=_search_place(state) or _home_place(state))["markdown"]
+        for label, url in re.findall(r"^\s*\d+\.\s*\[([^\]]+)\]\((https://[^)\s]+)\)", rec, re.M)[:2]:
+            out.append(("👥 " + label, url))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import extras
+        ev = extras.events_reply("", None, default_role=state.get("role"), default_city=_home_place(state))["markdown"]
+        for label, url in re.findall(r"^\s*(?:\d+\.|[-*])\s*\[([^\]]+)\]\((https://[^)\s]+)\)", ev, re.M)[:2]:
+            out.append(("📅 " + (label if len(label) <= 40 else label[:38] + "…"), url))
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def _keep_cv(new_state: dict, state: dict, cv_text: str = "") -> None:
     """Carry the CV (short copy) and the skills pulled from the whole CV into the next state."""
     if cv_text and cv_text[:_CV_MAX_CHARS] != state.get("cv"):
@@ -935,8 +958,9 @@ def _page_reply(state: dict, batch: list, *, note: str = "", card_title: str = "
         "biggest_gap": _biggest_gap(batch), "show_visa": sponsors, "card_title": headline or card_title, "lead": lead,
         "start": start, "profile": _profile_of(state),
         "typical_pay": typical_pay_line(_strong_capped(state.get("ranked") or []) or batch),
-        "tools": [("📅 Events near me", "events"), ("👥 Who to contact", "recruiters"),
-                  ("⚙️ What I'm using", "prefs"), ("🔍 Check a job link", "check_job")],
+        "extras": [("📅 Events near me", "events"), ("👥 Who to contact", "recruiters")],
+        "quick_links": _quick_links(state, batch),
+        "tools": [("⚙️ What I'm using", "prefs"), ("🔍 Check a job link", "check_job")],
     }
     shown_where = f"near {state['city']}" if state.get("near") and state.get("city") else where
     phrase = jobs_phrase(_lc(role), shown_where, n)
@@ -1153,6 +1177,10 @@ def _action_buttons(state: dict, kind: str = "results") -> list:
         n = len(next_unseen(_strong_capped(state.get("ranked") or []), state.get("seen", []), backfill=True))
         if n:
             out.append((f"See {n} more good match{'es' if n != 1 else ''}", "more"))
+        if len(_paged_order(state.get("ranked") or [])) > 3:  # the 'Top 10' list people asked to keep
+            out.append(("🏆 Top 10 (70%+ fit)", "top10"))
+        elif weaker_btn:  # 3 or fewer good matches: the close ones are one tap away
+            out.append(("Show close matches (under 70%)", "weaker"))
         widen = _widen_button(state)
         if widen:
             out.append(widen)
@@ -1163,9 +1191,9 @@ def _action_buttons(state: dict, kind: str = "results") -> list:
         if remote_btn:
             out.append(remote_btn)
         out.append(("Change search", "refine"))
-        if not state.get("cv") and len(out) < 4:
+        if not state.get("cv") and len(out) < 5:
             out.append(("📝 Add my CV", "cv"))
-        return out[:5]
+        return out[:6]
     if kind in ("exhausted", "weaker"):
         widen = _widen_button(state)
         if widen:
@@ -2642,6 +2670,30 @@ _GENERIC_HEADS = {
 }
 # Same-family titles to try when the exact role has nothing live in the chosen place.
 _ROLE_FAMILY = {
+    "admin": ["admin assistant", "administrative assistant", "office administrator", "office assistant",
+              "executive assistant", "office manager", "receptionist", "administrative business partner",
+              "office coordinator", "operations assistant"],
+    "admin assistant": ["administrative assistant", "office administrator", "office assistant", "executive assistant",
+                        "office manager", "receptionist", "administrative business partner", "office coordinator",
+                        "operations assistant"],
+    "administrative assistant": ["admin assistant", "office administrator", "office assistant", "executive assistant",
+                                 "office manager", "receptionist", "administrative business partner",
+                                 "office coordinator", "operations assistant"],
+    "office administrator": ["admin assistant", "administrative assistant", "office manager", "office coordinator"],
+    "office assistant": ["admin assistant", "administrative assistant", "receptionist", "office coordinator"],
+    "receptionist": ["front desk", "front of house", "office assistant", "administrative assistant"],
+    "executive assistant": ["personal assistant", "administrative business partner", "administrative assistant",
+                            "office manager"],
+    "personal assistant": ["executive assistant", "administrative assistant"],
+    "office manager": ["office administrator", "workplace manager", "operations coordinator", "executive assistant"],
+    "customer service": ["customer support", "customer service advisor", "customer success", "customer experience"],
+    "customer service representative": ["customer support", "customer service advisor", "customer success"],
+    "bookkeeper": ["accounts assistant", "accounts payable", "finance assistant"],
+    "accounts assistant": ["bookkeeper", "accounts payable", "finance assistant"],
+    "hr assistant": ["hr coordinator", "people coordinator", "recruitment coordinator", "talent coordinator"],
+    "hr coordinator": ["people coordinator", "hr assistant", "recruitment coordinator"],
+    "project coordinator": ["project manager", "operations coordinator", "programme coordinator"],
+    "operations assistant": ["operations coordinator", "operations associate", "admin assistant"],
     "frontend developer": ["frontend engineer", "web developer", "software engineer"],
     "front end developer": ["frontend engineer", "web developer", "software engineer"],
     "backend developer": ["backend engineer", "software engineer"],

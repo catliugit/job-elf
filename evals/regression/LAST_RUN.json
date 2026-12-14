@@ -1,15 +1,15 @@
 {
- "when": "2026-12-14 06:56:02",
- "elapsed_s": 80.8,
+ "when": "2026-12-14 07:10:54",
+ "elapsed_s": 93.0,
  "seed": 20261213,
  "scenarios": 701,
  "scenarios_passed": 700,
  "turns": 1803,
- "checks": 15829,
+ "checks": 15814,
  "failed_checks": 1,
- "latency_p50_s": 0.0,
- "latency_p95_s": 1.11,
- "latency_max_s": 3.26,
+ "latency_p50_s": 0.01,
+ "latency_p95_s": 1.22,
+ "latency_max_s": 6.01,
  "by_check": {
   "no_crash": {
    "pass": 1803,
@@ -32,31 +32,31 @@
    "fail": 0
   },
   "understood": {
-   "pass": 776,
+   "pass": 775,
    "fail": 0
   },
   "role_family": {
-   "pass": 1071,
+   "pass": 1069,
    "fail": 0
   },
   "location": {
-   "pass": 1071,
+   "pass": 1069,
    "fail": 0
   },
   "level": {
-   "pass": 1071,
+   "pass": 1069,
    "fail": 0
   },
   "one_per_company": {
-   "pass": 478,
+   "pass": 477,
    "fail": 0
   },
   "more_no_repeat": {
-   "pass": 94,
+   "pass": 91,
    "fail": 0
   },
   "fit_cap": {
-   "pass": 1071,
+   "pass": 1069,
    "fail": 0
   },
   "why_skills": {
@@ -64,15 +64,15 @@
    "fail": 0
   },
   "currency": {
-   "pass": 1071,
+   "pass": 1069,
    "fail": 0
   },
   "honest_none": {
-   "pass": 776,
+   "pass": 777,
    "fail": 1
   },
   "sponsors_rule": {
-   "pass": 34,
+   "pass": 32,
    "fail": 0
   },
   "top10_rule": {
@@ -80,7 +80,7 @@
    "fail": 0
   },
   "state_kept": {
-   "pass": 362,
+   "pass": 363,
    "fail": 0
   },
   "intake_kept": {
@@ -214,7 +214,7 @@
   "not_for_me": {
    "scenarios": 19,
    "passed": 19,
-   "checks": 1043,
+   "checks": 1037,
    "failed_checks": 0
   },
   "offtopic": {
@@ -250,7 +250,7 @@
   "sponsors": {
    "scenarios": 35,
    "passed": 35,
-   "checks": 818,
+   "checks": 804,
    "failed_checks": 0
   },
   "stale_chain": {
@@ -268,7 +268,7 @@
   "top10": {
    "scenarios": 30,
    "passed": 30,
-   "checks": 744,
+   "checks": 749,
    "failed_checks": 0
   },
   "typo": {

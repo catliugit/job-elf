@@ -226,11 +226,16 @@ def results_card(result: dict[str, Any], *, heading: str | None = None,
     if gap:
         children.append({"type": "text", "value": gap, "style": "muted"})
     children.append({"type": "text", "value": FIT_EXPLAINER, "style": "muted"})
-    btns = list(buttons if buttons is not None else QUICK_ACTIONS)[:MAX_ACTION_BUTTONS + 1]
+    btns = list(buttons if buttons is not None else QUICK_ACTIONS)[:MAX_ACTION_BUTTONS + 2]
     if btns:
         children.append(button_rows(btns))
+    if result.get("extras"):  # events and people to contact are always visible, never tucked away
+        children.append(button_rows(list(result["extras"])))
+    if result.get("quick_links"):
+        children.append({"type": "text", "value": "Quick links: people to contact and events", "style": "muted"})
+        children.append(button_rows([(label, url) for label, url in result["quick_links"]]))
     if result.get("tools"):  # tucked away so the main buttons stay short: preferences, check a job link
-        children.append({"type": "accordion", "items": [{"label": "⚙️ More: events · who to contact · check a job",
+        children.append({"type": "accordion", "items": [{"label": "⚙️ More: what I'm using · check a job",
                                                          "children": [button_rows(list(result["tools"]))]}]})
     root = {
         "type": "section",
