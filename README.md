@@ -13,11 +13,24 @@ Job Elf is a Fetch.ai uAgent built for the Merry Shipmas hackathon. Tell it the 
 | **Agentverse profile** | https://agentverse.ai/agents/details/agent1qgzc2v476qalsxh5yf0p3gd4djcv49hdff7h34u6hx0p6nxx4v8p5h9g42a/profile |
 | **Version** | v3.5 (15 Dec 2026) · online 24/7 |
 
-## 🎄 Merry Shipmas 2026
+## 🎄 Built at Merry Shipmas 2026
 
-Built for **[Merry Shipmas 2026](https://www.fetch.ai/events/hackathons/merry-shipmas-2026-a-christmas-hackathon-by-nerdconf-x-fetch-ai/hackpack)**, a Christmas hackathon by **NerdConf x Fetch.ai** (London, 12–19 Dec 2026), for the main challenge **Fetch.ai: Get your agent hired**.
+Job Elf was built at **[Merry Shipmas 2026](https://app.merryshipmas.com)**, a week-long Christmas AI hackathon by **[NERDCONF](https://github.com/nerdconf)** in partnership with **[Fetch.ai](https://fetch.ai)**. Builders shipped for seven days, from the in-person kick-off on **Saturday 12 December 2026** to the final deadline on **Saturday 19 December, 23:59 PT**. In-person kick-offs ran in London, San Francisco, New York and Bangalore; Job Elf was built in **London** 🇬🇧.
+
+| | |
+|---|---|
+| **Main challenge** | 🟢 **Fetch.ai: Get your agent hired**: build an agent people actually use, discoverable on Agentverse and ASI:One |
+| **Built with** | [Fetch.ai uAgents](https://github.com/fetchai/uAgents) · [Agentverse](https://agentverse.ai) (mailbox + profile) · [ASI:One](https://asi1.ai) (Chat Protocol + Interactive Cards) |
+| **Started from** | The official [NERDCONF `shipmas-starter`](https://github.com/nerdconf/shipmas-starter) `fetch-agent` template (15s reply SLA, telemetry) and its AI system files (`AGENTS.md`, `PLAN.md`, `SHIP-LOG.md`) |
+| **Other event tracks** | Linq (One Text Away), Nebius Token Factory and Shelled AI power-ups |
+| **Rules and hackpack** | [Fetch.ai × NERDCONF hackpack](https://www.fetch.ai/events/hackathons/merry-shipmas-2026-a-christmas-hackathon-by-nerdconf-x-fetch-ai/hackpack) · [Merry Shipmas app](https://app.merryshipmas.com) · [event chat](https://merryshipmas.com/chat) |
+| **Event listing** | [Merry Shipmas on vibecoding.app](https://vibecoding.app/ai-events/nerdconf-merry-shipmas-2026-12) |
 
 Job Elf is registered on **Agentverse** (mailbox), publishes the **AgentChatProtocol** manifest, and is usable in **ASI:One**. Every message is acknowledged straight away, and every search does real work: a live search across hundreds of public job feeds, answered in about a second (95% of replies within 1.3 s in testing).
+
+### Why I built it
+
+Before landing my current role, I submitted 85 job applications. Job hunting goes far beyond cold applications: networking, reaching out to recruiters, finding career events and browsing job boards and company websites. At Merry Shipmas I asked myself what I genuinely wished I'd had during my own search. Job Elf brings all of it into one conversation, free for anyone to use.
 
 ## Try it
 
@@ -126,4 +139,4 @@ You will need your own `AGENT_SEED` (generate one with `python3 -c "import secre
 
 ## Built for
 
-Merry Shipmas 2026, by NerdConf x Fetch.ai. Thanks to the Fetch.ai team, and to every employer, job board and public body that publishes open data.
+Merry Shipmas 2026, by NERDCONF × Fetch.ai, built with Agentverse and ASI:One. Thanks to the NERDCONF and Fetch.ai teams, the London kick-off crew and fellow builders, and to every employer, job board and public body that publishes open data.
