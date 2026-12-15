@@ -922,6 +922,10 @@ def _city_cands(city: str, country: str | None) -> list:
     iso = iso_country(country) if country else None
     p = geo.parse_place(city, iso)
     cands = [c for c in (p.get("candidates") or [p]) if c.get("kind") == "city" and c.get("country")]
+    if p.get("kind") == "admin2" and p.get("country") == "GB":  # 'Durham': the town its county is named after
+        db = geo._db()
+        cands = geo._city_cands(db, [i for i in db.cities(geo._key(city)) if db.c_cc[i] == "GB"
+                                     and db.c_pop[i] >= 20000]) + cands
     if iso:
         cands = [c for c in cands if c["country"] == iso]
     return cands
@@ -932,14 +936,24 @@ def in_city(location: str, city: str, country: str | None = None, hint: str | No
     A part of the world ('Europe') matches any of its countries; 'London, Ontario' is London in Canada.
     In the city means the same named town, or a place in the city's inner half ('Kensington' is in London;
     Bellevue, 7 miles from Seattle, is a nearby town, not Seattle)."""
-    region, state, city, country, cands = _city_spec(city, country)
+    region, state, city, country, cands, county = _city_spec(city, country)
     if region:
         return any(in_country(location, c, hint) for c in region)
     if state:  # 'Washington state', 'California': a whole US state
         return in_us_state(location, state, hint)
     g = job_geo(location, hint)
+    if county:  # 'Greater Manchester', 'Cornwall', 'West Midlands': the whole UK county, every town in it
+        if _usable(g):
+            return any(lc["country"] == "GB" and lc.get("admin2") in county for lc in g["locs"])
+        return _words_in_city(location, city, country)
     if not cands or not _usable(g):
         return _words_in_city(location, city, country)
+    if not country or iso_country(country) == "GB":
+        # 'Kingston' is Kingston upon Thames too, 'Stoke' Stoke-on-Trent: a UK town by the first part of its name
+        short = fold(city).strip()
+        if any(lc["country"] == "GB" and lc["city"] and re.match(re.escape(short) + r"[- ](?:upon|on)[- ]",
+                                                                    fold(lc["city"])) for lc in g["locs"]):
+            return True
     low = None
     for c, r, words in cands:
         named = False
@@ -971,13 +985,20 @@ def _city_spec(city: str, country: str | None) -> tuple:
     head, named = split_city_region(city)
     if named:
         city, country = head, named
-    found = []
+    found, county = [], frozenset()
     if not (region or state):
-        # 'Newport, Wales', 'Portland, Maine': the qualifier picks the town (a country alone can't tell them apart)
-        found = _city_cands(full, None) if "," in full else []
-        found = found or _city_cands(city, country)
+        p = geo.parse_place(full)
+        db = geo._db()
+        if p.get("kind") == "admin2" and p.get("country") == "GB" and not any(
+                db.c_cc[i] == "GB" and db.c_pop[i] >= 20000 for i in db.cities(geo._key(full))):
+            # 'Durham' stays Durham the city, never all of County Durham
+            county = frozenset(p["candidates"][0].get("admin2s") or [p.get("admin2") or p.get("name")])
+        else:
+            # 'Newport, Wales', 'Portland, Maine': the qualifier picks the town (a country alone can't tell them apart)
+            found = _city_cands(full, None) if "," in full else []
+            found = found or _city_cands(city, country)
     cands = tuple((c, geo.city_radius(c.get("pop") or 0), (fold(c["city"] or ""), fold(city).strip())) for c in found)
-    return region and tuple(region), state, city, country, cands
+    return region and tuple(region), state, city, country, cands, county
 
 
 def remote_open_to(location: str, country: str | None = None, hint: str | None = None) -> bool:

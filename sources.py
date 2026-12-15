@@ -719,21 +719,57 @@ def log_source_counts(elapsed: float, ok: int, due: int) -> None:
 SNAPSHOT_KEEP_SECONDS = 3 * 24 * 3600  # a feed from another process is kept in the snapshot for up to 3 days
 
 
+_SNAPSHOT_HEAD = '"feeds": {'
+
+
+def _snapshot_feeds(path: Path, line_format_only: bool = False):
+    """(key, read_feed) pairs from a snapshot. save_snapshot writes one feed per line, so only one feed is ever parsed
+    at a time (a 60 MB json.loads peaked at ~540 MB on a 1 GB server, rc1 review). Older one-line snapshots are parsed
+    whole, unless line_format_only."""
+    with path.open(encoding="utf-8") as fh:
+        head = fh.readline(200)
+        if not head.rstrip("\n").endswith(_SNAPSHOT_HEAD):
+            if line_format_only:
+                return
+            fh.seek(0)
+            for key, feed in (json.load(fh).get("feeds") or {}).items():
+                yield key, (lambda feed=feed: feed)
+            return
+        decoder = json.JSONDecoder()
+        for line in fh:
+            line = line.rstrip().rstrip(",")
+            if line.startswith('"'):
+                key, end = decoder.raw_decode(line)
+                yield key, (lambda rest=line[end:].lstrip()[1:]: json.loads(rest))
+
+
 def save_snapshot(path: Path = INDEX_CACHE_PATH) -> None:
+    """Write the index one feed per line (no whole-index JSON string in memory, and the old file is never parsed
+    whole: feeds another process wrote are copied over one at a time)."""
     try:
         with _LOCK:
-            data = {"saved": time.time(), "feeds": dict(_FEEDS)}
-        try:  # keep feeds another process wrote that this one doesn't know (an older copy must never drop UK feeds)
-            old = json.loads(path.read_text(encoding="utf-8")).get("feeds") or {}
-            for key, feed in old.items():
-                if key not in data["feeds"] and isinstance(feed, dict) and isinstance(feed.get("jobs"), list) \
-                        and time.time() - float(feed.get("fetched") or 0) < SNAPSHOT_KEEP_SECONDS:
-                    data["feeds"][key] = feed
-        except (OSError, ValueError, AttributeError, TypeError):
-            pass
+            feeds = dict(_FEEDS)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        now = time.time()
+        with tmp.open("w", encoding="utf-8") as out:
+            out.write('{"saved": %s, %s\n' % (json.dumps(now), _SNAPSHOT_HEAD))
+            sep = ""
+            for key, feed in feeds.items():
+                out.write(sep + json.dumps(key) + ": " + json.dumps(feed))
+                sep = ",\n"
+            try:  # keep feeds another process wrote that this one doesn't know (an older copy must never drop UK feeds)
+                for key, read_feed in _snapshot_feeds(path, line_format_only=True):
+                    if key in feeds:
+                        continue
+                    feed = read_feed()
+                    if isinstance(feed, dict) and isinstance(feed.get("jobs"), list) \
+                            and now - float(feed.get("fetched") or 0) < SNAPSHOT_KEEP_SECONDS:
+                        out.write(sep + json.dumps(key) + ": " + json.dumps(feed))
+                        sep = ",\n"
+            except (OSError, ValueError, AttributeError, TypeError):
+                pass
+            out.write("\n}}\n")
         os.replace(tmp, path)
     except Exception as exc:  # noqa: BLE001
         LOGGER.warning("index snapshot save failed: %s", type(exc).__name__)
@@ -741,23 +777,27 @@ def save_snapshot(path: Path = INDEX_CACHE_PATH) -> None:
 
 def load_snapshot(path: Path = INDEX_CACHE_PATH) -> int:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        feeds = data.get("feeds") or {}
-    except (OSError, ValueError, AttributeError):
-        return 0
-    try:
         import sources_more  # lazy: grey feeds are not loaded while JOB_ELF_UNPUBLISHED_SOURCES is off
 
         skip = sources_more.skip_feed
     except Exception:  # noqa: BLE001
         skip = lambda key: False  # noqa: E731
-    with _LOCK:
-        for key, feed in feeds.items():
-            if isinstance(feed, dict) and isinstance(feed.get("jobs"), list) and key not in _FEEDS and not skip(key):
+    seen = 0
+    try:
+        for key, read_feed in _snapshot_feeds(path):
+            seen += 1
+            with _LOCK:
+                if key in _FEEDS or skip(key):
+                    continue
+            feed = read_feed()
+            if isinstance(feed, dict) and isinstance(feed.get("jobs"), list):
                 add_source_fields(feed["jobs"])
                 add_geo(key, feed["jobs"])
-                _FEEDS[key] = feed
-    return len(feeds)
+                with _LOCK:
+                    _FEEDS.setdefault(key, feed)
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    return seen
 
 
 def _refresh_loop() -> None:
@@ -1239,11 +1279,3 @@ def hiring_title(job_title: str) -> str:
                 if m.start() > best_pos:
                     best, best_pos = title, m.start()
     return best
-
-
-def who_to_message_url(job_title: str, company: str) -> str:
-    company = re.split(r"\s+/\s+|\s+\|\s+", (company or "").strip())[0][:40].strip()
-    if not company:
-        return ""
-    keywords = f'{hiring_title(job_title)} "{company}"'  # quoted so LinkedIn keeps people at this company
-    return "https://www.linkedin.com/search/results/people/?keywords=" + urllib.parse.quote(keywords)

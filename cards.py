@@ -16,7 +16,6 @@ import re
 from typing import Any
 
 from matcher import results_markdown, scanned_line, where_phrase
-from sources import who_to_message_url
 import visa
 
 CARD_PROTOCOL_VERSION = "1"

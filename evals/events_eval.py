@@ -122,7 +122,7 @@ def load_fixtures() -> tuple[dict[str, str], dict[str, dict], dt.datetime]:
 
 
 def _serve(bodies: dict[str, str]):
-    def get(url: str, accept: str = "*/*") -> str:
+    def get(url: str, accept: str = "*/*", **_kw) -> str:
         if url.endswith("/robots.txt"):
             return ""  # robots.txt was checked when the fixtures were recorded
         body = bodies.get(_key(url))

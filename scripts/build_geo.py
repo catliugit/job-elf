@@ -13,7 +13,8 @@ All four are GeoNames data, CC-BY 4.0 (https://www.geonames.org/). The UK postal
 Outputs (data/geo/, committed):
   countries.tsv     iso2, iso3, name, continent, population, aliases (|)
   admin1.tsv        country, code, name, aliases (| : postal abbreviations and local names)
-  cities.tsv        name, country, admin1, admin2 (UK county), lat, lon, population, alternate names (|)
+  cities.tsv        name, country, admin1, admin2 (UK county), lat, lon, population, alternate names (|),
+                    [feature code when PPLH/PPLQ/PPLX]
   uk_outcodes.tsv   outward code, lat, lon, nation (ENG/SCT/WLS/NIR), county, place names (|)
   us_zip3.tsv       ZIP prefix (3 digits), lat, lon, state, main place (the biggest city among its ZIPs)
 
@@ -174,6 +175,13 @@ STOP_ALTS = {"remote", "hybrid", "office", "centre", "center", "city", "town", "
 _LATIN_ALT = re.compile(r"^[a-z][a-z .'\-]{2,30}$")
 
 
+# GeoNames feature codes of places that are not a town of their own today: historical (PPLH), abandoned (PPLQ),
+# a section of a bigger place (PPLX). They stay in the gazetteer (ads name neighbourhoods) but are never a rival.
+GONE_CODES = {"PPLH", "PPLQ", "PPLX"}
+# GB towns whose first word is not what anyone calls them: Kingston upon Hull is 'Hull', never 'Kingston'
+GB_LONG_ONLY = {"Kingston upon Hull"}
+
+
 def clean_alts(name: str, alts: str, pop: int, cap: int) -> list[str]:
     """Latin-script alternate names that differ from the main name (folded), most useful first."""
     own = fold(name)
@@ -294,11 +302,11 @@ def main() -> int:
             # Staines-upon-Thames: the short names ads use
             short = re.sub(r"^Royal ", "", name)
             short = re.split(r"[- ](?:upon|on|under)[- ]", short)[0] if re.search(r"[- ]upon[- ]", short) else short
-            if short != name and short not in keep:
+            if short != name and short not in keep and name not in GB_LONG_ONLY:
                 keep.append(short)
             a2, _ = uk_county(lat, lon)
             gb_names[fold(name)].append((lat, lon))
-        cities.append((name, cc, a1, a2, lat, lon, pop, keep))
+        cities.append((name, cc, a1, a2, lat, lon, pop, keep, r[7] if r[7] in GONE_CODES else ""))
 
     # UK villages and towns under 5,000 people that job ads name ("Usk", "Ambrosden", "Purley"): from the
     # postal place names, one per (name, county), only when the spread of its outward codes is small.
@@ -313,7 +321,7 @@ def main() -> int:
             # a bigger town of this name exists; keep the village only if it is far from every same-name town
             if any(miles((lat, lon), xy) < 15 for xy in gb_names[fold(place)]):
                 continue
-        cities.append((place, "GB", nation_code.get(nation, ""), county, lat, lon, 0, []))
+        cities.append((place, "GB", nation_code.get(nation, ""), county, lat, lon, 0, [], ""))
         added += 1
 
     with open(os.path.join(OUT, "countries.tsv"), "w", encoding="utf-8") as f:
@@ -327,9 +335,9 @@ def main() -> int:
             f.write(f"{cc}\t{code}\t{name}\t{'|'.join(aliases)}\n")
     with open(os.path.join(OUT, "cities.tsv"), "w", encoding="utf-8") as f:
         f.write("# GeoNames cities5000 + GB postal places (CC-BY 4.0, geonames.org): "
-                "name country admin1 admin2 lat lon population alternates\n")
-        for name, cc, a1, a2, lat, lon, pop, keep in sorted(cities, key=lambda c: (c[1], -c[6], c[0])):
-            f.write(f"{name}\t{cc}\t{a1}\t{a2}\t{lat:.3f}\t{lon:.3f}\t{pop}\t{'|'.join(keep)}\n")
+                "name country admin1 admin2 lat lon population alternates [PPLH/PPLQ/PPLX: historical or a section]\n")
+        for name, cc, a1, a2, lat, lon, pop, keep, fc in sorted(cities, key=lambda c: (c[1], -c[6], c[0])):
+            f.write(f"{name}\t{cc}\t{a1}\t{a2}\t{lat:.3f}\t{lon:.3f}\t{pop}\t{'|'.join(keep)}" + (f"\t{fc}" if fc else "") + "\n")
     with open(os.path.join(OUT, "uk_outcodes.tsv"), "w", encoding="utf-8") as f:
         f.write("# GeoNames GB postal codes (CC-BY 4.0, geonames.org; contains Royal Mail data (c) Royal Mail "
                 "copyright and database right): outcode lat lon nation county places\n")

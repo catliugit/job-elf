@@ -237,12 +237,8 @@ class IndexTests(unittest.TestCase):
 
 
 class WhoToMessageTests(unittest.TestCase):
-    def test_link(self) -> None:
-        url = sources.who_to_message_url("Senior Data Analyst", "Monzo")
-        self.assertEqual(url, "https://www.linkedin.com/search/results/people/?keywords=Head%20of%20Data%20%22Monzo%22")
-        self.assertIn("Engineering%20Manager", sources.who_to_message_url("Backend Engineer", "Wise"))
-        self.assertIn("Recruiter%20%22Acme%22", sources.who_to_message_url("Warehouse Operative", "Acme"))
-        self.assertEqual(sources.who_to_message_url("Data Analyst", ""), "")
+    def test_no_linkedin_search_builder_left(self) -> None:
+        self.assertFalse(hasattr(sources, "who_to_message_url"))  # no LinkedIn search links for people
 
     def test_head_noun_wins(self) -> None:
         self.assertEqual(sources.hiring_title("Product Designer"), "Head of Design")

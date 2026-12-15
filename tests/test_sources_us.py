@@ -412,13 +412,17 @@ class FetchTests(unittest.TestCase):
             "agency=seattle": neogov_feed("seattle", SEATTLE_ITEMS[:1]),
             "myworkdayjobs.com": WORKDAY,
         }
-        tasks = [t for t in sources_us.index_tasks() if t[0] in ("nyc-jobs", "neogov", "workday-us:mgb")]
-        with patch.object(sources, "save_snapshot"), \
-             patch.object(sources_us, "NEOGOV_AGENCIES", (("seattle", "City of Seattle", "Seattle", "WA", ()),)), \
-             patch.object(sources_uk, "UNPUBLISHED_SOURCES", True), \
-             patch.object(sources, "_index_tasks", return_value=tasks), \
-             patch("urllib.request.urlopen", side_effect=fake_urlopen(routes)):
-            sources.refresh_index(wait_seconds=10)
+        # NEOGOV and Workday are behind JOB_ELF_UNPUBLISHED_SOURCES: switch it on BEFORE building the task list (in a
+        # full run an earlier test's .env load leaves it off), and start from no 429 pauses left by earlier tests.
+        with patch.object(sources_uk, "UNPUBLISHED_SOURCES", True), \
+             patch.dict(sources_uk._BLOCKED_UNTIL, {}, clear=True):
+            tasks = [t for t in sources_us.index_tasks() if t[0] in ("nyc-jobs", "neogov", "workday-us:mgb")]
+            self.assertEqual(len(tasks), 3, [t[0] for t in tasks])
+            with patch.object(sources, "save_snapshot"), \
+                 patch.object(sources_us, "NEOGOV_AGENCIES", (("seattle", "City of Seattle", "Seattle", "WA", ()),)), \
+                 patch.object(sources, "_index_tasks", return_value=tasks), \
+                 patch("urllib.request.urlopen", side_effect=fake_urlopen(routes)):
+                sources.refresh_index(wait_seconds=10)
 
         def titles(role: str, where: str | None) -> list[str]:
             return [h["title"] for h in sources.search_index(role, where)]

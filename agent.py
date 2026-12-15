@@ -628,7 +628,7 @@ def _auto_extras(state: dict) -> str:
         people = [l for l in rec.splitlines() if re.match(r"^\s*\d+\.\s*\[", l)][:10]
         if people:
             links = [re.sub(r"^\s*\d+\.\s*", "", l) for l in people]
-            out.append("🏢 **Recruitment agencies near you:** " + " · ".join(links))
+            out.append(("🏢 **Recruitment agencies near you:** " if re.search(r" office\b|, covers ", rec) else "🏢 **Recruitment agencies:** ") + " · ".join(links))
     except Exception:  # noqa: BLE001
         pass
     try:
@@ -2063,6 +2063,17 @@ def _trailing_place(text: str, request: dict) -> dict:
     if p.get("corrected") or p.get("kind") not in ("city", "admin1", "admin2", "country"):
         return request
     return {**request, "location": last, "skills": skills[:-1]}
+
+
+_GENERIC_ROLE_WORDS = {"other", "others", "similar", "better", "more", "local", "agency", "any", "some", "different",
+                       "new", "another", "alternative", "good", "best", "nearby", "jobs", "job", "work", "roles",
+                       "role", "positions", "openings", "vacancies", "options"}
+
+
+def _generic_role(role) -> bool:
+    """'other jobs', 'similar', 'agency work': only generic words, never a job title."""
+    words = re.findall(r"[a-z]+", str(role or "").lower())
+    return bool(words) and all(w in _GENERIC_ROLE_WORDS for w in words)
 
 
 # 'can you suggest recruiters…', 'show me…': a request, never a role-only search to rerun in the saved place
@@ -3808,17 +3819,29 @@ def _related_offer(sender: str, state: dict, request: dict, related: str, *, wha
 
 
 def _related_tap(sender: str, state: dict, related: str) -> dict:
-    """'Show {related} jobs (closest)': those jobs, each labelled 'Related role' and capped under 70% fit."""
+    """'Show {related} jobs (closest)': those jobs, each labelled 'Related role' and capped under 70% fit. Only the
+    role this user was offered is accepted, and the user's own job stays saved even when the tap finds nothing."""
+    offered = str(state.get("related_offer") or "")
+    if not offered or related.strip().lower() != offered.lower():
+        return _keep_reply(state)  # an old or forged button: nothing searched, nothing changed
+    user_role = state["role"]
     loc = str(state.get("location") or "")
-    req = {"role": related, "user_role": state["role"], "level": state.get("level"),
+    req = {"role": offered, "user_role": user_role, "level": state.get("level"),
            "skills": list(state.get("skills") or []), "years": None, "related_tap": True}
-    if places.is_remote(loc):
-        return _place_search(sender, {**req, "location": loc}, state, cv_text=state.get("cv", ""))
     city, country = state.get("city") or "", state.get("country") or ""
-    req["location"] = city or country or loc
-    if city or country:
-        return _place_search(sender, req, state, cv_text=state.get("cv", ""), city=city, country=country)
-    return _place_search(sender, req, state, cv_text=state.get("cv", ""))
+    if places.is_remote(loc):
+        reply = _place_search(sender, {**req, "location": loc}, state, cv_text=state.get("cv", ""))
+    elif city or country:
+        req["location"] = city or country
+        reply = _place_search(sender, req, state, cv_text=state.get("cv", ""), city=city, country=country)
+    else:
+        reply = _place_search(sender, {**req, "location": loc}, state, cv_text=state.get("cv", ""))
+    st = _get_state(sender)
+    if st.get("role") != user_role:  # nothing found for the related role: the user's own job is still theirs
+        st.update({"role": user_role, "related_offer": offered})
+        st.pop("intake", None)
+        _set_state(sender, st)
+    return reply
 
 
 def _cv_reply(sender: str, state: dict, text: str) -> dict:
@@ -6040,8 +6063,12 @@ def _route_message(user_text: str, sender: str) -> dict:
         return _with_note(_place_search(sender, {**request, "location": None}, state, cv_text=state.get("cv", ""),
                                         city="", country="", note=typo_note), typo_note)
     saved_place = state.get("city") or _search_place(state)
+    if not request.get("location") and state.get("role") and _generic_role(request.get("role")):
+        # 'other jobs', 'similar jobs', 'agency work' after a search: no junk search, the saved job stays
+        return _change_search_reply(state)
     if not request.get("location") and state.get("role") and saved_place and len(text.split()) <= 8 \
-            and not _question_not_search(text) and not _ASK_START_RE.match(text):
+            and not _question_not_search(text) and not _ASK_START_RE.match(text) \
+            and _looks_like_role(str(request.get("role") or "")):
         # 'compliance officer jobs' after a search: the new role in the place already chosen, never 'Where?' again
         request = {**request, "location": saved_place, "level": request.get("level") or state.get("level"),
                    "skills": list(request.get("skills") or [])}
@@ -6061,7 +6088,8 @@ def _route_message(user_text: str, sender: str) -> dict:
 
 
 # A city name two countries share where I pick one: say which, and how to ask for the other ('Perth, Scotland').
-_TWO_PLACE_CITIES = {"perth": ("Perth, Australia", "Perth, Scotland")}
+_TWO_PLACE_CITIES = {"perth": ("Perth, Australia", "Perth, Scotland"),
+                     "washington": ("Washington DC", "Washington state")}  # a bare 'Washington' searches DC
 
 
 def _which_city_note(request: dict) -> str:
@@ -6097,6 +6125,8 @@ def _pick_city(request: dict) -> tuple[dict, str]:
     When both are in the same country, the search is pinned to the chosen one (the country can't tell them apart)."""
     note = _which_city_note(request)
     loc = str(request.get("location") or "").strip()
+    if note and places.fold(loc) == "washington":
+        return {**request, "location": "Washington DC"}, note  # searched as said: never Washington, Tyne and Wear
     if note or not loc or "," in loc or places.is_country(loc) or places.is_remote(loc):
         return request, note
     import geo
@@ -6105,15 +6135,36 @@ def _pick_city(request: dict) -> tuple[dict, str]:
     cands = [c for c in p.get("candidates") or [] if c.get("kind") == "city" and c.get("country")]
     if p.get("kind") != "city" or not p.get("ambiguous") or len(cands) < 2:
         return request, ""
+    # the town searched must be the town the note names. A name with a home country (country_of) is searched there;
+    # with none, every town of the name would be searched, so the note pins one: the UK town when there is a real
+    # one (most users are in the UK: Gloucester is England's, never the Ottawa suburb), else a US town of a similar
+    # size; otherwise no note at all (the job cards say where each job is)
     home = places.iso_country(places.country_of(loc) or "")
-    chosen = next((c for c in cands if c["country"] == home), cands[0])
-    alt = next((c for c in cands if c is not chosen and c.get("pop", 0) >= 40000
-                and (c["country"], c.get("admin1")) != (chosen["country"], chosen.get("admin1"))), None)
-    if alt is None or chosen.get("pop", 0) >= 20 * alt.get("pop", 1):
+    known = bool(home)
+    if not home:
+        top = cands[0].get("pop", 0)
+        if any(c["country"] == "GB" and c.get("pop", 0) >= 20000 and c.get("pop", 0) * 10 >= top for c in cands):
+            home = "GB"
+        elif any(c["country"] == "US" and c.get("pop", 0) * 3 >= top for c in cands):
+            home = "US"
+    chosen = next((c for c in cands if c["country"] == home), None)
+    if chosen is None:
+        return request, ""
+    rivals = [c for c in cands if c is not chosen and c.get("pop", 0) >= 40000 and not c.get("gone")
+              and (c["country"], c.get("admin1")) != (chosen["country"], chosen.get("admin1"))]
+    # the other place named is the UK one when there is one ('For Lancaster, England'), else the biggest
+    alt = next((c for c in rivals if c["country"] == "GB"), rivals[0] if rivals else None)
+    # a namesake abroad is worth a note only when it is near the same size (Cambridge: 145k vs Cambridge, MA 118k);
+    # Manchester (570k) never sends a UK user to Manchester, New Hampshire (110k). In one country the search is
+    # pinned to the chosen town, so say so unless it dwarfs the other ('Portland' -> Oregon, Maine named)
+    same = alt is not None and alt["country"] == chosen["country"]
+    if alt is None or chosen.get("pop", 0) >= (20 if same else 4) * alt.get("pop", 1):
         return request, ""  # 'London': London, Ontario is far smaller, no need to say
     mine, other = _city_label(chosen), _city_label(alt)
-    if alt["country"] == chosen["country"] and chosen["country"] in _US_LIKE:
-        request = {**request, "location": mine}
+    if mine == other:  # two Santa Marias in Brazil: a note naming the same place twice says nothing
+        return request, ""
+    if not known or (alt["country"] == chosen["country"] and chosen["country"] in _US_LIKE):
+        request = {**request, "location": mine}  # pinned: a bare name would search the other one too
     role = _lc(request.get("role") or "")
     return request, f"I read {loc} as {mine}. For {other}, send: {role + ' ' if role else ''}jobs in {other}."
 

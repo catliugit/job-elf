@@ -252,6 +252,7 @@ class _Gazetteer:
         self.name_ix = {}  # key -> tuple(ids) (primary names)
         self.alt_ix = {}  # key -> tuple(ids) (alternate names)
         self.abbr_ix = {}  # key -> id
+        self.c_gone = set()  # ids of historical / abandoned places and sections of a bigger one (PPLH/PPLQ/PPLX)
         self.regions = {}
         self.max_words = 1
         self._grid = None
@@ -333,7 +334,9 @@ class _Gazetteer:
         for line in f:
             if line[0] == "#":
                 continue
-            name, cc, a1, a2, lat, lon, pop, alts = line.rstrip("\n").split("\t")
+            name, cc, a1, a2, lat, lon, pop, alts, *fc = line.rstrip("\n").split("\t")
+            if fc and fc[0]:
+                self.c_gone.add(i)
             pop = int(pop)
             k = _fast_key(name)
             names.append(k if name == k.title() else name)  # most names are their key in Title Case: share it
@@ -1164,6 +1167,8 @@ def _city_cands(db, ids, alt=False) -> list:
         pop = db.c_pop[i] // (50 if alt else 1)
         out.append(_cand("city", db.name(i), db.c_cc[i], db.c_a1[i] or None, db.c_a2[i] or None, db.name(i),
                          db.c_lat[i], db.c_lon[i], pop))
+        if i in db.c_gone:
+            out[-1]["gone"] = True  # a former town or a district (PPLH/PPLQ/PPLX): a pick, never a rival
     return out
 
 
@@ -1284,8 +1289,11 @@ def parse_place(text: str, home_country: str | None = None) -> dict:
         if not ids and abbr is None:
             out += _city_cands(db, db.alt_cities(k), alt=True)
         elif ids:
-            # 'Newcastle' (a small town's own name) is also what everyone calls Newcastle upon Tyne
-            out += _city_cands(db, [i for i in db.alt_cities(k) if i not in ids and db.c_pop[i] >= 100000])
+            # 'Newcastle' (a small town's own name) is also what everyone calls Newcastle upon Tyne: only a short
+            # form of the big town's own name, never any old alternate name (Richmond, Virginia was once
+            # 'Manchester', and that never makes it a rival of Manchester)
+            out += _city_cands(db, [i for i in db.alt_cities(k) if i not in ids and db.c_pop[i] >= 100000
+                                    and i not in db.c_gone and _key(db.name(i)).startswith(k + " ")])
         return out
 
     if k in db.regions and qual is None:
@@ -1340,18 +1348,22 @@ def parse_place(text: str, home_country: str | None = None) -> dict:
     if not cands:
         return _result("unknown", raw, [], False)
 
+    real_town = any(c["kind"] == "city" and not c.get("gone") and c["pop"] >= 5000 for c in cands)
+
     def rank(c):
         in_home = bool(home) and (c["country"] == home or (c["kind"] == "region" and home in c["countries"]))
         boost = 0 if c.get("_shadow") else 1
         if c["kind"] == "city" and c["pop"] < 1000 and not (home and c["country"] == home):
             boost = 0
+        if c.get("gone") and real_town:
+            boost = 0  # 'Gravesend' is the Kent town, never the Brooklyn neighbourhood (a PPLX section)
         return (in_home and c["pop"] >= 0, boost, c["pop"])
 
     cands.sort(key=rank, reverse=True)
     first = cands[0]
     ambiguous = False
     for other in cands[1:6]:
-        if other.get("_shadow") or not _distinct(first, other):
+        if other.get("_shadow") or other.get("gone") or not _distinct(first, other):
             continue
         if home and first["country"] == home:
             if other["country"] != home:

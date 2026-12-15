@@ -7,6 +7,7 @@
 plus: one scan of the index per role per message (sources.role_scan_cache)."""
 from __future__ import annotations
 
+import re
 import time
 import unittest
 from unittest.mock import patch
@@ -89,12 +90,82 @@ class AmbiguousTowns(unittest.TestCase):
         self.assertIn("jobs in Portland, Maine", note)
 
     def test_other_country_towns_are_named_with_how_to_switch(self):
-        req, note = self.pick("nurse jobs in Birmingham")
-        self.assertEqual(req["location"], "Birmingham")  # the UK search stands; the note says which
-        self.assertIn("Birmingham, England", note)
-        self.assertIn("Birmingham, Alabama", note)
-        _, note = self.pick("barista jobs in Cambridge")
+        req, note = self.pick("barista jobs in Cambridge")  # 146k vs Cambridge, Ontario 130k: near the same size
+        self.assertEqual(req["location"], "Cambridge")  # the UK search stands; the note says which
         self.assertIn("Cambridge, England", note)
+        self.assertIn("Cambridge, Ontario", note)
+
+    def test_no_note_for_a_far_smaller_namesake_abroad(self):
+        # release blocker (RC 18e6f16): 'I read Manchester as Manchester, England. For Richmond, Virginia, ...'
+        for text in ("nurse jobs in Manchester", "nurse jobs in Birmingham", "teacher jobs in Boston"):
+            req, note = self.pick(text)
+            self.assertEqual(note, "", text)
+            self.assertNotIn(",", req["location"], text)
+
+    def test_a_former_name_is_never_a_rival(self):
+        # GeoNames lists 'Manchester' among Richmond, Virginia's alternate names (an annexed town)
+        names = {(c["name"], c["country"]) for c in geo.parse_place("Manchester")["candidates"]}
+        self.assertNotIn(("Richmond", "US"), names)
+        self.assertNotIn(("Paterson", "US"), names)
+        self.assertIn(("Manchester", "US"), names)  # Manchester, New Hampshire is a real one, named as itself
+        self.assertEqual(geo.parse_place("Newcastle", "GB")["name"], "Newcastle upon Tyne")  # a short name still is
+
+    def test_a_district_is_never_picked_over_a_real_town(self):
+        # Gravesend, New York is a Brooklyn neighbourhood (PPLX): the Kent town is the one
+        self.assertEqual(geo.parse_place("Gravesend")["country"], "GB")
+        self.assertEqual(geo.parse_place("Kensington")["kind"], "city")  # all-district names are still found
+
+    def test_uk_towns_win_a_near_tie(self):
+        req, note = self.pick("nurse jobs in Gloucester")  # England 132k vs Gloucester, Ontario 150k
+        self.assertEqual(req["location"], "Gloucester, England")
+        self.assertIn("For Gloucester, Ontario", note)
+        # review 3b: with no home country the note never names a town the results aren't in. Lancaster's UK town is
+        # searched (pinned) and California named; it was 'Lancaster, California' over UK jobs
+        req, note = self.pick("nurse jobs in Lancaster")
+        self.assertEqual(req["location"], "Lancaster, England")
+        self.assertIn("For Lancaster, California", note)
+        req, note = self.pick("nurse jobs in Worcester")
+        self.assertEqual(req["location"], "Worcester, England")
+        self.assertNotIn("as Worcester, Massachusetts", note)
+
+    def test_no_note_when_no_town_can_be_told_apart(self):
+        # no home country and no UK or US town of the name: every Kingston is searched, so no note names one
+        req, note = self.pick("nurse jobs in Kingston")
+        self.assertEqual((req["location"], note), ("Kingston", ""))
+        req, note = self.pick("nurse jobs in Edmonton")  # Alberta 1M dwarfs Edmonton in London: no UK pin
+        self.assertNotIn("England", req["location"] + note)
+
+    def test_bristol_never_names_independence_missouri(self):
+        req, note = self.pick("nurse jobs in Bristol")  # review 3a: an alternate-name town, as with Richmond
+        self.assertNotIn("Independence", note)
+
+    def test_birmingham_alabama_typed_out_still_works(self):
+        import places
+
+        self.assertEqual(loc("nurse jobs in Birmingham, Alabama"), "Birmingham, Alabama")
+        req, note = self.pick("nurse jobs in Birmingham, Alabama")
+        self.assertEqual((req["location"], note), ("Birmingham, Alabama", ""))
+        self.assertTrue(places.in_place("Birmingham, AL", "Birmingham, Alabama"))
+        self.assertFalse(places.in_place("Birmingham, B1 1AA, United Kingdom", "Birmingham, Alabama"))
+        self.assertTrue(places.in_place("Birmingham, B1 1AA, United Kingdom", "Birmingham"))
+        self.assertFalse(places.in_place("Birmingham, AL", "Birmingham"))
+
+    def test_washington_is_dc_and_says_so(self):
+        req, note = self.pick("nurse jobs in Washington")  # review LOW: live's DC note came back
+        self.assertEqual(req["location"], "Washington DC")
+        self.assertIn("Washington DC", note)
+        self.assertIn("jobs in Washington state", note)
+
+    def test_every_rival_is_a_real_town_named_as_itself(self):
+        for name in ("Manchester", "Cambridge", "Portland", "Lincoln", "Worcester", "Perth", "Richmond", "Columbus",
+                     "Springfield", "Santa Maria", "Hamilton", "Reading", "York", "Plymouth"):
+            req, note = agent._pick_city({"role": "nurse", "location": name})
+            m = re.match(r"I read (.+?) as (.+?)\. For (.+?), send: nurse jobs in (.+?)\.$", note) if note else None
+            if note:
+                self.assertTrue(m, note)
+                self.assertNotEqual(m.group(2), m.group(3), note)
+                self.assertEqual(m.group(3), m.group(4), note)
+                self.assertEqual(m.group(3).split(",")[0], name, note)  # the rival carries the name asked for
 
     def test_the_correction_is_understood(self):
         self.assertEqual(loc("data analyst jobs in Portland, Maine"), "Portland, Maine")
@@ -118,6 +189,62 @@ class AmbiguousTowns(unittest.TestCase):
 
     def test_newcastle_is_newcastle_upon_tyne_in_the_uk(self):
         self.assertEqual(geo.parse_place("Newcastle", "GB")["name"], "Newcastle upon Tyne")
+
+
+class ReviewPlaceFindings(unittest.TestCase):
+    """The RC review's place findings (18e6f16): each one stays fixed."""
+
+    def test_a_salary_is_never_a_zip(self):
+        for text, want in (("nurse jobs in Leeds 30000", "Leeds"), ("nurse jobs in Leeds £30000", "Leeds"),
+                           ("data analyst London 45000", "London"), ("band 5 nurse Leeds 28407", "Leeds"),
+                           ("nurse 30000", None), ("teacher 45k", None), ("chef salary 32000", None)):
+            self.assertEqual(loc(text), want, text)
+        self.assertEqual(loc("barista 10001"), "New York")  # a real ZIP said last still works
+        self.assertEqual(loc("jobs in 10001"), "New York")
+
+    def test_chat_words_are_never_misspelt_places(self):
+        for text in ("maybe later", "see you later", "talk later", "ok thank", "I'm hungry", "nurse later"):
+            self.assertIsNone(loc(text), text)
+        self.assertEqual(loc("teacher edinbrugh"), "Edinburgh")  # after a job, a misspelt town is still fixed
+        self.assertEqual(loc("nurse jobs manchster"), "Manchester")
+
+    def test_a_uk_town_by_the_first_part_of_its_name(self):
+        import places
+
+        self.assertTrue(places.in_place("Kingston upon Thames, United Kingdom", "Kingston"))
+        self.assertTrue(places.in_place("Stoke-on-Trent, ST1 1AA", "Stoke"))
+        self.assertTrue(places.in_place("Burton upon Trent", "Burton"))
+        self.assertFalse(places.in_place("Kingston upon Thames", "Kingston, Jamaica"))
+        self.assertNotIn(("Kingston upon Hull", "GB"),
+                         {(c["name"], c["country"]) for c in geo.parse_place("Kingston")["candidates"]})
+
+
+class UkCounties(unittest.TestCase):
+    """Metro counties and counties are searched and echoed as the county, never collapsed to a city in them."""
+
+    def test_county_is_the_place(self):
+        for text, want in (("cashier positions in Greater Manchester", "Greater Manchester"),
+                           ("nurse jobs in West Midlands", "West Midlands"), ("jobs in Merseyside", "Merseyside"),
+                           ("teacher jobs in West Yorkshire", "West Yorkshire"), ("care jobs Tyne and Wear", "Tyne and Wear"),
+                           ("jobs South Yorkshire", "South Yorkshire"), ("it support, Cornwall", "Cornwall"),
+                           ("Veterinary nurse Lancashire", "Lancashire"), ("support worker in Essex", "Essex")):
+            self.assertEqual(loc(text), want, text)
+
+    def test_county_search_covers_its_towns(self):
+        import places
+
+        self.assertTrue(places.in_place("Bolton, BL1 1AA, United Kingdom", "Greater Manchester"))
+        self.assertTrue(places.in_place("Manchester", "Greater Manchester"))
+        self.assertFalse(places.in_place("Leeds", "Greater Manchester"))
+        self.assertTrue(places.in_place("Truro, TR1 2AA, United Kingdom", "Cornwall"))
+        self.assertTrue(places.in_place("Birmingham, B1 1AA", "West Midlands"))
+        self.assertTrue(places.in_place("Leeds", "West Yorkshire"))
+
+    def test_a_town_named_like_its_county_stays_the_town(self):
+        import places
+
+        self.assertTrue(places.in_place("Durham, DH1 1AA, United Kingdom", "Durham"))
+        self.assertFalse(places.in_place("Trimdon Station, TS29 6AA, United Kingdom", "Durham"))
 
 
 class OneScanPerRole(unittest.TestCase):

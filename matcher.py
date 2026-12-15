@@ -247,7 +247,7 @@ def _find_location(text: str) -> str | None:
         if country and country != "united kingdom":  # 'remote USA' -> 'Remote US'; no country -> UK
             return "Remote " + re.sub(r"^the\s+", "", places.country_display(country))
         return "Remote UK"
-    code = _postcode_place(text)
+    code = _postcode_place(text, trailing=False)
     if code:
         return code
     folded = places.fold(text)
@@ -256,6 +256,12 @@ def _find_location(text: str) -> str | None:
         return _region_display(region.group(1))
     for name, display in _known_city_names():  # longest first: "New York" wins over "York"
         m = re.search(r"(?<![a-z0-9])" + re.escape(name) + r"(?![a-z0-9])", folded)
+        if m and re.search(r"\bgreater\s+$", folded[:m.start()]):
+            import geo  # 'Greater Manchester' is the whole county, never just the city in it
+
+            span = re.search(r"\bgreater\s+" + re.escape(name) + r"\b", folded)
+            if geo.parse_place(folded[span.start():span.end()]).get("kind") == "admin2":
+                return "Greater " + (display or name.title())
         if m:
             found = display or (text[m.start():m.end()] if len(folded) == len(text) else name.title())
             # 'London, Ontario', 'Perth, Scotland': a state, province or country after the city names which one
@@ -323,7 +329,9 @@ def _find_location(text: str) -> str | None:
         if not fixed and len(m.group(1).split()) == 2:
             fixed = geo.parse_place(m.group(1).split()[0]).get("corrected")  # 'in Manchster please'
         return fixed or m.group(1).strip()
-    return _place_at_end(text)
+    # a bare number at the end is a ZIP only when nothing else names a place and it isn't pay ('nurse jobs in
+    # Leeds 30000' is Leeds and a salary, never Roswell, Georgia)
+    return _place_at_end(text) or _postcode_place(text, trailing=True)
 
 
 # Words that are country names but far more often something else in a job search ('Jordan', 'Chad', 'Turkey').
@@ -337,11 +345,20 @@ def _with_nation(text: str, town: str) -> str:
     return f"{town}, {m.group(1).title()}" if m else town
 
 
-def _postcode_place(text: str) -> str | None:
-    """'jobs in 10001' -> 'New York'; 'retail jobs in SW1A 1AA' / 'near M1 1AE' -> the postcode's town."""
-    m = re.search(r"\b(?:in|near|around|nr)\s+(\d{5}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]?(?:\s*\d[A-Z]{2})?)\b", text) \
-        or re.search(r"(?<![\w-])([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\b", text) \
-        or re.search(r"(?<![\w-])(\d{5}(?:-\d{4})?)\s*[.!?]?\s*$", text)  # 'ux designer L1 8JQ', 'barista 10001'
+_PAY_RE = re.compile(r"[£$€]|\d\s*k\b|\b(?:salary|pay|paid|per|annum|a year|p\.?a\.?|wage|band|grade|earn\w*|"
+                     r"gbp|usd|ote|hourly|an hour)\b", re.I)
+
+
+def _postcode_place(text: str, trailing: bool = False) -> str | None:
+    """'jobs in 10001' -> 'New York'; 'retail jobs in SW1A 1AA' / 'near M1 1AE' -> the postcode's town.
+    trailing=True: a bare ZIP said last ('barista 10001'), never a salary ('30000', '£45000', 'band 5 ... 28407')."""
+    if trailing:
+        m = re.search(r"(?<![\w£$€.,-])(\d{5}(?:-\d{4})?)\s*[.!?]?\s*$", text)
+        if not m or _PAY_RE.search(text) or int(m.group(1)[:5]) % 500 == 0:
+            return None
+    else:
+        m = re.search(r"\b(?:in|near|around|nr)\s+(\d{5}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]?(?:\s*\d[A-Z]{2})?)\b",
+                      text) or re.search(r"(?<![\w-])([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\b", text)  # 'ux designer L1 8JQ'
     if not m:
         return None
     import geo
@@ -359,6 +376,13 @@ def _postcode_place(text: str) -> str | None:
     return p.get("city") or None
 
 
+# Everyday words that end a chat message and sit one letter from a big place ('later' Latur, 'thank' Thane).
+_COMMON_END_WORDS = {"later", "thank", "thanks", "hungry", "today", "tonight", "tomorrow", "soon", "please", "again",
+                     "maybe", "sure", "okay", "anyway", "though", "there", "here", "now", "then", "too", "also",
+                     "first", "next", "more", "less", "else", "home", "away", "online", "abroad", "nearby", "locally"}
+_JOB_ASK_RE = re.compile(r"\b(?:jobs?|work|roles?|vacanc\w*|positions?|openings?|hiring)\b", re.I)
+
+
 def _place_at_end(text: str) -> str | None:
     """A place said last with no 'in': 'jobs texas', 'nurse California', 'teacher Edinbrugh' (a misspelt big
     place), 'barista 10001'. Only states/provinces, countries, ZIPs and misspelt places of 50k+ people: plain
@@ -366,7 +390,7 @@ def _place_at_end(text: str) -> str | None:
     import geo
     import places
 
-    words = re.findall(r"\d{5}(?:-\d{4})?|[^\W\d_][\w.'-]*", str(text or ""))
+    words = re.findall(r"[^\W\d_][\w.'-]*", str(text or ""))
     for n in (3, 2, 1):
         if len(words) <= n:  # a role or 'jobs' must come first: a bare place is answered elsewhere
             continue
@@ -374,14 +398,16 @@ def _place_at_end(text: str) -> str | None:
         if places.fold(phrase) in _NOT_PLACE_WORDS or _vocab_skills(phrase) or _looks_like_role(phrase):
             continue  # 'kitchen porter' never ends in a town called Portel
         p = geo.parse_place(phrase)
-        if p.get("kind") == "city" and p.get("postcode"):
-            return p.get("city")
-        if p.get("corrected") and n == 1:
+        if p.get("corrected") and n == 1 and (phrase[0].isupper() or (
+                places.fold(phrase) not in _COMMON_END_WORDS and (_JOB_ASK_RE.search(" ".join(words[:-1]))
+                                                                  or _looks_like_role(" ".join(words[:-1]))))):
+            # 'teacher Edinbrugh', 'nurse jobs manchster'; never 'maybe later' (Latur), 'ok thank' (Thane)
             return p["corrected"]
         if p.get("kind") == "region" and not p.get("corrected") and places.PLACE_REGIONS.get(places.fold(phrase)):
             return _region_display(places.PLACE_REGIONS[places.fold(phrase)])  # 'designer jobs Oceania'
-        if p.get("kind") == "admin2" and not p.get("corrected") and n >= 2:
-            return p["name"]  # 'civil engineer jobs West Yorkshire'
+        if p.get("kind") == "admin2" and not p.get("corrected") and (
+                n >= 2 or places.fold(p.get("name") or "") == places.fold(phrase)):
+            return p["name"]  # 'civil engineer jobs West Yorkshire', 'Veterinary nurse Lancashire'
         if p.get("kind") in ("admin1", "country") and not p.get("corrected") and (
                 places.fold(p.get("name") or "") == places.fold(phrase) or n == 1
                 or re.search(r"\s(?:state|province)$", phrase, re.I)):

@@ -137,7 +137,7 @@ class DefaultModeTests(unittest.TestCase):
                 "city": "London", "lat": 51.507, "lon": -0.128, "tz": "Europe/London", "families": ["*"],
                 "url": "https://api.lu.ma/ics/get?entity=discover&id=discplace-x"}
 
-        def get(url, accept="*/*"):
+        def get(url, accept="*/*", **_kw):
             calls.append(url)
             return "" if url.endswith("robots.txt") else ics
 
@@ -261,6 +261,141 @@ class HangingServerTests(unittest.TestCase):
             self.assertLess(time.monotonic() - t0, 8.0)  # find_events' 6s budget, plus formatting
             self.assertIn("Eventbrite", r["markdown"])  # the search links still come back
             time.sleep(2.5)  # let the shared pool's timed-out fetches (robots + feed, 1s each) finish before other tests
+
+
+class RobotsAnswerTests(unittest.TestCase):
+    """RFC 9309: robots.txt missing -> allow; 401/403, 5xx, timeout or unreachable -> disallow (kept 24h)."""
+
+    def setUp(self):
+        events_feeds.clear_robots()
+        self.addCleanup(events_feeds.clear_robots)
+
+    def _raise(self, exc):
+        def fetch(url):
+            raise exc
+        return fetch
+
+    def test_missing_robots_allows(self):
+        import urllib.error
+        for code in (404, 410):
+            events_feeds.clear_robots()
+            err = urllib.error.HTTPError("https://a.example/robots.txt", code, "x", {}, None)
+            self.assertTrue(events_feeds.robots_allowed("https://a.example/f.ics", self._raise(err)), code)
+
+    def test_server_errors_and_timeouts_disallow_for_a_day(self):
+        import urllib.error
+        cases = [urllib.error.HTTPError("https://b.example/robots.txt", c, "x", {}, None) for c in (401, 403, 500, 503)]
+        cases += [TimeoutError("slow"), urllib.error.URLError("unreachable")]
+        for exc in cases:
+            events_feeds.clear_robots()
+            self.assertFalse(events_feeds.robots_allowed("https://b.example/f.ics", self._raise(exc)), exc)
+            # kept: the next check within 24h asks nothing
+            calls = []
+            self.assertFalse(events_feeds.robots_allowed("https://b.example/g.ics", lambda u: calls.append(u) or ""))
+            self.assertEqual(calls, [])
+
+    def test_robots_rechecked_after_a_day(self):
+        events_feeds.robots_allowed("https://c.example/f.ics", self._raise(TimeoutError("slow")))
+        later = time.time() + events_feeds.ROBOTS_TTL_SECONDS + 1
+        with mock.patch.object(events_feeds.time, "time", return_value=later):
+            self.assertTrue(events_feeds.robots_allowed("https://c.example/f.ics", lambda u: ""))
+
+
+class RedirectRobotsTests(unittest.TestCase):
+    """A feed that redirects to another host is followed only when that host's robots.txt allows it."""
+
+    @classmethod
+    def setUpClass(cls):
+        import http.server
+        import threading
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802
+                if self.path == "/robots.txt":
+                    body = b"User-agent: *\nDisallow: /private\n"
+                    self.send_response(200)
+                elif self.path == "/feed.ics":
+                    self.send_response(302)
+                    self.send_header("Location", "/private/feed.ics")
+                    body = b""
+                elif self.path == "/open.ics":
+                    self.send_response(302)
+                    self.send_header("Location", "/public/feed.ics")
+                    body = b""
+                else:
+                    body = ICS.encode()
+                    self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+        cls.srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+
+    def setUp(self):
+        events_feeds.clear_robots()
+        self.addCleanup(events_feeds.clear_robots)
+        self.feed = {"id": "r", "name": "R", "kind": "ics", "source": "R", "lat": 51.5, "lon": -0.1,
+                     "tz": "Europe/London", "city": "London"}
+
+    def test_redirect_into_disallowed_path_is_refused(self):
+        with self.assertRaises(PermissionError):
+            events_live._feed_fetch(self.feed, self.base + "/feed.ics")
+
+    def test_allowed_redirect_is_followed(self):
+        rows = events_live._feed_fetch(self.feed, self.base + "/open.ics")
+        self.assertIn("London Data Engineers Meetup", [r["title"] for r in rows])
+
+
+class CacheEvictionTests(unittest.TestCase):
+    def setUp(self):
+        events_live.clear_cache()
+        self.addCleanup(events_live.clear_cache)
+
+    def test_lru_cap(self):
+        with mock.patch.object(events_live, "MAX_CACHE_ENTRIES", 5):
+            for i in range(8):
+                events_live._cached(("src", i), lambda i=i: [{"n": i}])
+                if i == 3:
+                    events_live._fresh(("src", 0))  # recently used: survives
+            keys = list(events_live._CACHE)
+        self.assertEqual(len(keys), 5)
+        self.assertIn(("src", 0), keys)
+        self.assertNotIn(("src", 1), keys)  # least recently used went first
+
+    def test_expired_entries_and_finished_fetches_go(self):
+        old = time.time() - events_live.CACHE_TTL_SECONDS - 5
+        events_live._CACHE[("old", 1)] = (old, [{"n": 1}])
+        events_live._CACHE[("empty", 1)] = (time.time() - events_live.EMPTY_TTL_SECONDS - 5, [])
+        events_live._FAILED[("bad", 1)] = time.time() - events_live.FAIL_TTL_SECONDS - 5
+        events_live._BLOCKED["paused"] = time.time() - 1
+        done = events_live.cf.Future()
+        done.set_result([])
+        events_live._INFLIGHT[("done", 1)] = done
+        events_live._cached(("new", 1), lambda: [{"n": 2}])
+        self.assertEqual(list(events_live._CACHE), [("new", 1)])
+        self.assertEqual(events_live._FAILED, {})
+        self.assertEqual(events_live._BLOCKED, {})
+        self.assertNotIn(("done", 1), events_live._INFLIGHT)
+
+    def test_inflight_capped(self):
+        with mock.patch.object(events_live, "MAX_CACHE_ENTRIES", 3):
+            pending = []
+            for i in range(6):
+                f = events_live.cf.Future()  # never finishes
+                pending.append(f)
+                with events_live._LOCK:
+                    events_live._INFLIGHT[("p", i)] = f
+                    events_live._prune()
+            self.assertEqual(list(events_live._INFLIGHT), [("p", 3), ("p", 4), ("p", 5)])
 
 
 if __name__ == "__main__":

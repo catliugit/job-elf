@@ -73,5 +73,52 @@ class NationEcho(Base):
         self.assertIn("Got it: Wales", r["text"])
 
 
+class GenericPhrasesAfterASearch(Base):
+    """Reviewer #5: 'other jobs', 'similar jobs', 'agency work' after a search never run a junk search or replace
+    the saved job."""
+    def test_generic_phrases_keep_the_search(self):
+        for text in ("other jobs", "similar jobs", "better jobs", "local jobs", "agency work", "more jobs",
+                     "any jobs", "different jobs", "new jobs"):
+            agent._SENDER_STATE.clear()
+            self.requests.clear()
+            self.say("Nurse jobs in Leeds")
+            n = len(self.requests)
+            r = self.say(text)
+            if text != "new jobs":  # 'new jobs' is the existing 'what's new' refresh of the user's own search
+                self.assertEqual(len(self.requests), n, text)
+            self.assertTrue(all(q["role"].lower() == "nurse" for q in self.requests[n:]), text)
+            self.assertEqual(agent._get_state(S)["role"].lower(), "nurse", text)
+            self.assertNotIn(f"No live {text}", r["text"], text)
+
+
+class RelatedTapIsSafe(Base):
+    """Reviewer #6: a related tap that finds nothing keeps the user's own job, and only the offered value is
+    accepted."""
+    def offer(self):
+        from unittest.mock import patch
+        note = "No live nurse jobs in Leeds right now, so these are the closest match: midwife jobs in Leeds."
+        with patch.object(agent, "_localize", return_value=("midwife", "Leeds", note)), \
+                patch.object(agent, "_localize_ring", return_value=None):
+            self.say("Nurse jobs in Leeds")
+        self.assertEqual(agent._get_state(S).get("related_offer"), "midwife")
+
+    def test_tap_with_no_hits_keeps_the_users_role(self):
+        from unittest.mock import patch
+        from test_qa_conversations import tap
+        self.offer()
+        with patch.object(agent, "_localize", return_value=None):
+            self.say(tap("related", "midwife"))
+        self.assertEqual(agent._get_state(S)["role"].lower(), "nurse")
+
+    def test_forged_value_is_rejected(self):
+        from test_qa_conversations import tap
+        self.offer()
+        n = len(self.requests)
+        self.say(tap("related", "x" * 500))
+        self.say(tap("related", "brain surgeon"))
+        self.assertEqual(len(self.requests), n)
+        self.assertEqual(agent._get_state(S)["role"].lower(), "nurse")
+
+
 if __name__ == "__main__":
     unittest.main()

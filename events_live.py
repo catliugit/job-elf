@@ -23,6 +23,7 @@ import html
 import json
 import math
 import os
+from collections import OrderedDict
 import re
 import threading
 import time
@@ -49,13 +50,14 @@ NEAR_KM = 40.2              # 25 miles
 MIN_SCORE = 5               # one weak keyword in the title is not enough
 LUMA_URL = "https://api.lu.ma/discover/get-paginated-events"
 
-_CACHE: dict[tuple, tuple[float, list[dict[str, Any]]]] = {}
+MAX_CACHE_ENTRIES = 500  # cached pages and running fetches each: the oldest go first (LRU), expired ones always
+_CACHE: OrderedDict[tuple, tuple[float, list[dict[str, Any]]]] = OrderedDict()
 _FAILED: dict[tuple, float] = {}
 _BLOCKED: dict[str, float] = {}  # source -> until when it is paused (it answered 429/403)
 _STRIKES: dict[str, int] = {}    # source -> 429/403 answers in a row (the pause doubles each time)
 BLOCKED_TTL_SECONDS = 15 * 60    # first pause for a rate-limited source (all cities and topics): 15 min, 30, 60 ...
 BLOCKED_MAX_SECONDS = 6 * 3600   # ... never more than 6 hours
-_INFLIGHT: dict[tuple, cf.Future] = {}
+_INFLIGHT: OrderedDict[tuple, cf.Future] = OrderedDict()
 _LOCK = threading.Lock()
 _POOL = cf.ThreadPoolExecutor(max_workers=8, thread_name_prefix="events")
 
@@ -395,15 +397,30 @@ def read_with_deadline(resp: Any, deadline: float, cap: int = 3_000_000) -> byte
     return b"".join(chunks)
 
 
-def _http_get(url: str, accept: str = "*/*", timeout: float | None = None) -> str:
+class _RobotsRedirect(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only when robots.txt also allows the new address (a feed may move to another host)."""
+
+    def __init__(self, allowed: Callable[[str], bool]):
+        self.allowed = allowed
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D102
+        if not self.allowed(newurl):
+            raise PermissionError(f"robots.txt disallows the redirect to {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _http_get(url: str, accept: str = "*/*", timeout: float | None = None,
+              redirect_allowed: Callable[[str], bool] | None = None) -> str:
     """One GET with a hard limit: `timeout` seconds in all (connect, each socket read, redirects and the whole body;
-    robots.txt goes through here too)."""
+    robots.txt goes through here too). redirect_allowed(new_url) is asked before following any redirect."""
     _space(url)
     timeout = FETCH_TIMEOUT_SECONDS if timeout is None else timeout
     deadline = time.monotonic() + timeout
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept,
                                                "Accept-Language": "en-GB,en;q=0.8"})
-    with urllib.request.urlopen(req, timeout=min(timeout, FETCH_TIMEOUT_SECONDS)) as resp:
+    opener = urllib.request.build_opener(_RobotsRedirect(redirect_allowed)).open if redirect_allowed \
+        else urllib.request.urlopen
+    with opener(req, timeout=min(timeout, FETCH_TIMEOUT_SECONDS)) as resp:
         if time.monotonic() > deadline:
             raise TimeoutError(f"{url} took longer than {timeout}s")
         return read_with_deadline(resp, deadline).decode("utf-8", errors="replace")
@@ -422,11 +439,30 @@ def _pause_for(source: str, exc: BaseException) -> None:
     _BLOCKED[source] = time.time() + min(BLOCKED_MAX_SECONDS, max(wait, retry))
 
 
+def _prune(now: float | None = None) -> None:
+    """Drop expired cache entries, finished fetches, old failures and ended pauses; then the least recently used
+    entries past MAX_CACHE_ENTRIES. Caller holds _LOCK."""
+    now = time.time() if now is None else now
+    for k in [k for k, (t, rows) in _CACHE.items() if now - t >= (CACHE_TTL_SECONDS if rows else EMPTY_TTL_SECONDS)]:
+        del _CACHE[k]
+    while len(_CACHE) > MAX_CACHE_ENTRIES:
+        _CACHE.popitem(last=False)
+    for k in [k for k, f in _INFLIGHT.items() if f.done()]:
+        del _INFLIGHT[k]
+    while len(_INFLIGHT) > MAX_CACHE_ENTRIES:
+        _INFLIGHT.popitem(last=False)  # only forgets the dedupe handle: the fetch itself still finishes
+    for k in [k for k, t in _FAILED.items() if now - t >= FAIL_TTL_SECONDS]:
+        del _FAILED[k]
+    for k in [k for k, t in _BLOCKED.items() if now >= t]:
+        del _BLOCKED[k]
+
+
 def _fresh(key: tuple) -> list[dict[str, Any]] | None:
     """Cached rows for key if still fresh (no fetching); None otherwise."""
     with _LOCK:
         hit = _CACHE.get(key)
         if hit and time.time() - hit[0] < (CACHE_TTL_SECONDS if hit[1] else EMPTY_TTL_SECONDS):
+            _CACHE.move_to_end(key)
             return hit[1]
     return None
 
@@ -438,6 +474,7 @@ def _cached(key: tuple, fn: Callable[[], list[dict[str, Any]]]) -> list[dict[str
         hit = _CACHE.get(key)
         # an empty page (blocked, rate-limited, a layout hiccup) is kept only briefly: never hours of 'no events'
         if hit and now - hit[0] < (CACHE_TTL_SECONDS if hit[1] else EMPTY_TTL_SECONDS):
+            _CACHE.move_to_end(key)
             return hit[1]
         failed_at = _FAILED.get(key)
         if failed_at and now - failed_at < FAIL_TTL_SECONDS:
@@ -454,8 +491,10 @@ def _cached(key: tuple, fn: Callable[[], list[dict[str, Any]]]) -> list[dict[str
         raise
     with _LOCK:
         _CACHE[key] = (time.time(), rows)
+        _CACHE.move_to_end(key)
         _FAILED.pop(key, None)
         _STRIKES.pop(key[0], None)
+        _prune()
     return rows
 
 
@@ -712,9 +751,12 @@ def _national_parse(name: str, page: str) -> list[dict[str, Any]]:
 def _feed_fetch(feed: dict[str, Any], url: str) -> list[dict[str, Any]]:
     """One catalogue feed: robots.txt first (cached 24h), then the feed itself."""
     import events_feeds
-    if not events_feeds.robots_allowed(url, lambda u: _http_get(u, "text/plain")):
+    def robots_ok(u: str) -> bool:
+        return events_feeds.robots_allowed(u, lambda r: _http_get(r, "text/plain"))
+    if not robots_ok(url):
         raise PermissionError(f"robots.txt disallows {url}")
-    return events_feeds.parse_feed(feed, _http_get(url, "application/json, text/calendar, */*"))
+    return events_feeds.parse_feed(feed, _http_get(url, "application/json, text/calendar, */*",
+                                                   redirect_allowed=robots_ok))
 
 
 def extra_plans(city: str | None, topic: dict[str, str], role: str = "") -> list[ExtraPlan]:
@@ -1104,6 +1146,7 @@ def _jobs(role: str, city: str | None) -> list[tuple[str, cf.Future]]:
             if fut is None or fut.done():  # finished fetches live on in _CACHE / _FAILED
                 fut = _POOL.submit(fn, city, topic)
                 _INFLIGHT[key] = fut
+                _prune()
         futs.append((fn.__name__.strip("_").title(), fut))
     return futs
 
@@ -1115,6 +1158,7 @@ def _submit_plan(plan: ExtraPlan) -> cf.Future:
         if fut is None or fut.done():
             fut = _POOL.submit(_cached, key, fetch)
             _INFLIGHT[key] = fut
+            _prune()
     return fut
 
 

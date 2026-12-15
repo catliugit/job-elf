@@ -25,6 +25,10 @@ LOCAL_MILES = 8.0   # this close counts as in the city
 # engineering ('software engineer'), retail before sales ('sales assistant'), trades before engineering
 # ('maintenance engineer'), every desk family before admin ('legal secretary', 'HR administrator').
 ROLE_FAMILIES: list[tuple[str, re.Pattern]] = [
+    # words that would fall into the wrong family below: 'data entry' is office work (not data), 'health and
+    # safety' / HSE is a site and construction desk (not health care)
+    ("admin", re.compile(r"data (?:entry|input|clerk|administrator)", re.I)),
+    ("trades", re.compile(r"health (?:and|&) safety|\bhse\b|\bsheq\b|\bhsqe\b", re.I)),
     ("social_care", re.compile(r"social work|carer|care (?:assistant|worker|giver|coordinator|manager)|caregiver|"
                                r"support worker|healthcare assistant|health care assistant|\bhca\b|domiciliary|"
                                r"care home|personal care|residential care|home care|\bcare\b$", re.I)),

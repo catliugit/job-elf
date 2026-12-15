@@ -349,5 +349,84 @@ class DedupeTests(unittest.TestCase):
         self.assertEqual(sources.merge_jobs([agg], [own]), [own])
 
 
+class SnapshotMemoryTests(unittest.TestCase):
+    """rc1 review #7: the snapshot is written one feed per line and read one feed at a time."""
+
+    def setUp(self) -> None:
+        sources.clear_index()
+
+    def tearDown(self) -> None:
+        sources.clear_index()
+
+    def test_one_feed_per_line_and_still_valid_json(self) -> None:
+        import json
+        import tempfile
+
+        sources._store("greenhouse:a", "Greenhouse · A", [{"id": "1", "title": "Barista \u2019\U0001f600", "company": "A"}])
+        sources._store("greenhouse:b", "Greenhouse · B", [{"id": "2", "title": "Chef\nline", "company": "B"}])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "index.json"
+            sources.save_snapshot(path)
+            text = path.read_text(encoding="utf-8")
+            self.assertEqual(len(text.strip().splitlines()), 4)  # head, 2 feeds, tail
+            self.assertEqual(set(json.loads(text)["feeds"]), {"greenhouse:a", "greenhouse:b"})
+            sources.clear_index()
+            self.assertEqual(sources.load_snapshot(path), 2)
+        with sources._LOCK:
+            got = sorted(j["title"] for f in sources._FEEDS.values() for j in f["jobs"])
+        self.assertEqual(got, ["Barista \u2019\U0001f600", "Chef\nline"])
+
+    def test_old_one_line_snapshot_still_loads(self) -> None:
+        import json
+        import tempfile
+        import time
+
+        feed = {"label": "Greenhouse · A", "fetched": time.time(), "jobs": [{"id": "1", "title": "Barista", "company": "A"}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "index.json"
+            path.write_text(json.dumps({"saved": time.time(), "feeds": {"greenhouse:a": feed}}), encoding="utf-8")
+            self.assertEqual(sources.load_snapshot(path), 1)
+        self.assertEqual(sources.index_stats(), (1, 1))
+
+    def test_save_keeps_another_process_feeds_without_parsing_the_whole_file(self) -> None:
+        import json
+        import tempfile
+        import time
+
+        sources._store("greenhouse:a", "Greenhouse · A", [{"id": "1", "title": "Barista", "company": "A"}])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "index.json"
+            sources.save_snapshot(path)
+            sources.clear_index()
+            sources._store("greenhouse:b", "Greenhouse · B", [{"id": "2", "title": "Chef", "company": "B"}])
+            with patch.object(sources.json, "load", side_effect=AssertionError("whole-file parse")):
+                sources.save_snapshot(path)  # the other 'process' never loaded greenhouse:a
+            self.assertEqual(set(json.loads(path.read_text(encoding="utf-8"))["feeds"]), {"greenhouse:a", "greenhouse:b"})
+            # a feed older than SNAPSHOT_KEEP_SECONDS from another process is dropped
+            with patch.object(sources.time, "time", return_value=time.time() + sources.SNAPSHOT_KEEP_SECONDS + 60):
+                sources.clear_index()
+                sources._store("greenhouse:c", "Greenhouse · C", [{"id": "3", "title": "Cook", "company": "C"}])
+                sources.save_snapshot(path)
+            self.assertEqual(set(json.loads(path.read_text(encoding="utf-8"))["feeds"]), {"greenhouse:c"})
+
+    def test_unpublished_switch_defaults_off(self) -> None:
+        import os
+        import subprocess
+
+        env = {k: v for k, v in os.environ.items() if k != "JOB_ELF_UNPUBLISHED_SOURCES"}
+        code = "import sources_uk; print(sources_uk.UNPUBLISHED_SOURCES)"
+        root = str(Path(__file__).resolve().parent.parent)
+        for value, want in ((None, "False"), ("on", "True"), ("off", "False"), ("bogus", "False")):
+            run_env = dict(env) if value is None else {**env, "JOB_ELF_UNPUBLISHED_SOURCES": value}
+            out = subprocess.run([sys.executable, "-c", code], cwd=root, env=run_env, capture_output=True, text=True)
+            self.assertEqual(out.stdout.strip(), want, (value, out.stderr[-500:]))
+
+    def test_workable_caps_keep_the_uk_share(self) -> None:
+        caps = {c: n for c, (_, n) in sources_more.WORKABLE_COUNTRIES.items()}
+        self.assertLessEqual(sources_more.WORKABLE_TOTAL_CAP, 8000)
+        self.assertLessEqual(sum(caps.values()), sources_more.WORKABLE_TOTAL_CAP)  # the total cap never trims the UK
+        self.assertGreaterEqual(caps["GB"], 4800)  # every recent UK job in the feed (4.8k, Dec 2026)
+
+
 if __name__ == "__main__":
     unittest.main()

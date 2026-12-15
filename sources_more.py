@@ -62,15 +62,16 @@ WORKABLE_XML_DEADLINE_SECONDS = 600.0  # whole download + parse
 WORKABLE_XML_MAX_AGE_DAYS = 45
 # ISO country -> (name used in locations, max jobs kept, newest first). Counts posted in the last 45 days (Dec 2026):
 # GB 4.8k, US 30.9k, CA 2.6k, AU 1.2k, IE 0.4k, GR 3.8k, ES 1.0k, IT 0.9k, DE 0.8k, PT 0.8k, FR 0.6k, PL 0.6k.
+# Caps sum to WORKABLE_TOTAL_CAP so the UK always keeps its full share (memory on a 1 GB server: each job is ~1 KB in
+# the snapshot and several KB in RAM; the caps were 25,000 jobs before the rc1 review).
 WORKABLE_COUNTRIES: dict[str, tuple[str, int]] = {
-    "GB": ("United Kingdom", 8000), "IE": ("Ireland", 1500), "US": ("United States", 8000),
-    "CA": ("Canada", 3000), "AU": ("Australia", 2000), "NZ": ("New Zealand", 500),
-    "DE": ("Germany", 500), "FR": ("France", 500), "NL": ("Netherlands", 500), "ES": ("Spain", 500),
-    "IT": ("Italy", 500), "PT": ("Portugal", 500), "BE": ("Belgium", 300), "PL": ("Poland", 300),
-    "GR": ("Greece", 300), "AT": ("Austria", 200), "SE": ("Sweden", 200), "DK": ("Denmark", 200),
-    "FI": ("Finland", 200), "LU": ("Luxembourg", 100),
+    "GB": ("United Kingdom", 5000), "IE": ("Ireland", 400), "US": ("United States", 1200),
+    "CA": ("Canada", 400), "AU": ("Australia", 300), "NZ": ("New Zealand", 100),
+    "DE": ("Germany", 80), "FR": ("France", 80), "NL": ("Netherlands", 80), "ES": ("Spain", 80),
+    "IT": ("Italy", 80), "PT": ("Portugal", 40), "BE": ("Belgium", 40), "PL": ("Poland", 30),
+    "GR": ("Greece", 30), "AT": ("Austria", 20), "SE": ("Sweden", 20), "DK": ("Denmark", 20),
 }
-WORKABLE_TOTAL_CAP = 25000
+WORKABLE_TOTAL_CAP = 8000
 _WKX_STATE = {"last_attempt": 0.0, "last_stats": {}}
 
 # --- 2. More boards on ATS feeds we already read (checked live 14 Dec 2026: total jobs / UK jobs) -----------------

@@ -24,6 +24,8 @@ ROLE_CASES = {
     "HGV driver": "logistics", "Customer service advisor": "customer_service", "Call centre agent":
     "customer_service", "HR advisor": "hr", "Sales executive": "sales", "Business development manager": "sales",
     "Lab technician": "science", "Clinical research associate": "science", "finance": "finance",
+    "Data entry clerk": "admin", "Data entry": "admin", "Health and safety officer": "trades",
+    "HSE advisor": "trades", "Health & Safety Manager": "trades",
     "social care": "social_care",
 }
 
@@ -162,3 +164,23 @@ class RecruitersForTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AutoExtrasWordingTest(unittest.TestCase):
+    """'Recruitment agencies near you' only when the agencies are in or near the user's place."""
+
+    def _line(self, state):
+        import agent
+        import extras
+        with mock.patch.object(extras, "events_reply", return_value={"markdown": ""}):
+            out = agent._auto_extras(state)
+        return next((l for l in out.splitlines() if "Recruitment agencies" in l), "")
+
+    def test_local_list_says_near_you(self):
+        line = self._line({"role": "Accountant", "location": "Leeds", "ranked": []})
+        self.assertIn("Recruitment agencies near you:", line)
+
+    def test_country_wide_list_does_not_say_near_you(self):
+        line = self._line({"role": "Nurse", "location": "the UK", "ranked": []})
+        self.assertTrue(line)
+        self.assertNotIn("near you", line)

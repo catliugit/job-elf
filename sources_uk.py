@@ -49,9 +49,10 @@ USER_AGENT = "JobElf/1.0 (job search agent)"
 TIMEOUT_SECONDS = 8.0
 UK_DESC_MAX = 600  # keep the index (and its snapshot) small: thousands of jobs here
 
-# The single switch for the unpublished careers-site endpoints (Oracle, Workday, Amazon).
-UNPUBLISHED_SOURCES = os.environ.get("JOB_ELF_UNPUBLISHED_SOURCES", "on").strip().lower() not in (
-    "0", "off", "false", "no")
+# The single switch for the unpublished careers-site endpoints (Oracle, Workday, Amazon, NEOGOV and the grey feeds in
+# sources_more). OFF unless JOB_ELF_UNPUBLISHED_SOURCES=on: a missing setting must never turn them on (rc1 review).
+UNPUBLISHED_SOURCES = os.environ.get("JOB_ELF_UNPUBLISHED_SOURCES", "off").strip().lower() in (
+    "1", "on", "true", "yes")
 
 NHS_REFRESH_SECONDS = 3 * 3600.0
 TV_REFRESH_SECONDS = 12 * 3600.0

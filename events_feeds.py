@@ -371,8 +371,8 @@ _ROBOTS_LOCK = threading.Lock()
 
 
 def robots_allowed(url: str, fetch: Callable[[str], str]) -> bool:
-    """True when robots.txt lets USER_AGENT read url. A missing robots.txt allows; an unreadable one (error) allows
-    too, like browsers and crawlers do, except a 401/403 on robots.txt itself, which disallows."""
+    """True when robots.txt lets USER_AGENT read url (RFC 9309). A missing robots.txt (404/410, other 4xx) allows;
+    401/403, a server error (5xx), a timeout or an unreachable host disallow. Either answer is kept for 24h."""
     p = urllib.parse.urlparse(url)
     base = f"{p.scheme}://{p.netloc}"
     now = time.time()
@@ -384,7 +384,9 @@ def robots_allowed(url: str, fetch: Callable[[str], str]) -> bool:
     try:
         rp.parse(fetch(base + "/robots.txt").splitlines())
     except Exception as exc:  # noqa: BLE001
-        rp.parse(["User-agent: *", "Disallow: /"] if getattr(exc, "code", None) in (401, 403) else [])
+        code = getattr(exc, "code", None)
+        missing = isinstance(code, int) and 400 <= code < 500 and code not in (401, 403)
+        rp.parse([] if missing else ["User-agent: *", "Disallow: /"])
     with _ROBOTS_LOCK:
         _ROBOTS[base] = (now, rp)
     return rp.can_fetch(USER_AGENT, url)
