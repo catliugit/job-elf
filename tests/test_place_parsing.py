@@ -217,6 +217,42 @@ class ReviewPlaceFindings(unittest.TestCase):
         self.assertFalse(places.in_place("Kingston upon Thames", "Kingston, Jamaica"))
         self.assertNotIn(("Kingston upon Hull", "GB"),
                          {(c["name"], c["country"]) for c in geo.parse_place("Kingston")["candidates"]})
+        # re-review N2: Hull is never 'Kingston' (200 miles from Kingston upon Thames)
+        self.assertFalse(places.in_place("Kingston upon Hull, United Kingdom", "Kingston"))
+        self.assertTrue(places.in_place("Kingston upon Hull, United Kingdom", "Hull"))
+
+    def test_uk_places_are_never_pinned_to_a_town_abroad(self):
+        # re-review N1: 'nurse jobs in Richmond' was pinned to Richmond, Virginia and lost the Richmond, London job
+        import places
+
+        for text in ("nurse jobs in Richmond", "nurse jobs in Westminster", "nurse jobs in Newark",
+                     "nurse jobs in Waterford", "nurse jobs in St John's"):
+            req, note = agent._pick_city(matcher.parse_request(text))
+            self.assertEqual(req["location"], matcher.parse_request(text)["location"], text)
+            self.assertEqual(note, "", text)
+        self.assertTrue(places.in_place("Richmond, London, TW9 1AA, United Kingdom", "Richmond"))
+
+    def test_sweep_every_uk_place_name(self):
+        """Every GB place name in the gazetteer: a pin never moves the search out of the country the name is
+        searched in by default (country_of), and with no default it only ever pins the UK town."""
+        import places
+
+        db = geo._db()
+        names = {db.name(i) for i in range(len(db.c_name)) if db.c_cc[i] == "GB"}
+        gb = re.compile(r", (?:England|Scotland|Wales|Northern Ireland|UK)$")
+        bad = []
+        for name in sorted(names):
+            req, _ = agent._pick_city({"role": "nurse", "location": name})
+            pin = req["location"]
+            if pin == name or gb.search(pin):
+                continue
+            home = places.iso_country(places.country_of(name) or "")
+            pinned = places.iso_country(places.country_of(pin) or "") or geo.parse_place(pin).get("country")
+            if name == "Washington" and pin == "Washington DC":
+                continue  # asked for (RC review): a bare 'Washington' is DC, as live searched it
+            if not home or pinned != home:
+                bad.append((name, pin))
+        self.assertEqual(bad, [])
 
 
 class UkCounties(unittest.TestCase):

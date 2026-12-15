@@ -178,8 +178,8 @@ _LATIN_ALT = re.compile(r"^[a-z][a-z .'\-]{2,30}$")
 # GeoNames feature codes of places that are not a town of their own today: historical (PPLH), abandoned (PPLQ),
 # a section of a bigger place (PPLX). They stay in the gazetteer (ads name neighbourhoods) but are never a rival.
 GONE_CODES = {"PPLH", "PPLQ", "PPLX"}
-# GB towns whose first word is not what anyone calls them: Kingston upon Hull is 'Hull', never 'Kingston'
-GB_LONG_ONLY = {"Kingston upon Hull"}
+sys.path.insert(0, ROOT)
+from geo import GB_LONG_ONLY  # noqa: E402  GB towns never called by their first word (Kingston upon Hull is 'Hull')
 
 
 def clean_alts(name: str, alts: str, pop: int, cap: int) -> list[str]:

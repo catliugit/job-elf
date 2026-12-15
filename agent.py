@@ -6137,16 +6137,14 @@ def _pick_city(request: dict) -> tuple[dict, str]:
         return request, ""
     # the town searched must be the town the note names. A name with a home country (country_of) is searched there;
     # with none, every town of the name would be searched, so the note pins one: the UK town when there is a real
-    # one (most users are in the UK: Gloucester is England's, never the Ottawa suburb), else a US town of a similar
-    # size; otherwise no note at all (the job cards say where each job is)
+    # one (most users are in the UK: Gloucester is England's, never the Ottawa suburb); otherwise no note and no pin
+    # (a guess abroad would lose UK jobs: 'Richmond' is a London district too, never pinned to Virginia)
     home = places.iso_country(places.country_of(loc) or "")
     known = bool(home)
     if not home:
         top = cands[0].get("pop", 0)
         if any(c["country"] == "GB" and c.get("pop", 0) >= 20000 and c.get("pop", 0) * 10 >= top for c in cands):
             home = "GB"
-        elif any(c["country"] == "US" and c.get("pop", 0) * 3 >= top for c in cands):
-            home = "US"
     chosen = next((c for c in cands if c["country"] == home), None)
     if chosen is None:
         return request, ""

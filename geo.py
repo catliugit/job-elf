@@ -1404,6 +1404,9 @@ def _zip3() -> dict:
 
 _FUZZ: dict | None = None
 _FUZZ_LOCK = threading.Lock()
+# GB towns whose first word is not what anyone calls them: Kingston upon Hull is 'Hull', never 'Kingston'
+# (scripts/build_geo.py gives them no short alias; places.in_city never matches them by the first word)
+GB_LONG_ONLY = frozenset({"Kingston upon Hull"})
 FUZZY_MIN_POP = 50000  # typo correction only aims at places this big (or states/countries): fewer false fixes
 
 

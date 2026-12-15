@@ -951,8 +951,8 @@ def in_city(location: str, city: str, country: str | None = None, hint: str | No
     if not country or iso_country(country) == "GB":
         # 'Kingston' is Kingston upon Thames too, 'Stoke' Stoke-on-Trent: a UK town by the first part of its name
         short = fold(city).strip()
-        if any(lc["country"] == "GB" and lc["city"] and re.match(re.escape(short) + r"[- ](?:upon|on)[- ]",
-                                                                    fold(lc["city"])) for lc in g["locs"]):
+        if any(lc["country"] == "GB" and lc["city"] and lc["city"] not in geo.GB_LONG_ONLY
+               and re.match(re.escape(short) + r"[- ](?:upon|on)[- ]", fold(lc["city"])) for lc in g["locs"]):
             return True
     low = None
     for c, r, words in cands:
