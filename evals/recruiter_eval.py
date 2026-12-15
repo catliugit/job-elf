@@ -31,11 +31,15 @@ UK_CITIES = ["London", "Manchester", "Birmingham", "Leeds", "Glasgow", "Edinburg
              "Newcastle", "Sheffield", "Nottingham", "Cardiff", "Belfast", "Leicester", "Southampton", "Brighton",
              "Cambridge", "Oxford", "Aberdeen"]
 UK_TOWNS = ["Wolverhampton", "Coventry", "Salford", "Stockport", "Bradford", "Sunderland", "Derby", "Reading",
-            "Milton Keynes", "Portsmouth", "Swansea", "Dundee", "Plymouth", "Norwich", "York", "Inverness"]
-ABROAD = [("Dublin", "Ireland"), ("New York", "United States"), ("Seattle", "United States"),
-          ("San Francisco", "United States"), ("Los Angeles", "United States"), ("Chicago", "United States"),
-          ("Austin", "United States"), ("Boston", "United States"), ("Berlin", "Germany"), ("Toronto", "Canada"),
-          ("Sydney", "Australia")]
+            "Milton Keynes", "Portsmouth", "Swansea", "Dundee", "Plymouth", "Norwich", "York", "Inverness", "Exeter",
+            "Hull", "Stoke-on-Trent"]
+US_CORE = ["Seattle", "New York", "San Francisco", "Los Angeles", "Chicago", "Austin", "Boston"]
+US_MORE = ["Washington", "Atlanta", "Denver", "Miami", "Dallas", "Houston", "Philadelphia", "Phoenix", "San Diego",
+           "Portland", "Minneapolis"]
+ABROAD = ([("Dublin", "Ireland")] + [(c, "United States") for c in US_CORE + US_MORE]
+          + [("Berlin", "Germany"), ("Toronto", "Canada"), ("Sydney", "Australia")])
+GROUPS = {"uk_core": set(UK_CITIES), "uk_towns": set(UK_TOWNS), "us_core": set(US_CORE), "us_more": set(US_MORE),
+          "other": {"Dublin", "Berlin", "Toronto", "Sydney"}}
 # role title -> the family an agency must recruit for (written by hand, independent of recruiters.ROLE_FAMILIES)
 ROLES = {
     "Staff nurse": "health", "Mental health nurse": "health", "Midwife": "health",
@@ -90,12 +94,14 @@ def main(argv=None) -> int:
     examples = defaultdict(list)
     passed = covered = returned = 0
     per_family_cov = defaultdict(lambda: [0, 0])
-    core = [0, 0]  # the 19 main UK cities
+    by_group = {g: [0, 0] for g in GROUPS}
+    by_city = defaultdict(lambda: [0, 0])
     for role, city, country in cases:
         fam = ROLES[role]
         items = recruiters.recruiters_for(role, city, country)
         ck = recruiters._country_key(country, city)
-        here = places.coords(city) if ck == "uk" else data.get("city_coords", {}).get(f"{ck}:{_key(city)}")
+        here = (places.coords(city) or places.coords(_key(city))) if ck == "uk" else \
+            data.get("city_coords", {}).get(f"{ck}:{_key(city)}")
         ok_case = True
         for it in items:
             returned += 1
@@ -131,9 +137,12 @@ def main(argv=None) -> int:
         passed += ok_case
         has3 = len(items) >= 3
         covered += has3
-        if city in UK_CITIES:
-            core[0] += has3
-            core[1] += 1
+        for g, members in GROUPS.items():
+            if city in members:
+                by_group[g][0] += has3
+                by_group[g][1] += 1
+        by_city[city][0] += has3
+        by_city[city][1] += 1
         per_family_cov[fam][0] += has3
         per_family_cov[fam][1] += 1
         if args.verbose and not ok_case:
@@ -141,13 +150,16 @@ def main(argv=None) -> int:
     n = len(cases)
     res = {"checks": n, "passed": passed, "pass_rate": round(100 * passed / n, 2), "recruiters_returned": returned,
            "recruiter_failures": dict(fails), "coverage_3plus": round(100 * covered / n, 1),
-           "coverage_3plus_core_uk": round(100 * core[0] / max(core[1], 1), 1),
+           "coverage_by_group": {g: round(100 * a / max(b, 1), 1) for g, (a, b) in by_group.items()},
+           "coverage_by_city": {c: round(100 * a / max(b, 1), 1) for c, (a, b) in by_city.items()},
            "coverage_by_family": {f: round(100 * a / b, 1) for f, (a, b) in sorted(per_family_cov.items())},
            "examples": dict(examples)}
     print(f"checks: {n}  passed: {passed}  pass rate: {res['pass_rate']}%")
     print(f"recruiters returned: {returned}  failures by rule: {dict(fails) or 'none'}")
     print(f"coverage (>=3 verified recruiters): {res['coverage_3plus']}% of city x role pairs")
-    print(f"coverage in the 19 main UK cities: {res['coverage_3plus_core_uk']}%")
+    print("coverage by group: " + ", ".join(f"{g} {v}%" for g, v in res["coverage_by_group"].items()))
+    weak = sorted(res["coverage_by_city"].items(), key=lambda kv: kv[1])[:15]
+    print("weakest places: " + ", ".join(f"{c} {v}%" for c, v in weak))
     print("coverage by family: " + ", ".join(f"{f} {v}%" for f, v in res["coverage_by_family"].items()))
     for w, ex in examples.items():
         print(f"  e.g. {w}: " + " | ".join(ex[:3]))

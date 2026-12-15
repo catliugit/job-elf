@@ -149,8 +149,11 @@ class DefaultModeTests(unittest.TestCase):
                                           now=dt.datetime(2026, 12, 14, 12, tzinfo=dt.timezone.utc))
         self.assertFalse(any(h in u for u in calls for h in ("eventbrite", "allevents", "api.lu.ma/discover",
                                                             "api2.luma.com/discover")))
-        self.assertEqual([e["title"] for e in out["events"]], ["London Data Engineers Meetup"])
+        # the local meetup first, then the online resume clinic (a job-seeker workshop is for every role), shown in
+        # London time with the online label
+        self.assertEqual([e["title"] for e in out["events"]], ["London Data Engineers Meetup", "Resume clinic (online)"])
         self.assertEqual(out["events"][0]["when"], "Wed 16 Dec, 6:30pm")
+        self.assertEqual((out["events"][1]["when"], out["events"][1]["where"]), ("Thu 17 Dec, 5pm", "🌐 Online"))
         self.assertEqual(out["sources_ok"], ["Luma"])
         self.assertEqual(out["empty_note"], "")
 
@@ -396,6 +399,63 @@ class CacheEvictionTests(unittest.TestCase):
                     events_live._INFLIGHT[("p", i)] = f
                     events_live._prune()
             self.assertEqual(list(events_live._INFLIGHT), [("p", 3), ("p", 4), ("p", 5)])
+
+
+class OnlineMixTests(unittest.TestCase):
+    """Online events: after local ones, at most 3 when there are local ones, 7am-10pm local time, the user's own
+    time zone, a public job centre's generic class only in its own country, a city chapter's online meetup only there."""
+    NOW = dt.datetime(2026, 12, 14, 9, tzinfo=dt.timezone.utc)
+
+    def _row(self, title, hour_utc, online=True, country="", day=16, coords=None):
+        when = dt.datetime(2026, 12, day, hour_utc, 0, tzinfo=dt.timezone.utc)
+        return {"title": title, "start": when.isoformat(), "date": when.date().isoformat(), "has_time": True,
+                "venue": "" if online else "Hub", "city": "" if online else "London", "online": online,
+                "coords": coords, "url": "https://e.example/" + title.replace(" ", "-"), "source": "S",
+                "text": "", "price": 0.0, "series": "", "country": country}
+
+    def pick(self, rows, role="data analyst", city="London"):
+        start = self.NOW.date()
+        return events_live.select_events(rows, role, city, start, start + dt.timedelta(days=7), now=self.NOW,
+                                         limit=None)
+
+    def test_locals_first_then_at_most_three_online(self):
+        rows = [self._row(t, 18, online=False, coords=(51.51, -0.12)) for t in ("Data Meetup", "SQL Networking")]
+        rows += [self._row(t, 12 + i, day=15 + i) for i, t in enumerate(
+            ["Data Analytics Webinar", "Python for Analysts Talk", "Dashboards Panel", "Machine Learning Q&A",
+             "Statistics Seminar"])]
+        got = self.pick(rows)
+        online = [e for e in got if e["online"]]
+        self.assertEqual(len(online), 3)
+        self.assertTrue(all(e["where"] == "🌐 Online" for e in online))
+
+    def test_online_needs_daytime_in_the_users_zone(self):
+        rows = [self._row("Online Data Talk late", 23), self._row("Online Data Talk noon", 12)]
+        self.assertEqual([e["title"] for e in self.pick(rows)], ["Online Data Talk noon"])
+        # 11pm UTC is 3pm in Seattle: fine there
+        self.assertEqual(len(self.pick(rows, city="Seattle")), 1)
+        self.assertEqual(self.pick(rows, city="Seattle")[0]["when"], "Wed 16 Dec, 3pm")
+
+    def test_generic_job_centre_class_stays_in_its_country(self):
+        rows = [self._row("Resume Writing", 15, country="united states")]
+        self.assertEqual(self.pick(rows), [])  # London
+        self.assertEqual(len(self.pick(rows, city="Austin")), 1)
+        field = [self._row("Data Analytics Webinar", 15, country="united states")]
+        self.assertEqual(len(self.pick(field)), 1)  # about the user's field: travels
+
+    def test_city_chapter_online_meetup_stays_there(self):
+        rows = [self._row("[Kanpur] Data community meetup (online)", 12)]
+        self.assertEqual(self.pick(rows), [])
+
+    def test_luma_online_detection(self):
+        ics = ("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART:20261216T120000Z\r\nSUMMARY:Data Webinar\r\n"
+               "DESCRIPTION:Get up-to-date information at: https://luma.com/abc\\n\\nHosted by X\r\n"
+               "LOCATION:https://luma.com/event/evt-1\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\n"
+               "DTSTART:20261216T180000Z\r\nSUMMARY:Data Social\r\nDESCRIPTION:Get up-to-date information at: "
+               "https://luma.com/def\\n\\nAddress:\\nCheck event page for more details.\r\n"
+               "LOCATION:https://luma.com/event/evt-2\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n")
+        rows = {r["title"]: r for r in events_feeds.parse_ics(ics, "Luma")}
+        self.assertTrue(rows["Data Webinar"]["online"])
+        self.assertFalse(rows["Data Social"]["online"])  # hidden address: in person
 
 
 if __name__ == "__main__":

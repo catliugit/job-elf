@@ -23,6 +23,7 @@ import html
 import json
 import math
 import os
+import zlib
 from collections import OrderedDict
 import re
 import threading
@@ -48,6 +49,11 @@ EMPTY_TTL_SECONDS = 10 * 60     # an empty answer is re-asked after 10 minutes (
 MAX_RESULTS = 3
 NEAR_KM = 40.2              # 25 miles
 MIN_SCORE = 5               # one weak keyword in the title is not enough
+MAX_ONLINE = 3              # online events shown when there are in-person ones nearby too
+MAX_GENERIC = 2             # general careers events (resume class, jobs fair) on one page
+ONLINE_HOURS = (7, 22)      # an online event is shown only if it starts 7am-10pm in the user's own time zone
+ONLINE_LABEL = "🌐 Online"
+ONLINE_GENERIC_ABROAD = False  # True: a US job centre's online resume / interview class is shown in the UK too
 LUMA_URL = "https://api.lu.ma/discover/get-paginated-events"
 
 MAX_CACHE_ENTRIES = 500  # cached pages and running fetches each: the oldest go first (LRU), expired ones always
@@ -69,7 +75,13 @@ _STRONG_CAREER_WORDS = (r"jobs? fairs?|career(?:s)? fairs?|jobs? expos?|career(?
                         r"shows?|clinics?)|recruitment (?:events?|days?|fairs?|open days?|evenings?|drives?)|"
                         r"hiring (?:events?|days?|fairs?)|jobs? (?:shows?|days?)|employability|job ?seekers?|"
                         r"apprenticeships? (?:fairs?|shows?|events?)|open days? for (?:nurses|teachers|staff)|"
-                        r"meet the employers?|jobs? (?:and|&) careers? (?:fair|event|day)")
+                        r"meet the employers?|jobs? (?:and|&) careers? (?:fair|event|day)|"
+                        r"resumes? (?:writing|workshop|review|clinic|help|tips|building|basics)|resume writing|"
+                        r"cv (?:writing|workshop|review|clinic|help|tips|building)|cover letters?|"
+                        r"interview(?:ing)? (?:skills|tips|prep\w*|workshop|practice|techniques)|mock interviews?|"
+                        r"job ?search(?:ing)? (?:skills|tips|strategies|workshop|support|help)|"
+                        r"linkedin (?:profile|workshop|tips|for job)|career (?:goals|coaching|clinic|workshop|change|"
+                        r"changers?|pivot|readiness)|job ?hunting|getting hired|virtual job fair")
 _CAREER_WORDS = _STRONG_CAREER_WORDS + r"|careers?|recruitment|hiring|open days?|graduate"
 # (role pattern, key, label, Eventbrite topic slug, Luma query, relevance pattern). Order matters: first match wins.
 _NOT_SW_ARCHITECT = r"(?<!software )(?<!solution )(?<!solutions )(?<!cloud )(?<!data )(?<!enterprise )" \
@@ -129,7 +141,7 @@ TOPICS: list[tuple[str, str, str, str, str, str]] = [
      r"customer service|delivery driver|driver",
      "retail", "retail & customer service", "careers-fair", "retail",
      r"retail|shop\w*|stores?|customer service|customer experience|merchandis\w*|supply chain|logistics|"
-     r"warehouse\w*"),
+     r"warehouse\w*|(?:truck|delivery|hgv|lorry|van|bus) driv\w*|cdl\b"),
     (r"marketing|seo|content|social media|brand|growth|copywrit|\bpr\b|communications",
      "marketing", "marketing", "marketing", "marketing",
      r"marketing|marketers?|brand\w*|content|social media|seo|growth|digital|advertising|\bpr\b|comms|\bcim\b"),
@@ -920,6 +932,10 @@ _EUROPE_RE = re.compile(r"\b(?:uk|united\s+kingdom|england|scotland|wales|northe
                         r"denmark|finland)\b", re.I)
 
 
+_HIRING_EVENT_RE = re.compile(r"\b(?:jobs? fairs?|careers? fairs?|hiring (?:events?|fairs?|days?)|recruitment "
+                              r"(?:events?|days?|fairs?|drives?)|jobs? expos?|meet the employers?)\b", re.I)
+
+
 def _far_online(ev: dict[str, Any], city: str | None) -> bool:
     """An online event that is really for the Americas, shown to a UK/Europe job seeker."""
     if not _EUROPE_RE.search(str(city or "")):
@@ -1017,6 +1033,7 @@ def select_events(rows: list[dict[str, Any]], role: str, city: str | None, start
     home = None if remote else city_coords(city)
     home_names = set() if remote else {n for n in {_fold(city or ""), _canon(city or "")} if n}
     skip = {str(x) for x in (exclude or ())}
+    field_re = re.compile(rf"\b(?:{topic['match']})", re.I)
     local_tz = None
     if home is not None and ZoneInfo is not None:
         import events_feeds
@@ -1073,36 +1090,60 @@ def select_events(rows: list[dict[str, Any]], role: str, city: str | None, start
             continue
         elif ev.get("online") and ev.get("source") == "dev.events":
             continue  # its city pages carry worldwide online conferences (German, US...): only for remote searches
+        if ev.get("online") and not remote and local_tz is not None and ev.get("has_time") and \
+                not ONLINE_HOURS[0] <= when.hour < ONLINE_HOURS[1]:
+            continue  # a US evening webinar at 1am in Manchester is not one to join
+        if ev.get("online") and ev.get("country") and ev["country"] != (_country(city or "") or ev["country"]) and \
+                (_HIRING_EVENT_RE.search(title) or (not ONLINE_GENERIC_ABROAD and
+                                                     not re.search(rf"\b(?:{topic['match']})", title, re.I))):
+            # an online job fair is still one country's employers, and a public job centre's resume class (US
+            # résumés, state job portals) is for its own country: only events about the user's field travel
+            continue
+        tag = re.match(r"\s*\[([^\]]{2,30})\]", title) if ev.get("online") else None
+        if tag and not remote and not any(n and n in _fold(tag.group(1)) for n in home_names):
+            continue  # '[Kanpur] n8n meetup (online)': a local chapter's online meetup, for that city
         if norm in seen:
             continue
         s = _score(ev, topic, role or "")
         if s < MIN_SCORE:
             continue
-        if ev.get("online") and not remote:
-            s -= 2  # in-person events near the user first
         seen.add(norm)
-        scored.append((s, str(ev["start"]), ev))
-    scored.sort(key=lambda t: (-t[0], t[1]))
+        generic = not field_re.search(title)  # a careers event for anyone (resume class, jobs fair), not this field
+        # generic events rotate by role and place, so one resume class doesn't fill every search
+        rank = -s if not generic else zlib.crc32(f"{topic['key']}|{role}|{city}|{ev.get('url')}".encode())
+        scored.append((rank, str(ev["start"]), {**ev, "_generic": generic}))
+    # in-person events near the user first, then online ones; within each, this field's events (best first) before
+    # generic careers events; at most MAX_ONLINE online when there are local ones too (remote searches are all online)
+    scored.sort(key=lambda t: (bool(t[2].get("online")) and not remote, t[2]["_generic"], t[0], t[1]))
     picked: list[dict[str, Any]] = []
     series: set[str] = set()
+    online_n = generic_n = 0
     for _, _, e in scored:
         sk = _series_key(e)
         if sk and sk in series:
             continue  # one slot per series: never 11 nights of the same paid networking brand
+        if e.get("online") and not remote and online_n >= MAX_ONLINE and len(picked) > online_n:
+            continue
+        if e["_generic"] and limit is not None and generic_n >= (MAX_GENERIC if not skip else MAX_GENERIC - 1):
+            continue  # at most 2 general careers classes on the first page and 1 on 'More events' (3 in all):
+            # this field's own events, and variety, come first
         series.add(sk)
         picked.append(dict(e))
+        online_n += bool(e.get("online"))
+        generic_n += bool(e["_generic"])
         if limit is not None and len(picked) >= limit:
             break
     picked.sort(key=lambda e: e["start"])
     for e in picked:
         e["when"] = format_when_12h(e)
         e["price_label"] = price_label(e)
-        e["where"] = "Online" if e.get("online") else ", ".join(
+        e["where"] = ONLINE_LABEL if e.get("online") else ", ".join(
             x for x in dict.fromkeys([str(e.get("venue") or "")[:40], str(e.get("city") or "")]) if x) or "See listing"
         e["button_label"] = f"Open: {_short(e.get('title') or 'event')}"
         c = e.get("coords")
         e["km"] = round(_km(home, tuple(c)), 1) if home and c and not e.get("online") else None
         e.pop("text", None)
+        e.pop("_generic", None)
         e.pop("coords", None)
         e.pop("series", None)
     return picked
@@ -1241,7 +1282,9 @@ def find_events(role: str | None, city: str | None, start: dt.date | None = None
         links = extras.search_links(topic["luma"], city, start, end)
     except Exception:  # noqa: BLE001 - links are a bonus, never a reason to fail
         links = []
-    return {"empty_note": "" if events else f"No open event listings near {place} this week yet",
+    note = f"No open online {topic['label']} event listings this week yet" if place == "online" else \
+        f"No open event listings near {place} this week yet"
+    return {"empty_note": "" if events else note,
             "search_links": links, "events": events, "more": len(pool) > len(events), "sources_ok": ok + sorted(extra_ok - set(ok)),
             "sources_failed": failed, "extra_failed": sorted(extra_failed - extra_ok), "topic": topic["label"],
             "no_sources": not futs and not plans}

@@ -145,7 +145,13 @@ def run_scenario(scn: dict) -> dict:
         turns_log.append({"say": say[:140], "kind": kind, "title": str(reply.get("title", ""))[:100], "dt": round(dt_s, 2),
                           "cpu": round(cpu, 2), "text": re.sub(r"\s+", " ", str(reply.get("text", "")))[:260],
                           "jobs": [{"t": j["title"], "c": j["company"], "l": j["loc"], "u": j["url"]} for j in jobs[:6]],
-                          "n_events": len(C.shown_events(reply))})
+                          "n_events": len(C.shown_events(reply)),
+                          "events": [{"t": e["title"], "when": e["when"], "where": e["where"], "u": e["url"]} for e in C.shown_events(reply)[:8]],
+                          "recruiters": [{"label": r["label"], "u": r["url"]} for r in C.recruiter_links(reply)[:10]],
+                          "md_links": ([{"label": m.group(1), "u": m.group(2)} for m in
+                                        re.finditer(r"\[([^\]]{3,160})\]\((https?://[^)\s]+)\)",
+                                                    re.split(r"At the employers on your list", str(reply.get("text", "")))[0])][:12]
+                                       if kind in {"events", "recruiters"} else [])})
 
         if kind in {"back", "start_over", "cv"}:
             continue
@@ -216,7 +222,7 @@ def run_scenario(scn: dict) -> dict:
                     "; ".join(f"{j['title'][:40]!r} @ {rl!r} [{w}]" for j, rl, w in bad_loc[:3]), ti, say, reply, jobs)
             else:
                 rec("location", True, ti=ti)
-            ok, sig, det = C.check_role(role, jobs)
+            ok, sig, det = C.check_role(role, jobs, remote_asked=place['kind'] == 'remote')
             rec("role", ok, sig, det, ti, say, reply, jobs)
             ok, sig, det = C.check_level(level, jobs)
             rec("level", ok, sig, det, ti, say, reply, jobs)

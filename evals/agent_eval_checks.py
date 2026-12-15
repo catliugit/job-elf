@@ -16,6 +16,8 @@ import unicodedata
 import urllib.parse
 from functools import lru_cache
 
+import agent_eval_data as D
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEO_DIR = os.path.join(ROOT, "data", "geo")
 TRUTH_FILE = os.path.join(ROOT, "evals", "location_truth.json")  # raw location string -> label (preferred answer key)
@@ -597,8 +599,18 @@ def check_latency(dt_s: float):
     return dt_s < LATENCY_MAX_S, "slow_reply", f"{dt_s:.1f}s (limit {LATENCY_MAX_S:.0f}s)"
 
 
+ITEM_LINE_RE = re.compile(r"^\s*(?:[-*•]\s|\d+[.)]\s|\*\*\d+[.)])|\]\(https?://|% fit|Apply at ", re.I)
+
+
+def prose_text(reply: dict) -> str:
+    """The agent's own words: title, actions and text lines, minus job, recruiter and event item lines (an employer
+    called OpenAI is data, not a chatbot slip)."""
+    lines = [ln for ln in str(reply.get("text", "")).split("\n") if not ITEM_LINE_RE.search(ln)]
+    return "\n".join([str(reply.get("title", ""))] + lines + [str(a) for a in reply.get("actions") or []])
+
+
 def check_no_fallthrough(reply: dict):
-    t = reply_text(reply)
+    t = prose_text(reply)
     if not str(reply.get("title", "")).startswith("Job Elf"):
         return False, "not_job_elf_title", f"title={reply.get('title')!r}"
     m = GENERIC_RE.search(t)
@@ -622,12 +634,53 @@ def place_echo(place: dict, say: str, reply: dict) -> tuple[bool, str, str]:
     return False, f"place_not_echoed:{place['cat']}", f"wanted one of {toks[:3]}"
 
 
-def check_role(role: dict, jobs: list[dict]):
-    rx = re.compile(role["family"], re.I)
-    bad = [j for j in jobs if not rx.search(j["title"])]
+def parent_label(job: dict, role: dict) -> str | None:
+    """The 'Teacher · maths not in title' label the card carries for an approved parent-role widen, when it is about
+    this role and the title is that parent role. Returns the qualifier (e.g. 'maths') or None."""
+    blob = " ".join(list(job.get("badges") or []) + [str(job.get("why", ""))])
+    m = re.search(D.PARENT_LABEL_RE, blob)
+    if not m:
+        return None
+    qual, parent = m.group("qual").strip().lower(), m.group("parent").strip().lower().split()[-1]
+    if not re.search(r"\b" + re.escape(parent), job["title"], re.I):
+        return None
+    if not all(w in fold(role["role"]) for w in re.findall(r"[a-z]+", fold(qual)) if len(w) > 2):
+        return None  # the label is about another specialism than the role asked
+    return qual
+
+
+def role_title_ok(role: dict, job: dict, remote_asked: bool = False) -> tuple[bool, str]:
+    """(ok, reason) for one shown job: family regex, then the strict rules in agent_eval_data.ROLE_RULES (head-noun
+    `require`, generic-word `deny`), then the two global rules (recruiter listing, on-site role shown remote).
+    A job carrying the honest parent-role label skips the family and head-noun tests (the agent says the specialism is
+    not in the title) but must not name a sibling specialism and still meets every deny rule."""
+    title = job["title"]
+    qual = parent_label(job, role)
+    if qual is None and not re.search(role["family"], title, re.I):
+        return False, "outside_family"
+    name = role["role"]
+    if name not in D.RECRUITER_ROLES and re.search(D.RECRUITER_TITLE_RE, title, re.I):
+        return False, "recruiter_listing"
+    rule = D.ROLE_RULES.get(name) or {}
+    if qual is not None:
+        others = [w for w in re.findall(D.SUBJECT_WORDS, fold(title), re.I) if not re.search(re.escape(w), fold(qual + " " + name), re.I)]
+        if others:
+            return False, "sibling_specialism"
+    elif rule.get("require") and not re.search(rule["require"], title, re.I):
+        return False, "missing_head_term"
+    if rule.get("deny") and re.search(rule["deny"], title, re.I):
+        return False, "denied_shared_word"
+    if role["group"] in D.ONSITE_GROUPS and re.search(D.ONSITE_TITLE_RE, title, re.I) \
+            and re.search(r"\bremote\b|work from home|anywhere", str(job.get("loc", "")) + " " + title, re.I):
+        return False, "onsite_role_shown_remote"  # a shop or kitchen job is never remote, even when the user typed 'remote'
+    return True, ""
+
+
+def check_role(role: dict, jobs: list[dict], remote_asked: bool = False):
+    bad = [(j, r) for j in jobs for ok, r in [role_title_ok(role, j, remote_asked)] if not ok]
     if not bad:
         return True, "", ""
-    return False, f"role:{role['group']}/{role['role']}", "; ".join(f"{j['title']!r} @ {j['company']}" for j in bad[:3])
+    return False, f"role:{role['group']}/{role['role']}", "; ".join(f"{j['title']!r} @ {j['company']} [{r}]" for j, r in bad[:3])
 
 
 def check_level(level: str | None, jobs: list[dict]):
@@ -716,6 +769,11 @@ def check_recruiter_match(reply: dict, place: dict, role: dict):
             pass
     if no_city:
         return False, "recruiter_link_wrong_city", f"{len(no_city)}/{len(links)} links lack {toks[0]!r}: {no_city[:3]}"
+    desk_rx = D.DESK_RULES.get(role["role"])
+    if desk_rx:
+        wrong_desk = [l["label"] for l in links if not re.search(desk_rx, re.sub(r"^[^·]*·", "", l["label"]) if "·" in l["label"] else l["label"], re.I)]
+        if wrong_desk:
+            return False, "recruiter_desk_wrong_field", f"{len(wrong_desk)}/{len(links)} desks do not cover {role['role']}: {wrong_desk[:3]}"
     if no_role:
         return False, "recruiter_link_wrong_role", f"{len(no_role)}/{len(links)} links lack role words: {no_role[:3]}"
     return True, "", ""

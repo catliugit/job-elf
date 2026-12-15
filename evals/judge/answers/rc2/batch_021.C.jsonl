@@ -1,0 +1,3 @@
+{"reply_id": "ae3243:0", "items": [{"idx": 0, "role_relevant": {"v": "unsure", "why": "care role but assistant practitioner is a step up and in a care home, not home care"}}]}
+{"reply_id": "ae0293:1", "items": [{"idx": 3, "role_relevant": {"v": "yes", "why": "creative desk covers design roles"}}]}
+{"reply_id": "ae2075:1", "items": [{"idx": 0, "role_relevant": {"v": "yes", "why": "front-desk receptionist is a direct neighbour of hotel receptionist"}}, {"idx": 1, "role_relevant": {"v": "yes", "why": "front-desk receptionist is a direct neighbour of hotel receptionist"}}, {"idx": 2, "role_relevant": {"v": "yes", "why": "front-desk receptionist is a direct neighbour of hotel receptionist"}}]}

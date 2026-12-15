@@ -259,7 +259,8 @@ _WIDEN_RE = re.compile(r"^\s*(?:widen|widen (?:it|the search|my search|search)|s
 _LINKEDIN_RE = re.compile(r"(?:https?://)?(?:[a-z]{2,3}\.)?linkedin\.com/in/[^\s]*", re.I)
 _CV_ASK_RE = re.compile(r"^\s*(?:paste my cv|paste cv|add my cv|my cv|cv)\s*[!.]*\s*$", re.I)
 _EVENTS_RE = re.compile(r"^\s*(?:events|events near me)\s*[!.?]*\s*$", re.I)
-_RECRUITERS_RE = re.compile(r"^\s*(?:recruiters|10 people to contact|people to contact)\s*[!.?]*\s*$", re.I)
+_RECRUITERS_RE = re.compile(r"^\s*(?:(?:any|some)\s+)?(?:recruiters|recruiter\?|10 people to contact|people to contact|"
+                            r"(?:recruitment\s+)?agenc(?:y|ies)|who['’]?s\s+hiring)\s*[!.?]*\s*$", re.I)
 _YES_RE = re.compile(r"^\s*(?:yes|y|yep|yeah|confirm|yes please|delete)\s*[!.]*\s*$", re.I)
 _THANKS_WORDS = {"thanks", "thank", "you", "thx", "ty", "cheers", "ta", "great", "cool", "nice", "awesome", "perfect",
                  "brilliant", "lovely", "ok", "okay", "k", "kk", "got", "it", "lol", "haha", "bye", "goodbye", "see",
@@ -430,7 +431,10 @@ def _extras_reply(kind: str, state: dict, text: str = "", sender: str = "", more
         if out.get("more"):
             back.insert(0, ("📅 More events", "more_events"))
         where = city or "online"
-        title = f"Job Elf · {_cap(role)} events {'in ' + where if city else 'online'}"
+        # a remote or whole-country search gets online events: say so, and still name the place the user gave
+        home_label = str(req.get("location") or state.get("location") or state.get("city") or "").strip()
+        title = f"Job Elf · {_cap(role)} events in {city}" if city else \
+            f"Job Elf · Online events for {_lc(role)}" + (f" · {home_label}" if home_label else "")
         links = [i for i in out.get("items") or [] if i.get("kind") != "event" and str(i.get("link", "")).startswith("http")
                  and "name" in i and "date" not in i]
         if real:
@@ -801,7 +805,10 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
     if qual and not related_tap:
         # 'Physics teacher' -> 'teacher': the same profession, so these can be good matches, but a title without the
         # user's specialism says so ('Teacher · physics not in title') and is capped at 79%: never a Top pick
-        result = {**result, "ranked": [_as_parent(j, saved_role, result["role"], qual) for j in result["ranked"]]}
+        # a sibling specialism ('Teacher of RE', 'EYFS Teacher' for a physics teacher) is another job: never shown
+        result = {**result, "ranked": [_as_parent(j, saved_role, result["role"], qual) for j in result["ranked"]
+                                       if not (matcher._role_hit(result["role"], str(j.get("title") or "")) >= 0.99
+                                               and matcher._role_hit(saved_role, str(j.get("title") or "")) <= 0.25)]}
     strong = [j for j in result["ranked"] if _is_strong(j)]
     weak = [j for j in result["ranked"] if not _is_strong(j) and (_job_fit(j) or 0) >= WEAK_MIN_FIT]
     if related_tap:  # 'Show {related} jobs (closest)': every job is a related role, under 70%, never a title match
@@ -913,6 +920,9 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
         "weak": weak,
         "weak_seen": [],
         "near": NEAR_MILES if near_city else None,
+        # the whole country shown because the user's city had none: 'more' keeps saying so
+        "wide_from": request.get("home_city") if isinstance(request, dict) and request.get("home_city") and not near_city
+        and f"jobs in {request['home_city']} right now, so here's all of" in note else None,
         "want_more": want,
         "fresh_note": n_old,
         "related_offer": request.get("related_offer") if isinstance(request, dict) else None,
@@ -991,7 +1001,11 @@ def _parent_role(user_role, search_role) -> str | None:
     r = re.findall(r"[a-z]+", str(search_role or "").lower())
     if not r or len(r) >= len(u) or u[-len(r):] != r:
         return None
-    return " ".join(u[:-len(r)])
+    qual = " ".join(u[:-len(r)])
+    if re.search(r"\b(?:sen|send|senco|special|mental|autism|autistic|disabilit\w*|paediatric|pediatric|neonatal|"
+                 r"forensic|psychiatric)\b", qual):
+        return None  # an SEN teacher or a mental health nurse is its own job: a mainstream teacher is not close
+    return qual
 
 
 def _as_parent(j: dict, user_role: str, parent: str, qual: str) -> dict:
@@ -1083,7 +1097,8 @@ def _page_reply(state: dict, batch: list, *, note: str = "", card_title: str = "
         title = f"Job Elf · {card_title}"
     else:
         title = (f"Job Elf · Your top {n} {phrase}" if n > 1 else f"Job Elf · Your best match: {phrase}") if first \
-            else f"Job Elf · More {_lc(role)} jobs"
+            else f"Job Elf · More {jobs_phrase(_lc(role), shown_where)}" + (
+                f" (none in {state['wide_from']})" if state.get("wide_from") and shown_where == where else "")
     meta = results_card(result, heading=heading, buttons=_action_buttons(state, buttons_kind), note=note)[1]
     actions = [f"Say **more**, **why 1**, or a new search like *{_cap(_lc(role))} jobs in another city*."]
     return _reply(title, text, actions, model=state.get("model", "none"), footer_extra=footer,
@@ -1603,9 +1618,10 @@ def _sponsors_reply(sender: str, state: dict, first_search: bool = False) -> dic
     if not filtered:
         n = len(ranked_all)
         if first_search:  # nothing shown yet: never 'your other results are still here'
-            text = ((f"I found 1 {_lc(role)} job, but its employer isn't" if n == 1 else
-                     f"I found {n} {_lc(role)} jobs, but {'neither' if n == 2 else 'none'} of the employers "
-                     f"{'is' if n == 2 else 'are'}") + " on the UK visa sponsor list, so there are no visa sponsors "
+            what = jobs_phrase(_lc(role), where, n)  # 'chef jobs in Cumbria': the place is always said
+            text = ((f"I found 1 {what}, but its employer isn't" if n == 1 else
+                     f"I found {n} {what}, but {'neither' if n == 2 else 'none'} of the employers "
+                     f"{'is' if n == 2 else 'are'}") + " on the UK visa sponsor list, so there are no sponsor jobs "
                     "to show. Tap **Show all employers** to see them anyway, or try a bigger city for sponsor jobs.")
         else:
             text = (f"Your 1 {_lc(role)} match isn't at a UK visa sponsor." if n == 1 else
@@ -2047,6 +2063,35 @@ def _sector_of(text: str) -> str | None:
     return None
 
 
+def _place_first_reply(sender: str, state: dict, loc: str, text: str) -> dict:
+    """A message with a place and no job: the guided place question answered with that place (its own parser knows
+    states, counties, continents and 'remote'), echoed back. A whole country or UK nation is searched country-wide,
+    so the job is asked next, never a narrower place."""
+    shown = "remote" if places.is_remote(loc) else loc
+    hours = re.search(r"(part[- ]?time|full[- ]?time|weekends?|evenings?|nights?)", text, re.I)
+    ack = f"Got it: {shown}" + (f", {hours.group(1).lower()}" if hours else "") + ". "
+    state["intake"] = {"cv": state["cv"]} if state.get("cv") else {}
+    _set_state(sender, state)
+    answer = "remote" if places.is_remote(loc) and not re.search(r"remote\s+\w", loc, re.I) else loc
+    reply = _intake_answer(sender, state, answer)
+    st = _get_state(sender)
+    it = st.get("intake")
+    if not isinstance(it, dict) or not (it.get("country") is not None or it.get("continent")):
+        return reply  # not taken as a place after all (a typo question, 'I don't know X'): that reply stands
+    if it.get("continent") and it.get("country") is None:  # 'Europe', 'Asia': the whole region is the search
+        it["country"] = it["city"] = it["continent"]
+    if "country" in it and "city" not in it:  # 'jobs in Wales', 'jobs France': the whole nation or country
+        nation = places.fold(re.sub(r"^the\s+", "", loc, flags=re.I))
+        it["city"] = loc.title() if nation in places.UK_NATIONS and nation != "united kingdom" else ""
+    st["intake"] = it
+    nxt = _intake_next(it)
+    if nxt is None:
+        return _intake_answer(sender, st, "")
+    out = _intake_question(nxt, it, ack, greet=None)
+    _set_state(sender, st)
+    return out
+
+
 def _trailing_place(text: str, request: dict) -> dict:
     """'acccount manager jobs Columbus', 'Veterinary nurse Lancashire': a role and a bare place with no 'in' parse the
     place as a skill. The last skill, when it ends the message, is capitalised, is no known skill and names a town,
@@ -2078,7 +2123,7 @@ def _generic_role(role) -> bool:
 
 # 'can you suggest recruiters…', 'show me…': a request, never a role-only search to rerun in the saved place
 _ASK_START_RE = re.compile(r"^\s*(?:can|could|would|will|please|pls|do|does|did|is|are|who|what|how|why|where|when|"
-                           r"tell|give|show|suggest|help|find\s+me)\b", re.I)
+                           r"tell|give|suggest|help)\b", re.I)
 _PLACE_HEAD_FILLER_RE = re.compile(r"[\s,;:–-]*\b(?:jobs?|roles?|vacanc(?:y|ies)|positions?|openings?|work)?\s*"
                                    r"(?:in|near|around|at)?\s*$", re.I)
 _PLACE_HEAD_NOT_ROLE_RE = re.compile(r"\b(?:i|i'?m|me|my|we|looking|want|wanna|need|find|any|some|got|get|for)\b", re.I)
@@ -2206,6 +2251,30 @@ def _resolve_place(text: str) -> dict | None:
     city = _city_display(a)
     if city:
         return {"city": city, "country": _city_country(city)}
+    # a US state, a UK county or a part of the world ('North Carolina', 'West Yorkshire', 'Europe'): searched like a
+    # city (places.in_place reads all three), in its country when it has one
+    region = places.PLACE_REGIONS.get(places.fold(a).strip())
+    if region:  # the region stands for its countries too: intake never asks 'which country?' after 'Europe'
+        name = matcher._region_display(region)
+        return {"city": name, "country": name}
+    import geo
+
+    p = geo.parse_place(a)
+    if p.get("kind") == "city" and a[:1].isupper() and not p.get("corrected") and not matcher._looks_like_role(a) \
+            and not matcher._vocab_skills(a):
+        # any real town ('Llanelli', 'Hamilton', 'Springfield'): the UK one when there is one, else the biggest
+        towns = [c for c in p.get("candidates") or [] if c.get("kind") == "city" and c.get("country")
+                 and (c.get("pop") or 0) >= 5000 or (c.get("kind") == "city" and c.get("country") == "GB")]
+        town = next((c for c in towns if c["country"] == "GB"), towns[0] if towns else None)
+        if town and town["country"] in geo._db().countries:
+            return {"city": a, "country": _country_name(geo._db().countries[town["country"]][1])}
+    if p.get("kind") == "country":  # 'Georgia': a country I don't search, so the US state of that name
+        p = next((c for c in p.get("candidates") or [] if c.get("kind") == "admin1"), p)
+    if p.get("kind") in ("admin1", "admin2") and not p.get("corrected") and p.get("country") in geo._db().countries \
+            and not matcher._looks_like_role(a):
+        name = p.get("name") or a
+        name = a.title() if " / " in name and a.islower() else a if " / " in name else name
+        return {"city": name, "country": _country_name(geo._db().countries[p["country"]][1])}
     if _live_city(a):
         return {"city": a.title() if a.islower() else a, "country": ""}
     return None
@@ -2520,6 +2589,15 @@ def _intake_answer_step(sender: str, state: dict, answer: str) -> dict:
         x = _FOLLOW_TAIL_RE.sub("", m.group("x")).strip(" ,.?!") if m else ""
         if x and (_resolve_place(x) if step != "role" else _looks_like_role(x)):
             a = x
+    if step in ("country", "city") and len(a.split()) >= 3 and not _looks_like_cv(a) \
+            and not re.search(r"\b(?:worked|used\s+to|have\s+been|i'?ve\s+been|was\s+an?|including)\b", a, re.I):
+        whole = parse_request(a)
+        if whole.get("role") and _looks_like_role(str(whole["role"])) and whole.get("location") \
+                and places.fold(str(whole["location"])) != places.fold(a):  # 'Perth, Scotland' alone stays a place
+            # 'I'm looking for digital marketing executive work in Bristol' at 'Where?': a whole search, run it
+            state.pop("intake", None)
+            _set_state(sender, state)
+            return _route_message(a, sender)
     skip = bool(_SKIP_RE.match(a))
     if not a and step:
         return _intake_question(step, it)
@@ -3738,6 +3816,11 @@ def _place_search(sender: str, request: dict, state: dict, cv_text: str = "", ci
     local = _localize(request["role"], city or "", country or "", profile=request)
     if local is None and sources.index_stats()[0] == 0:
         local = (request["role"], city or country, "")  # index not loaded yet: let the live search report why
+    if local is None and city and not country and _uk_namesake(city):
+        # a town several countries share, unpinned ('Richmond'), with no job in any of them: the UK one's
+        # surroundings, then the UK (most users are in the UK), never the whole US
+        country = "the UK"
+        local = _localize(request["role"], city, country, profile=request)
     if local is None:
         label = f"{city} or anywhere else in {places.country_display(country)}" if city and country else None
         state["city"], state["country"] = city or "", country or ""
@@ -5683,6 +5766,8 @@ def _follow_up_search(text: str, state: dict) -> str | None:
     if places.is_remote(loc):
         return f"{x} jobs, {loc}"
     where = _home_place(state)  # the city they chose, even when the last search widened to the country
+    if not where and _anywhere(state):
+        return f"{x} jobs anywhere"  # an 'anywhere' search stays anywhere
     return f"{x} jobs" + (f" in {where}" if where else "")
 
 
@@ -5890,7 +5975,8 @@ def _route_message(user_text: str, sender: str) -> dict:
         if _extras.wants_events(text):
             return _extras_reply("events", state, text, sender=sender)
         if _extras.wants_recruiters(text) and not _recruiter_job_search(text) \
-                and not _recruiter_job_search(_typo_fixed(text[:300])[0]):
+                and not (_recruiter_job_search(_typo_fixed(text[:300])[0]) and not re.search(r"\brecruiters\b", text, re.I)):
+            # the typo fixer reads 'recruiters' as 'recruiter': the plural is still people to contact
             return _extras_reply("recruiters", state, text, sender=sender)
     if _is_fit_question(text):
         return _fit_reply(state)
@@ -6036,19 +6122,11 @@ def _route_message(user_text: str, sender: str) -> dict:
             return _intake_start(sender, state, {}, _faq_answer(text) + "\n\n")
         if _is_chitchat(text) and not _GREETING_RE.match(text):
             return _intake_start(sender, state, {}, OFF_TOPIC)
-        loc = request.get("location")
-        if loc and not places.is_remote(loc):
-            # 'I'm from Nigeria studying an MSc and need a part time job in Coventry', 'jobs Leeds', 'Chicago': keep
-            # the place, echo it, ask the job
-            place = _resolve_place(loc)
-            if place and place.get("city") and not place.get("country"):
-                place = {**place, "country": _city_country(place["city"]) or ""}
-            if place and (place.get("city") or place.get("country")):
-                known = {k: v for k, v in {"country": place.get("country"), "city": place.get("city")}.items() if v}
-                hours = re.search(r"(part[- ]?time|full[- ]?time|weekends?|evenings?|nights?)", text, re.I)
-                ack = (f"Got it: {place.get('city') or loc}"
-                       + (f", {hours.group(1).lower()}" if hours else "") + ". ")
-                return _intake_start(sender, state, known, ack)
+        loc = request.get("location") or ("anywhere" if _ANYWHERE_RE.search(text) else None)
+        if loc and not state.get("role"):
+            # 'jobs Leeds', 'California', 'Europe', 'remote', 'I'm from Nigeria ... part time job in Coventry': the
+            # place question is answered with it and echoed; the next question follows
+            return _place_first_reply(sender, state, loc, text)
         return _intake_start(sender, state, {})
     if not request.get("location") and state.get("role") and (state.get("city") or _search_place(state)) \
             and matcher.CORRECTION_PREFIX_RE.match(text) and len(text.split()) <= 8:
@@ -6117,6 +6195,15 @@ def _city_label(c: dict) -> str:
     else:
         region = db.countries.get(c["country"], (None, c["country"]))[1]
     return f"{c.get('city') or c.get('name')}, {region}"
+
+
+def _uk_namesake(town: str) -> bool:
+    """A town name shared abroad that is also a real UK town of 20k+ ('Richmond', 'Hamilton')."""
+    import geo
+
+    p = geo.parse_place(town)
+    return p.get("kind") == "city" and any(c.get("kind") == "city" and c.get("country") == "GB"
+                                           and (c.get("pop") or 0) >= 20000 for c in p.get("candidates") or [])
 
 
 def _pick_city(request: dict) -> tuple[dict, str]:

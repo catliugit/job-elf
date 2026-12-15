@@ -381,6 +381,156 @@ class CheckerBugFixes(unittest.TestCase):
         self.assertIsNotNone(lat)
 
 
+class FallthroughProse(unittest.TestCase):
+    JOB = "**1. Software Engineer, API SDK** · OpenAI · San Francisco\n🌟 Top pick · **80% fit** · [Apply at OpenAI ↗](https://jobs.example/openai/1)"
+
+    def test_openai_as_employer_in_a_job_line_is_not_a_fallthrough(self):
+        r = {"title": "Job Elf · Your top 3 jobs", "text": "🎯 **Your top 3 jobs**\n\n" + self.JOB}
+        self.assertTrue(C.check_no_fallthrough(r)[0])
+
+    def test_openai_in_a_recruiter_or_event_list_line_is_not_a_fallthrough(self):
+        r = {"title": "Job Elf · Events", "text": "Events this week\n- [OpenAI meetup](https://x.example/e)\n1. OpenAI hiring night"}
+        self.assertTrue(C.check_no_fallthrough(r)[0])
+
+    def test_chatbot_phrase_in_the_agents_own_prose_is_still_caught(self):
+        r = {"title": "Job Elf · Hi", "text": "As an AI language model, I can chat about anything.\n\n" + self.JOB}
+        self.assertFalse(C.check_no_fallthrough(r)[0])
+
+    def test_im_chatgpt_in_prose_is_still_caught(self):
+        r = {"title": "Job Elf · Hi", "text": "I'm ChatGPT, how can I help you today?"}
+        self.assertFalse(C.check_no_fallthrough(r)[0])
+
+
+class StrictRoleRules(unittest.TestCase):
+    """Shared generic words are not enough: head-noun and deny rules sit on top of the family regex."""
+
+    def ok(self, role, title, loc="Leeds", company="X"):
+        return C.check_role(D.ROLES[role], [{"title": title, "company": company, "loc": loc}])[0]
+
+    def test_management_accountant_is_not_a_management_trainee(self):
+        self.assertFalse(self.ok("Management trainee", "Management Accountant"))
+
+    def test_graduate_management_scheme_is_a_management_trainee(self):
+        self.assertTrue(self.ok("Management trainee", "Graduate Management Scheme"))
+
+    def test_assistant_manager_is_a_management_trainee_neighbour(self):
+        self.assertTrue(self.ok("Management trainee", "Assistant Manager"))
+
+    def test_solutions_architect_is_not_a_building_architect(self):
+        self.assertFalse(self.ok("Architect", "Senior Solutions Architect"))
+
+    def test_chip_architect_is_not_a_building_architect(self):
+        self.assertFalse(self.ok("Architect", "Staff SoC Architect"))
+
+    def test_architectural_technologist_is_a_building_architect_neighbour(self):
+        self.assertTrue(self.ok("Architect", "Architectural Technologist"))
+
+    def test_mainstream_music_teacher_is_not_an_sen_teacher(self):
+        self.assertFalse(self.ok("SEN teacher", "Teacher of Music"))
+
+    def test_sen_class_teacher_is_an_sen_teacher(self):
+        self.assertTrue(self.ok("SEN teacher", "SEN Teacher - Autism Resource Base"))
+
+    def test_online_esl_gig_is_not_a_science_teacher(self):
+        self.assertFalse(self.ok("Science teacher", "Online ESL Teacher"))
+
+    def test_recruiter_listing_never_answers_a_non_recruiter_ask(self):
+        self.assertFalse(self.ok("Plumber", "Technical Recruiter (12 month FTC)"))
+
+    def test_recruitment_consultant_ask_accepts_a_recruiter_listing(self):
+        self.assertTrue(self.ok("Recruitment consultant", "Senior Recruitment Consultant"))
+
+    def test_nurse_practitioner_is_not_a_healthcare_assistant(self):
+        self.assertFalse(self.ok("Healthcare assistant", "Primary Care Nurse Practitioner or Physician Assistant"))
+
+    def test_research_nurse_is_not_a_researcher(self):
+        self.assertFalse(self.ok("Researcher", "Research Nurse"))
+
+    def test_people_operations_manager_is_not_an_operations_manager(self):
+        self.assertFalse(self.ok("Operations manager", "People Operations Manager"))
+
+    def test_plain_operations_manager_is_an_operations_manager(self):
+        self.assertTrue(self.ok("Operations manager", "Operations Manager"))
+
+    def test_sales_associate_shown_remote_is_not_a_shop_assistant(self):
+        self.assertFalse(self.ok("Shop assistant", "Sales Associate - New York", loc="Remote (Worldwide)"))
+
+    def test_on_site_sales_associate_is_a_shop_assistant(self):
+        self.assertTrue(self.ok("Shop assistant", "Sales Associate", loc="Leeds, UK"))
+
+    def test_financial_crime_analyst_is_not_a_financial_analyst(self):
+        self.assertFalse(self.ok("Financial analyst", "Financial Crime Data Analyst"))
+
+    def test_nursing_desk_does_not_serve_a_doctor_ask(self):
+        reply = {"title": "Job Elf", "text": "", "metadata": {"card_payload": json.dumps({"root": {"type": "section", "children": [
+            {"type": "group", "children": [{"type": "heading", "value": "Recruiters who hire for doctor jobs in Leeds"},
+                                           {"type": "button", "label": "Pulse leeds · Nursing desk, Leeds office",
+                                            "action": {"redirect": "https://pulse.example/leeds"}}]}]}})}}
+        place = next(p for p in D.PLACES if p["name"] == "Leeds")
+        ok, sig, _ = C.check_recruiter_match(reply, place, D.ROLES["Doctor"])
+        self.assertEqual((ok, sig), (False, "recruiter_desk_wrong_field"))
+
+
+class ParentRoleLabel(unittest.TestCase):
+    """'Teacher · maths not in title' is an approved honest widen; a sibling specialism still fails."""
+
+    def job(self, title, qual="maths"):
+        return {"title": title, "company": "X", "loc": "Leeds", "badges": [f"76% fit · Teacher · {qual} not in title"], "why": ""}
+
+    def test_parent_role_with_label_is_accepted_for_maths_teacher(self):
+        self.assertTrue(C.check_role(D.ROLES["Maths teacher"], [self.job("Teacher (Primer Leader) | Texas")])[0])
+
+    def test_same_title_without_label_still_fails_for_maths_teacher(self):
+        j = {"title": "Teacher (Primer Leader) | Texas", "company": "X", "loc": "Leeds", "badges": [], "why": ""}
+        self.assertFalse(C.check_role(D.ROLES["Maths teacher"], [j])[0])
+
+    def test_sibling_science_specialism_fails_even_with_label(self):
+        self.assertFalse(C.check_role(D.ROLES["Maths teacher"], [self.job("Teacher of Science")])[0])
+
+    def test_label_about_science_is_accepted_for_science_teacher(self):
+        self.assertTrue(C.check_role(D.ROLES["Science teacher"], [self.job("Reading Intervention Teacher", "science")])[0])
+
+    def test_label_about_another_specialism_does_not_rescue_the_job(self):
+        self.assertFalse(C.check_role(D.ROLES["Maths teacher"], [self.job("Teacher", "science")])[0])
+
+    def test_labelled_online_esl_gig_is_still_denied(self):
+        self.assertFalse(C.check_role(D.ROLES["Science teacher"], [self.job("Online ESL Teacher", "science")])[0])
+
+    def test_label_needs_the_parent_word_in_the_title(self):
+        self.assertFalse(C.check_role(D.ROLES["Maths teacher"], [self.job("Warehouse Operative")])[0])
+
+
+class RegressionOracleRecruiters(unittest.TestCase):
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("rr", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                                                        "evals", "regression", "run_regression.py"))
+        self.rr = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.rr)
+
+        class Ck:
+            REMOTE_RE = __import__("re").compile("remote")
+            fresh_enough = staticmethod(lambda c: True)
+            oracle_level_ok = staticmethod(lambda lvl, t, r: True)
+            countries_in = staticmethod(lambda s: [])
+            city_in = staticmethod(lambda loc, city: True)
+            location_verdict = staticmethod(lambda loc, place, flag: ("ok", ""))
+        self.rr._W.update(checks=Ck, pool=[])
+
+    def oracle(self, role, titles):
+        self.rr._W["pool"] = [(t, "Leeds", "2026-12-10") for t in titles]
+        return self.rr._oracle(role, {"kind": "city", "city": "Leeds"}, None)
+
+    def test_recruitment_consultant_doctors_division_is_not_a_doctor_job(self):
+        self.assertEqual(self.oracle("Doctor", ["Senior Recruitment Consultant - Doctors Division"]), [])
+
+    def test_real_doctor_listing_still_counts(self):
+        self.assertEqual(len(self.oracle("Doctor", ["Locum Doctor - A&E", "Senior Recruitment Consultant - Doctors Division"])), 1)
+
+    def test_recruiter_ask_still_counts_recruiter_listings(self):
+        self.assertEqual(len(self.oracle("Recruitment consultant", ["Senior Recruitment Consultant"])), 1)
+
+
 class LowConfidenceKey(unittest.TestCase):
     def test_low_confidence_label_is_not_scored(self):
         lab = {"locs": [{"city": "Sydney", "admin1": "NSW", "country": "AU"}], "remote": False, "confidence": "low"}

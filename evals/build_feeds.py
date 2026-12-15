@@ -188,6 +188,32 @@ def candidates() -> list[dict]:
                     "switch": "luma_ics", "scope": scope, "families": fams,
                     "url": f"https://api.lu.ma/ics/get?entity=calendar&id={cid}",
                     "terms_url": LUMA_TERMS[0], "terms": LUMA_TERMS[1], "verdict": "use (official iCal)"})
+    here = os.path.dirname(__file__)
+    seen_cals = {c for c, *_ in LUMA_COMMUNITY}
+    found = json.load(open(os.path.join(here, "luma_family_cals.json"))) + \
+        json.load(open(os.path.join(here, "luma_uk_cals.json")))  # found by research passes, Dec 2026
+    for c in [c for c in found if c.get("cal_id")]:
+        if c["cal_id"] in seen_cals:
+            continue
+        seen_cals.add(c["cal_id"])
+        city_scope = c.get("scope") == "city" and c.get("lat") is not None
+        out.append({"id": f"luma-cal-{c['cal_id'][4:].lower()}", "name": f"Luma: {c['name']}", "kind": "ics",
+                    "source": "Luma", "switch": "luma_ics", "scope": "city" if city_scope else "global",
+                    "city": c.get("city") or "", "country": c.get("country") or "",
+                    **({"lat": c["lat"], "lon": c["lon"]} if city_scope else {}),
+                    "families": c.get("families") or ["*"],
+                    "url": f"https://api.lu.ma/ics/get?entity=calendar&id={c['cal_id']}",
+                    "terms_url": LUMA_TERMS[0], "terms": LUMA_TERMS[1], "verdict": "use (official iCal)"})
+    for c in json.load(open(os.path.join(here, "open_career_feeds.json"))):  # workforce boards, libraries, careers
+        verdict = {"tribe": "use (public REST API)", "localist": "use (documented API)"}.get(c["kind"],
+                                                                                         "use (public iCal)")
+        terms = c.get("terms_url") or ""
+        out.append({"id": f"career-{c['id']}", "name": c["name"], "kind": c["kind"],
+                    "source": c["name"].split(" events")[0].split(" workshops")[0].split(" (")[0],
+                    "scope": "city", "city": c["city"], "country": c["country"], "lat": c["lat"], "lon": c["lon"],
+                    "tz": c["tz"], "families": c.get("families") or ["*"], "url": c["url"],
+                    "terms_url": terms if terms.startswith("https://") else TRIBE_TERMS[0],
+                    "terms": c.get("terms_note") or "", "verdict": verdict})
     for fid, name, host, city, lat, lon, tz in LOCALIST:
         out.append({"id": f"localist-{fid}", "name": name, "kind": "localist", "source": name.split(" events")[0]
                     .split(" calendar")[0], "scope": "city", "city": city, "country": "united states", "lat": lat,
@@ -238,7 +264,13 @@ def verify(feed: dict, today: dt.date) -> dict:
         rows = events_feeds.parse_feed(feed, body)
     end = today + dt.timedelta(days=7)
     timed = [r for r in rows if r["has_time"] and today <= dt.date.fromisoformat(r["date"]) <= end]
-    return {**feed, "verified": today.isoformat(), "rows": len(rows), "next7_timed": len(timed)}
+    online = sum(1 for r in timed if r["online"])
+    # a city feed with several online events a week is worth reading for every city (its online events only)
+    # (not university calendars: their webinars are office hours and info sessions for their own students)
+    share = feed.get("scope") == "city" and online >= 3 and feed["kind"] != "localist" and \
+        not feed["id"].startswith("trumba-")
+    return {**feed, "verified": today.isoformat(), "rows": len(rows), "next7_timed": len(timed),
+            "next7_online": online, **({"online_share": True} if share else {})}
 
 
 def main() -> None:

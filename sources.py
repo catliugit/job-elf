@@ -627,8 +627,12 @@ def add_geo(key: str, jobs: list) -> None:
 
     hint = feed_country(key)
     seen: dict = {}  # country -> jobs of this feed placed there (feeds with no country of their own)
+    import places
+
     for j in jobs:
         if isinstance(j, dict):
+            if j.get("location"):  # a carer's '(Remote)' is a feed mistake: on-site at the place listed
+                j["location"] = places.on_site_location(j.get("title"), j["location"])
             if hint:
                 j["geo_hint"] = hint
             g = geo.normalize(str(j.get("location") or ""), j.get("geo_hint"))

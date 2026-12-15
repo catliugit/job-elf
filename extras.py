@@ -549,12 +549,14 @@ def recruiters_reply(text: str, companies: list[str] | None = None, *, default_r
     items = [{"kind": "agency", "name": f"{a['name']} · {a['why']}", "link": a["link"]} for a in by_role["agencies"]]
     lines = [f"## {title}", "", f"### {by_role['heading']}", by_role["message"], ""]
     if items:
-        lines += [f"{i}. [{it['name']}]({it['link']})" for i, it in enumerate(items, 1)]
+        lines += [f"{i}. [{it['name']}]({it['link']})" + _ask_for(a) for i, (it, a) in
+                  enumerate(zip(items, by_role["items"]), 1)]
         lines.append("")
     if contacts:
         lines += ["### Who to contact for your top jobs", contact_markdown(contacts), ""]
     lines += ["Tip: say who you are, the role, and one line on why them. Follow up once after a week.", "",
-              "_Job Elf links to agencies' own public pages only and stores no personal data._"]
+              "_Job Elf links to agencies' own public pages only. Names and inboxes are the ones each agency publishes "
+              "for that desk; nothing comes from LinkedIn._"]
     return {"title": title, "markdown": "\n".join(lines), "items": items, "contacts": contacts,
             "role_recruiters": by_role}
 
@@ -613,10 +615,21 @@ def role_family(role: str | None) -> str:
     return "general"
 
 
+def _ask_for(it: dict[str, Any]) -> str:
+    """' · Ask for: [Jane Smith](agency profile) (Retail desk) · ✉ leeds@agency · [Meet the team](...)': only names
+    and inboxes the agency itself publishes for that desk and office."""
+    ppl = [(f"[{p['name']}]({p['profile_url']})" if p.get("profile_url") else p["name"]) + f" ({p.get('desk') or 'desk'})"
+           for p in (it.get("people") or [])[:2] if p.get("name")]
+    bits = ([f"Ask for: {', '.join(ppl)}"] if ppl else []) + ([f"✉ {it['email']}"] if it.get("email") else []) + \
+        ([f"[Meet the team]({it['team_url']})"] if it.get("team_url") else [])
+    return "".join(f" · {b}" for b in bits)
+
+
 def role_recruiters(role: str | None, place: str | None = None, country: str | None = None) -> dict[str, Any]:
     """Recruitment agencies for this KIND of job in this place (any employer): real, named agencies with a desk
     for the field and an office in or near the city, from recruiters.py (verified branch / desk pages, never a
-    search page, no individuals). Fewer, or none, when nothing verified matches: never padded.
+    search page; consultant names only where the agency's own site lists them for that desk). Fewer, or none,
+    when nothing verified matches: never padded.
     -> {heading, family, field, place, message, items: [recruiters.recruiters_for item], agencies: [{name, label,
         link, why, phone}], linkedin: [], markdown}"""
     import places
@@ -631,6 +644,8 @@ def role_recruiters(role: str | None, place: str | None = None, country: str | N
     whole_country = bool(p) and places.is_country(p)  # 'UK recruiters who hire for ...', never 'in UK'
     if whole_country and not country:
         country = p
+    elif p and not country:  # 'London, Ontario': the qualifier names the country (never London UK's agencies)
+        country = places.split_city_region(p)[1] or None
     summary = recruiters.recruiters_summary(role, None if whole_country else (p or None), country)
     items = summary["items"]
     role_lc = role if role[:2].isupper() else role[:1].lower() + role[1:]
@@ -638,9 +653,10 @@ def role_recruiters(role: str | None, place: str | None = None, country: str | N
                f"Recruiters who hire for {role_lc} jobs{' in ' + p if p else ''}")
     lines = [f"### {heading}", summary["message"], ""]
     lines += [f"- 🏢 **[{it['agency']}]({it['link']})** · {it['why']}"
-              + (f" · {it['phone']}" if it.get("phone") else "") for it in items]
+              + (f" · {it['phone']}" if it.get("phone") else "") + _ask_for(it) for it in items]
     agencies = [{"name": it["agency"], "label": it["agency"], "link": it["link"], "why": it["why"],
-                 "phone": it.get("phone"), "specialism": it["specialism"]} for it in items]
+                 "phone": it.get("phone"), "specialism": it["specialism"], "email": it.get("email"),
+                 "team_url": it.get("team_url"), "people": it.get("people") or []} for it in items]
     return {"heading": heading, "family": summary["family"], "field": summary["field"], "place": p,
             "message": summary["message"], "items": items, "agencies": agencies, "linkedin": [],
             "markdown": "\n".join(lines).rstrip()}

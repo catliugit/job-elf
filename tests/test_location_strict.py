@@ -137,6 +137,14 @@ class OneLinerStaysLocalTests(Base):
         self.assertIn("miles away", r["text"])  # each job says how far it is from Manchester
         self.assertEqual(agent._get_state(S)["city"], "Manchester")  # the user's own city is kept
 
+    def test_more_after_a_country_widen_still_names_the_city(self):  # gate ae4454
+        self.ranked = [job(i, w) for i, w in enumerate(("London", "Bristol, United Kingdom", "Plymouth", "Cardiff",
+                                                         "Glasgow", "Brighton"), 1)]
+        self.say("Data analyst jobs in Manchester")
+        r = self.say("more")
+        self.assertIn("none in Manchester", r["title"])
+        self.assertIn("UK", r["title"])
+
     def test_no_city_jobs_tries_towns_nearby_first(self):
         # design round 4: widen in rings: towns within 50 miles first, then the whole country
         self.ranked = [job(1, "Paris, France"), job(2, "London"), job(4, "Leeds, United Kingdom")]

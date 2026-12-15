@@ -1,0 +1,19 @@
+{
+ "run": "rc2",
+ "seed": 600,
+ "pool": 562,
+ "pool_by_type": {
+  "jobs": 523,
+  "recruiters": 36,
+  "events": 3
+ },
+ "replies": 562,
+ "by_type": {
+  "jobs": 523,
+  "recruiters": 36,
+  "events": 3
+ },
+ "batch_size": 25,
+ "batches": 23,
+ "items": 1358
+}

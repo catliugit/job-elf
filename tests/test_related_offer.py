@@ -125,9 +125,10 @@ class SameHeadNounParent(Base):
     def test_parent_jobs_shown_labelled_and_capped(self):
         note = "No live physics teacher jobs in Bristol right now, so these are the closest match: teacher jobs in Bristol."
         self.ranked[:] = [{**j, "title": t, "score": 88, "fit": 88, "why": "Job title matches your search"}
-                          for j, t in zip(self.ranked, ["Teacher of RE and Geography", "Physics Teacher",
-                                                        "EYFS Teacher", "Class Teacher"])]
-        del self.ranked[4:]
+                          for j, t in zip(self.ranked, ["Qualified Teacher", "Physics Teacher",
+                                                        "Teacher - Maternity Cover", "Teacher of RE and Geography",
+                                                        "EYFS Teacher"])]
+        del self.ranked[5:]
         with patch.object(agent, "_localize", return_value=("teacher", "Bristol", note)):
             r = self.say("physics teacher jobs in Bristol")
         self.assertEqual(self.requests[-1]["role"], "teacher")  # shown unasked: the same profession
@@ -144,6 +145,10 @@ class SameHeadNounParent(Base):
         self.assertTrue(capped)
         self.assertTrue(all(agent.matcher.fit_tier(j) != "🌟 Top pick" for j in capped))
         self.assertEqual(st["role"].lower(), "physics teacher")
+        # a sibling specialism is another job, never a parent result (team-lead decision (a))
+        shown = json.dumps(r, ensure_ascii=False) + json.dumps(st.get("ranked"), ensure_ascii=False)
+        self.assertNotIn("Teacher of RE", shown)
+        self.assertNotIn("EYFS Teacher", shown)
 
     def test_parent_breakdown_never_says_title_match(self):
         import matcher

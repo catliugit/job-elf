@@ -1,0 +1,5 @@
+{"reply_id": "ae3764:0", "items": [{"idx": 0, "role_relevant": {"v": "yes", "why": "sales operations manager is a direct neighbour of operations manager"}}]}
+{"reply_id": "ae0843:0", "items": [{"idx": 0, "location_ok": {"v": "unsure", "why": "listed cities not Illinois; the hidden +1 location cannot be checked"}}]}
+{"reply_id": "ae3411:0", "items": [{"idx": 0, "role_relevant": {"v": "unsure", "why": "vague all-levels management opening; title cannot settle whether it suits a trainee"}}]}
+{"reply_id": "ae0827:0", "items": [{"idx": 2, "location_ok": {"v": "unsure", "why": "Richmond is ambiguous; SF is near Richmond CA, far from others"}}]}
+{"reply_id": "ae1888:1", "items": [{"idx": 1, "role_relevant": {"v": "unsure", "why": "physical security systems engineer; ask may mean cyber security"}}]}

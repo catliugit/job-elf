@@ -1,272 +1,159 @@
 {
- "when": "2026-12-15 07:42:57",
- "run": "rec-after",
+ "when": "2026-12-15 12:40:20",
+ "run": "push-rec-ids2",
  "full": false,
  "gate": false,
- "elapsed_s": 0.0,
- "scenarios": 300,
- "scenarios_passed": 300,
- "scenario_pass_rate": 1.0,
- "turns": 460,
+ "elapsed_s": 15.9,
+ "scenarios": 6,
+ "scenarios_passed": 5,
+ "scenario_pass_rate": 0.8333,
+ "turns": 17,
  "location_truth": "/Users/catliu/code/job-elf/evals/location_truth.json (11685 strings)",
- "latency_p50_s": 0.44,
- "latency_p95_s": 1.17,
- "latency_max_s": 3.82,
+ "latency_p50_s": 0.09,
+ "latency_p95_s": 6.31,
+ "latency_max_s": 6.31,
  "latency_recovered_serial": 0,
  "by_check": {
-  "buttons": {
-   "pass": 460,
-   "fail": 0,
-   "rate": 1.0
-  },
   "recruiters_links": {
-   "pass": 18,
+   "pass": 6,
    "fail": 0,
    "rate": 1.0
   },
   "recruiters_match": {
-   "pass": 7,
-   "fail": 0,
-   "rate": 1.0
+   "pass": 5,
+   "fail": 1,
+   "rate": 0.8333
   }
  },
  "job_level": {
   "level": {
-   "jobs": 333,
+   "jobs": 14,
    "bad": 0
   },
   "location": {
-   "jobs": 333,
-   "bad": 3
+   "jobs": 14,
+   "bad": 0
   },
   "role": {
-   "jobs": 333,
-   "bad": 5
-  },
-  "unverifiable": {
-   "jobs": 5,
+   "jobs": 14,
    "bad": 0
   }
  },
  "by_style": {
-  "bare": {
-   "scenarios": 15,
-   "passed": 15
-  },
-  "career_change": {
-   "scenarios": 12,
-   "passed": 12
-  },
-  "cv": {
-   "scenarios": 18,
-   "passed": 18
-  },
-  "events": {
-   "scenarios": 9,
-   "passed": 9
-  },
   "followup": {
-   "scenarios": 51,
-   "passed": 51
-  },
-  "grad": {
-   "scenarios": 30,
-   "passed": 30
-  },
-  "intake": {
-   "scenarios": 18,
-   "passed": 18
-  },
-  "plain": {
-   "scenarios": 72,
-   "passed": 72
+   "scenarios": 3,
+   "passed": 3
   },
   "recruiters": {
-   "scenarios": 9,
-   "passed": 9
-  },
-  "remote": {
-   "scenarios": 18,
-   "passed": 18
-  },
-  "senior": {
-   "scenarios": 12,
-   "passed": 12
-  },
-  "typo": {
-   "scenarios": 24,
-   "passed": 24
-  },
-  "visa": {
-   "scenarios": 12,
-   "passed": 12
+   "scenarios": 3,
+   "passed": 2
   }
  },
  "by_place_cat": {
   "ambiguous": {
-   "scenarios": 40,
-   "passed": 40
-  },
-  "ca_city": {
-   "scenarios": 4,
-   "passed": 4
-  },
-  "continent": {
-   "scenarios": 5,
-   "passed": 5
-  },
-  "country": {
-   "scenarios": 10,
-   "passed": 10
-  },
-  "postcode": {
-   "scenarios": 9,
-   "passed": 9
-  },
-  "remote": {
-   "scenarios": 31,
-   "passed": 31
+   "scenarios": 1,
+   "passed": 1
   },
   "uk_city": {
-   "scenarios": 73,
-   "passed": 73
+   "scenarios": 3,
+   "passed": 2
   },
   "uk_country": {
-   "scenarios": 5,
-   "passed": 5
-  },
-  "uk_county": {
-   "scenarios": 6,
-   "passed": 6
-  },
-  "uk_nation": {
-   "scenarios": 5,
-   "passed": 5
-  },
-  "uk_town": {
-   "scenarios": 20,
-   "passed": 20
+   "scenarios": 1,
+   "passed": 1
   },
   "us_city": {
-   "scenarios": 48,
-   "passed": 48
-  },
-  "us_state": {
-   "scenarios": 10,
-   "passed": 10
-  },
-  "world_city": {
-   "scenarios": 34,
-   "passed": 34
+   "scenarios": 1,
+   "passed": 1
   }
  },
  "by_role_group": {
-  "business": {
-   "scenarios": 13,
-   "passed": 13
-  },
   "care": {
-   "scenarios": 11,
-   "passed": 11
-  },
-  "data": {
-   "scenarios": 19,
-   "passed": 19
+   "scenarios": 1,
+   "passed": 1
   },
   "design": {
-   "scenarios": 13,
-   "passed": 13
-  },
-  "engineering": {
-   "scenarios": 13,
-   "passed": 13
+   "scenarios": 1,
+   "passed": 0
   },
   "finance": {
-   "scenarios": 26,
-   "passed": 26
-  },
-  "grad": {
-   "scenarios": 14,
-   "passed": 14
-  },
-  "hospitality": {
-   "scenarios": 12,
-   "passed": 12
-  },
-  "legal": {
-   "scenarios": 14,
-   "passed": 14
-  },
-  "logistics": {
-   "scenarios": 16,
-   "passed": 16
-  },
-  "marketing": {
-   "scenarios": 17,
-   "passed": 17
-  },
-  "misc": {
-   "scenarios": 18,
-   "passed": 18
+   "scenarios": 1,
+   "passed": 1
   },
   "nhs": {
-   "scenarios": 16,
-   "passed": 16
-  },
-  "office": {
-   "scenarios": 13,
-   "passed": 13
-  },
-  "retail": {
-   "scenarios": 17,
-   "passed": 17
+   "scenarios": 1,
+   "passed": 1
   },
   "teaching": {
-   "scenarios": 20,
-   "passed": 20
+   "scenarios": 1,
+   "passed": 1
   },
   "tech": {
-   "scenarios": 31,
-   "passed": 31
-  },
-  "trades": {
-   "scenarios": 17,
-   "passed": 17
+   "scenarios": 1,
+   "passed": 1
   }
  },
  "location_by_place_cat": {},
- "clusters": [],
- "failed_ids": {},
+ "clusters": [
+  {
+   "check": "recruiters_match",
+   "sig": "recruiter_link_wrong_role",
+   "count": 1,
+   "scenarios": 1,
+   "examples": [
+    {
+     "id": "ae1909",
+     "say": "recruiters for this",
+     "detail": "3/5 links lack role words: ['🏢 Adecco UK Sheffield · IT ↗', '🏢 Hays Sheffield · IT & technology ↗', '🏢 Michael Page Sheffield · Technology ↗']",
+     "reply": "Job Elf · Who to contact for your top jobs | ### Recruiters who hire for ux designer jobs in Sheffield 5 tech & IT agencies in or near Sheffield. Pick one and call or send your CV. - 🏢 **[Reed](https://www.reed.com/offices/reed-recruitment-sheffield)** · Marke"
+    }
+   ],
+   "root_cause_hint": "extras.py role_recruiters link builder (city/role terms)"
+  }
+ ],
+ "failed_ids": {
+  "ae1909": [
+   "recruiters_match"
+  ]
+ },
  "filters": {
-  "sample": 300,
-  "only": "recruiters_links,recruiters_match,buttons",
+  "sample": 0,
+  "only": "recruiters_links,recruiters_match",
   "shard": ""
  },
  "diff": {
-  "prev_run": "rec-after",
-  "prev_when": "2026-12-15 07:42:36",
+  "prev_run": "push-rec-sample2",
+  "prev_when": "2026-12-15 12:39:46",
   "scenario_pass_rate": [
-   1.0,
-   1.0
+   0.9933,
+   0.8333
   ],
   "by_check": {
-   "buttons": [
-    1.0,
-    1.0
-   ],
    "recruiters_links": [
     1.0,
     1.0
    ],
    "recruiters_match": [
-    1.0,
-    1.0
+    0.8667,
+    0.8333
    ]
   },
-  "clusters": [],
-  "fixed": 0,
-  "newly_failing": 0,
-  "fixed_ids": [],
-  "newly_failing_ids": []
+  "clusters": [
+   {
+    "check": "recruiters_match",
+    "sig": "recruiter_link_wrong_role",
+    "before": 2,
+    "after": 1
+   }
+  ],
+  "fixed": 2,
+  "newly_failing": 1,
+  "fixed_ids": [
+   "ae3270",
+   "ae3369"
+  ],
+  "newly_failing_ids": [
+   "ae1909"
+  ]
  }
 }

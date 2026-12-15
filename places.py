@@ -381,9 +381,9 @@ def _old_in_country(location: str, country: str) -> bool:
 
 def uk_board_city(job: dict, place: str) -> bool:
     """A bare 'Perth' on NHS Jobs or Teaching Vacancies (UK-only boards) is in 'Perth, Scotland'."""
-    head, named = split_city_region(place)
+    _, named = split_city_region(place)
     return named == "united kingdom" and bool(re.search(r"\bNHS\b|Teaching Vacancies", str(job.get("source") or ""))) \
-        and in_city(str(job.get("location") or ""), head, named, "GB")
+        and in_city(str(job.get("location") or ""), place, named, "GB")  # 'Newport, Wales' keeps Wales
 
 
 def in_place(location: str, place: str, country: str | None = None, hint: str | None = None) -> bool:
@@ -1001,6 +1001,34 @@ def _city_spec(city: str, country: str | None) -> tuple:
     return region and tuple(region), state, city, country, cands, county
 
 
+_HOMEOFFICE_RE = re.compile(r"\bhomeoffice\b", re.I)
+
+# Hands-on, in-person jobs: a '(Remote)' on these is a feed mistake (a carer can't care from home), so the job is
+# read as on-site at the place listed. Virtual / phone nursing and 'driver' engineers are real remote work.
+_HANDS_ON_RE = re.compile(
+    r"\b(?:care\s+(?:worker|assistant)|carers?|home\s*care|(?<!it )(?<!technical )(?<!customer )support\s+worker|"
+    r"health\s*care\s+assistant|(?<!virtual )(?<!telehealth )nurse(?!\s+triage)|chefs?|cooks?|cleaners?|"
+    r"warehouse|pickers?|packers?|driver(?!\s+(?:engineer|developer))|(?:retail|shop|store)\s+assistant|"
+    r"baristas?|waiter|waitress)\b", re.I)
+_REMOTE_JOB_RE = re.compile(r"\b(?:virtual|digital|tele\w*|triage|coordinator|practitioner|educator|recruiter|"
+                            r"specialist|analyst|engineer|developer|consultant|reviewer|quality|documentation|cdi|"
+                            r"informatics|sales|account|trainer|financial)\b", re.I)
+
+
+def on_site_location(title: str, location: str) -> str:
+    """A hands-on job ('Support Worker') listed as '..., United Kingdom (Remote)': the place without the remote
+    marker. Unchanged for any other job, or when no place is left ('Remote')."""
+    loc = str(location or "")
+    t = str(title or "")
+    if not is_remote(loc) or not _HANDS_ON_RE.search(t) or _REMOTE_JOB_RE.search(t):
+        return loc
+    rest = _REMOTE_WORD_RE.sub(" ", loc)
+    rest = re.sub(r"\(\s*\)|\[\s*\]", " ", rest)
+    rest = re.sub(r"\s*[-–/|·]\s*$|^\s*[-–/|·,]\s*", "", re.sub(r"\s+", " ", rest).strip(" ,"))
+    # only with a town left: 'Remote, United States' stays a country-wide remote job
+    return rest if rest and not is_remote(rest) and any(x.get("city") for x in job_geo(rest)["locs"]) else loc
+
+
 def remote_open_to(location: str, country: str | None = None, hint: str | None = None) -> bool:
     """Is this a remote job someone living in `country` can take? With no country: only worldwide/unrestricted.
 
@@ -1011,6 +1039,8 @@ def remote_open_to(location: str, country: str | None = None, hint: str | None =
         return False
     g = job_geo(loc, hint)
     rc = g["remote_countries"] if g["remote"] else None
+    if rc in (None, "*") and _HOMEOFFICE_RE.search(loc):  # 'Homeoffice' (German boards): working from home in
+        rc = frozenset({"DE", "AT", "CH"})                  # Germany, Austria or Switzerland, never worldwide
     if rc is None:  # a restriction geo can't read ('Remote - Acme HQ'): the word rules decide
         return _words_remote_open_to(loc, country)
     if rc == "*":

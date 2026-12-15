@@ -82,10 +82,15 @@ _COUNTRY = {"united kingdom": "uk", "uk": "uk", "great britain": "uk", "britain"
 _ABROAD_CITY = {"dublin": "ie", "new york": "us", "new york city": "us", "nyc": "us", "manhattan": "us",
                 "brooklyn": "us", "seattle": "us", "bellevue": "us", "san francisco": "us", "sf": "us",
                 "oakland": "us", "los angeles": "us", "la": "us", "chicago": "us", "austin": "us", "boston": "us",
-                "berlin": "de", "toronto": "ca", "sydney": "au"}
+                "berlin": "de", "toronto": "ca", "sydney": "au", "washington dc": "us", "washington d.c.": "us",
+                "dc": "us", "atlanta": "us", "denver": "us", "miami": "us", "dallas": "us", "houston": "us",
+                "philadelphia": "us", "philly": "us", "phoenix": "us", "san diego": "us", "portland": "us",
+                "minneapolis": "us"}
 _CITY_ALIAS = {"city of london": "london", "central london": "london", "greater london": "london",
                "newcastle upon tyne": "newcastle", "new york city": "new york", "nyc": "new york",
-               "manhattan": "new york", "sf": "san francisco", "la": "los angeles", "hove": "brighton", "brighton and hove": "brighton"}
+               "manhattan": "new york", "sf": "san francisco", "la": "los angeles", "hove": "brighton", "brighton and hove": "brighton",
+               "washington dc": "washington", "washington d.c.": "washington", "dc": "washington", "philly": "philadelphia",
+               "stoke": "stoke-on-trent", "stoke on trent": "stoke-on-trent"}
 _COUNTRY_WIDE = {"uk": "UK-wide", "ie": "Ireland-wide", "us": "US-wide", "de": "Germany-wide", "ca": "Canada-wide",
                  "au": "Australia-wide"}
 
@@ -105,6 +110,42 @@ def is_search_url(url: str | None) -> bool:
     if _SEARCH_HOSTS.search(u.netloc) or _SEARCH_PATH.search(u.path) or u.fragment.startswith("/"):
         return True
     return any(k.lower() in _SEARCH_KEYS for k in urllib.parse.parse_qs(u.query, keep_blank_values=True))
+
+
+_FREE_MAIL = re.compile(r"@(?:g(?:oogle)?mail|yahoo|ymail|hotmail|outlook|live|msn|icloud|me|mac|aol|proton(?:mail)?|"
+                        r"gmx|btinternet|sky|virginmedia|talktalk|mail)\.", re.I)
+_INBOX_WORDS = re.compile(r"info|hello|hi|jobs?|enquir|inquir|careers?|recruit|admin|office|team|contact|temps?|perms?|"
+                          r"care|nurs|health|educat|teach|school|support|desk|branch|staff|hire|hiring|apply|cv|talent|"
+                          r"candidates?|clients?|sales|finance|account|legal|tech|it|industrial|driv|logistic|catering|"
+                          r"hospitality|retail|office|professional|search|resourc|uk|us|gb|london|north|south|east|west|central|"
+                          r"market|metro|region|area|cp|cad|cof|devon|cornwall|kent|surrey|essex|sussex|yorkshire|midlands|"
+                          r"[a-z]{2}\d*|.*\d.*", re.I)
+
+
+def is_personal_email(addr: str | None, names: tuple[str, ...] | list[str] = ()) -> bool:
+    """True for an individual's inbox (jane.smith@agency, jsmith@agency when Jane Smith is listed, any free-mail
+    address). Branch and desk inboxes the agency publishes (leeds@, info@, birmingham.care@, 3219-br@) are fine."""
+    a = (addr or "").strip().lower()
+    if "@" not in a:
+        return False
+    if _FREE_MAIL.search(a):
+        return True
+    local = a.split("@", 1)[0]
+    for n in names:
+        parts = [p for p in re.split(r"[^a-z]+", _fold(n)) if len(p) > 1]
+        if len(parts) >= 2 and (local.startswith(parts[0]) or local.endswith(parts[-1]) or
+                                local in (parts[0][0] + parts[-1], parts[0] + parts[-1][0])):
+            return True
+    bits = [b for b in re.split(r"[._-]+", local) if b]
+    if len(bits) == 2 and all(re.fullmatch(r"[a-z]{2,}", b) for b in bits):
+        try:
+            import places
+            known = any(places.coords(b) for b in bits + [" ".join(bits)])
+        except Exception:
+            known = False
+        known = known or any(k.split(":", 1)[-1] in (bits[0], " ".join(bits)) for k in _data().get("city_coords", {}))
+        return not (known or any(_INBOX_WORDS.fullmatch(b) for b in bits))
+    return False
 
 
 @lru_cache(maxsize=1)
@@ -159,7 +200,7 @@ def _coords(city: str, ckey: str = "uk") -> tuple[float, float] | None:
     if ckey == "uk":
         try:
             import places
-            c = places.coords(city)
+            c = places.coords(city) or places.coords(key)
             if c:
                 return c
         except Exception:
@@ -194,13 +235,57 @@ def _short(spec: str) -> str:
     return s if re.search(r"\b(?:desk|team)\b", s, re.I) else f"{s} desk"
 
 
+def _people(e: dict[str, Any]) -> list[dict[str, Any]]:
+    """Consultants the agency's own site lists for this desk and office: name, desk, title, agency profile page."""
+    desk = _short(e["specialism"])
+    return [{"name": p["name"], "desk": desk, "title": p.get("title"), "profile_url": p.get("profile_url"),
+             "source_url": p["source_url"], "checked": p.get("checked")}
+            for p in e.get("people") or [] if p.get("name") and p.get("source_url")]
+
+
 def _item(e: dict[str, Any], match: str, why: str) -> dict[str, Any]:
     return {"agency": e["agency"], "specialism": e["specialism"], "family": e["family"],
-            "town": e.get("town"), "match": match, "why": why,
+            "town": e.get("town"), "match": match, "why": why, "desk": _short(e["specialism"]),
+            "email": e.get("email"), "team_url": e.get("team_url"), "people": _people(e),
             "label": f"Open {e['agency']} {e['specialism']}",
             "link": e["link"], "link_kind": e.get("link_kind", "desk"), "jobs_url": e.get("desk_url"),
             "office_url": e.get("office_url"), "phone": e.get("phone"), "address": e.get("address"),
             "contact_url": e.get("contact_url"), "verified": e.get("verified")}
+
+
+# Designers: creative/digital desks first (also a marketing agency's design desk), then IT desks that hire UX.
+_DESIGN_ROLE = re.compile(r"\b(?:ux|ui|user experience|user interface|interaction|product|visual|graphic|web|digital)\s*"
+                          r"(?:/\s*ui\s*)?design", re.I)
+_DESIGN_DESK = re.compile(r"design|creative|digital|\bux\b|\bui\b", re.I)
+_CREATIVE_DESK = re.compile(r"design|creative|\bux\b|\bui\b", re.I)
+
+
+# Qualified roles go only to desks for that profession: never a doctor or a social worker to a care-staff desk.
+_DESK_NEEDS = [
+    (re.compile(r"\bsocial worker|\bsocial work\b", re.I),
+     re.compile(r"social work|social care|children'?s services|famil|safeguard|local government|public sector", re.I)),
+    (re.compile(r"\bdoctor|\bgp\b|physician|\blocum\b|consultant (?:physician|surgeon)|\bsurgeon", re.I),
+     re.compile(r"doctor|medic|locum|physician|\bgp\b|\bnhs\b", re.I)),
+    (re.compile(r"pharmac", re.I), re.compile(r"pharm|dispens|life science", re.I)),
+    (re.compile(r"^(?!.*(?:nursery|early years|childcare)).*\b(?:teacher|teaching|lecturer|tutor)", re.I),
+     re.compile(r"teach|educat|school|tutor|academ|supply|\bsen\b|lectur", re.I)),
+    (re.compile(r"\bnurse|\bnursing|midwi", re.I), re.compile(r"nurs|health|medic|clinic|nhs|midwi|care", re.I)),
+]
+
+
+def _desk_fits(e: dict[str, Any], role_text: str) -> bool:
+    spec = str(e.get("specialism") or "")
+    return all(desk.search(spec) for role, desk in _DESK_NEEDS if role.search(role_text))
+
+
+def _desk_pref(e: dict[str, Any], role_text: str) -> int:
+    """0 when the desk's own label names this kind of job (a 'Payroll' desk for a payroll clerk, a 'Creative &
+    design' desk for a UX designer), else 1."""
+    spec = str(e.get("specialism") or "")
+    if _DESIGN_ROLE.search(role_text) and _DESIGN_DESK.search(spec):
+        return 0
+    words = {w[:6] for w in re.findall(r"[a-z]{5,}", role_text.lower())} - {"assis", "assist", "senio", "junio", "manag"}
+    return 0 if any(w in spec.lower() for w in words) else 1
 
 
 def _covers(e: dict[str, Any], want: str) -> bool:
@@ -217,8 +302,11 @@ def recruiters_for(role_text: str | None, city: str | None = None, country: str 
     if not fam:
         return []
     ckey = _country_key(country, city)
-    pool = [e for e in entries() if e["family"] == fam and e.get("country", "uk") == ckey and e.get("link")
-            and not is_search_url(e["link"])]
+    design = bool(_DESIGN_ROLE.search(role_text or ""))
+    # a UX/UI designer (a tech role) may also go to a marketing agency's creative & design desk
+    pool = [e for e in entries() if (e["family"] == fam or design and fam == "tech" and e["family"] == "marketing"
+            and _CREATIVE_DESK.search(str(e.get("specialism") or ""))) and e.get("country", "uk") == ckey
+            and e.get("link") and not is_search_url(e["link"]) and _desk_fits(e, role_text or "")]
     if not pool:
         return []
     want = _fold(city)
@@ -252,12 +340,14 @@ def recruiters_for(role_text: str | None, city: str | None = None, country: str 
             elif e.get("desk_url"):  # a branch agency: its national desk page, never one town's branch
                 ranked.append((1, breadth.get(e["agency"], 99), 0.0, dict(e, link=e["desk_url"], link_kind="desk"),
                                "national", f"{spec}, branches across the country"))
+    if design and len({t[3]["agency"] for t in ranked if _desk_pref(t[3], role_text or "") == 0}) >= 3:
+        ranked = [t for t in ranked if _desk_pref(t[3], role_text or "") == 0]  # enough design desks: only those
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for *_, e, match, why in sorted(ranked, key=lambda t: t[:3]):
+    for *_, e, match, why in sorted(ranked, key=lambda t: (t[0], _desk_pref(t[3], role_text or ""), t[1], t[2])):
         if e["agency"] not in seen:
             seen.add(e["agency"])
-            out.append(_item(e, match, why))
+            out.append(dict(_item(e, match, why), focus="design" if design else None))
     return out[:limit]
 
 

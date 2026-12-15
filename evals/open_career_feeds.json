@@ -1,0 +1,265 @@
+[
+ {
+  "id": "workoneindy-employindy",
+  "name": "EmployIndy / WorkOne Indy events",
+  "kind": "tribe",
+  "url": "https://employindy.org/workoneindy/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+  "city": "Indianapolis",
+  "country": "united states",
+  "lat": 39.7684,
+  "lon": -86.1581,
+  "tz": "America/Indiana/Indianapolis",
+  "families": [
+   "*"
+  ],
+  "terms_url": "https://employindy.org/robots.txt",
+  "terms_note": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+  "next7": 22,
+  "online_next7": 1,
+  "career_next7": 11,
+  "samples": [
+   "Modern Job Search Fundamentals",
+   "Interview Preparation Made Simple",
+   "LinkedIn: Build a Profile Recruiters Can Find"
+  ]
+ },
+ {
+  "id": "wfs-dallas",
+  "name": "Workforce Solutions Greater Dallas events",
+  "kind": "tribe",
+  "url": "https://www.wfsdallas.com/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+  "city": "Dallas",
+  "country": "united states",
+  "lat": 32.7767,
+  "lon": -96.797,
+  "tz": "America/Chicago",
+  "families": [
+   "*"
+  ],
+  "terms_url": "https://www.wfsdallas.com/robots.txt",
+  "terms_note": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+  "next7": 31,
+  "online_next7": 8,
+  "career_next7": 22,
+  "samples": [
+   "Launch Your Career: Orientation & Information Session",
+   "R.I.S.E. Say it in Writing! Resume Workshop",
+   "R.I.S.E. Get Ready, Get Hired! Interviewing Workshop"
+  ]
+ },
+ {
+  "id": "careersource-research-coast",
+  "name": "CareerSource Research Coast workshops",
+  "kind": "tribe",
+  "url": "https://careersourcerc.com/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+  "city": "Port St. Lucie",
+  "country": "united states",
+  "lat": 27.273,
+  "lon": -80.3582,
+  "tz": "America/New_York",
+  "families": [
+   "*"
+  ],
+  "terms_url": "https://careersourcerc.com/robots.txt",
+  "terms_note": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+  "next7": 18,
+  "online_next7": 9,
+  "career_next7": 17,
+  "samples": [
+   "Job Search Strategies – Dec. 2026 – VIRTUAL",
+   "Marketing for the Job Seeker – Dec. 2026 – VIRTUAL",
+   "Online Resources for the Job Seeker – Dec. 2026 – VIRTUAL"
+  ]
+ },
+ {
+  "id": "michigan-works-southwest",
+  "name": "Michigan Works! Southwest events",
+  "kind": "tribe",
+  "url": "https://www.michiganworkssouthwest.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+  "city": "Kalamazoo",
+  "country": "united states",
+  "lat": 42.2917,
+  "lon": -85.5872,
+  "tz": "America/Detroit",
+  "families": [
+   "*"
+  ],
+  "terms_url": "https://www.michiganworkssouthwest.org/robots.txt",
+  "terms_note": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+  "next7": 8,
+  "online_next7": 2,
+  "career_next7": 5,
+  "samples": [
+   "Kalamazoo County: Which Resume is Best",
+   "Kalamazoo County: Financial Fitness for the Workforce",
+   "Kalamazoo County: Ace the Interview"
+  ]
+ },
+ {
+  "id": "west-michigan-works",
+  "name": "West Michigan Works! workshops",
+  "kind": "tribe",
+  "url": "https://www.westmiworks.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+  "city": "Grand Rapids",
+  "country": "united states",
+  "lat": 42.9634,
+  "lon": -85.6681,
+  "tz": "America/Detroit",
+  "families": [
+   "*"
+  ],
+  "terms_url": "https://www.westmiworks.org/robots.txt",
+  "terms_note": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+  "next7": 46,
+  "online_next7": 8,
+  "career_next7": 25,
+  "samples": [
+   "Job Searching for The Experienced Worker",
+   "Resume Writing",
+   "Interviewing Skills "
+  ]
+ },
+ {
+  "id": "novaworks",
+  "name": "NOVAworks job seeker workshops",
+  "kind": "tribe",
+  "url": "https://www.novaworks.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+  "city": "Sunnyvale",
+  "country": "united states",
+  "lat": 37.3688,
+  "lon": -122.0363,
+  "tz": "America/Los_Angeles",
+  "families": [
+   "*"
+  ],
+  "terms_url": "https://www.novaworks.org/robots.txt",
+  "terms_note": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+  "next7": 10,
+  "online_next7": 8,
+  "career_next7": 8,
+  "samples": [
+   "Career Exploration (Zoom)",
+   "Job Search Tips for the Mature Worker (In Person – Sunnyvale)",
+   "Targeting Government Jobs (In Person – Sunnyvale)"
+  ]
+ },
+ {
+  "id": "arapahoe-douglas-works",
+  "name": "Arapahoe/Douglas Works! events",
+  "kind": "tribe",
+  "url": "https://www.adworks.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+  "city": "Centennial",
+  "country": "united states",
+  "lat": 39.5807,
+  "lon": -104.8772,
+  "tz": "America/Denver",
+  "families": [
+   "*"
+  ],
+  "terms_url": "https://www.adworks.org/robots.txt",
+  "terms_note": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+  "next7": 21,
+  "online_next7": 13,
+  "career_next7": 15,
+  "samples": [
+   "Discovering A/D Works! Business Services (Virtual) – Employer Event",
+   "Hiring Event – Kelly Education (In-Person) @ Aurora CentrePoint",
+   "Technology and Job Search Workshop (In-Person) @ Castle Rock"
+  ]
+ },
+ {
+  "id": "ucr-events",
+  "name": "UC Riverside events (Localist)",
+  "kind": "localist",
+  "url": "https://events.ucr.edu/api/2/events?days=7&pp=100",
+  "city": "Riverside",
+  "country": "united states",
+  "lat": 33.9737,
+  "lon": -117.3281,
+  "tz": "America/Los_Angeles",
+  "families": [
+   "*"
+  ],
+  "terms_url": "https://events.ucr.edu/robots.txt",
+  "terms_note": "Public Localist JSON API published by the university; robots.txt allows JobElf/1.0 for /api/2/events. Site ToS page not reviewed.",
+  "next7": 36,
+  "online_next7": 13,
+  "career_next7": 4,
+  "samples": [
+   "Your Next Career Move: Strategies for Career Changers and Career Advancers",
+   "Your Next Career Move: Strategies for Career Changers and Career Advancers",
+   "Your Next Career Move: Strategies for Career Changers and Career Advancers"
+  ]
+ },
+ {
+  "id": "henderson-county-library-nc",
+  "name": "Henderson County Public Library (NC) LibCal",
+  "kind": "ics",
+  "url": "https://hendersonpl.libcal.com/ical_subscribe.php?src=p&cid=7066",
+  "city": "Hendersonville",
+  "country": "united states",
+  "lat": 35.3187,
+  "lon": -82.461,
+  "tz": "America/New_York",
+  "families": [
+   "*"
+  ],
+  "terms_url": "https://hendersonpl.libcal.com/robots.txt",
+  "terms_note": "Public LibCal iCal subscription link offered on the library's calendar page; robots.txt allows JobElf/1.0. Note: LibCal feed is capped at 1000 events starting ~30 days back. Site ToS page not reviewed.",
+  "next7": 22,
+  "online_next7": 3,
+  "career_next7": 3,
+  "samples": [
+   "Goodwill Career Connections",
+   "NCWorks Drop In- Ask a Career Advisor"
+  ]
+ },
+ {
+  "id": "lewisville-library",
+  "name": "Lewisville Public Library (TX) LibCal",
+  "kind": "ics",
+  "url": "https://lewisville.libcal.com/ical_subscribe.php?src=p&cid=8659",
+  "city": "Lewisville",
+  "country": "united states",
+  "lat": 33.0462,
+  "lon": -96.9942,
+  "tz": "America/Chicago",
+  "families": [
+   "*"
+  ],
+  "terms_url": "https://lewisville.libcal.com/robots.txt",
+  "terms_note": "Public LibCal iCal subscription link offered on the library's calendar page; robots.txt allows JobElf/1.0. Note: LibCal feed is capped at 1000 events starting ~30 days back. Site ToS page not reviewed.",
+  "next7": 14,
+  "online_next7": 3,
+  "career_next7": 1,
+  "samples": [
+   "Resumes with Renee",
+   "ESL Class (Intermediate)",
+   "ESL Class (Beginner)"
+  ]
+ },
+ {
+  "id": "arlington-va-library",
+  "name": "Arlington Public Library (VA) LibCal",
+  "kind": "ics",
+  "url": "https://arlingtonva.libcal.com/ical_subscribe.php?src=p&cid=12881",
+  "city": "Arlington",
+  "country": "united states",
+  "lat": 38.8816,
+  "lon": -77.091,
+  "tz": "America/New_York",
+  "families": [
+   "*"
+  ],
+  "terms_url": "https://arlingtonva.libcal.com/robots.txt",
+  "terms_note": "Public LibCal iCal subscription link offered on the library's calendar page; robots.txt allows JobElf/1.0. Note: LibCal feed is capped at 1000 events starting ~30 days back. Site ToS page not reviewed.",
+  "next7": 91,
+  "online_next7": 6,
+  "career_next7": 2,
+  "samples": [
+   "Drop-in Resume and Job Search Help",
+   "Drop-in Resume and Job Search Help at Courthouse",
+   "Family Storytime at Central"
+  ]
+ }
+]

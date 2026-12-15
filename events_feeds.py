@@ -169,6 +169,10 @@ def _ics_event(ev: dict[str, tuple[str, str]], source: str, home, cal_tz, show_t
     loc_is_url = loc.startswith("http")
     address = "" if loc_is_url else loc
     online = coords is None and not address and bool(_ONLINE_RE.search(f"{loc} {desc[:300]}"))
+    if coords is None and re.match(r"https://(?:luma\.com|lu\.ma)/event/", loc) and "Address:" not in desc:
+        # Luma's feed puts the event page as LOCATION and writes 'Address: ...' for every in-person event (even a
+        # hidden one: 'Check event page'); no address line = a Zoom / Meet / YouTube event (checked by hand, Dec 2026)
+        online = True
     if not online and coords is None and address and _ONLINE_RE.fullmatch(address.strip().lower() or "x"):
         online = True
     venue = address.split(",")[0] if address else ""
@@ -332,8 +336,10 @@ def feeds_for(where: tuple[float, float] | None, family: str, *, remote: bool, c
             continue
         if f.get("countries") and country and country not in f["countries"]:
             continue
-        if f.get("scope") == "global":
-            if remote or where is not None:  # a place we can't locate gets nothing from a worldwide feed
+        if f.get("scope") == "global" or f.get("online_share"):
+            # worldwide feeds, and city feeds full of online events (webinars, virtual workshops): for everyone we
+            # can place (their in-person events are then dropped by distance, their online ones kept)
+            if remote or where is not None:
                 out.append(f)
         elif remote:
             continue  # city feeds are mostly in person: remote users get global (online-heavy) feeds only
@@ -349,14 +355,18 @@ def parse_feed(feed: dict[str, Any], body: str) -> list[dict[str, Any]]:
     home = (float(feed["lat"]), float(feed["lon"])) if feed.get("lat") is not None else None
     tz = feed.get("tz")
     if kind == "ics":
-        return parse_ics(body, feed.get("source") or name, home=home, local_tz=tz, city=feed.get("city") or "")
-    if kind == "localist":
-        return parse_localist(json.loads(body), feed.get("source") or name, local_tz=tz, home=home)
-    if kind == "tribe":
-        return parse_tribe(json.loads(body), feed.get("source") or name, home=home)
-    if kind == "ieee":
-        return parse_ieee(json.loads(body))
-    return []
+        rows = parse_ics(body, feed.get("source") or name, home=home, local_tz=tz, city=feed.get("city") or "")
+    elif kind == "localist":
+        rows = parse_localist(json.loads(body), feed.get("source") or name, local_tz=tz, home=home)
+    elif kind == "tribe":
+        rows = parse_tribe(json.loads(body), feed.get("source") or name, home=home)
+    elif kind == "ieee":
+        rows = parse_ieee(json.loads(body))
+    else:
+        rows = []
+    for r in rows:
+        r["country"] = str(feed.get("country") or "")  # whose job fair it is (an online fair is still for one country)
+    return rows
 
 
 def feed_url(feed: dict[str, Any], today: dt.date) -> str:

@@ -380,6 +380,27 @@ def events_card(title: str, events: list[dict[str, Any]], *, intro: str = "", li
     return _metadata("custom", {"root": {"type": "section", "title": title, "children": children}})
 
 
+_FAMILY_STEMS = {"health": "health|nurs|medic|clinic|care", "social_care": "care|social|support", "education": "educat|teach|school",
+                 "hospitality": "hospit|cater|chef|hotel", "retail": "retail|store", "trades": "construct|trade|build|property",
+                 "engineering": "engineer|technical", "tech": "tech|it\\b|digital|software", "data": "data|analyt",
+                 "finance": "financ|account|payroll|tax", "marketing": "market|creative|digital|design",
+                 "admin": "admin|office|business support|secretar", "legal": "legal|law", "logistics": "logist|driv|warehouse|transport|industrial",
+                 "customer_service": "customer|contact cent|call cent", "hr": "\\bhr\\b|human|people", "sales": "sales",
+                 "science": "scien|pharma|life|lab", "design": "design|creative|\\bux\\b|\\bui\\b"}
+
+
+def _desk_word(spec: str, family: str) -> str:
+    """The short desk name for a button: the part of the agency's label that names the field ('Business & financial
+    operations' -> 'Financial operations' for a finance job), cut at a word, at most 20 characters."""
+    parts = [p for p in re.split(r"\s*(?:[(,:;&/]| and )\s*", spec) if p.strip()] or [""]
+    rx = re.compile(_FAMILY_STEMS.get(family, "$^"), re.I)
+    best = next((p for p in parts if rx.search(p)), parts[0]).strip()
+    if len(best) <= 3 and len(spec) <= 20:  # 'IT' alone says less than 'IT & technology'
+        best = spec.strip()
+    best = best[:1].upper() + best[1:]
+    return best if len(best) <= 20 else best[:20].rsplit(" ", 1)[0]
+
+
 def role_recruiters_element(rr: dict[str, Any], limit: int = 8) -> dict[str, Any]:
     """'Recruiters who hire for nurse jobs in Birmingham': a list to pick from, one row per real agency (name, why
     it matches, branch phone) with one button to its own branch / desk page. An honest line when there are few or
@@ -393,11 +414,15 @@ def role_recruiters_element(rr: dict[str, Any], limit: int = 8) -> dict[str, Any
         link = str(it.get("link") or "")
         if not link.startswith(("http://", "https://")):
             continue
-        spec = re.split(r"\s*(?:[(,:;&/]| and )\s*", str(it.get("specialism") or ""))[0][:18]
+        spec = _desk_word(str(it.get("specialism") or ""), str(it.get("focus") or it.get("family") or ""))
         where = f"near {place}" if it.get("match") == "nearby" and place else place
-        label = " ".join(x for x in (str(it.get("agency") or "")[:22], where[:16]) if x) + (f" · {spec}" if spec else "")
+        label = " ".join(x for x in (str(it.get("agency") or "")[:22], where[:26]) if x) + (f" · {spec}" if spec else "")
         line = f"{it.get('agency')} · {it.get('why')}" + (f" · ☎ {it['phone']}" if it.get("phone") else "")
         kids.append({"type": "text", "value": line})
+        ask = [f"{p['name']} ({p.get('desk') or 'desk'})" for p in (it.get("people") or [])[:2] if p.get("name")]
+        if ask or it.get("email"):
+            kids.append({"type": "text", "style": "muted", "value": " · ".join(
+                ([f"Ask for: {', '.join(ask)}"] if ask else []) + ([f"✉ {it['email']}"] if it.get("email") else []))})
         kids.append(button_rows([("🏢 " + label + " ↗", link)]))
     return {"type": "group", "direction": "column", "gap": 1, "children": kids}
 

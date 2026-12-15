@@ -227,9 +227,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 32,
-   "next7_timed": 23
+   "next7_timed": 24,
+   "next7_online": 0
   },
   {
    "id": "luma-city-brussels",
@@ -250,9 +251,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 3,
-   "next7_timed": 3
+   "verified": "2026-12-15",
+   "rows": 4,
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-paris",
@@ -273,9 +275,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 17,
-   "next7_timed": 13
+   "verified": "2026-12-15",
+   "rows": 18,
+   "next7_timed": 14,
+   "next7_online": 0
   },
   {
    "id": "luma-city-amsterdam",
@@ -296,9 +299,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 20,
-   "next7_timed": 12
+   "verified": "2026-12-15",
+   "rows": 21,
+   "next7_timed": 12,
+   "next7_online": 0
   },
   {
    "id": "luma-city-dublin",
@@ -319,9 +323,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 5,
-   "next7_timed": 4
+   "next7_timed": 3,
+   "next7_online": 0
   },
   {
    "id": "luma-city-frankfurt",
@@ -342,9 +347,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 7,
-   "next7_timed": 3
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-hamburg",
@@ -365,9 +371,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 7,
-   "next7_timed": 6
+   "next7_timed": 6,
+   "next7_online": 0
   },
   {
    "id": "luma-city-lausanne",
@@ -388,9 +395,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 4,
-   "next7_timed": 3
+   "next7_timed": 3,
+   "next7_online": 0
   },
   {
    "id": "luma-city-geneva",
@@ -411,9 +419,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 4,
-   "next7_timed": 4
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-zurich",
@@ -434,9 +443,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 12,
-   "next7_timed": 10
+   "next7_timed": 10,
+   "next7_online": 0
   },
   {
    "id": "luma-city-munich",
@@ -457,9 +467,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 14,
-   "next7_timed": 10
+   "verified": "2026-12-15",
+   "rows": 15,
+   "next7_timed": 11,
+   "next7_online": 0
   },
   {
    "id": "luma-city-berlin",
@@ -480,9 +491,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 34,
-   "next7_timed": 27
+   "verified": "2026-12-15",
+   "rows": 35,
+   "next7_timed": 28,
+   "next7_online": 0
   },
   {
    "id": "luma-city-copenhagen",
@@ -503,9 +515,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 4,
-   "next7_timed": 2
+   "next7_timed": 2,
+   "next7_online": 0
   },
   {
    "id": "luma-city-milan",
@@ -526,9 +539,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 7,
-   "next7_timed": 7
+   "verified": "2026-12-15",
+   "rows": 8,
+   "next7_timed": 8,
+   "next7_online": 0
   },
   {
    "id": "luma-city-prague",
@@ -549,9 +563,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 6,
-   "next7_timed": 6
+   "next7_timed": 6,
+   "next7_online": 0
   },
   {
    "id": "luma-city-barcelona",
@@ -572,9 +587,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 27,
-   "next7_timed": 22
+   "verified": "2026-12-15",
+   "rows": 29,
+   "next7_timed": 23,
+   "next7_online": 0
   },
   {
    "id": "luma-city-oslo",
@@ -595,9 +611,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 4,
-   "next7_timed": 4
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-vienna",
@@ -618,9 +635,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 5,
-   "next7_timed": 5
+   "verified": "2026-12-15",
+   "rows": 6,
+   "next7_timed": 6,
+   "next7_online": 0
   },
   {
    "id": "luma-city-madrid",
@@ -641,9 +659,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 13,
-   "next7_timed": 12
+   "verified": "2026-12-15",
+   "rows": 14,
+   "next7_timed": 13,
+   "next7_online": 0
   },
   {
    "id": "luma-city-stockholm",
@@ -664,9 +683,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 12,
-   "next7_timed": 9
+   "next7_timed": 9,
+   "next7_online": 0
   },
   {
    "id": "luma-city-rome",
@@ -687,9 +707,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 8,
-   "next7_timed": 7
+   "verified": "2026-12-15",
+   "rows": 9,
+   "next7_timed": 8,
+   "next7_online": 0
   },
   {
    "id": "luma-city-warsaw",
@@ -710,9 +731,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 8,
-   "next7_timed": 7
+   "verified": "2026-12-15",
+   "rows": 9,
+   "next7_timed": 8,
+   "next7_online": 0
   },
   {
    "id": "luma-city-budapest",
@@ -733,9 +755,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 0,
-   "next7_timed": 0
+   "verified": "2026-12-15",
+   "rows": 1,
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-city-lisbon",
@@ -756,9 +779,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 12,
-   "next7_timed": 11
+   "verified": "2026-12-15",
+   "rows": 15,
+   "next7_timed": 14,
+   "next7_online": 0
   },
   {
    "id": "luma-city-helsinki",
@@ -779,9 +803,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 10,
-   "next7_timed": 8
+   "next7_timed": 8,
+   "next7_online": 0
   },
   {
    "id": "luma-city-istanbul",
@@ -802,9 +827,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 13,
-   "next7_timed": 11
+   "verified": "2026-12-15",
+   "rows": 14,
+   "next7_timed": 11,
+   "next7_online": 0
   },
   {
    "id": "luma-city-tel-aviv",
@@ -825,9 +851,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 15,
-   "next7_timed": 7
+   "verified": "2026-12-15",
+   "rows": 16,
+   "next7_timed": 9,
+   "next7_online": 0
   },
   {
    "id": "luma-city-lagos",
@@ -848,9 +875,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 7,
-   "next7_timed": 5
+   "verified": "2026-12-15",
+   "rows": 8,
+   "next7_timed": 6,
+   "next7_online": 0
   },
   {
    "id": "luma-city-montreal",
@@ -871,9 +899,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 9,
-   "next7_timed": 7
+   "next7_timed": 6,
+   "next7_online": 0
   },
   {
    "id": "luma-city-boston",
@@ -894,9 +923,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 16,
-   "next7_timed": 9
+   "verified": "2026-12-15",
+   "rows": 15,
+   "next7_timed": 9,
+   "next7_online": 0
   },
   {
    "id": "luma-city-dubai",
@@ -917,9 +947,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 11,
-   "next7_timed": 7
+   "verified": "2026-12-15",
+   "rows": 12,
+   "next7_timed": 8,
+   "next7_online": 0
   },
   {
    "id": "luma-city-nyc",
@@ -940,9 +971,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 47,
-   "next7_timed": 42
+   "next7_timed": 43,
+   "next7_online": 0
   },
   {
    "id": "luma-city-philadelphia",
@@ -963,9 +995,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 16,
-   "next7_timed": 15
+   "verified": "2026-12-15",
+   "rows": 17,
+   "next7_timed": 16,
+   "next7_online": 0
   },
   {
    "id": "luma-city-toronto",
@@ -986,9 +1019,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 23,
-   "next7_timed": 15
+   "verified": "2026-12-15",
+   "rows": 25,
+   "next7_timed": 18,
+   "next7_online": 0
   },
   {
    "id": "luma-city-waterloo_ca",
@@ -1009,9 +1043,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 3,
-   "next7_timed": 2
+   "verified": "2026-12-15",
+   "rows": 2,
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-city-dc",
@@ -1032,9 +1067,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 19,
-   "next7_timed": 15
+   "verified": "2026-12-15",
+   "rows": 17,
+   "next7_timed": 13,
+   "next7_online": 0
   },
   {
    "id": "luma-city-pittsburgh",
@@ -1055,9 +1091,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 2,
-   "next7_timed": 2
+   "next7_timed": 2,
+   "next7_online": 0
   },
   {
    "id": "luma-city-detroit",
@@ -1078,9 +1115,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 5,
-   "next7_timed": 3
+   "next7_timed": 3,
+   "next7_online": 0
   },
   {
    "id": "luma-city-raleigh",
@@ -1101,9 +1139,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 8,
-   "next7_timed": 3
+   "next7_timed": 3,
+   "next7_online": 0
   },
   {
    "id": "luma-city-chicago",
@@ -1124,9 +1163,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 20,
-   "next7_timed": 15
+   "verified": "2026-12-15",
+   "rows": 19,
+   "next7_timed": 14,
+   "next7_online": 0
   },
   {
    "id": "luma-city-cincinnati",
@@ -1147,9 +1187,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 2,
-   "next7_timed": 2
+   "next7_timed": 2,
+   "next7_online": 0
   },
   {
    "id": "luma-city-minneapolis",
@@ -1170,9 +1211,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 13,
-   "next7_timed": 9
+   "next7_timed": 9,
+   "next7_online": 0
   },
   {
    "id": "luma-city-new-delhi",
@@ -1193,9 +1235,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 7,
-   "next7_timed": 6
+   "verified": "2026-12-15",
+   "rows": 6,
+   "next7_timed": 5,
+   "next7_online": 0
   },
   {
    "id": "luma-city-atlanta",
@@ -1216,9 +1259,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 8,
-   "next7_timed": 6
+   "next7_timed": 6,
+   "next7_online": 0
   },
   {
    "id": "luma-city-edmonton",
@@ -1239,9 +1283,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 4,
-   "next7_timed": 3
+   "next7_timed": 3,
+   "next7_online": 0
   },
   {
    "id": "luma-city-nairobi",
@@ -1262,9 +1307,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 4,
-   "next7_timed": 3
+   "next7_timed": 3,
+   "next7_online": 0
   },
   {
    "id": "luma-city-calgary",
@@ -1285,9 +1331,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 4,
-   "next7_timed": 1
+   "next7_timed": 2,
+   "next7_online": 0
   },
   {
    "id": "luma-city-miami",
@@ -1308,9 +1355,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 15,
-   "next7_timed": 12
+   "verified": "2026-12-15",
+   "rows": 17,
+   "next7_timed": 15,
+   "next7_online": 0
   },
   {
    "id": "luma-city-mumbai",
@@ -1331,9 +1379,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 6,
-   "next7_timed": 5
+   "next7_timed": 5,
+   "next7_online": 0
   },
   {
    "id": "luma-city-denver",
@@ -1354,9 +1403,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 11,
-   "next7_timed": 7
+   "next7_timed": 7,
+   "next7_online": 0
   },
   {
    "id": "luma-city-vancouver",
@@ -1377,9 +1427,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 10,
-   "next7_timed": 8
+   "verified": "2026-12-15",
+   "rows": 13,
+   "next7_timed": 10,
+   "next7_online": 0
   },
   {
    "id": "luma-city-dallas",
@@ -1400,9 +1451,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 5,
-   "next7_timed": 2
+   "verified": "2026-12-15",
+   "rows": 6,
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-seattle",
@@ -1423,9 +1475,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 10,
-   "next7_timed": 6
+   "verified": "2026-12-15",
+   "rows": 12,
+   "next7_timed": 8,
+   "next7_online": 0
   },
   {
    "id": "luma-city-houston",
@@ -1446,9 +1499,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 5,
-   "next7_timed": 4
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-salt-lake-city",
@@ -1469,9 +1523,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 9,
-   "next7_timed": 3
+   "verified": "2026-12-15",
+   "rows": 8,
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-portland",
@@ -1492,9 +1547,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 7,
-   "next7_timed": 2
+   "verified": "2026-12-15",
+   "rows": 8,
+   "next7_timed": 3,
+   "next7_online": 0
   },
   {
    "id": "luma-city-austin",
@@ -1515,9 +1571,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 11,
-   "next7_timed": 10
+   "verified": "2026-12-15",
+   "rows": 10,
+   "next7_timed": 9,
+   "next7_online": 0
   },
   {
    "id": "luma-city-bengaluru",
@@ -1538,9 +1595,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 20,
-   "next7_timed": 16
+   "next7_timed": 16,
+   "next7_online": 0
   },
   {
    "id": "luma-city-las-vegas",
@@ -1561,9 +1619,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 9,
-   "next7_timed": 2
+   "verified": "2026-12-15",
+   "rows": 11,
+   "next7_timed": 3,
+   "next7_online": 0
   },
   {
    "id": "luma-city-medellin",
@@ -1584,9 +1643,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 1,
-   "next7_timed": 1
+   "verified": "2026-12-15",
+   "rows": 0,
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-city-phoenix",
@@ -1607,9 +1667,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 4,
-   "next7_timed": 3
+   "verified": "2026-12-15",
+   "rows": 5,
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-bogota",
@@ -1630,9 +1691,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 3,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-city-sacramento",
@@ -1653,9 +1715,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 8,
-   "next7_timed": 4
+   "verified": "2026-12-15",
+   "rows": 7,
+   "next7_timed": 3,
+   "next7_online": 0
   },
   {
    "id": "luma-city-sf",
@@ -1676,9 +1739,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 50,
-   "next7_timed": 39
+   "verified": "2026-12-15",
+   "rows": 46,
+   "next7_timed": 32,
+   "next7_online": 0
   },
   {
    "id": "luma-city-la",
@@ -1699,9 +1763,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 25,
-   "next7_timed": 19
+   "next7_timed": 18,
+   "next7_online": 0
   },
   {
    "id": "luma-city-sd",
@@ -1722,9 +1787,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 8,
-   "next7_timed": 5
+   "verified": "2026-12-15",
+   "rows": 6,
+   "next7_timed": 3,
+   "next7_online": 0
   },
   {
    "id": "luma-city-seoul",
@@ -1745,9 +1811,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 8,
-   "next7_timed": 7
+   "next7_timed": 7,
+   "next7_online": 0
   },
   {
    "id": "luma-city-mexico-city",
@@ -1768,9 +1835,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 5,
-   "next7_timed": 4
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-rio",
@@ -1791,9 +1859,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 0,
-   "next7_timed": 0
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-city-saopaulo",
@@ -1814,9 +1883,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 5,
-   "next7_timed": 4
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-osaka",
@@ -1837,9 +1907,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 6,
-   "next7_timed": 3
+   "verified": "2026-12-15",
+   "rows": 7,
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-bangkok",
@@ -1860,9 +1931,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 10,
-   "next7_timed": 9
+   "verified": "2026-12-15",
+   "rows": 11,
+   "next7_timed": 9,
+   "next7_online": 0
   },
   {
    "id": "luma-city-tokyo",
@@ -1883,9 +1955,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 29,
-   "next7_timed": 21
+   "verified": "2026-12-15",
+   "rows": 31,
+   "next7_timed": 22,
+   "next7_online": 0
   },
   {
    "id": "luma-city-hongkong",
@@ -1906,9 +1979,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 6,
-   "next7_timed": 6
+   "verified": "2026-12-15",
+   "rows": 9,
+   "next7_timed": 9,
+   "next7_online": 0
   },
   {
    "id": "luma-city-capetown",
@@ -1929,9 +2003,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 1,
-   "next7_timed": 1
+   "verified": "2026-12-15",
+   "rows": 2,
+   "next7_timed": 2,
+   "next7_online": 0
   },
   {
    "id": "luma-city-taipei",
@@ -1952,9 +2027,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 13,
-   "next7_timed": 6
+   "verified": "2026-12-15",
+   "rows": 14,
+   "next7_timed": 7,
+   "next7_online": 0
   },
   {
    "id": "luma-city-ho-chi-minh-city",
@@ -1975,9 +2051,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 7,
-   "next7_timed": 7
+   "next7_timed": 7,
+   "next7_online": 0
   },
   {
    "id": "luma-city-kuala-lumpur",
@@ -1998,9 +2075,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 7,
-   "next7_timed": 7
+   "verified": "2026-12-15",
+   "rows": 6,
+   "next7_timed": 6,
+   "next7_online": 0
   },
   {
    "id": "luma-city-manila",
@@ -2021,9 +2099,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 1,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-city-singapore",
@@ -2044,9 +2123,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 26,
-   "next7_timed": 15
+   "next7_timed": 17,
+   "next7_online": 0
   },
   {
    "id": "luma-city-buenos-aires",
@@ -2067,9 +2147,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 8,
-   "next7_timed": 7
+   "verified": "2026-12-15",
+   "rows": 10,
+   "next7_timed": 10,
+   "next7_online": 0
   },
   {
    "id": "luma-city-honolulu",
@@ -2090,9 +2171,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 1,
-   "next7_timed": 0
+   "verified": "2026-12-15",
+   "rows": 4,
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-city-jakarta",
@@ -2113,9 +2195,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 5,
-   "next7_timed": 5
+   "verified": "2026-12-15",
+   "rows": 4,
+   "next7_timed": 4,
+   "next7_online": 0
   },
   {
    "id": "luma-city-brisbane",
@@ -2136,9 +2219,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 0,
-   "next7_timed": 0
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-city-melbourne",
@@ -2159,9 +2243,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 4,
-   "next7_timed": 3
+   "verified": "2026-12-15",
+   "rows": 3,
+   "next7_timed": 2,
+   "next7_online": 0
   },
   {
    "id": "luma-city-sydney",
@@ -2182,9 +2267,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 10,
-   "next7_timed": 9
+   "verified": "2026-12-15",
+   "rows": 8,
+   "next7_timed": 7,
+   "next7_online": 0
   },
   {
    "id": "luma-city-auckland",
@@ -2205,9 +2291,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 1,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-dc-1",
@@ -2235,9 +2322,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 23,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-dc-2",
@@ -2265,9 +2353,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 6,
-   "next7_timed": 0
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-dc-3",
@@ -2295,9 +2384,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 17,
-   "next7_timed": 0
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-dc-4",
@@ -2325,9 +2415,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 6,
-   "next7_timed": 0
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-dc-5",
@@ -2355,9 +2446,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 9,
-   "next7_timed": 0
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-dc-6",
@@ -2385,9 +2477,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 61,
-   "next7_timed": 0
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-dc-7",
@@ -2415,9 +2508,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 6,
-   "next7_timed": 0
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-dc-8",
@@ -2445,9 +2539,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 29,
-   "next7_timed": 0
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-dc-9",
@@ -2475,9 +2570,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 2,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 1
   },
   {
    "id": "luma-cal-dc-10",
@@ -2505,9 +2601,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 35,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-dc-11",
@@ -2535,454 +2632,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 102,
-   "next7_timed": 1
-  },
-  {
-   "id": "localist-northeastern",
-   "name": "Northeastern University calendar",
-   "kind": "localist",
-   "source": "Northeastern University",
-   "scope": "city",
-   "city": "Boston",
-   "country": "united states",
-   "lat": 42.3398,
-   "lon": -71.0892,
-   "tz": "America/New_York",
-   "families": [
-    "*"
-   ],
-   "url": "https://calendar.northeastern.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 20,
-   "next7_timed": 20
-  },
-  {
-   "id": "localist-sjsu",
-   "name": "San José State University events",
-   "kind": "localist",
-   "source": "San José State University",
-   "scope": "city",
-   "city": "San Jose",
-   "country": "united states",
-   "lat": 37.3352,
-   "lon": -121.8811,
-   "tz": "America/Los_Angeles",
-   "families": [
-    "*"
-   ],
-   "url": "https://events.sjsu.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 49,
-   "next7_timed": 40
-  },
-  {
-   "id": "localist-fiu",
-   "name": "Florida International University calendar",
-   "kind": "localist",
-   "source": "Florida International University",
-   "scope": "city",
-   "city": "Miami",
-   "country": "united states",
-   "lat": 25.7562,
-   "lon": -80.3755,
-   "tz": "America/New_York",
-   "families": [
-    "*"
-   ],
-   "url": "https://calendar.fiu.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 35,
-   "next7_timed": 7
-  },
-  {
-   "id": "localist-oregonstate",
-   "name": "Oregon State University events",
-   "kind": "localist",
-   "source": "Oregon State University",
-   "scope": "city",
-   "city": "Corvallis",
-   "country": "united states",
-   "lat": 44.5638,
-   "lon": -123.2794,
-   "tz": "America/Los_Angeles",
-   "families": [
-    "*"
-   ],
-   "url": "https://events.oregonstate.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 41,
-   "next7_timed": 41
-  },
-  {
-   "id": "localist-howard",
-   "name": "Howard University events",
-   "kind": "localist",
-   "source": "Howard University",
-   "scope": "city",
-   "city": "Washington",
-   "country": "united states",
-   "lat": 38.9227,
-   "lon": -77.0194,
-   "tz": "America/New_York",
-   "families": [
-    "*"
-   ],
-   "url": "https://events.howard.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 15,
-   "next7_timed": 14
-  },
-  {
-   "id": "localist-uta",
-   "name": "UT Arlington events",
-   "kind": "localist",
-   "source": "UT Arlington",
-   "scope": "city",
-   "city": "Arlington",
-   "country": "united states",
-   "lat": 32.7299,
-   "lon": -97.114,
-   "tz": "America/Chicago",
-   "families": [
-    "*"
-   ],
-   "url": "https://events.uta.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 18,
-   "next7_timed": 16
-  },
-  {
-   "id": "localist-unt",
-   "name": "University of North Texas calendar",
-   "kind": "localist",
-   "source": "University of North Texas",
-   "scope": "city",
-   "city": "Denton",
-   "country": "united states",
-   "lat": 33.2075,
-   "lon": -97.1526,
-   "tz": "America/Chicago",
-   "families": [
-    "*"
-   ],
-   "url": "https://calendar.unt.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 30,
-   "next7_timed": 20
-  },
-  {
-   "id": "localist-gsu",
-   "name": "Georgia State University calendar",
-   "kind": "localist",
-   "source": "Georgia State University",
-   "scope": "city",
-   "city": "Atlanta",
-   "country": "united states",
-   "lat": 33.753,
-   "lon": -84.3853,
-   "tz": "America/New_York",
-   "families": [
-    "*"
-   ],
-   "url": "https://calendar.gsu.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 40,
-   "next7_timed": 29
-  },
-  {
-   "id": "localist-ecu",
-   "name": "East Carolina University calendar",
-   "kind": "localist",
-   "source": "East Carolina University",
-   "scope": "city",
-   "city": "Greenville",
-   "country": "united states",
-   "lat": 35.6066,
-   "lon": -77.3664,
-   "tz": "America/New_York",
-   "families": [
-    "*"
-   ],
-   "url": "https://calendar.ecu.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 8,
-   "next7_timed": 7
-  },
-  {
-   "id": "localist-udel",
-   "name": "University of Delaware events",
-   "kind": "localist",
-   "source": "University of Delaware",
-   "scope": "city",
-   "city": "Newark",
-   "country": "united states",
-   "lat": 39.678,
-   "lon": -75.7506,
-   "tz": "America/New_York",
-   "families": [
-    "*"
-   ],
-   "url": "https://events.udel.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 62,
-   "next7_timed": 34
-  },
-  {
-   "id": "localist-uri",
-   "name": "University of Rhode Island events",
-   "kind": "localist",
-   "source": "University of Rhode Island",
-   "scope": "city",
-   "city": "Kingston",
-   "country": "united states",
-   "lat": 41.4807,
-   "lon": -71.5258,
-   "tz": "America/New_York",
-   "families": [
-    "*"
-   ],
-   "url": "https://events.uri.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 58,
-   "next7_timed": 55
-  },
-  {
-   "id": "localist-bryant",
-   "name": "Bryant University events",
-   "kind": "localist",
-   "source": "Bryant University",
-   "scope": "city",
-   "city": "Smithfield",
-   "country": "united states",
-   "lat": 41.922,
-   "lon": -71.5395,
-   "tz": "America/New_York",
-   "families": [
-    "*"
-   ],
-   "url": "https://events.bryant.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 14,
-   "next7_timed": 7
-  },
-  {
-   "id": "tribe-wfs-capital-area",
-   "name": "Workforce Solutions Capital Area (Austin)",
-   "kind": "tribe",
-   "source": "Workforce Solutions Capital Area",
-   "scope": "city",
-   "city": "Austin",
-   "country": "united states",
-   "lat": 30.2672,
-   "lon": -97.7431,
-   "tz": "America/Chicago",
-   "families": [
-    "*"
-   ],
-   "url": "https://wfscapitalarea.com/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
-   "terms_url": "https://docs.theeventscalendar.com/apis/rest-api/",
-   "terms": "Public read-only REST API of The Events Calendar plugin, switched on by the site owner. Public listing.",
-   "verdict": "use (public REST API)",
-   "verified": "2026-12-14",
-   "rows": 10,
-   "next7_timed": 10
-  },
-  {
-   "id": "tribe-sbcounty-workforce",
-   "name": "San Bernardino County Workforce Development",
-   "kind": "tribe",
-   "source": "San Bernardino County Workforce Development",
-   "scope": "city",
-   "city": "San Bernardino",
-   "country": "united states",
-   "lat": 34.1083,
-   "lon": -117.2898,
-   "tz": "America/Los_Angeles",
-   "families": [
-    "*"
-   ],
-   "url": "https://workforce.sbcounty.gov/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
-   "terms_url": "https://docs.theeventscalendar.com/apis/rest-api/",
-   "terms": "Public read-only REST API of The Events Calendar plugin, switched on by the site owner. Public listing.",
-   "verdict": "use (public REST API)",
-   "verified": "2026-12-14",
-   "rows": 6,
-   "next7_timed": 6
-  },
-  {
-   "id": "tribe-masshire-metro-north",
-   "name": "MassHire Metro North (Greater Boston)",
-   "kind": "tribe",
-   "source": "MassHire Metro North",
-   "scope": "city",
-   "city": "Cambridge",
-   "country": "united states",
-   "lat": 42.3736,
-   "lon": -71.1097,
-   "tz": "America/New_York",
-   "families": [
-    "*"
-   ],
-   "url": "https://www.masshiremetronorth.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
-   "terms_url": "https://docs.theeventscalendar.com/apis/rest-api/",
-   "terms": "Public read-only REST API of The Events Calendar plugin, switched on by the site owner. Public listing.",
-   "verdict": "use (public REST API)",
-   "verified": "2026-12-14",
-   "rows": 1,
-   "next7_timed": 1
-  },
-  {
-   "id": "tribe-worksystems-portland",
-   "name": "Worksystems (Portland workforce board)",
-   "kind": "tribe",
-   "source": "Worksystems",
-   "scope": "city",
-   "city": "Portland",
-   "country": "united states",
-   "lat": 45.5152,
-   "lon": -122.6784,
-   "tz": "America/Los_Angeles",
-   "families": [
-    "*"
-   ],
-   "url": "https://www.worksystems.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
-   "terms_url": "https://docs.theeventscalendar.com/apis/rest-api/",
-   "terms": "Public read-only REST API of The Events Calendar plugin, switched on by the site owner. Public listing.",
-   "verdict": "use (public REST API)",
-   "verified": "2026-12-14",
-   "rows": 1,
-   "next7_timed": 1
-  },
-  {
-   "id": "tribe-austin-tech-council",
-   "name": "Austin Technology Council",
-   "kind": "tribe",
-   "source": "Austin Technology Council",
-   "scope": "city",
-   "city": "Austin",
-   "country": "united states",
-   "lat": 30.2672,
-   "lon": -97.7431,
-   "tz": "America/Chicago",
-   "families": [
-    "tech",
-    "data",
-    "ux",
-    "design",
-    "sales",
-    "marketing"
-   ],
-   "url": "https://www.austintechnologycouncil.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
-   "terms_url": "https://docs.theeventscalendar.com/apis/rest-api/",
-   "terms": "Public read-only REST API of The Events Calendar plugin, switched on by the site owner. Public listing.",
-   "verdict": "use (public REST API)",
-   "verified": "2026-12-14",
-   "rows": 0,
-   "next7_timed": 0
-  },
-  {
-   "id": "trumba-uw-seattle",
-   "name": "University of Washington events (Seattle campus)",
-   "kind": "ics",
-   "source": "UW",
-   "scope": "city",
-   "city": "Seattle",
-   "country": "united states",
-   "lat": 47.6553,
-   "lon": -122.3035,
-   "tz": "America/Los_Angeles",
-   "families": [
-    "*"
-   ],
-   "url": "https://www.trumba.com/calendars/sea_campus.ics",
-   "terms_url": "https://www.washington.edu/calendar/",
-   "terms": "UW public events calendar; Trumba publishes the iCal feed for subscription. robots.txt allows all.",
-   "verdict": "use (public iCal)",
-   "verified": "2026-12-14",
-   "rows": 484,
-   "next7_timed": 25
-  },
-  {
-   "id": "localist-stanford",
-   "name": "Stanford University events",
-   "kind": "localist",
-   "source": "Stanford University",
-   "scope": "city",
-   "city": "Stanford",
-   "country": "united states",
-   "lat": 37.4275,
-   "lon": -122.1697,
-   "tz": "America/Los_Angeles",
-   "families": [
-    "*"
-   ],
-   "url": "https://events.stanford.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 100,
-   "next7_timed": 63
-  },
-  {
-   "id": "localist-seattleu",
-   "name": "Seattle University events",
-   "kind": "localist",
-   "source": "Seattle University",
-   "scope": "city",
-   "city": "Seattle",
-   "country": "united states",
-   "lat": 47.6097,
-   "lon": -122.3171,
-   "tz": "America/Los_Angeles",
-   "families": [
-    "*"
-   ],
-   "url": "https://events.seattleu.edu/api/2/events?days=7&pp=100",
-   "terms_url": "https://developer.localist.com/doc/api",
-   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
-   "verdict": "use (documented API)",
-   "verified": "2026-12-14",
-   "rows": 13,
-   "next7_timed": 13
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-lxsravoonowxf9m",
@@ -3006,9 +2659,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 252,
-   "next7_timed": 5
+   "next7_timed": 5,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-elris0cd88onqv9",
@@ -3027,9 +2681,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 182,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-mc9zw5c3tzhdv6l",
@@ -3048,9 +2703,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 257,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 1
   },
   {
    "id": "luma-cal-ioipas7mv59hbuz",
@@ -3069,9 +2725,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 252,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-e74mdldkbaeawxk",
@@ -3095,9 +2752,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 276,
-   "next7_timed": 15
+   "verified": "2026-12-15",
+   "rows": 278,
+   "next7_timed": 17,
+   "next7_online": 2
   },
   {
    "id": "luma-cal-topa5laffudefpu",
@@ -3121,9 +2779,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 297,
-   "next7_timed": 38
+   "verified": "2026-12-15",
+   "rows": 294,
+   "next7_timed": 38,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-rkzgvzjzwgfjkww",
@@ -3144,9 +2803,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 265,
-   "next7_timed": 16
+   "verified": "2026-12-15",
+   "rows": 270,
+   "next7_timed": 16,
+   "next7_online": 5
   },
   {
    "id": "luma-cal-63uofcweb97l2gc",
@@ -3165,9 +2825,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 273,
-   "next7_timed": 22
+   "next7_timed": 22,
+   "next7_online": 1
   },
   {
    "id": "luma-cal-npp5u5y4vja3n4m",
@@ -3192,9 +2853,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 124,
-   "next7_timed": 3
+   "next7_timed": 3,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-b9nvwntkmo3qpie",
@@ -3219,9 +2881,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 257,
-   "next7_timed": 0
+   "next7_timed": 0,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-a4nsa8e4fl0faod",
@@ -3246,9 +2909,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 119,
-   "next7_timed": 1
+   "verified": "2026-12-15",
+   "rows": 120,
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-8nb8in4xwzlhpha",
@@ -3272,9 +2936,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 299,
-   "next7_timed": 6
+   "next7_timed": 6,
+   "next7_online": 1
   },
   {
    "id": "luma-cal-qjckf7ct5xx3pwb",
@@ -3295,9 +2960,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 137,
-   "next7_timed": 9
+   "next7_timed": 9,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-gmmoid1rsqc3hih",
@@ -3316,9 +2982,10 @@
    "terms_url": "https://help.luma.com/p/ical-syncing",
    "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
    "verdict": "use (official iCal)",
-   "verified": "2026-12-14",
-   "rows": 251,
-   "next7_timed": 6
+   "verified": "2026-12-15",
+   "rows": 250,
+   "next7_timed": 6,
+   "next7_online": 3
   },
   {
    "id": "luma-cal-qqgeijl1k33n0zb",
@@ -3339,9 +3006,10 @@
    "verdict": "use (official iCal)",
    "lat": 51.5164,
    "lon": -0.1423,
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 21,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-t7iurydr9asg6wz",
@@ -3362,9 +3030,10 @@
    "verdict": "use (official iCal)",
    "lat": 51.5649,
    "lon": -0.1332,
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 1,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-obxrlmbuisp8lqh",
@@ -3386,9 +3055,10 @@
    "verdict": "use (official iCal)",
    "lat": 51.4996,
    "lon": -0.1794,
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 24,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-4qsvhu5dksboo2a",
@@ -3408,9 +3078,10 @@
    "verdict": "use (official iCal)",
    "lat": 51.5452,
    "lon": -0.0749,
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 3,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-w7qj66wb9uuf82c",
@@ -3432,9 +3103,10 @@
    "verdict": "use (official iCal)",
    "lat": 51.5255,
    "lon": -0.1059,
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 5,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-inj4ufkknaar9x5",
@@ -3460,9 +3132,10 @@
    "verdict": "use (official iCal)",
    "lat": 51.5186,
    "lon": -0.1096,
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 43,
-   "next7_timed": 2
+   "next7_timed": 2,
+   "next7_online": 1
   },
   {
    "id": "luma-cal-mjxppbb7tgosk3a",
@@ -3483,9 +3156,10 @@
    "verdict": "use (official iCal)",
    "lat": 51.5226,
    "lon": -0.1995,
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 116,
-   "next7_timed": 6
+   "next7_timed": 6,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-bwhgljafm1pbn79",
@@ -3507,9 +3181,10 @@
    "verdict": "use (official iCal)",
    "lat": 51.526,
    "lon": -0.0784,
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 78,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-zwomjavlpoch4mp",
@@ -3531,9 +3206,10 @@
    "verdict": "use (official iCal)",
    "lat": 37.7595,
    "lon": -122.3861,
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 19,
-   "next7_timed": 1
+   "next7_timed": 1,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-dwmnt952eh2wwah",
@@ -3560,9 +3236,10 @@
    "verdict": "use (official iCal)",
    "lat": 40.727,
    "lon": -73.9909,
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 235,
-   "next7_timed": 5
+   "next7_timed": 5,
+   "next7_online": 0
   },
   {
    "id": "luma-cal-lly65h9vnpm8dp4",
@@ -3588,32 +3265,1432 @@
    "verdict": "use (official iCal)",
    "lat": 47.6133,
    "lon": -122.347,
-   "verified": "2026-12-14",
+   "verified": "2026-12-15",
    "rows": 191,
-   "next7_timed": 0
+   "next7_timed": 0,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-zvewgzcrgbqxzvt",
+   "name": "Luma: Mindstone AI Meetup",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "GB",
+   "families": [
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-zVeWgzCRgBQXzvT",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 72,
+   "next7_timed": 2,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-cil2fvdfgydzlli",
+   "name": "Luma: AI Builders",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "",
+   "families": [
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-cIL2FvDfGyDzLLI",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 143,
+   "next7_timed": 4,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-yiqosdscotdux3a",
+   "name": "Luma: Leland Free Events",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "",
+   "families": [
+    "careers"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-yIQOSdscOtDUX3a",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 262,
+   "next7_timed": 12,
+   "next7_online": 12
+  },
+  {
+   "id": "luma-cal-hb7jbycndatwmtk",
+   "name": "Luma: torcdotdev",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "",
+   "families": [
+    "tech",
+    "careers"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-hB7jBYCndatwmtK",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 249,
+   "next7_timed": 7,
+   "next7_online": 7
+  },
+  {
+   "id": "luma-cal-zmx8uxxjsmgobf5",
+   "name": "Luma: Women Defining AI: Community Calendar",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "",
+   "families": [
+    "tech",
+    "careers"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-ZMX8UXxjSMGOBF5",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 249,
+   "next7_timed": 2,
+   "next7_online": 2
+  },
+  {
+   "id": "luma-cal-ivbmigj7m4cxbxx",
+   "name": "Luma: UK Startup Events",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "GB",
+   "families": [
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-ivbmigJ7M4CxbXx",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 287,
+   "next7_timed": 13,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-ha9josdkgpveqk0",
+   "name": "Luma: Bond AI - London",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "London",
+   "country": "GB",
+   "lat": 51.521,
+   "lon": -0.084,
+   "families": [
+    "tech",
+    "data"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-Ha9JOsdkGPveqK0",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 250,
+   "next7_timed": 5,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-nuqn42tcg3pfsco",
+   "name": "Luma: SDR Leaders of EMEA",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "London",
+   "country": "GB",
+   "lat": 51.5072,
+   "lon": -0.1276,
+   "families": [
+    "sales"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-NUQN42TcG3PfSCO",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 112,
+   "next7_timed": 1,
+   "next7_online": 1
+  },
+  {
+   "id": "luma-cal-91fd1pcfyuiya49",
+   "name": "Luma: Kelly Tutors @ SURF",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "Seattle",
+   "country": "US",
+   "lat": 47.605,
+   "lon": -122.3339,
+   "families": [
+    "education"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-91fD1PCfYuiya49",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 59,
+   "next7_timed": 5,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-u5e2ejxof5d5ips",
+   "name": "Luma: Tech Brews",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "",
+   "families": [
+    "healthcare",
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-U5e2ejXoF5d5iPS",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 249,
+   "next7_timed": 1,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-xqt08yu6uzgh9fx",
+   "name": "Luma: Women Tech Meetup",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "San Francisco",
+   "country": "US",
+   "lat": 37.7947,
+   "lon": -122.3983,
+   "families": [
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-xqT08yu6UzgH9fx",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 53,
+   "next7_timed": 1,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-ew4wlylknnt0gjd",
+   "name": "Luma: PD Ladies",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "London",
+   "country": "GB",
+   "lat": 51.529,
+   "lon": -0.0814,
+   "families": [
+    "ux",
+    "design"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-Ew4WlYlknNt0GJd",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 143,
+   "next7_timed": 3,
+   "next7_online": 1
+  },
+  {
+   "id": "luma-cal-ke9ho8t5kxxpdqa",
+   "name": "Luma: Prjctr Global Community",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "",
+   "families": [
+    "design",
+    "tech",
+    "careers"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-KE9hO8T5kXxpDQa",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 192,
+   "next7_timed": 4,
+   "next7_online": 1
+  },
+  {
+   "id": "luma-cal-ermf7wum4yma57l",
+   "name": "Luma: HYPE: IRL tech events",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "",
+   "families": [
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-ERMF7WUm4YMa57L",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 25,
+   "next7_timed": 2,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-fqnejxxkrgkqxub",
+   "name": "Luma: Uxcel Events",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "",
+   "families": [
+    "ux",
+    "design"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-fQnEJxxKRGKQxUb",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 168,
+   "next7_timed": 1,
+   "next7_online": 1
+  },
+  {
+   "id": "career-workoneindy-employindy",
+   "name": "EmployIndy / WorkOne Indy events",
+   "kind": "tribe",
+   "source": "EmployIndy / WorkOne Indy",
+   "scope": "city",
+   "city": "Indianapolis",
+   "country": "united states",
+   "lat": 39.7684,
+   "lon": -86.1581,
+   "tz": "America/Indiana/Indianapolis",
+   "families": [
+    "*"
+   ],
+   "url": "https://employindy.org/workoneindy/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "terms_url": "https://employindy.org/robots.txt",
+   "terms": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+   "verdict": "use (public REST API)",
+   "verified": "2026-12-15",
+   "rows": 23,
+   "next7_timed": 23,
+   "next7_online": 0
+  },
+  {
+   "id": "career-wfs-dallas",
+   "name": "Workforce Solutions Greater Dallas events",
+   "kind": "tribe",
+   "source": "Workforce Solutions Greater Dallas",
+   "scope": "city",
+   "city": "Dallas",
+   "country": "united states",
+   "lat": 32.7767,
+   "lon": -96.797,
+   "tz": "America/Chicago",
+   "families": [
+    "*"
+   ],
+   "url": "https://www.wfsdallas.com/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "terms_url": "https://www.wfsdallas.com/robots.txt",
+   "terms": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+   "verdict": "use (public REST API)",
+   "verified": "2026-12-15",
+   "rows": 41,
+   "next7_timed": 41,
+   "next7_online": 3,
+   "online_share": true
+  },
+  {
+   "id": "career-careersource-research-coast",
+   "name": "CareerSource Research Coast workshops",
+   "kind": "tribe",
+   "source": "CareerSource Research Coast",
+   "scope": "city",
+   "city": "Port St. Lucie",
+   "country": "united states",
+   "lat": 27.273,
+   "lon": -80.3582,
+   "tz": "America/New_York",
+   "families": [
+    "*"
+   ],
+   "url": "https://careersourcerc.com/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "terms_url": "https://careersourcerc.com/robots.txt",
+   "terms": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+   "verdict": "use (public REST API)",
+   "verified": "2026-12-15",
+   "rows": 18,
+   "next7_timed": 18,
+   "next7_online": 9,
+   "online_share": true
+  },
+  {
+   "id": "career-michigan-works-southwest",
+   "name": "Michigan Works! Southwest events",
+   "kind": "tribe",
+   "source": "Michigan Works! Southwest",
+   "scope": "city",
+   "city": "Kalamazoo",
+   "country": "united states",
+   "lat": 42.2917,
+   "lon": -85.5872,
+   "tz": "America/Detroit",
+   "families": [
+    "*"
+   ],
+   "url": "https://www.michiganworkssouthwest.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "terms_url": "https://www.michiganworkssouthwest.org/robots.txt",
+   "terms": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+   "verdict": "use (public REST API)",
+   "verified": "2026-12-15",
+   "rows": 3,
+   "next7_timed": 3,
+   "next7_online": 0
+  },
+  {
+   "id": "career-west-michigan-works",
+   "name": "West Michigan Works! workshops",
+   "kind": "tribe",
+   "source": "West Michigan Works!",
+   "scope": "city",
+   "city": "Grand Rapids",
+   "country": "united states",
+   "lat": 42.9634,
+   "lon": -85.6681,
+   "tz": "America/Detroit",
+   "families": [
+    "*"
+   ],
+   "url": "https://www.westmiworks.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "terms_url": "https://www.westmiworks.org/robots.txt",
+   "terms": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+   "verdict": "use (public REST API)",
+   "verified": "2026-12-15",
+   "rows": 50,
+   "next7_timed": 50,
+   "next7_online": 5,
+   "online_share": true
+  },
+  {
+   "id": "career-arapahoe-douglas-works",
+   "name": "Arapahoe/Douglas Works! events",
+   "kind": "tribe",
+   "source": "Arapahoe/Douglas Works!",
+   "scope": "city",
+   "city": "Centennial",
+   "country": "united states",
+   "lat": 39.5807,
+   "lon": -104.8772,
+   "tz": "America/Denver",
+   "families": [
+    "*"
+   ],
+   "url": "https://www.adworks.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "terms_url": "https://www.adworks.org/robots.txt",
+   "terms": "Public The Events Calendar REST API on the organisation's own site; robots.txt allows JobElf/1.0 for /wp-json/tribe/. Workforce board (American Job Center network) publishing free public job-seeker events. Site ToS page not reviewed.",
+   "verdict": "use (public REST API)",
+   "verified": "2026-12-15",
+   "rows": 17,
+   "next7_timed": 17,
+   "next7_online": 0
+  },
+  {
+   "id": "career-ucr-events",
+   "name": "UC Riverside events (Localist)",
+   "kind": "localist",
+   "source": "UC Riverside",
+   "scope": "city",
+   "city": "Riverside",
+   "country": "united states",
+   "lat": 33.9737,
+   "lon": -117.3281,
+   "tz": "America/Los_Angeles",
+   "families": [
+    "*"
+   ],
+   "url": "https://events.ucr.edu/api/2/events?days=7&pp=100",
+   "terms_url": "https://events.ucr.edu/robots.txt",
+   "terms": "Public Localist JSON API published by the university; robots.txt allows JobElf/1.0 for /api/2/events. Site ToS page not reviewed.",
+   "verdict": "use (documented API)",
+   "verified": "2026-12-15",
+   "rows": 36,
+   "next7_timed": 32,
+   "next7_online": 12
+  },
+  {
+   "id": "career-henderson-county-library-nc",
+   "name": "Henderson County Public Library (NC) LibCal",
+   "kind": "ics",
+   "source": "Henderson County Public Library",
+   "scope": "city",
+   "city": "Hendersonville",
+   "country": "united states",
+   "lat": 35.3187,
+   "lon": -82.461,
+   "tz": "America/New_York",
+   "families": [
+    "*"
+   ],
+   "url": "https://hendersonpl.libcal.com/ical_subscribe.php?src=p&cid=7066",
+   "terms_url": "https://hendersonpl.libcal.com/robots.txt",
+   "terms": "Public LibCal iCal subscription link offered on the library's calendar page; robots.txt allows JobElf/1.0. Note: LibCal feed is capped at 1000 events starting ~30 days back. Site ToS page not reviewed.",
+   "verdict": "use (public iCal)",
+   "verified": "2026-12-15",
+   "rows": 500,
+   "next7_timed": 23,
+   "next7_online": 0
+  },
+  {
+   "id": "career-lewisville-library",
+   "name": "Lewisville Public Library (TX) LibCal",
+   "kind": "ics",
+   "source": "Lewisville Public Library",
+   "scope": "city",
+   "city": "Lewisville",
+   "country": "united states",
+   "lat": 33.0462,
+   "lon": -96.9942,
+   "tz": "America/Chicago",
+   "families": [
+    "*"
+   ],
+   "url": "https://lewisville.libcal.com/ical_subscribe.php?src=p&cid=8659",
+   "terms_url": "https://lewisville.libcal.com/robots.txt",
+   "terms": "Public LibCal iCal subscription link offered on the library's calendar page; robots.txt allows JobElf/1.0. Note: LibCal feed is capped at 1000 events starting ~30 days back. Site ToS page not reviewed.",
+   "verdict": "use (public iCal)",
+   "verified": "2026-12-15",
+   "rows": 500,
+   "next7_timed": 14,
+   "next7_online": 0
+  },
+  {
+   "id": "career-arlington-va-library",
+   "name": "Arlington Public Library (VA) LibCal",
+   "kind": "ics",
+   "source": "Arlington Public Library",
+   "scope": "city",
+   "city": "Arlington",
+   "country": "united states",
+   "lat": 38.8816,
+   "lon": -77.091,
+   "tz": "America/New_York",
+   "families": [
+    "*"
+   ],
+   "url": "https://arlingtonva.libcal.com/ical_subscribe.php?src=p&cid=12881",
+   "terms_url": "https://arlingtonva.libcal.com/robots.txt",
+   "terms": "Public LibCal iCal subscription link offered on the library's calendar page; robots.txt allows JobElf/1.0. Note: LibCal feed is capped at 1000 events starting ~30 days back. Site ToS page not reviewed.",
+   "verdict": "use (public iCal)",
+   "verified": "2026-12-15",
+   "rows": 500,
+   "next7_timed": 93,
+   "next7_online": 4,
+   "online_share": true
+  },
+  {
+   "id": "localist-stanford",
+   "name": "Stanford University events",
+   "kind": "localist",
+   "source": "Stanford University",
+   "scope": "city",
+   "city": "Stanford",
+   "country": "united states",
+   "lat": 37.4275,
+   "lon": -122.1697,
+   "tz": "America/Los_Angeles",
+   "families": [
+    "*"
+   ],
+   "url": "https://events.stanford.edu/api/2/events?days=7&pp=100",
+   "terms_url": "https://developer.localist.com/doc/api",
+   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
+   "verdict": "use (documented API)",
+   "verified": "2026-12-15",
+   "rows": 100,
+   "next7_timed": 60,
+   "next7_online": 9
+  },
+  {
+   "id": "localist-seattleu",
+   "name": "Seattle University events",
+   "kind": "localist",
+   "source": "Seattle University",
+   "scope": "city",
+   "city": "Seattle",
+   "country": "united states",
+   "lat": 47.6097,
+   "lon": -122.3171,
+   "tz": "America/Los_Angeles",
+   "families": [
+    "*"
+   ],
+   "url": "https://events.seattleu.edu/api/2/events?days=7&pp=100",
+   "terms_url": "https://developer.localist.com/doc/api",
+   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
+   "verdict": "use (documented API)",
+   "verified": "2026-12-15",
+   "rows": 9,
+   "next7_timed": 9,
+   "next7_online": 6
+  },
+  {
+   "id": "localist-sjsu",
+   "name": "San José State University events",
+   "kind": "localist",
+   "source": "San José State University",
+   "scope": "city",
+   "city": "San Jose",
+   "country": "united states",
+   "lat": 37.3352,
+   "lon": -121.8811,
+   "tz": "America/Los_Angeles",
+   "families": [
+    "*"
+   ],
+   "url": "https://events.sjsu.edu/api/2/events?days=7&pp=100",
+   "terms_url": "https://developer.localist.com/doc/api",
+   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
+   "verdict": "use (documented API)",
+   "verified": "2026-12-15",
+   "rows": 41,
+   "next7_timed": 33,
+   "next7_online": 2
+  },
+  {
+   "id": "localist-oregonstate",
+   "name": "Oregon State University events",
+   "kind": "localist",
+   "source": "Oregon State University",
+   "scope": "city",
+   "city": "Corvallis",
+   "country": "united states",
+   "lat": 44.5638,
+   "lon": -123.2794,
+   "tz": "America/Los_Angeles",
+   "families": [
+    "*"
+   ],
+   "url": "https://events.oregonstate.edu/api/2/events?days=7&pp=100",
+   "terms_url": "https://developer.localist.com/doc/api",
+   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
+   "verdict": "use (documented API)",
+   "verified": "2026-12-15",
+   "rows": 38,
+   "next7_timed": 38,
+   "next7_online": 14
+  },
+  {
+   "id": "localist-howard",
+   "name": "Howard University events",
+   "kind": "localist",
+   "source": "Howard University",
+   "scope": "city",
+   "city": "Washington",
+   "country": "united states",
+   "lat": 38.9227,
+   "lon": -77.0194,
+   "tz": "America/New_York",
+   "families": [
+    "*"
+   ],
+   "url": "https://events.howard.edu/api/2/events?days=7&pp=100",
+   "terms_url": "https://developer.localist.com/doc/api",
+   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
+   "verdict": "use (documented API)",
+   "verified": "2026-12-15",
+   "rows": 16,
+   "next7_timed": 14,
+   "next7_online": 0
+  },
+  {
+   "id": "localist-uta",
+   "name": "UT Arlington events",
+   "kind": "localist",
+   "source": "UT Arlington",
+   "scope": "city",
+   "city": "Arlington",
+   "country": "united states",
+   "lat": 32.7299,
+   "lon": -97.114,
+   "tz": "America/Chicago",
+   "families": [
+    "*"
+   ],
+   "url": "https://events.uta.edu/api/2/events?days=7&pp=100",
+   "terms_url": "https://developer.localist.com/doc/api",
+   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
+   "verdict": "use (documented API)",
+   "verified": "2026-12-15",
+   "rows": 19,
+   "next7_timed": 17,
+   "next7_online": 8
+  },
+  {
+   "id": "localist-udel",
+   "name": "University of Delaware events",
+   "kind": "localist",
+   "source": "University of Delaware",
+   "scope": "city",
+   "city": "Newark",
+   "country": "united states",
+   "lat": 39.678,
+   "lon": -75.7506,
+   "tz": "America/New_York",
+   "families": [
+    "*"
+   ],
+   "url": "https://events.udel.edu/api/2/events?days=7&pp=100",
+   "terms_url": "https://developer.localist.com/doc/api",
+   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
+   "verdict": "use (documented API)",
+   "verified": "2026-12-15",
+   "rows": 55,
+   "next7_timed": 31,
+   "next7_online": 1
+  },
+  {
+   "id": "localist-uri",
+   "name": "University of Rhode Island events",
+   "kind": "localist",
+   "source": "University of Rhode Island",
+   "scope": "city",
+   "city": "Kingston",
+   "country": "united states",
+   "lat": 41.4807,
+   "lon": -71.5258,
+   "tz": "America/New_York",
+   "families": [
+    "*"
+   ],
+   "url": "https://events.uri.edu/api/2/events?days=7&pp=100",
+   "terms_url": "https://developer.localist.com/doc/api",
+   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
+   "verdict": "use (documented API)",
+   "verified": "2026-12-15",
+   "rows": 43,
+   "next7_timed": 41,
+   "next7_online": 4
+  },
+  {
+   "id": "localist-bryant",
+   "name": "Bryant University events",
+   "kind": "localist",
+   "source": "Bryant University",
+   "scope": "city",
+   "city": "Smithfield",
+   "country": "united states",
+   "lat": 41.922,
+   "lon": -71.5395,
+   "tz": "America/New_York",
+   "families": [
+    "*"
+   ],
+   "url": "https://events.bryant.edu/api/2/events?days=7&pp=100",
+   "terms_url": "https://developer.localist.com/doc/api",
+   "terms": "Documented Localist JSON API; read endpoints allow anonymous access. Public campus calendar.",
+   "verdict": "use (documented API)",
+   "verified": "2026-12-15",
+   "rows": 14,
+   "next7_timed": 8,
+   "next7_online": 1
+  },
+  {
+   "id": "tribe-wfs-capital-area",
+   "name": "Workforce Solutions Capital Area (Austin)",
+   "kind": "tribe",
+   "source": "Workforce Solutions Capital Area",
+   "scope": "city",
+   "city": "Austin",
+   "country": "united states",
+   "lat": 30.2672,
+   "lon": -97.7431,
+   "tz": "America/Chicago",
+   "families": [
+    "*"
+   ],
+   "url": "https://wfscapitalarea.com/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "terms_url": "https://docs.theeventscalendar.com/apis/rest-api/",
+   "terms": "Public read-only REST API of The Events Calendar plugin, switched on by the site owner. Public listing.",
+   "verdict": "use (public REST API)",
+   "verified": "2026-12-15",
+   "rows": 10,
+   "next7_timed": 10,
+   "next7_online": 8,
+   "online_share": true
+  },
+  {
+   "id": "tribe-sbcounty-workforce",
+   "name": "San Bernardino County Workforce Development",
+   "kind": "tribe",
+   "source": "San Bernardino County Workforce Development",
+   "scope": "city",
+   "city": "San Bernardino",
+   "country": "united states",
+   "lat": 34.1083,
+   "lon": -117.2898,
+   "tz": "America/Los_Angeles",
+   "families": [
+    "*"
+   ],
+   "url": "https://workforce.sbcounty.gov/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "terms_url": "https://docs.theeventscalendar.com/apis/rest-api/",
+   "terms": "Public read-only REST API of The Events Calendar plugin, switched on by the site owner. Public listing.",
+   "verdict": "use (public REST API)",
+   "verified": "2026-12-15",
+   "rows": 5,
+   "next7_timed": 5,
+   "next7_online": 4,
+   "online_share": true
+  },
+  {
+   "id": "tribe-masshire-metro-north",
+   "name": "MassHire Metro North (Greater Boston)",
+   "kind": "tribe",
+   "source": "MassHire Metro North",
+   "scope": "city",
+   "city": "Cambridge",
+   "country": "united states",
+   "lat": 42.3736,
+   "lon": -71.1097,
+   "tz": "America/New_York",
+   "families": [
+    "*"
+   ],
+   "url": "https://www.masshiremetronorth.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "terms_url": "https://docs.theeventscalendar.com/apis/rest-api/",
+   "terms": "Public read-only REST API of The Events Calendar plugin, switched on by the site owner. Public listing.",
+   "verdict": "use (public REST API)",
+   "verified": "2026-12-15",
+   "rows": 1,
+   "next7_timed": 1,
+   "next7_online": 1
+  },
+  {
+   "id": "tribe-worksystems-portland",
+   "name": "Worksystems (Portland workforce board)",
+   "kind": "tribe",
+   "source": "Worksystems",
+   "scope": "city",
+   "city": "Portland",
+   "country": "united states",
+   "lat": 45.5152,
+   "lon": -122.6784,
+   "tz": "America/Los_Angeles",
+   "families": [
+    "*"
+   ],
+   "url": "https://www.worksystems.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "terms_url": "https://docs.theeventscalendar.com/apis/rest-api/",
+   "terms": "Public read-only REST API of The Events Calendar plugin, switched on by the site owner. Public listing.",
+   "verdict": "use (public REST API)",
+   "verified": "2026-12-15",
+   "rows": 1,
+   "next7_timed": 1,
+   "next7_online": 1
+  },
+  {
+   "id": "tribe-austin-tech-council",
+   "name": "Austin Technology Council",
+   "kind": "tribe",
+   "source": "Austin Technology Council",
+   "scope": "city",
+   "city": "Austin",
+   "country": "united states",
+   "lat": 30.2672,
+   "lon": -97.7431,
+   "tz": "America/Chicago",
+   "families": [
+    "tech",
+    "data",
+    "ux",
+    "design",
+    "sales",
+    "marketing"
+   ],
+   "url": "https://www.austintechnologycouncil.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "terms_url": "https://docs.theeventscalendar.com/apis/rest-api/",
+   "terms": "Public read-only REST API of The Events Calendar plugin, switched on by the site owner. Public listing.",
+   "verdict": "use (public REST API)",
+   "verified": "2026-12-15",
+   "rows": 0,
+   "next7_timed": 0,
+   "next7_online": 0
+  },
+  {
+   "id": "trumba-uw-seattle",
+   "name": "University of Washington events (Seattle campus)",
+   "kind": "ics",
+   "source": "UW",
+   "scope": "city",
+   "city": "Seattle",
+   "country": "united states",
+   "lat": 47.6553,
+   "lon": -122.3035,
+   "tz": "America/Los_Angeles",
+   "families": [
+    "*"
+   ],
+   "url": "https://www.trumba.com/calendars/sea_campus.ics",
+   "terms_url": "https://www.washington.edu/calendar/",
+   "terms": "UW public events calendar; Trumba publishes the iCal feed for subscription. robots.txt allows all.",
+   "verdict": "use (public iCal)",
+   "verified": "2026-12-15",
+   "rows": 484,
+   "next7_timed": 28,
+   "next7_online": 7
+  },
+  {
+   "id": "luma-cal-4shcxbuaq8ztqdv",
+   "name": "Luma: London Data & AI Product Management meetup",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "london",
+   "country": "united kingdom",
+   "lat": 51.4795,
+   "lon": -0.3155,
+   "families": [
+    "data",
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-4sHcXbuAQ8ztQdV",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 67,
+   "next7_timed": 0,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-gnmecycnafjf1kt",
+   "name": "Luma: One Knight at the Pub (One Knight in Product)",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "london",
+   "country": "united kingdom",
+   "lat": 51.504,
+   "lon": -0.1134,
+   "families": [
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-GNMECYCnaFjf1kt",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 24,
+   "next7_timed": 1,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-lwgfmu0qliaa5yn",
+   "name": "Luma: Clinical Product Thinking",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "london",
+   "country": "united kingdom",
+   "lat": 51.5218,
+   "lon": -0.1059,
+   "families": [
+    "healthcare",
+    "tech",
+    "careers"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-LwGFmU0qliAA5yn",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 17,
+   "next7_timed": 0,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-klcs4vwxzixzign",
+   "name": "Luma: Twin Path Ventures (AI Breakfast Club)",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "london",
+   "country": "united kingdom",
+   "lat": 51.5239,
+   "lon": -0.0839,
+   "families": [
+    "tech",
+    "healthcare"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-KLCs4vWxZIXZIgN",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 25,
+   "next7_timed": 0,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-jdc4hwspwntdioo",
+   "name": "Luma: AI Meetup Cambridge",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "cambridge",
+   "country": "united kingdom",
+   "lat": 52.2337,
+   "lon": 0.1461,
+   "families": [
+    "tech",
+    "data"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-Jdc4hwSPWNtDIoo",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 15,
+   "next7_timed": 0,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-rbinkocwctsfsr5",
+   "name": "Luma: Manchester Digital (organisation's Luma calendar)",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "manchester",
+   "country": "united kingdom",
+   "lat": 53.4661,
+   "lon": -2.2826,
+   "families": [
+    "tech",
+    "careers"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-RbInKoCWCtsfSR5",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 31,
+   "next7_timed": 1,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-nkb9bgiznwshum4",
+   "name": "Luma: Networx London - Connect & Grow",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "london",
+   "country": "united kingdom",
+   "lat": 51.516,
+   "lon": -0.1201,
+   "families": [
+    "finance",
+    "marketing",
+    "design",
+    "tech",
+    "sales"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-NKb9BgiZnwShuM4",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 126,
+   "next7_timed": 3,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-2typvsagxxmeyxz",
+   "name": "Luma: CommerceCircle (E-Commerce over Breakfast)",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "",
+   "families": [
+    "retail",
+    "marketing"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-2TypVSAgXXmEYXZ",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 20,
+   "next7_timed": 0,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-0eizklbcqdhlyqd",
+   "name": "Luma: Tech Events in Edinburgh",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "edinburgh",
+   "country": "united kingdom",
+   "lat": 55.9453,
+   "lon": -3.1872,
+   "families": [
+    "tech",
+    "data"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-0eizKlbcQDHlyqd",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 256,
+   "next7_timed": 3,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-mgdygrmnvozer8r",
+   "name": "Luma: Belfast Design",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "belfast",
+   "country": "united kingdom",
+   "lat": 54.5979,
+   "lon": -5.9286,
+   "families": [
+    "design",
+    "ux"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-MgDyGRMnVOzEr8r",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 39,
+   "next7_timed": 0,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-htomgw3ot55mird",
+   "name": "Luma: Novabook",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "london",
+   "country": "united kingdom",
+   "lat": 51.4932,
+   "lon": -0.1436,
+   "families": [
+    "finance",
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-hToMGw3ot55mird",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 114,
+   "next7_timed": 0,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-sqm9z9kq8tj6qwh",
+   "name": "Luma: Education & AI Connect (by EduSolv AI)",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "manchester",
+   "country": "united kingdom",
+   "lat": 53.4786,
+   "lon": -2.2373,
+   "families": [
+    "education",
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-sQm9z9kQ8Tj6QWh",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 9,
+   "next7_timed": 1,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-dj2yc2o66hnzwd6",
+   "name": "Luma: Good with AI",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "",
+   "families": [
+    "tech",
+    "admin",
+    "careers"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-dJ2YC2o66hNzWD6",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 77,
+   "next7_timed": 1,
+   "next7_online": 1
+  },
+  {
+   "id": "luma-cal-wgvtrmnl8oxl5tw",
+   "name": "Luma: Newspeak House",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "london",
+   "country": "united kingdom",
+   "lat": 51.5252,
+   "lon": -0.0713,
+   "families": [
+    "tech",
+    "data"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-WGvTrmNL8OxL5Tw",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 248,
+   "next7_timed": 3,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-plagwexjzdpld1a",
+   "name": "Luma: Tech4Good South West",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "united kingdom",
+   "families": [
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-PlagwexjZDplD1a",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 45,
+   "next7_timed": 2,
+   "next7_online": 2
+  },
+  {
+   "id": "luma-cal-jkzh51fisjjkvlf",
+   "name": "Luma: The Marketing Meetup (UK)",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "united kingdom",
+   "families": [
+    "marketing",
+    "careers"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-JKzh51fiSjjKVlF",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 17,
+   "next7_timed": 0,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-jgk1f35bok2rh8f",
+   "name": "Luma: Techcelerate",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "manchester",
+   "country": "united kingdom",
+   "lat": 53.4788,
+   "lon": -2.2333,
+   "families": [
+    "tech",
+    "careers"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-jGK1f35BoK2rH8F",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 44,
+   "next7_timed": 1,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-iepv0jcftmpwvwx",
+   "name": "Luma: Newid / Tech for Good Cymru (Luma calendar)",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "global",
+   "city": "",
+   "country": "united kingdom",
+   "families": [
+    "design",
+    "ux",
+    "tech"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-IEpV0JCFtMpwvwx",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 70,
+   "next7_timed": 0,
+   "next7_online": 0
+  },
+  {
+   "id": "luma-cal-lkh9lppoxayl8il",
+   "name": "Luma: Women in Finance Group",
+   "kind": "ics",
+   "source": "Luma",
+   "switch": "luma_ics",
+   "scope": "city",
+   "city": "london",
+   "country": "united kingdom",
+   "lat": 51.5092,
+   "lon": -0.1438,
+   "families": [
+    "finance",
+    "careers"
+   ],
+   "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-LKH9lpPoxAyl8il",
+   "terms_url": "https://help.luma.com/p/ical-syncing",
+   "terms": "Official iCal subscription Luma offers for every city page and calendar ('Subscribing to a City' / 'Subscribing to a Luma Calendar'). Read-only, no key.",
+   "verdict": "use (official iCal)",
+   "verified": "2026-12-15",
+   "rows": 80,
+   "next7_timed": 1,
+   "next7_online": 0
   }
  ],
  "feeds_failed_verification": [
   {
+   "name": "NOVAworks job seeker workshops",
+   "url": "https://www.novaworks.org/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&end_date={end}",
+   "why": "robots.txt disallows"
+  },
+  {
+   "name": "Northeastern University calendar",
+   "url": "https://calendar.northeastern.edu/api/2/events?days=7&pp=100",
+   "why": "robots.txt disallows"
+  },
+  {
    "name": "DePaul University events",
    "url": "https://events.depaul.edu/api/2/events?days=7&pp=100",
-   "why": "URLError"
+   "why": "robots.txt disallows"
+  },
+  {
+   "name": "Florida International University calendar",
+   "url": "https://calendar.fiu.edu/api/2/events?days=7&pp=100",
+   "why": "robots.txt disallows"
   },
   {
    "name": "Purdue University events",
    "url": "https://events.purdue.edu/api/2/events?days=7&pp=100",
-   "why": "URLError"
+   "why": "robots.txt disallows"
   },
   {
    "name": "University of Nebraska Omaha events",
    "url": "https://events.unomaha.edu/api/2/events?days=7&pp=100",
-   "why": "URLError"
+   "why": "robots.txt disallows"
+  },
+  {
+   "name": "University of North Texas calendar",
+   "url": "https://calendar.unt.edu/api/2/events?days=7&pp=100",
+   "why": "robots.txt disallows"
+  },
+  {
+   "name": "Georgia State University calendar",
+   "url": "https://calendar.gsu.edu/api/2/events?days=7&pp=100",
+   "why": "robots.txt disallows"
+  },
+  {
+   "name": "East Carolina University calendar",
+   "url": "https://calendar.ecu.edu/api/2/events?days=7&pp=100",
+   "why": "robots.txt disallows"
   },
   {
    "name": "IEEE vTools events (all sections, worldwide)",
    "url": "https://events.vtools.ieee.org/RST/events/api/public/v5/events/list?span=now~now%2B8&limit=1000",
-   "why": "URLError"
+   "why": "robots.txt disallows"
   }
  ],
- "feeds_verified_at": "2026-12-14T22:43:22+00:00"
+ "feeds_verified_at": "2026-12-15T11:36:51+00:00"
 }

@@ -96,6 +96,16 @@ class CardAndLineTests(unittest.TestCase):
         self.assertEqual(fe.call_args.kwargs["exclude"], {"https://luma.com/e1"})
 
 
+class OnlineWordingTests(unittest.TestCase):
+    def test_remote_empty_note_never_says_near_online(self):
+        import events_feeds
+        import events_live
+        with patch.object(events_feeds, "load_feeds", return_value=[]):
+            out = events_live.find_events("data analyst", "Remote UK")
+        self.assertNotIn("near online", out["empty_note"])
+        self.assertIn("online", out["empty_note"])
+
+
 class MoreEventsChatTests(Base):
     def test_more_events_pages_without_repeats(self):
         self.say("Data analyst jobs in London")

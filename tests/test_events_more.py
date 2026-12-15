@@ -232,7 +232,7 @@ class RelevanceTests(unittest.TestCase):
         self.assertEqual(a["where"], "The Venue, Manchester")
         self.assertEqual(a["button_label"], "Open: UX Night")
         b = got["Design Systems Meetup"]
-        self.assertEqual((b["when"], b["where"], b["price_label"]), ("Fri 18 Dec, 7pm", "Online", "£5"))
+        self.assertEqual((b["when"], b["where"], b["price_label"]), ("Fri 18 Dec, 7pm", "🌐 Online", "£5"))
         self.assertNotIn("Figma Social", got)  # no start time listed: never shown (every event shows a time)
         self.assertEqual(events_live.format_when_12h(rows[2]), "Sat 19 Dec")
         self.assertEqual(len({e["button_label"] for e in got.values()}), 2)  # distinct buttons

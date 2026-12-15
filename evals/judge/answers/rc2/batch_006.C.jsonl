@@ -1,0 +1,5 @@
+{"reply_id":"ae3179:0","items":[{"idx":1,"role_relevant":{"v":"unsure","why":"nursing role but title does not say whether it is mental health"}}]}
+{"reply_id":"ae2668:0","items":[{"idx":0,"role_relevant":{"v":"no","why":"Confluence/Atlassian tool admin, not cloud infrastructure engineering"}},{"idx":1,"role_relevant":{"v":"no","why":"Jira Service Management admin, not cloud infrastructure engineering"}}]}
+{"reply_id":"ae2080:3","items":[{"idx":8,"role_relevant":{"v":"no","why":"a single company careers page, not a finance recruiter or desk"}}]}
+{"reply_id":"ae0470:0","items":[{"idx":0,"role_relevant":{"v":"unsure","why":"data centre architect may be IT architecture rather than building architecture"}}]}
+{"reply_id":"ae1155:0","items":[{"idx":0,"location_ok":{"v":"unsure","why":"remote Europe; UK not named"},"role_relevant":{"v":"unsure","why":"employer brand is an HR-facing brand specialism, borderline neighbour"}}]}

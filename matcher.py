@@ -102,6 +102,8 @@ _JOB_NOUNS = {
     "courier", "guard", "steward",
     # warehouse, retail and early-years titles people type in one line ('warehouse picker in Coventry')
     "picker", "packer", "supervisor", "practitioner", "operator", "sorter", "loader", "handler",
+    # 'support worker in Essex', 'legal secretary in Dublin' parsed as no job at all
+    "worker", "secretary", "merchandiser",
 }
 
 _ROLE_STOPWORDS = {
@@ -111,6 +113,7 @@ _ROLE_STOPWORDS = {
     "jobs", "role", "roles", "hi", "hello", "hey", "elf",
     # filler around a changed mind: "actually customer success", "maybe a nurse instead"
     "actually", "instead", "maybe", "rather", "just", "ok", "okay", "um", "erm", "oh", "perhaps", "ideally", "so",
+    "fully", "in", "at", "try",  # "fully remote it support", "jobs in work from home", "try X instead"
     "like", "would", "i'd", "love", "pls", "plz", "pleeease", "thx",
     # left over from 'I don't want to work weekends': never a job title
     "to", "do", "not", "don't", "dont", "never",
@@ -251,6 +254,9 @@ def _find_location(text: str) -> str | None:
     if code:
         return code
     folded = places.fold(text)
+    alone = _place_alone(text)
+    if alone:
+        return alone
     region = re.search(r"\b(?:in|across|around|throughout|within)\s+(?:the\s+)?" + _REGION_WORD_RE.pattern, folded)
     if region:  # 'jobs in North America' is the whole region (never 'America' = the US, never a city called Europe)
         return _region_display(region.group(1))
@@ -318,6 +324,14 @@ def _find_location(text: str) -> str | None:
         if both.get("kind") in ("city", "admin1") and geo.parse_place(qual).get("kind") in ("admin1", "country") \
                 and not _looks_like_role(town) and places.fold(town) not in _NOT_PLACE_WORDS:
             return f"{town}, {qual}"
+    tail = re.findall(r"[^\W\d_][\w'-]*", text)[-2:]
+    if len(tail) == 2 and tail[0][0].isupper():
+        import geo  # 'radiographer jobs Nortehrn Ireland': a misspelt two-word region, never plain 'Ireland'
+
+        fixed = geo.parse_place(" ".join(tail)).get("corrected")
+        if fixed and places.fold(fixed.split()[-1]) == places.fold(tail[1]) and len(fixed.split()) == 2 \
+                and geo.parse_place(fixed).get("kind") in ("admin1", "admin2", "country"):
+            return fixed
     if m is None:
         country = _named_country(text, after_in=True)
         if country:
@@ -374,6 +388,40 @@ def _postcode_place(text: str, trailing: bool = False) -> str | None:
         if pick:
             return pick["city"]
     return p.get("city") or None
+
+
+def _place_alone(text: str) -> str | None:
+    """A message that is only a place ('Europe', 'Pennsylvania', 'jobs Llanelli', 'jobs in Yorkshire', 'Hamilton'):
+    the place, as the gazetteer names it. A job word, a chat word or a typo is never a place here."""
+    import geo
+    import places
+
+    bare = re.sub(r"^\s*(?:(?:any|all)\s+)?(?:jobs?|vacanc(?:y|ies)|roles?|work|openings?|positions?)"
+                  r"(?:\s+(?:in|near|around|across))?\s+(?:the\s+)?", "", str(text or ""), flags=re.I)
+    bare = re.sub(r"^\s*(?:(?:i\s+want\s+to\s+work|looking\s+for\s+work|work)\s+)?(?:in|near|around)\s+(?:the\s+)?", "",
+                  bare, flags=re.I).strip(" .!?")
+    if not bare or len(bare.split()) > 3 or re.search(r"[\d,;:/]", bare):
+        return None
+    key = places.fold(bare).strip()
+    if key in _NOT_PLACE_WORDS or key in _COMMON_END_WORDS or _looks_like_role(bare) or _vocab_skills(bare):
+        return None
+    region = places.PLACE_REGIONS.get(key)
+    if region:
+        return _region_display(region)
+    p = geo.parse_place(bare)
+    kind = p.get("kind")
+    if kind in (None, "unknown", "region") or p.get("corrected"):
+        return None
+    if kind == "country":
+        return places.country_display(bare)
+    if kind in ("admin1", "admin2"):
+        name = p.get("name") or bare
+        return bare if " / " in name else name  # 'Yorkshire' (all four of its counties) keeps its own name
+    # a town: written as a name, or a big one ('reading' is still Reading)
+    cands = [c for c in p.get("candidates") or [] if c.get("kind") == "city"]
+    if bare[0].isupper() or max((c.get("pop") or 0) for c in cands or [{}]) >= 50000:
+        return bare.title() if bare.islower() else bare
+    return None
 
 
 # Everyday words that end a chat message and sit one letter from a big place ('later' Latur, 'thank' Thane).
@@ -510,23 +558,45 @@ def _clean_role(raw: str, location: str | None) -> str:
     words = re.findall(r"[A-Za-z][A-Za-z+#/&'-]*", raw)
     loc_words = set((location or "").lower().split())
     kept = [
-        w for w in words
-        if w.lower() not in _ROLE_STOPWORDS and w.lower() not in _LEVEL_WORDS and w.lower() not in loc_words
+        w for i, w in enumerate(words)
+        if w.lower() not in _ROLE_STOPWORDS and w.lower() not in loc_words
+        and (w.lower() not in _LEVEL_WORDS or _FIELD_TRAINEE(words, i))
     ]
     return " ".join(kept).strip()
 
 
+def _FIELD_TRAINEE(words: list[str], i: int) -> bool:
+    """'management trainee', 'accountancy trainee': a trainee job in a field, never just the level word."""
+    return (words[i].lower().rstrip("s") == "trainee" and i > 0 and words[i - 1].lower() not in _LEVEL_WORDS
+            and words[i - 1].lower() not in _ROLE_STOPWORDS and words[i - 1].isalpha())
+
+
+# 'IT support', 'customer support', 'technical support': a job, though 'support' alone ('visa support') is not
+_SUPPORT_ROLE_RE = re.compile(r"\b(?:it|ict|tech(?:nical)?|desktop|customer|service\s+desk|help\s*desk|"
+                              r"application|1st\s+line|2nd\s+line|first\s+line|second\s+line)\s+support\b", re.I)
+
+
 def _looks_like_role(role: str) -> bool:
-    return any(w.lower().rstrip("s") in _JOB_NOUNS or w.lower() in _JOB_NOUNS for w in role.split())
+    words = role.split()
+    if len(words) == 1 and words[0].lower().rstrip("s") == "worker":
+        return False  # 'worker' alone names no job ('support worker', 'care worker' do)
+    return (any(w.lower().rstrip("s") in _JOB_NOUNS or w.lower() in _JOB_NOUNS for w in words)
+            or bool(_SUPPORT_ROLE_RE.search(role))
+            or any(_FIELD_TRAINEE(words, i) for i in range(len(words))))
 
 
 def _split_skills(tail: str, location: str | None) -> list[str]:
     import places
 
+    # 'City & Guilds', 'Procter & Gamble': one name, never two skills ('SQL & Python', both known skills, still split)
+    vocab = {k.lower() for k in SKILL_VOCAB}
+    tail = re.sub(r"\b([A-Z][a-z]+)\s*&\s*([A-Z][a-z]+)\b",
+                  lambda m: m.group(0) if {m.group(1).lower(), m.group(2).lower()} & vocab
+                  else f"{m.group(1)} \x00 {m.group(2)}", tail)
     parts = re.split(r",|;|\band\b|&|\+(?!\+)|/|\bwith\b|\busing\b|\.\s|:|\n", tail, flags=re.IGNORECASE)
     skills: list[str] = []
     for part in parts:
-        item = part.strip(" .!?-:")
+        item = part.replace("\x00", "&").strip(" .!?-:")
         item = re.sub(r"^(?:skills?(?:\s+in)?|experience\s+(?:in|with)|know|knows|i\s+know)\s+", "", item, flags=re.I)
         if not item or _YEARS_RE.search(item) or re.fullmatch(r"\d+(?:\.\d+)?\s*(?:yrs?|years?)?", item, re.I):
             continue  # '5+ years' splits on '+' into '5' and 'years': never a skill
@@ -839,6 +909,8 @@ def parse_request(inp: Any) -> dict[str, Any]:
 
     text = re.sub(r"\s+", " ", str(inp or "")).strip()
     text = _GREETING_PREFIX_RE.sub("", text, count=1).strip()  # 'hey Job Elf, data analyst jobs in Leeds'
+    # 'intern in United Kingdom', 'apprentice near Leeds': the level word is the search, as in 'intern jobs in ...'
+    text = re.sub(r"^(interns?|apprentices?|trainees?)\s+(?=(?:in|near|around)\b)", r"\1 jobs ", text, flags=re.I)
     text = CORRECTION_PREFIX_RE.sub("", text, count=1).strip() or text  # 'I meant teacher', 'wait, barista'
     grad_level = False
     grad = _GRAD_WORDS_RE.search(text)
@@ -1004,7 +1076,149 @@ def not_a_vacancy(title: str) -> bool:
     return bool(_NOT_A_VACANCY_RE.search(str(title or "")))
 
 
+# A building architect is the default 'architect'; these words in a title make it an IT, chip or solutions architect
+_TECH_ARCH_RE = re.compile(
+    r"\b(?:soc|solutions?|software|cloud|data|enterprise|it|chip|mcu|silicon|cpu|gpu|asic|fpga|hardware|security|"
+    r"technical|technology|systems?|services?|network(?:ing)?|platform|salesforce|aws|azure|gcp|integrations?|applications?|"
+    r"infrastructure|ai|ml|devops|java|sap|oracle|servicenow|microsoft|identity|api|front[- ]?end|back[- ]?end|"
+    r"full[- ]?stack|mobile|database|storage|digital|product|ux|ui|information|crm|erp|dynamics|automation|qa|"
+    r"embedded|firmware|kubernetes|llm|iot|telecoms?|5g|wireless|cyber|threat|devsecops|middleware|mainframe)\b", re.I)
+# Online tutoring gigs: an ESL / online English tutor is not a school teacher job
+_ONLINE_TUTOR_RE = re.compile(r"\b(?:online|esl|tefl|tesol|efl|virtual|remote)\b", re.I)
+_HOME_SALES_RE = re.compile(r"\b(?:work(?:ing)?\s+from\s+home|wfh|remote|virtual|home[- ]based)\b", re.I)
+# A field word inside the role phrase makes it another job: 'Financial Crime Data Analyst' is not a financial
+# analyst, 'Digital Marketing Sales Executive' not a digital marketing executive
+_FIELD_INFIX = {"data", "sales", "crime", "fraud", "people", "security", "legal", "clinical", "research", "nursing",
+                "talent", "hr", "recruitment", "compliance", "risk", "operations", "engineering", "based", "abm",
+                "prescribing", "link", "physician", "practitioner", "doctor"}
+# Words anywhere in a title that turn the user's job into another one (key: the role phrase or its head noun)
+_OTHER_JOB_WORDS = {
+    "developer": {"content", "learning", "elearning", "relations", "devrel", "property", "land", "instructional",
+                  "courseware"},
+    "data engineer": {"centre", "center"},
+    "tutor": {"clinical", "nursing", "midwifery", "practice"},
+    "teaching assistant": {"operations", "acquisition", "recruitment", "talent"},
+    "chef": {"helper"}, "cook": {"helper"},
+    "analyst": {"laboratory", "lab", "microbiology", "chemistry", "chemical"},
+    "researcher": {"operations", "ops", "nurse", "nursing"},
+    "operations manager": {"people", "talent", "hr", "trainer"},
+}
+_RECRUIT_TITLE_RE = re.compile(r"\brecruit(?:er|ers|ing|ment)\b|talent acquisition|\bsourcer\b|headhunter", re.I)
+_TUTORING_RE = re.compile(r"\btutor(?:ing|s)?\b|private lessons", re.I)
+# Shop-floor and kitchen jobs are done on site: a 'remote' or 'work from home' listing is phone or online sales
+_SHOP_FLOOR_ROLE_RE = re.compile(r"\b(?:shop|retail|store|cashier|barista|waiter|waitress|chef|cook|kitchen|"
+                                 r"bartender|housekeep\w*|merchandis\w*)\b|^\s*sales\s+(?:assistant|associate)\s*$",
+                                 re.I)
+_REMOTE_JOB_RE = re.compile(r"\bremote\b|work(?:ing)?\s+from\s+home|\bwfh\b|\banywhere\b|home[- ]based", re.I)
+# A field word just before a generic role word narrows it to another job: 'People Operations Manager' is HR,
+# 'Atlassian Cloud Engineer' is one vendor's tools
+_NARROW_PREFIX = {
+    "operations": {"people", "product", "engineering", "revenue", "sales", "marketing", "business", "it", "tech",
+                   "technology", "data", "security", "hr", "talent", "legal", "finance", "financial", "payments",
+                   "payment", "trust", "fraud", "clinical", "network", "cloud", "platform", "dev", "ml", "ai",
+                   "partner", "program", "programme", "gtm", "deal", "credit", "lending", "loan", "loans"},
+    "support": {"biomedical", "laboratory", "lab", "cell", "technical", "it", "pathology", "science", "sterile",
+                "decontamination"},
+    "cloud": {"atlassian", "salesforce", "oracle", "sap", "servicenow", "workday", "netsuite", "dynamics", "adobe",
+              "marketing", "commerce", "hubspot", "zendesk"},
+}
+
+
+# Words shared by many unrelated jobs: one of these alone, without the job noun, never makes a title match
+_GENERIC_ROLE_WORDS = {"management", "operations", "operational", "research", "cloud", "business", "service",
+                       "services", "support", "customer", "general", "project", "office", "team", "development",
+                       "digital", "technical", "graduate", "trainee", "senior", "junior", "lead", "administrative"}
+
+
+# Job nouns whose specialism is a different job: an SEN teacher is not a music teacher, a care assistant not a
+# physician assistant. (Analysts are left out: a reporting analyst stays a close match for a data analyst.)
+_SPECIALISM_HEADS = {"teacher", "tutor", "assistant", "worker", "nurse", "architect", "technician", "officer",
+                     "engineer", "therapist", "practitioner", "lecturer", "surveyor", "inspector", "designer"}
+
+
+# Words before a job noun that describe the contract or the person, never a specialism: 'Qualified Teacher'
+_NOT_SPECIALISM = {"qualified", "supply", "cover", "experienced", "permanent", "temporary", "temp", "nqt", "ect", "ects",
+                   "newly", "registered", "locum", "relief", "bank", "agency", "fixed", "term", "full", "part", "time",
+                   "maternity", "flexible", "contract", "interim", "deputy", "new"}
+
+
+def _is_level_word(w: str) -> bool:
+    return bool(_SENIOR_TITLE_RE.fullmatch(w) or _JUNIOR_TITLE_RE.fullmatch(w)) or w in _ROLE_STOPWORDS \
+        or w.isdigit() or w in _NOT_SPECIALISM
+
+
 def _role_hit(role: str, title: str) -> float:
+    """_role_hit_words, then the precision rules: a shared generic word (management, operations, assistant,
+    architect, research, analyst, cloud) is never enough; the head noun and its modifiers must agree."""
+    words = [w for w in re.findall(r"[a-z0-9+#]+", role.lower()) if w not in _ROLE_STOPWORDS]
+    title = re.sub(r"\bco-ordinat", "coordinat", str(title or ""), flags=re.I)  # 'Co-ordinator' = 'Coordinator'
+    fit = _role_hit_words(role, title)
+    if not words or fit <= 0:
+        return fit
+    toks = re.findall(r"[a-z0-9+#]+", _QUALIFIER_RE.sub(" ", str(title or "")).lower())
+    head, mods = words[-1], words[:-1]
+    head_at = [i for i, t in enumerate(toks) if sources.word_match(head, t)]
+    role_low = set(words)
+    if not re.search(r"recruit|talent|sourc|headhunt", role, re.I) and _RECRUIT_TITLE_RE.search(title):
+        return min(fit, 0.25)  # 'Recruitment Consultant - Doctors Division' is a recruiter's job, not a doctor's
+    if not re.search(r"tutor|teach|lesson|instruct", role, re.I) and _TUTORING_RE.search(title):
+        return min(fit, 0.25)  # 'UX / UI Designer - Private Lessons' is a tutoring gig
+    other = _OTHER_JOB_WORDS.get(" ".join(words), set()) | _OTHER_JOB_WORDS.get(head.rstrip("s"), set())
+    if other & (set(toks) - role_low) or (head.rstrip("s") == "developer" and "business" not in role_low
+                                           and re.search(r"\bbusiness\s+developers?\b", " ".join(toks))):
+        return min(fit, 0.25)  # 'E-Learning Developer', 'VIP Business Developer', 'Data Centre Engineer', 'Cook Helper'
+    if head.rstrip("s") in ("teacher", "lecturer") and mods:
+        m = re.search(rf"\b{head.rstrip('s')}s?\s+of\s+([a-z]+)", " ".join(toks))
+        if m and m.group(1) not in role_low | {"the", "a", "an"}:
+            return min(fit, 0.25)  # 'Teacher of Music' for a primary teacher: a subject teacher job
+    if fit < 0.99:
+        if not mods:
+            return fit
+        matched = sum(1 for w in words if any(sources.word_match(w, t) for t in toks))
+        if not head_at and matched <= 1 and any(w in _GENERIC_ROLE_WORDS for w in mods
+                                                 if any(sources.word_match(w, t) for t in toks)):
+            return min(fit, 0.25)  # 'Medicines Management Administrator' for a management trainee: another job
+        if head_at and head.rstrip("s") in _SPECIALISM_HEADS \
+                and not any(any(sources.word_match(w, t) for t in toks) for w in mods):
+            i = head_at[0]
+            j = i - 1
+            while j >= 0 and _is_level_word(toks[j]):
+                j -= 1
+            if j >= 0 and toks[j].isalpha() and toks[j] not in ("and", "or", "for", "with", "the", "a", "an"):
+                return min(fit, 0.25)  # 'Music Teacher' for an SEN teacher, 'Physician Assistant' for a carer
+        return fit
+    if head in ("architect", "architects") and not any(_TECH_ARCH_RE.search(w) for w in mods) \
+            and _TECH_ARCH_RE.search(" ".join(toks)):
+        return 0.25  # 'Staff SoC Architect', 'Solutions Architect': not a building architect
+    if head in ("teacher", "teachers", "tutor", "tutors") and not any(_ONLINE_TUTOR_RE.search(w) for w in mods) \
+            and _ONLINE_TUTOR_RE.search(" ".join(toks)):
+        return 0.25  # 'Online English Teacher', 'ESL Teachers': online tutoring gigs, not a school teacher job
+    if _SHOP_ROLE_RE.search(role) and _HOME_SALES_RE.search(str(title or "")):
+        return 0.5  # 'Sales Associate - Work From Home': phone sales, not a shop floor job
+    verdicts = []
+    for variant in sources.role_variants(" ".join(words)):  # 'healthcare assistant' is also 'care assistant'
+        vw = variant.split()
+        if len(vw) < 2:
+            continue
+        v_heads = [i for i, t in enumerate(toks) if sources.word_match(vw[-1], t)]
+        first = next((i for i, t in enumerate(toks) if sources.word_match(vw[0], t)), None)
+        if first is None or not v_heads or first >= v_heads[-1]:
+            continue
+        v_low = role_low | set(vw)
+        between = set(toks[first + 1:v_heads[-1]]) - v_low
+        narrow = _NARROW_PREFIX.get(vw[0], set())
+        if between & (_OTHER_HEADS | _FIELD_INFIX):
+            verdicts.append(0.25)  # 'Financial Crime Data Analyst', 'Care Nurse Practitioner or Physician Assistant'
+        elif first > 0 and toks[first - 1] in narrow - v_low:
+            verdicts.append(0.25)  # 'People Operations Manager', 'Atlassian Cloud Engineer', 'Biomedical Support Worker'
+        else:
+            return fit  # the role phrase sits in the title as one job
+    if verdicts:
+        return min(fit, min(verdicts))
+    return fit
+
+
+def _role_hit_words(role: str, title: str) -> float:
     """Share of the role named in the title. Same word, plural or -er/-ing form only ('account' is not
     'accountant'), all in one part of the title with the head noun ('Product designer' is not 'Director,
     Product Management - Design Systems'), synonyms count ('UX researcher' = 'User Researcher')."""
@@ -1052,7 +1266,8 @@ _OTHER_HEADS = {"assistant", "assistants", "administrator", "admin", "technician
                 "receptionist", "secretary", "clerk", "officer", "manager", "director", "supervisor",
                 "apprentice", "trainer", "educator", "lecturer", "recruiter", "consultant", "advisor", "adviser",
                 "porter", "cleaner", "driver", "scientist", "researcher", "engineer", "developer", "designer",
-                "analyst", "practitioner", "associate", "worker", "operative", "planner",
+                "analyst", "practitioner", "associate", "worker", "operative", "planner", "nurse", "nurses",
+                "inspector", "inspectors",  # 'Plumbing Inspector' is not a plumber job
                 # teaching a trade is a different job: 'Programme Tutor in Plumbing' is not a plumber job
                 "tutor", "tutors", "teacher", "instructor", "assessor", "mentor", "verifier", "lecturers", "programme",
                 "curriculum"}
@@ -1448,6 +1663,8 @@ def keyword_score(profile: dict[str, Any], job: dict[str, str]) -> dict[str, Any
         phased = sources.match_title({**job, "match_text": ""})
         if phased != title:
             role_hit = max(role_hit, _role_hit(role, phased))
+    if _SHOP_FLOOR_ROLE_RE.search(role) and _REMOTE_JOB_RE.search(f"{title} {job.get('location', '')}"):
+        role_hit = min(role_hit, 0.25)  # a 'remote' Sales Associate is phone sales, never a shop floor job
     matched = [s for s in skills if text_has_skill(hay, s)]
     # A title match alone sits in the 70s. Your skills (typed or from a CV) lift a job: a full match of a short
     # list or 3+ matches from a long CV list reach the top of the band, so a job that uses your skills always

@@ -379,5 +379,125 @@ class NearbyJobsBeatTheHitLimit(unittest.TestCase):
                 self.assertEqual(hits[0]["id"], "x200")  # the city's own job first
 
 
+class GatePlaceClusters(unittest.TestCase):
+    """Gate clusters (rc2): a place said on its own is read, and a first message that is only a place is
+    echoed and answered with the job question."""
+
+    def test_a_place_on_its_own_is_read(self):
+        for text, want in (("Europe", "Europe"), ("Asia", "Asia"), ("South America", "South America"),
+                           ("Ireland", "Ireland"), ("Pennsylvania", "Pennsylvania"), ("jobs Llanelli", "Llanelli"),
+                           ("jobs Hamilton", "Hamilton"), ("Springfield", "Springfield"), ("Llanelli", "Llanelli"),
+                           ("jobs in Yorkshire", "Yorkshire"), ("jobs Hampshire", "Hampshire")):
+            self.assertEqual(loc(text), want, text)
+        for text in ("nurse", "barista", "hello", "thanks", "maybe later", "chef"):
+            self.assertIsNone(loc(text), text)
+
+    def test_misspelt_regions(self):
+        self.assertEqual(loc("radiograper jobs Nortehrn Ireland"), "Northern Ireland")
+
+    def test_states_counties_and_regions_resolve(self):
+        for text in ("North Carolina", "Pennsylvania", "West Yorkshire", "Hampshire", "Yorkshire", "Georgia",
+                     "Europe", "Asia", "Oceania", "South America"):
+            self.assertIsNotNone(agent._resolve_place(text), text)
+        self.assertEqual(agent._resolve_place("North Carolina")["country"], "United States")
+        self.assertEqual(agent._resolve_place("West Yorkshire")["country"], "United Kingdom")
+
+    def test_a_place_alone_gets_the_job_question(self):
+        for i, text in enumerate(("Europe", "Asia", "Pennsylvania", "jobs in North Carolina", "jobs Hampshire",
+                                  "looking for work in West Yorkshire", "jobs in Yorkshire", "jobs Llanelli",
+                                  "jobs Hamilton", "looking for work in Oceania", "I want to work in South America")):
+            sender = f"gate-place-{i}"
+            agent.forget_sender(sender)
+            r = agent.route_message(text, sender)
+            blob = str(r.get("title")) + " " + str(r.get("text"))
+            self.assertRegex(blob, r"Step \d+ · Job", text)
+            self.assertNotRegex(blob, r"Step \d+ · Place", text)
+
+
+class JudgeLocationFindings(unittest.TestCase):
+    """Judge-found location bugs the checker missed."""
+
+    def test_a_uk_board_job_keeps_the_nation(self):  # ae2032: Newport, PO30 is the Isle of Wight, never Wales
+        iow = {"location": "Newport, PO30 5QT, United Kingdom", "source": "Teaching Vacancies"}
+        wales = {"location": "Newport, NP20 1AA, United Kingdom", "source": "Teaching Vacancies"}
+        bare = {"location": "Perth", "source": "NHS Jobs"}
+        self.assertFalse(agent._in_place(iow, "Newport, Wales", "the UK"))
+        self.assertTrue(agent._in_place(wales, "Newport, Wales", "the UK"))
+        self.assertTrue(agent._in_place(bare, "Perth, Scotland", "the UK"))
+
+    def test_recruiters_follow_the_qualified_town(self):  # ae1666: London, Ontario never lists London UK agencies
+        import extras
+
+        for country in (None, "Canada"):
+            names = [a["name"] for a in extras.role_recruiters("painter and decorator", "London, Ontario",
+                                                               country)["agencies"]]
+            self.assertFalse([n for n in names if "Blue Arrow" in n or "Randstad UK" in n], (country, names))
+        self.assertTrue(extras.role_recruiters("Data analyst", "Manchester")["agencies"])  # a UK town still works
+
+    def test_german_homeoffice_is_not_worldwide_remote(self):  # ae2013, ae2521: an Arbeitnow 'Homeoffice (Remote)'
+        import places
+
+        for loc in ("Homeoffice (Remote)", "Remote / Homeoffice"):
+            self.assertFalse(places.remote_open_to(loc, "United States"), loc)
+            self.assertFalse(places.remote_open_to(loc, "United Kingdom"), loc)
+            self.assertFalse(places.remote_open_to(loc), loc)
+            self.assertTrue(places.remote_open_to(loc, "Germany"), loc)
+        self.assertTrue(places.remote_open_to("Remote", "United States"))
+        self.assertTrue(places.remote_open_to("Remote (Worldwide)", "United Kingdom"))
+
+    def test_hands_on_jobs_are_never_remote(self):  # L5 ae3805: an on-site Coventry care job in 'remote Europe'
+        import places
+
+        loc = "Styvechale, Cheylesmore & Earlsdon, England, United Kingdom (Remote)"
+        on_site = ("Home Care Support Worker", "Support Worker", "Care Worker", "Carer", "Healthcare Assistant",
+                   "Staff Nurse", "Registered Nurse", "Chef de Partie", "Cook", "Cleaner", "Warehouse Operative",
+                   "Picker Packer", "Delivery Driver", "Retail Assistant", "Shop Assistant", "Store Assistant",
+                   "Barista", "Waiter", "Waitress")
+        for title in on_site:
+            jobs = [{"title": title, "location": loc, "company": "Home Instead"}]
+            sources.add_geo("fixture-hands-on", jobs)
+            self.assertFalse(places.is_remote(jobs[0]["location"]), title)
+            self.assertFalse(places.remote_open_to(jobs[0]["location"], "Europe"), title)
+            self.assertTrue(places.in_place(jobs[0]["location"], "Coventry", "United Kingdom"), title)  # still local
+        remote = ("Remote Care Coordinator (office admin)", "Virtual Nurse", "Telehealth Nurse", "Nurse Triage (Telephone)",
+                  "Device Driver Engineer", "IT Support Analyst", "Customer Support Worker")
+        for title in remote:
+            jobs = [{"title": title, "location": loc, "company": "Co"}]
+            sources.add_geo("fixture-hands-on", jobs)
+            self.assertTrue(places.is_remote(jobs[0]["location"]), title)
+        bare = [{"title": "Support Worker", "location": "Remote", "company": "Co"}]  # nowhere to put it: left alone
+        sources.add_geo("fixture-hands-on", bare)
+        self.assertEqual(bare[0]["location"], "Remote")
+
+    def test_unpinned_town_with_nothing_anywhere_falls_back_to_the_uk_one(self):
+        # ae0827: 'any it support jobs in Richmond?' (unpinned: Virginia, London, BC...) with no Richmond hit
+        # anywhere searches around Richmond, England; never the whole US, never a bare 'no matches'
+        day = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 2 * 86400))
+
+        def job(i, where):
+            return {"id": f"r{i}", "title": "IT Support Analyst", "company": f"Co{i}", "location": where,
+                    "description": "IT support helpdesk", "created": day, "url": f"https://x/r{i}", "source": "fixture"}
+
+        feeds = {"t": {"label": "t", "fetched": time.time(),
+                       "jobs": [job(1, "Guildford, GU1 4AA, United Kingdom"), job(2, "Arlington, VA"),
+                                job(3, "Newark, NJ"), job(4, "Woking, GU21 6AA, United Kingdom")]}}
+        from matcher import AdzunaConfigError
+
+        with patch.dict(sources._FEEDS, feeds, clear=True), \
+                patch.object(sources, "enabled", return_value=True), \
+                patch.object(sources, "network_enabled", return_value=False), \
+                patch.object(sources, "live_search", return_value=([], [])), \
+                patch.object(matcher, "adzuna_search", side_effect=AdzunaConfigError("off")), \
+                patch.object(matcher, "resolve_llm_config", return_value={}), \
+                patch.object(agent, "_auto_extras", return_value=""), \
+                patch.object(agent.memory, "shown_ids", return_value=set()):
+            agent.forget_sender("rich")
+            r = agent.route_message("any it support jobs in Richmond?", "rich")
+        text = r["title"] + r["text"]
+        self.assertNotIn("Arlington", text)
+        self.assertNotIn("Newark", text)
+        self.assertIn("Guildford", text)
+
+
 if __name__ == "__main__":
     unittest.main()

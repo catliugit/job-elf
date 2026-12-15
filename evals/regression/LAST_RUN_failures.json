@@ -1,442 +1,77 @@
 {
  "failures": [
   {
-   "id": "followup_kept-003",
-   "family": "followup_kept",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "contacts for job 2",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "followup_kept-004",
-   "family": "followup_kept",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "who should I contact about job 1?",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "nontech_role-051",
-   "family": "nontech_role",
+   "id": "malformed_tap-010",
+   "family": "malformed_tap",
    "check": "honest_none",
    "ok": false,
-   "detail": "says none reach 70%, but exact-title level-ok jobs here: ['Teacher of RE and Geography @ Malvern, WR14 1WD, United Kingdom', 'EYFS & Year 1 Teacher @ Winscombe, BS25 5PA, United Kingdom', 'Maths Teacher @ Bristol, BS11 0QA, United Kingdom']",
+   "detail": "says none, but index has: ['Senior Recruitment Consultant - Doctors Division @ Remote (United Kingdom)']",
    "turn": 0,
-   "say": "physics teacher jobs in Bristol",
-   "signature": "honest_none:70% claim"
+   "say": "Senior doctor jobs remote in the UK",
+   "signature": "honest_none:index has matches"
   },
   {
-   "id": "people-001",
-   "family": "people",
-   "check": "no_crash",
+   "id": "midflow_results-003",
+   "family": "midflow_results",
+   "check": "honest_none",
    "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "{\"action\": \"recruiters\"}",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-002",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "people to contact",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-003",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "recruiters",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-006",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "{\"action\": \"recruiters\"}",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-007",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "who should I contact?",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-008",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "people to contact",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-010",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "any recruiters I could reach out to?",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-011",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
+   "detail": "says none, but index has: ['Senior Recruitment Consultant - Doctors Division @ Remote (United Kingdom)']",
    "turn": 0,
-   "say": "who should I contact about barista jobs in Leeds?",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-012",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "find me a recruiter",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-013",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "who's the hiring manager for job 2?",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-014",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "who do I message about job 1",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-015",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "{\"action\": \"recruiters\"}",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-016",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "who should I message?",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-017",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "{\"action\": \"recruiters\"}",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
-  },
-  {
-   "id": "people-018",
-   "family": "people",
-   "check": "no_crash",
-   "ok": false,
-   "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and",
-   "turn": 1,
-   "say": "{\"action\": \"recruiters\"}",
-   "signature": "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |"
+   "say": "Doctor jobs remote UK",
+   "signature": "honest_none:index has matches"
   }
  ],
  "transcripts": {
-  "followup_kept-003": [
+  "malformed_tap-010": [
    {
-    "say": "chef jobs in London",
+    "say": "Senior doctor jobs remote in the UK",
     "kind": "search",
-    "title": "Job Elf · Your top 3 chef jobs in London",
-    "latency_s": 1.21,
-    "n_jobs": 3,
-    "text": "🎯 **Your top 3 chef jobs in London**\n\n**1. Chef de Partie** · Aramark · London, England, United Kingdom\n🌟 Top pick · **80% fit** · Salary not listed · Posted yesterday · _Job title matches your search_ · [Apply at Aramark ↗](https://jobs.sm"
-   },
-   {
-    "say": "contacts for job 2",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "followup_kept-004": [
-   {
-    "say": "accountant jobs in Leeds",
-    "kind": "search",
-    "title": "Job Elf · Your best match: accountant job in Leeds",
-    "latency_s": 1.22,
-    "n_jobs": 1,
-    "text": "🎯 **Your best match: accountant job in Leeds**\n\n**1. Management Accountant** · Pharmacy2U · Leeds, United Kingdom\n✅ Good fit · **76% fit** · Salary not listed · Posted 2 weeks ago · _Job title matches your search_ · [Apply at Pharmacy2U ↗]("
-   },
-   {
-    "say": "who should I contact about job 1?",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "nontech_role-051": [
-   {
-    "say": "physics teacher jobs in Bristol",
-    "kind": "search",
-    "title": "Job Elf · No close matches yet",
-    "latency_s": 0.59,
+    "title": "Job Elf · No live matches",
+    "latency_s": 0.3,
     "n_jobs": 0,
-    "text": "_I read Bristol as Bristol, England. For Independence, Missouri, send: physics teacher jobs in Independence, Missouri. No live physics teacher jobs in Bristol right now._\n\nNo **physics teacher** jobs near Bristol reach 70% fit right now. I "
+    "text": "No strong remote **doctor** jobs right now, and I won't pad your results with other jobs. The closest related job with live ads is **physician**: tap below to see those, each marked *Related role*."
+   },
+   {
+    "say": "{\"action\": \"intake\", \"value\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "kind": "malformed",
+    "title": "Job Elf · Where do you want to work?",
+    "latency_s": 0.01,
+    "n_jobs": 0,
+    "text": "Sorry, I don't know **AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA…** as a place.\n\n**Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city.\n\n_Options: UK, US, India, Germany, Canada, Australia, Remote / anywhere, Othe"
+   },
+   {
+    "say": "more",
+    "kind": "more",
+    "title": "Job Elf · No live doctor jobs to show",
+    "latency_s": 1.06,
+    "n_jobs": 0,
+    "text": "There are no live **remote doctor jobs open to the UK** right now, so there's nothing to show more of.\n\nTry a nearby city or a broader job title."
    }
   ],
-  "people-001": [
+  "midflow_results-003": [
    {
-    "say": "Nurse jobs in Birmingham",
+    "say": "Doctor jobs remote UK",
     "kind": "search",
-    "title": "Job Elf · Your top 3 nurse jobs in Birmingham",
-    "latency_s": 1.31,
-    "n_jobs": 3,
-    "text": "⚠️ _I read Birmingham as Birmingham, England. For Birmingham, Alabama, send: nurse jobs in Birmingham, Alabama._\n\n🎯 **Your top 3 nurse jobs in Birmingham**\n\n**1. Custody Nurse or Paramedic** · Care & Custody - A Mitie Company · Birmingham, "
+    "title": "Job Elf · No live matches",
+    "latency_s": 0.36,
+    "n_jobs": 0,
+    "text": "No strong remote **doctor** jobs right now, and I won't pad your results with other jobs. The closest related job with live ads is **physician**: tap below to see those, each marked *Related role*."
    },
    {
-    "say": "{\"action\": \"recruiters\"}",
+    "say": "thanks!",
     "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-002": [
-   {
-    "say": "Software engineer jobs in London",
-    "kind": "search",
-    "title": "Job Elf · Your top 3 software engineer jobs in London",
-    "latency_s": 0.65,
-    "n_jobs": 3,
-    "text": "🎯 **Your top 3 software engineer jobs in London**\n\n**1. Software Engineer, Observability & Profiling** · anthropic · London\n🌟 Top pick · **80% fit** · Salary not listed · Posted yesterday · _Job title matches your search_ · [Apply at anthro"
+    "title": "Job Elf · Still here when you need me",
+    "latency_s": 0.0,
+    "n_jobs": 0,
+    "text": "Anytime! Want to look for more? 🧝 Your **Doctor** search is still here."
    },
    {
-    "say": "people to contact",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-003": [
-   {
-    "say": "accountant jobs in London",
-    "kind": "search",
-    "title": "Job Elf · Your top 3 accountant jobs in London",
-    "latency_s": 1.0,
-    "n_jobs": 3,
-    "text": "🎯 **Your top 3 accountant jobs in London**\n\n**1. Accountant (Part-time)** · Saint Cecilia's Church of England School · London, SW18 5JR, United Kingdom\n✅ Good fit · **76% fit** · 💷 £57k · Posted 11 days ago · Closes 4 Jan · _Job title match"
-   },
-   {
-    "say": "recruiters",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-006": [
-   {
-    "say": "Software engineer jobs in London",
-    "kind": "search",
-    "title": "Job Elf · Your top 3 software engineer jobs in London",
-    "latency_s": 1.23,
-    "n_jobs": 3,
-    "text": "🎯 **Your top 3 software engineer jobs in London**\n\n**1. Software Engineer, Observability & Profiling** · anthropic · London\n🌟 Top pick · **80% fit** · Salary not listed · Posted yesterday · _Job title matches your search_ · [Apply at anthro"
-   },
-   {
-    "say": "{\"action\": \"recruiters\"}",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-007": [
-   {
-    "say": "teacher jobs in Leeds",
-    "kind": "search",
-    "title": "Job Elf · Your top 3 teacher jobs in Leeds",
-    "latency_s": 1.69,
-    "n_jobs": 3,
-    "text": "🎯 **Your top 3 teacher jobs in Leeds**\n\n**1. Lead Skills Teacher - Electrical Installations** · Luminate Education Group · Leeds, LS3 1AA, United Kingdom\n✅ Good fit · **79% fit** · 💷 £42k · Posted 4 days ago · Closes 4 Jan · _⚠ Senior role "
-   },
-   {
-    "say": "who should I contact?",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-008": [
-   {
-    "say": "Data analyst jobs in London, SQL and Python",
-    "kind": "search",
-    "title": "Job Elf · Your top 3 data analyst jobs in London",
-    "latency_s": 1.35,
-    "n_jobs": 3,
-    "text": "🎯 **Your top 3 data analyst jobs in London**\n\n**1. Data Analyst – People Technology (Workday HCM) - 12 month daily-rate contract** · WPP · London\n✅ Good fit · **74% fit** · Salary not listed · Posted 5 days ago · _I couldn't see SQL or Pyth"
-   },
-   {
-    "say": "people to contact",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-010": [
-   {
-    "say": "graphic designer jobs in Leeds",
-    "kind": "search",
-    "title": "Job Elf · Your top 3 graphic designer jobs in the UK",
-    "latency_s": 0.65,
-    "n_jobs": 3,
-    "text": "⚠️ _No live graphic designer jobs in Leeds right now, so here's all of the UK. Check each job's location._\n\n🎯 **Your top 3 graphic designer jobs in the UK**\n\n**1. Graphic Designer - Fully Remote | Upto $40/hr** · Mercor · Remote (United Kin"
-   },
-   {
-    "say": "any recruiters I could reach out to?",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-011": [
-   {
-    "say": "who should I contact about barista jobs in Leeds?",
-    "kind": "chat_fresh",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-012": [
-   {
-    "say": "nurse jobs in Leeds",
-    "kind": "search",
-    "title": "Job Elf · Your top 3 nurse jobs in Leeds",
-    "latency_s": 1.35,
-    "n_jobs": 3,
-    "text": "🎯 **Your top 3 nurse jobs in Leeds**\n\n**1. Bank Staff Nurse** · Nuffield Health · Leeds, LS1 3EB, United Kingdom\n🌟 Top pick · **80% fit** · 💰 Negotiable · Posted yesterday · Closes 11 Jan · _Job title matches your search_ · [Apply at Nuffie"
-   },
-   {
-    "say": "find me a recruiter",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-013": [
-   {
-    "say": "data analyst jobs in Manchester",
-    "kind": "search",
-    "title": "Job Elf · Your best match: data analyst job near Manchester",
-    "latency_s": 0.72,
-    "n_jobs": 1,
-    "text": "⚠️ _I read Manchester as Manchester, England. For Richmond, Virginia, send: data analyst jobs in Richmond, Virginia. No live data analyst jobs in Manchester right now, so here are jobs within 50 miles: Shirebrook._\n\n🎯 **Your best match: dat"
-   },
-   {
-    "say": "who's the hiring manager for job 2?",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-014": [
-   {
-    "say": "barista jobs in London",
-    "kind": "search",
-    "title": "Job Elf · Your top 3 barista jobs in London",
-    "latency_s": 0.71,
-    "n_jobs": 3,
-    "text": "🎯 **Your top 3 barista jobs in London**\n\n**1. Barista** · BaxterStorey (WSH Group) · London, England, United Kingdom\n✅ Good fit · **79% fit** · Salary not listed · Posted 4 days ago · _Job title matches your search_ · [Apply at BaxterStorey"
-   },
-   {
-    "say": "who do I message about job 1",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-015": [
-   {
-    "say": "chef jobs in London",
-    "kind": "search",
-    "title": "Job Elf · Your top 3 chef jobs in London",
-    "latency_s": 1.03,
-    "n_jobs": 3,
-    "text": "🎯 **Your top 3 chef jobs in London**\n\n**1. Chef de Partie** · Aramark · London, England, United Kingdom\n🌟 Top pick · **80% fit** · Salary not listed · Posted yesterday · _Job title matches your search_ · [Apply at Aramark ↗](https://jobs.sm"
-   },
-   {
-    "say": "{\"action\": \"recruiters\"}",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-016": [
-   {
-    "say": "retail jobs in Leeds",
-    "kind": "search",
-    "title": "Job Elf · Your best match: retail job in Leeds",
-    "latency_s": 0.71,
-    "n_jobs": 1,
-    "text": "🎯 **Your best match: retail job in Leeds**\n\n**1. Team Member - Leeds Birstall Retail Park** · Next · Leeds, West Yorkshire, United Kingdom\n🌟 Top pick · **80% fit** · Salary not listed · Posted 2 days ago · _Job title matches your search_ · "
-   },
-   {
-    "say": "who should I message?",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-017": [
-   {
-    "say": "nurse jobs in Leeds",
-    "kind": "search",
-    "title": "Job Elf · Your top 3 nurse jobs in Leeds",
-    "latency_s": 1.29,
-    "n_jobs": 3,
-    "text": "🎯 **Your top 3 nurse jobs in Leeds**\n\n**1. Bank Staff Nurse** · Nuffield Health · Leeds, LS1 3EB, United Kingdom\n🌟 Top pick · **80% fit** · 💰 Negotiable · Posted yesterday · Closes 11 Jan · _Job title matches your search_ · [Apply at Nuffie"
-   },
-   {
-    "say": "{\"action\": \"recruiters\"}",
-    "kind": "chat",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
-   }
-  ],
-  "people-018": [
-   {
-    "say": "remote data analyst jobs",
-    "kind": "chat_fresh",
-    "title": "Job Elf · Your top 2 remote data analyst jobs open worldwide",
-    "latency_s": 0.69,
-    "n_jobs": 2,
-    "text": "🎯 **Your top 2 remote data analyst jobs open worldwide**\n\n**1. AI Data Quality Analyst** · Alignerr · Remote (Worldwide)\n✅ Good fit · **75% fit** · Salary not listed · Posted 12 days ago · _Remote_ · [Apply at Alignerr ↗](https://himalayas."
-   },
-   {
-    "say": "{\"action\": \"recruiters\"}",
-    "kind": "chat_fresh",
-    "error": "NameError(\"name '_TITLE_NOISE_RE' is not defined\")"
+    "say": "next",
+    "kind": "more",
+    "title": "Job Elf · No live Doctor jobs to show",
+    "latency_s": 1.15,
+    "n_jobs": 0,
+    "text": "There are no live **remote doctor jobs open to the UK** right now, so there's nothing to show more of.\n\nTry a nearby city or a broader job title."
    }
   ]
  }

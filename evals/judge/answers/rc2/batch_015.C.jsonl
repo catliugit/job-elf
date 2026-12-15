@@ -1,0 +1,3 @@
+{"reply_id": "ae3328:0", "items": [{"idx": 0, "role_relevant": {"v": "no", "why": "inspector is a regulatory role, a different job from hands-on plumber"}}]}
+{"reply_id": "ae3022:0", "items": [{"idx": 0, "role_relevant": {"v": "yes", "why": "front-desk receptionist is a direct neighbour of hotel receptionist"}}, {"idx": 1, "role_relevant": {"v": "yes", "why": "front-desk receptionist is a direct neighbour of hotel receptionist"}}, {"idx": 2, "role_relevant": {"v": "yes", "why": "front-desk receptionist is a direct neighbour of hotel receptionist"}}]}
+{"reply_id": "ae2731:0", "items": [{"idx": 1, "role_relevant": {"v": "yes", "why": "title is receptionist, with extra duties"}}]}

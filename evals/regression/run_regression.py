@@ -60,6 +60,11 @@ def _boot() -> None:
     _W["pool"] = [(str(j.get("title", "")), str(j.get("location", "")), str(j.get("created", ""))) for j in pool]
 
 
+# a recruiter / talent-acquisition listing is a different job, never a live job for the role asked (matches the agent
+# eval's recruiter_listing rule): "Senior Recruitment Consultant - Doctors Division" does not disprove "no doctor jobs"
+_RECRUITER_LISTING_RE = re.compile(r"\brecruit(?:er|ers|ing|ment)\b|talent acquisition|\bsourcer\b|headhunter", re.I)
+
+
 def _oracle(role: str, place: dict, level: str | None, city_only: bool = False, commute_miles: int | None = None
             ) -> list[str]:
     """Index jobs whose title contains every word of the role, in the place, level-ok and posted <= 21 days ago.
@@ -69,8 +74,11 @@ def _oracle(role: str, place: dict, level: str | None, city_only: bool = False, 
     words = [w for w in re.findall(r"[a-z]+", role.lower()) if len(w) > 1]
     phrase = re.compile(r"\b" + r"[\s-]+".join(re.escape(w) for w in words) + r"s?\b", re.I)  # the exact title phrase
     out = []
+    wants_recruiter = bool(_RECRUITER_LISTING_RE.search(role))
     for title, loc, created in _W["pool"]:
         if not phrase.search(title):
+            continue
+        if not wants_recruiter and _RECRUITER_LISTING_RE.search(title):
             continue
         if not ck.fresh_enough(created) or not ck.oracle_level_ok(level, title, role):
             continue

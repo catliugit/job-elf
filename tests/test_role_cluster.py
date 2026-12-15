@@ -78,3 +78,38 @@ class StaffIsALevelOnlyForTechRoles(unittest.TestCase):
             self.assertIsNone(chk.SENIOR_RE.search(t), t)
         for t in self.SENIOR:
             self.assertIsNotNone(chk.SENIOR_RE.search(t), t)
+
+
+class MultiWordSkillsStayWhole(unittest.TestCase):
+    """typo-024: 'City & Guilds' is one qualification, never the skills 'City' and 'Guilds'."""
+    def test_city_and_guilds_kept_whole(self):
+        skills = matcher.parse_request("Graduate plumber jobs in London. I know City & Guilds and Gas Safe")["skills"]
+        self.assertIn("City & Guilds", skills)
+        self.assertNotIn("City", skills)
+        self.assertIn("Gas Safe", skills)
+
+    def test_real_skill_pairs_still_split(self):
+        skills = matcher.parse_request("Data analyst jobs in London, SQL & Python")["skills"]
+        self.assertIn("SQL", skills)
+        self.assertIn("Python", skills)
+
+
+class EverydayTitlesParse(unittest.TestCase):
+    """Gate 'understood' misses: titles the parser didn't know became no role at all."""
+    def test_titles_parse(self):
+        for text, role in (("support worker in Essex", "support worker"), ("support worker", "support worker"),
+                           ("care worker jobs in Leeds", "care worker"),
+                           ("senior legal secretary in Dublin", "legal secretary"),
+                           ("it support in England", "it support"), ("IT support jobs", "it support"),
+                           ("management trainee - Kent", "management trainee"),
+                           ("graduate trainee jobs in Leeds", "graduate")):
+            got = matcher.parse_request(text).get("role")
+            self.assertEqual((got or "").lower() or None, role, text)
+
+    def test_level_still_read(self):
+        self.assertEqual(matcher.parse_request("senior legal secretary in Dublin")["level"], "senior")
+        self.assertEqual(matcher.parse_request("management trainee - Kent")["level"], "entry")
+
+    def test_not_a_role(self):
+        for text in ("I need visa support", "support", "worker"):
+            self.assertIsNone(matcher.parse_request(text).get("role"), text)

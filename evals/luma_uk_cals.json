@@ -1,0 +1,348 @@
+[
+ {
+  "cal_id": "cal-4sHcXbuAQ8ztQdV",
+  "name": "London Data & AI Product Management meetup",
+  "slug": "london-dpm-meetup",
+  "families": [
+   "data",
+   "tech"
+  ],
+  "scope": "city",
+  "city": "london",
+  "country": "united kingdom",
+  "lat": 51.4795,
+  "lon": -0.3155,
+  "upcoming": 2,
+  "online_upcoming": 1,
+  "uk_inperson_upcoming": 1,
+  "why": "Data/AI product management community; online metrics session 11 Jan plus summit 19 Jan"
+ },
+ {
+  "cal_id": "cal-GNMECYCnaFjf1kt",
+  "name": "One Knight at the Pub (One Knight in Product)",
+  "slug": "oneknightinproduct",
+  "families": [
+   "tech"
+  ],
+  "scope": "city",
+  "city": "london",
+  "country": "united kingdom",
+  "lat": 51.504,
+  "lon": -0.1134,
+  "upcoming": 1,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 1,
+  "why": "Monthly product-management pub meetup run by the One Knight in Product podcast"
+ },
+ {
+  "cal_id": "cal-LwGFmU0qliAA5yn",
+  "name": "Clinical Product Thinking",
+  "slug": "calendar/cal-LwGFmU0qliAA5yn",
+  "families": [
+   "healthcare",
+   "tech",
+   "careers"
+  ],
+  "scope": "city",
+  "city": "london",
+  "country": "united kingdom",
+  "lat": 51.5218,
+  "lon": -0.1059,
+  "upcoming": 1,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 1,
+  "why": "Clinical product community; 19 Jan panel 'How to Break Into Clinical Product in 2027' (clinicians moving into health tech)"
+ },
+ {
+  "cal_id": "cal-KLCs4vWxZIXZIgN",
+  "name": "Twin Path Ventures (AI Breakfast Club)",
+  "slug": "xuyktc9u",
+  "families": [
+   "tech",
+   "healthcare"
+  ],
+  "scope": "city",
+  "city": "london",
+  "country": "united kingdom",
+  "lat": 51.5239,
+  "lon": -0.0839,
+  "upcoming": 1,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 1,
+  "why": "AI Breakfast Club talks with startup demos; 5 Jan 'Can AI Help Cure Cancer?' at Barclays Eagle Labs (Shoreditch). Earlier editions in Cambridge"
+ },
+ {
+  "cal_id": "cal-Jdc4hwSPWNtDIoo",
+  "name": "AI Meetup Cambridge",
+  "slug": "ny901aty",
+  "families": [
+   "tech",
+   "data"
+  ],
+  "scope": "city",
+  "city": "cambridge",
+  "country": "united kingdom",
+  "lat": 52.2337,
+  "lon": 0.1461,
+  "upcoming": 1,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 1,
+  "why": "Monthly AI talks and networking at the Bradfield Centre; #19 on 7 Jan"
+ },
+ {
+  "cal_id": "cal-RbInKoCWCtsfSR5",
+  "name": "Manchester Digital (organisation's Luma calendar)",
+  "slug": "jsumd1vh",
+  "families": [
+   "tech",
+   "careers"
+  ],
+  "scope": "city",
+  "city": "manchester",
+  "country": "united kingdom",
+  "lat": 53.4661,
+  "lon": -2.2826,
+  "upcoming": 1,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 1,
+  "why": "Manchester Digital trade body events (DigitalHER, MD Future, festival). Luma names the calendar 'Personal' but it holds only Manchester Digital events"
+ },
+ {
+  "cal_id": "cal-NKb9BgiZnwShuM4",
+  "name": "Networx London - Connect & Grow",
+  "slug": "yqjx2qgr",
+  "families": [
+   "finance",
+   "marketing",
+   "design",
+   "tech",
+   "sales"
+  ],
+  "scope": "city",
+  "city": "london",
+  "country": "united kingdom",
+  "lat": 51.516,
+  "lon": -0.1201,
+  "upcoming": 12,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 12,
+  "why": "Weekly sector-themed business networking (fintech/finance, marketing & e-commerce, creative/design, life sciences). Paid tickets, founder/professional audience. Check fit"
+ },
+ {
+  "cal_id": "cal-2TypVSAgXXmEYXZ",
+  "name": "CommerceCircle (E-Commerce over Breakfast)",
+  "slug": "uqk4menr",
+  "families": [
+   "retail",
+   "marketing"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": null,
+  "lat": 51.512,
+  "lon": -0.1195,
+  "upcoming": 3,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 1,
+  "why": "E-commerce operator breakfasts; London #19 on 14 Jan, but also Hamburg and Berlin editions, so filter by GEO"
+ },
+ {
+  "cal_id": "cal-0eizKlbcQDHlyqd",
+  "name": "Tech Events in Edinburgh",
+  "slug": "edinburgh",
+  "families": [
+   "tech",
+   "data"
+  ],
+  "scope": "city",
+  "city": "edinburgh",
+  "country": "united kingdom",
+  "lat": 55.9453,
+  "lon": -3.1872,
+  "upcoming": 5,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 5,
+  "why": "Curated Edinburgh tech calendar (Blockchain Scotland, The Data Lab predictions, Tech Trends, socials). Some items link to other sites"
+ },
+ {
+  "cal_id": "cal-MgDyGRMnVOzEr8r",
+  "name": "Belfast Design",
+  "slug": "45se0vyo",
+  "families": [
+   "design",
+   "ux"
+  ],
+  "scope": "city",
+  "city": "belfast",
+  "country": "united kingdom",
+  "lat": 54.5979,
+  "lon": -5.9286,
+  "upcoming": 2,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 2,
+  "why": "Free Belfast Design Meetup plus design coffee mornings; next meetup 14 Jan at MCS Group"
+ },
+ {
+  "cal_id": "cal-hToMGw3ot55mird",
+  "name": "Novabook",
+  "slug": "ft2ixb6t",
+  "families": [
+   "finance",
+   "tech"
+  ],
+  "scope": "city",
+  "city": "london",
+  "country": "united kingdom",
+  "lat": 51.4932,
+  "lon": -0.1436,
+  "upcoming": 4,
+  "online_upcoming": 2,
+  "uk_inperson_upcoming": 1,
+  "why": "Founder-finance community: online VC term sheet and angel outreach sessions plus London drinks. Founder audience"
+ },
+ {
+  "cal_id": "cal-sQm9z9kQ8Tj6QWh",
+  "name": "Education & AI Connect (by EduSolv AI)",
+  "slug": "edusolvandmake",
+  "families": [
+   "education",
+   "tech"
+  ],
+  "scope": "city",
+  "city": "manchester",
+  "country": "united kingdom",
+  "lat": 53.4786,
+  "lon": -2.2373,
+  "upcoming": 1,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 1,
+  "why": "Education + AI community; 17 Dec drinks & demos in Manchester. Earlier events in London"
+ },
+ {
+  "cal_id": "cal-dJ2YC2o66hNzWD6",
+  "name": "Good with AI",
+  "slug": "goodwithai-education",
+  "families": [
+   "tech",
+   "admin",
+   "careers"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": null,
+  "lat": null,
+  "lon": null,
+  "upcoming": 5,
+  "online_upcoming": 5,
+  "uk_inperson_upcoming": 0,
+  "why": "Online-only AI skills webinars (AI for beginners, Copilot, AI in 2027), relevant to any office role. Country not verified"
+ },
+ {
+  "cal_id": "cal-WGvTrmNL8OxL5Tw",
+  "name": "Newspeak House",
+  "slug": "q6ht08hw",
+  "families": [
+   "tech",
+   "data"
+  ],
+  "scope": "city",
+  "city": "london",
+  "country": "united kingdom",
+  "lat": 51.5252,
+  "lon": -0.0713,
+  "upcoming": 5,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 5,
+  "why": "Civic tech hub in Bethnal Green: Campaign Lab hack night, data hackathon 16 Jan. Some events are socials or jam sessions"
+ },
+ {
+  "cal_id": "cal-PlagwexjZDplD1a",
+  "name": "Tech4Good South West",
+  "slug": "ockdwgfp",
+  "families": [
+   "tech"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": "united kingdom",
+  "lat": null,
+  "lon": null,
+  "upcoming": 3,
+  "online_upcoming": 3,
+  "uk_inperson_upcoming": 0,
+  "why": "Online sessions for charity/social-sector digital work (working with agencies, intro to AI). Based in Bristol"
+ },
+ {
+  "cal_id": "cal-JKzh51fiSjjKVlF",
+  "name": "The Marketing Meetup (UK)",
+  "slug": "agnlmb78",
+  "families": [
+   "marketing",
+   "careers"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": "united kingdom",
+  "lat": 51.4524,
+  "lon": -0.9332,
+  "upcoming": 10,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 8,
+  "why": "UK-wide marketing community, about 51k members; IRL meetups across many towns (Cambridge, Bristol, Reading, Northampton...). Conference on 18 Mar"
+ },
+ {
+  "cal_id": "cal-jGK1f35BoK2rH8F",
+  "name": "Techcelerate",
+  "slug": "techcelerate",
+  "families": [
+   "tech",
+   "careers"
+  ],
+  "scope": "city",
+  "city": "manchester",
+  "country": "united kingdom",
+  "lat": 53.4788,
+  "lon": -2.2333,
+  "upcoming": 1,
+  "online_upcoming": 0,
+  "uk_inperson_upcoming": 1,
+  "why": "Monthly Techcelerate Coffees Manchester tech-community networking (#TCMCR80 on 17 Dec)"
+ },
+ {
+  "cal_id": "cal-IEpV0JCFtMpwvwx",
+  "name": "Newid / Tech for Good Cymru (Luma calendar)",
+  "slug": "5a2g8oqd",
+  "families": [
+   "design",
+   "ux",
+   "tech"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": "united kingdom",
+  "lat": null,
+  "lon": null,
+  "upcoming": 2,
+  "online_upcoming": 2,
+  "uk_inperson_upcoming": 0,
+  "why": "Welsh digital-services training: online 'Designing Digital Services' course (English and Welsh) in Jan. Luma names the calendar 'Personal'"
+ },
+ {
+  "cal_id": "cal-LKH9lpPoxAyl8il",
+  "name": "Women in Finance Group",
+  "slug": "01uj5l2z",
+  "families": [
+   "finance",
+   "careers"
+  ],
+  "scope": "city",
+  "city": "london",
+  "country": "united kingdom",
+  "lat": 51.5092,
+  "lon": -0.1438,
+  "upcoming": 2,
+  "online_upcoming": 1,
+  "uk_inperson_upcoming": 1,
+  "why": "Women-in-finance network: London drinks and an online NED/LinkedIn career session on 11 Jan. Luma names the calendar 'Personal'"
+ }
+]

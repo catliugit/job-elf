@@ -3,7 +3,7 @@ evals/build_feeds.py). No network unless --links.
 
 Every event Job Elf shows (page 1 + the 'more events' page) must:
   (a) start within the next 7 days (from the fixture recording time) and not have started yet;
-  (b) be within 25 miles (40.2 km) of the city, or be clearly online (where == "Online");
+  (b) be within 25 miles (40.2 km) of the city, or be clearly online (where == "🌐 Online");
   (c) be relevant to the role: the eval's OWN keyword list for that role (independent of events_live.TOPICS) found in
       the title or description, or a general job-seeker event (jobs fair, hiring event, CV/resume help...);
   (d) have an http(s) link and show a time ('Thu 18 Dec, 6:30pm');
@@ -88,7 +88,8 @@ ROLES: dict[str, str] = {
 GENERAL_JOBS = (r"jobs? fairs?|careers? fairs?|hiring (?:events?|fairs?|days?)|recruitment (?:events?|days?|fairs?)|"
                 r"job ?seekers?|job search|resumes?|\bcv\b|cover letters?|interview(?:ing)? skills|employment|"
                 r"workforce|apprenticeships?|career (?:development|services|clinic|coaching|advice)|careers? events?|"
-                r"networking for jobs|employability")
+                r"networking for jobs|employability|career chang\w*|career moves?|career advanc\w*|"
+                r"interview(?:ing)? (?:tips|prep\w*|practice)|linkedin profile")
 _TIME_RE = re.compile(r"\b\d{1,2}(?::\d{2})?(?:am|pm)\b")
 
 
@@ -147,7 +148,7 @@ def check_event(e: dict, role: str, city: str, now: dt.datetime, raw: dict | Non
             fails.append("a:outside-7-days")
     elif not (now.date() <= start.date() <= (now + dt.timedelta(days=7)).date()):
         fails.append("a:outside-7-days")
-    online = bool(e.get("online")) and e.get("where") == "Online"
+    online = bool(e.get("online")) and e.get("where") in ("Online", "🌐 Online")
     if not online:
         km = e.get("km")
         named = _norm(city) in _norm(f"{e.get('city')} {e.get('venue')}")
@@ -176,6 +177,7 @@ def run(verbose: bool = False) -> dict:
     uk = {"checks": 0, "c1": 0, "c3": 0}
     reasons: Counter = Counter()
     sources: Counter = Counter()
+    titles: Counter = Counter()
     shown_links: set[str] = set()
     failures = []
     with mock.patch.object(events_live, "_http_get", _serve(bodies)), \
@@ -194,6 +196,7 @@ def run(verbose: bool = False) -> dict:
                 for e in shown:
                     events += 1
                     sources[e["source"]] += 1
+                    titles[(e["title"][:70], e["source"], e.get("where") == events_live.ONLINE_LABEL)] += 1
                     shown_links.add(e["url"])
                     fails = check_event(e, role, city, now, rows_by_url.get(e["url"]), seen)
                     if fails:
@@ -219,7 +222,10 @@ def run(verbose: bool = False) -> dict:
            "uk_coverage_1plus_pct": pct(uk["c1"], uk["checks"]), "uk_coverage_3plus_pct": pct(uk["c3"], uk["checks"]), "events_shown": events,
            "events_pass": passed, "event_pass_rate": round(100 * passed / events, 2) if events else 100.0,
            "check_pass_rate": round(100 * checks_ok / checks, 2), "fail_reasons": dict(reasons),
-           "sources": dict(sources), "feeds_in_catalogue": len(events_sources.load_catalogue().get("feeds") or []),
+           "sources": dict(sources), "distinct_events": len(titles),
+           "max_event_share_pct": pct(max(titles.values(), default=0), checks),
+           "top5_share_of_shown_pct": pct(sum(n for _, n in titles.most_common(5)), events),
+           "top_titles": [f"{n} x {t} ({src}{', online' if on else ''})" for (t, src, on), n in titles.most_common(12)], "feeds_in_catalogue": len(events_sources.load_catalogue().get("feeds") or []),
            "links": sorted(shown_links), "failures": failures, "recorded_at": now.isoformat()}
     return out
 

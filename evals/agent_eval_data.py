@@ -372,3 +372,80 @@ _CV_BY_GROUP = {"tech": "tech", "data": "data", "care": "care", "nhs": "care", "
 
 def cv_for(group: str) -> str:
     return "Here is my CV:\nAlex Example (synthetic test profile)\n" + _CV_BODY[_CV_BY_GROUP.get(group, "grad")]
+
+
+# --------------------------------------------------------------------------------------------------- strict role rules
+# The family regex above is deliberately generous (one shared word is enough). These rules sit on top of it and are
+# independent of the product's matcher. A shown title must pass its family regex AND:
+#   require: match this (the role's head noun or qualifier, e.g. an SEN teacher title must say SEN / special needs)
+#   deny:    must not match this (a different job that shares a generic word: "management", "operations", "architect")
+# plus two global rules in check_role: a Recruiter/talent-acquisition listing never answers a non-recruiter ask, and an
+# on-site role (retail, hospitality) shown as remote fails unless the user asked for remote.
+_ESL = r"\besl\b|\btefl\b|\btesol\b|online english|online esl|online (?:teacher|tutor)|private lessons|conversation (?:tutor|teacher)"
+_NPPA = r"nurse practitioner|physician(?:'?s)? assistant"
+_IT_ARCH = (r"(?:solutions?|software|cloud|enterprise|data|soc|chip|mcu|asic|network|security|technical|systems?|services?|platform|"
+            r"infrastructure|it|digital|application|information|ai|ml|integration|database|devops|fpga|hardware|automotive|"
+            r"principal|staff)\s+(?:\w+\s+)?architect|architect\s*\((?:it|software|cloud)")
+ROLE_RULES = {
+    "Management trainee": {"require": (r"management (?:trainee|graduate|programme|program|scheme)|manager (?:trainee|in training)|"
+                                       r"trainee (?:\w+ ){0,2}manag|graduate (?:\w+ ){0,2}manag|(?:assistant|deputy|junior|duty|shift) "
+                                       r"(?:\w+ )?manager|leadership (?:programme|program|trainee|development)|future leaders?|"
+                                       r"early careers? (?:\w+ )?manag|management apprentice")},
+    "Architect": {"require": r"architect|technologist|\bbim\b|urban design", "deny": _IT_ARCH},
+    "SEN teacher": {"require": (r"\bsen\b|\bsend\b|special (?:educational )?needs|additional (?:learning|support) needs|\baln\b|autis|"
+                                r"\basd\b|inclusion|learning support|sensory|behaviour|complex needs|specialist (?:teacher|provision)|"
+                                r"\bsenco\b|\bsencos\b|resource(?:d)? provision"),
+                    "deny": _ESL},
+    "Primary teacher": {"deny": r"secondary|\bks[345]\b|sixth form|high school|\bteacher of\b|subject teacher|head of|" + _ESL},
+    "Secondary teacher": {"deny": r"primary school|eyfs|\bks[12]\b|elementary|nursery|" + _ESL},
+    "Maths teacher": {"require": r"math|numeracy|statistic", "deny": _ESL},
+    "Science teacher": {"require": r"science|physics|chemistry|biology", "deny": _ESL},
+    "Teaching assistant": {"deny": r"operations|acquisition|recruit|" + _ESL},
+    "Nursery practitioner": {"deny": _NPPA + "|" + _ESL},
+    "Tutor": {"deny": r"clinical|nurs|midwif"},
+    "Care assistant": {"deny": _NPPA}, "Healthcare assistant": {"deny": _NPPA}, "Home carer": {"deny": _NPPA},
+    "Support worker": {"deny": _NPPA + r"|biomedical|laborator|\blab\b|germ cell|technical support|it support"},
+    "Mental health nurse": {"require": r"mental|psychiat|\brmn\b|camhs|behavio|wellbeing", "deny": _NPPA},
+    "Researcher": {"deny": r"nurse|nursing|operations|\bops\b|midwi"},
+    "Financial analyst": {"deny": r"crime|compliance|\baml\b|\bkyc\b|fraud|sanction"},
+    "Cloud engineer": {"deny": r"atlassian|jira|confluence|salesforce|servicenow|sharepoint|workday|\bsap\b|zendesk|okta"},
+    "Digital marketing executive": {"deny": r"sales (?:executive|rep|development)|business development|\bsdr\b|account executive"},
+    "Marketing executive": {"deny": r"sales (?:executive|rep|development)|business development|\bsdr\b|account executive"},
+    "Operations manager": {"deny": r"people operations|hr operations|\bhr\b|talent|\bai trainer\b|trainer"},
+    "Product manager": {"deny": r"operations|marketing"},
+    "Account manager": {"deny": r"account[- ]based|\babm\b"},
+    "Plumber": {"deny": r"inspector|surveyor|estimator|officer"},
+    "Waiter": {"deny": r"waiting (?:list|time)|co-?ordinator"},
+    "Chef": {"deny": r"\bhelper\b"},
+    "Doctor": {"deny": r"recruit"},
+    "English teacher": {"require": r"english|literacy|\bela\b|esol|language arts|\bmfl\b"},
+    "Graduate analyst": {"deny": r"laborator|\blab\b"},
+    "Data engineer": {"deny": r"data cent(?:er|re)"},
+    "UI designer": {"deny": r"tutor|lessons"},
+    "Social worker": {"deny": r"link worker|support worker|social prescrib"},
+}
+_DEV_NOT = (r"content (?:developer|engineer)|e-?learning|developer relations|devrel|business developer|property developer|"
+            r"sales developer|business development|\bsdr\b|technical writer")
+for _n in ("Junior developer", "Software engineer", "Frontend developer", "Backend engineer", "Full stack developer"):
+    ROLE_RULES.setdefault(_n, {})["deny"] = _DEV_NOT
+ONSITE_GROUPS = {"retail", "hospitality"}
+ONSITE_TITLE_RE = (r"sales associate|sales assistant|retail|\bstore\b|\bshop\b|cashier|merchandis|barista|waiter|chef|\bcook\b|kitchen|"
+                   r"bartender|housekeep")
+RECRUITER_ROLES = {"Recruitment consultant"}
+RECRUITER_TITLE_RE = r"\brecruit(?:er|ers|ing|ment)\b|talent acquisition|\bsourcer\b|headhunter"
+
+# Recruiter rows: the desk part of "Agency · Desk, town" must name the role's field. Only roles where a neighbouring desk
+# is a wrong answer are listed (a doctor is not served by a nursing desk, a pharmacist by a retail desk).
+DESK_RULES = {
+    "Doctor": r"doctor|medical|locum|physician|\bgp\b|clinical|healthcare|health|nhs|medic",
+    "Pharmacist": r"pharm|health|clinical|medical|dispens|nhs|life sciences|medic",
+    "Social worker": r"social|care|children|famil|safeguarding|local government|public sector|community",
+    "Nurse": r"nurs|health|medical|clinical|care|nhs|midwi",
+}
+
+# "Teacher · maths not in title" (badge on the card): the agent's honest parent-role widen. Accepted when the title is the
+# parent role and names no other specialism; a sibling subject ("Teacher of Science" for maths) still fails.
+PARENT_LABEL_RE = r"(?P<parent>[A-Za-z][A-Za-z ]{1,30}?) · (?P<qual>[A-Za-z][A-Za-z .&/-]{1,30}?) not in title"
+SUBJECT_WORDS = (r"math(?:s|ematics)?|numeracy|science|physics|chemistry|biology|english|literacy|history|geography|music|art|drama|"
+                 r"\bpe\b|physical education|french|spanish|german|languages?|mfl|computing|computer science|\bre\b|religious|"
+                 r"design technology|food|business|economics|psychology|sociology|politics|dance|textiles|photography")

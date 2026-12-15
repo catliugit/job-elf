@@ -1,0 +1,250 @@
+[
+ {
+  "cal_id": "cal-zVeWgzCRgBQXzvT",
+  "name": "Mindstone AI Meetup",
+  "slug": null,
+  "families": [
+   "tech"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": "GB",
+  "lat": null,
+  "lon": null,
+  "upcoming": 2,
+  "online_upcoming": 0,
+  "why": "Mindstone practical AI meetups run monthly in many UK cities (London, Oxford, Manchester, Leeds, Bristol); window has London and Oxford."
+ },
+ {
+  "cal_id": "cal-cIL2FvDfGyDzLLI",
+  "name": "AI Builders",
+  "slug": "ai-builders",
+  "families": [
+   "tech"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": null,
+  "lat": null,
+  "lon": null,
+  "upcoming": 6,
+  "online_upcoming": 0,
+  "why": "AI Builders monthly hands-on meetups across European cities (Brussels, Berlin, Amsterdam, Warsaw) plus Miami; none in UK in window."
+ },
+ {
+  "cal_id": "cal-yIQOSdscOtDUX3a",
+  "name": "Leland Free Events",
+  "slug": "LelandFreeEvents2024",
+  "families": [
+   "careers"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": null,
+  "lat": null,
+  "lon": null,
+  "upcoming": 12,
+  "online_upcoming": 12,
+  "why": "Leland free online career sessions: interview prep, offer negotiation, LinkedIn, AI skills for hiring (also MBA/law/med admissions)."
+ },
+ {
+  "cal_id": "cal-hB7jBYCndatwmtK",
+  "name": "torcdotdev",
+  "slug": "torcdotdev",
+  "families": [
+   "tech",
+   "careers"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": null,
+  "lat": null,
+  "lon": null,
+  "upcoming": 8,
+  "online_upcoming": 8,
+  "why": "Torc developer community: online career audits, Laid Off Lounge and guidance sessions for software job seekers."
+ },
+ {
+  "cal_id": "cal-ZMX8UXxjSMGOBF5",
+  "name": "Women Defining AI: Community Calendar",
+  "slug": "womendefiningai",
+  "families": [
+   "tech",
+   "careers"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": null,
+  "lat": null,
+  "lon": null,
+  "upcoming": 3,
+  "online_upcoming": 3,
+  "why": "Women Defining AI: online community events for women building AI skills and careers."
+ },
+ {
+  "cal_id": "cal-ivbmigJ7M4CxbXx",
+  "name": "UK Startup Events",
+  "slug": "techstartupmeetups",
+  "families": [
+   "tech"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": "GB",
+  "lat": null,
+  "lon": null,
+  "upcoming": 14,
+  "online_upcoming": 1,
+  "why": "UK Startup Events: aggregated UK tech/startup community meetups, mostly Scotland (Edinburgh, Glasgow, Dundee) and London; useful for startup networking."
+ },
+ {
+  "cal_id": "cal-Ha9JOsdkGPveqK0",
+  "name": "Bond AI - London",
+  "slug": "bond-london",
+  "families": [
+   "tech",
+   "data"
+  ],
+  "scope": "city",
+  "city": "London",
+  "country": "GB",
+  "lat": 51.521,
+  "lon": -0.084,
+  "upcoming": 6,
+  "online_upcoming": 0,
+  "why": "Bond AI London: London AI builder/research nights, PyAI meetup, AI security evening."
+ },
+ {
+  "cal_id": "cal-NUQN42TcG3PfSCO",
+  "name": "SDR Leaders of EMEA",
+  "slug": "sdr-leaders-emea",
+  "families": [
+   "sales"
+  ],
+  "scope": "city",
+  "city": "London",
+  "country": "GB",
+  "lat": 51.5072,
+  "lon": -0.1276,
+  "upcoming": 2,
+  "online_upcoming": 1,
+  "why": "SDR Leaders of EMEA: community for sales development reps and leaders; London meetup plus online sessions. (lat/lon is London centre; the in-person event had no GEO in the feed)"
+ },
+ {
+  "cal_id": "cal-91fD1PCfYuiya49",
+  "name": "Kelly Tutors @ SURF",
+  "slug": "kellytutors",
+  "families": [
+   "education"
+  ],
+  "scope": "city",
+  "city": "Seattle",
+  "country": "US",
+  "lat": 47.605,
+  "lon": -122.3339,
+  "upcoming": 15,
+  "online_upcoming": 0,
+  "why": "Seattle edtech hub at SURF Incubator: free AI workshops for educators, Ed Tech monthly unconference, children's media coworking (some non-career items like improv)."
+ },
+ {
+  "cal_id": "cal-U5e2ejXoF5d5iPS",
+  "name": "Tech Brews",
+  "slug": "techbrews",
+  "families": [
+   "healthcare",
+   "tech"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": null,
+  "lat": null,
+  "lon": null,
+  "upcoming": 3,
+  "online_upcoming": 0,
+  "why": "Tech Brews Health & Bio coffee clubs: free health/biotech networking in many cities incl. Edinburgh and London."
+ },
+ {
+  "cal_id": "cal-xqT08yu6UzgH9fx",
+  "name": "Women Tech Meetup",
+  "slug": "womentechmeetup",
+  "families": [
+   "tech"
+  ],
+  "scope": "city",
+  "city": "San Francisco",
+  "country": "US",
+  "lat": 37.7947,
+  "lon": -122.3983,
+  "upcoming": 2,
+  "online_upcoming": 0,
+  "why": "Women Tech Meetup: San Francisco networking and talks for women in tech."
+ },
+ {
+  "cal_id": "cal-Ew4WlYlknNt0GJd",
+  "name": "PD Ladies",
+  "slug": "PDLadies",
+  "families": [
+   "ux",
+   "design"
+  ],
+  "scope": "city",
+  "city": "London",
+  "country": "GB",
+  "lat": 51.529,
+  "lon": -0.0814,
+  "upcoming": 3,
+  "online_upcoming": 1,
+  "why": "PD Ladies: volunteer community for women in product design and UX research; London meetups plus online webinars on design careers."
+ },
+ {
+  "cal_id": "cal-KE9hO8T5kXxpDQa",
+  "name": "Prjctr Global Community",
+  "slug": "prjctrglobalcommunity",
+  "families": [
+   "design",
+   "tech",
+   "careers"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": null,
+  "lat": null,
+  "lon": null,
+  "upcoming": 5,
+  "online_upcoming": 1,
+  "why": "Prjctr Global Community: design/tech professional community meetups across European cities plus online recruiter Q&A on CVs."
+ },
+ {
+  "cal_id": "cal-ERMF7WUm4YMa57L",
+  "name": "HYPE: IRL tech events",
+  "slug": "hy.pe",
+  "families": [
+   "tech"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": null,
+  "lat": null,
+  "lon": null,
+  "upcoming": 2,
+  "online_upcoming": 0,
+  "why": "HYPE: IRL buildathons for developers and AI builders (London, Berlin) with MongoDB."
+ },
+ {
+  "cal_id": "cal-fQnEJxxKRGKQxUb",
+  "name": "Uxcel Events",
+  "slug": "uxcel",
+  "families": [
+   "ux",
+   "design"
+  ],
+  "scope": "global",
+  "city": null,
+  "country": null,
+  "lat": null,
+  "lon": null,
+  "upcoming": 3,
+  "online_upcoming": 3,
+  "why": "Uxcel: online sessions for UX/product designers on skills and career growth."
+ }
+]

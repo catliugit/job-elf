@@ -65,8 +65,30 @@ class DatasetTest(unittest.TestCase):
 
     def test_no_personal_data(self):
         text = recruiters.DATA.read_text()
-        self.assertNotRegex(text, r"[\w.+-]+@[\w-]+\.[\w.]+")  # no email addresses at all
         self.assertNotRegex(text, r"\b07\d{3} ?\d{6}\b")  # no UK mobiles (consultants' own phones)
+        self.assertNotRegex(text, r"linkedin\.")  # nothing from LinkedIn
+        for e in recruiters.entries():
+            names = [p["name"] for p in e.get("people") or []]
+            emails = re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", json.dumps(e))
+            self.assertEqual(emails, [e["email"]] if e.get("email") else [], "only the branch/desk inbox field")
+            if e.get("email"):  # business inboxes only (leeds@, info@), never a person's own
+                self.assertFalse(recruiters.is_personal_email(e["email"], names), e["email"])
+            for p in e.get("people") or []:  # name, desk, title, agency profile, source, checked: nothing else
+                self.assertLessEqual(set(p), {"name", "desk", "title", "profile_url", "source_url", "checked"}, p)
+                self.assertTrue(p["source_url"].startswith("https://") and p.get("checked"), p)
+                self.assertEqual(p["desk"], e["family"], p)
+                for u in (p["source_url"], p.get("profile_url")):
+                    if u:
+                        self.assertFalse(recruiters.is_search_url(u), u)
+
+    def test_personal_email_detector(self):
+        for ok in ("leeds@randstad.co.uk", "info@hays.com", "birmingham.care@agency.co.uk", "3219-br@expresspros.com",
+                   "london.education@agency.com", "milton.keynes@agency.com", "hello@agency.com"):
+            self.assertFalse(recruiters.is_personal_email(ok), ok)
+        for bad in ("jane.smith@hays.com", "sam_jones@reed.co.uk", "anyone@gmail.com", "x@hotmail.co.uk"):
+            self.assertTrue(recruiters.is_personal_email(bad), bad)
+        self.assertTrue(recruiters.is_personal_email("jsmith@agency.com", ["Jane Smith"]))
+        self.assertFalse(recruiters.is_personal_email("sheffield@agency.com", ["Jane Smith"]))
 
 
 class RecruitersForTest(unittest.TestCase):
@@ -164,6 +186,45 @@ class RecruitersForTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeskAccuracyTest(unittest.TestCase):
+    def test_design_roles_get_design_desks(self):
+        out = recruiters.recruiters_for("UX designer", "Sheffield")
+        if len([o for o in out if re.search(r"design|creative|digital|\bux\b", o["specialism"], re.I)]) >= 3:
+            for o in out:
+                self.assertRegex(o["specialism"], r"(?i)design|creative|digital|\bux\b|\bui\b", o)
+
+    def test_desk_naming_the_job_comes_first(self):
+        fake = [dict(agency="A", family="finance", specialism="Accountancy", city="leeds", town="Leeds", link="https://a.example/leeds"),
+                dict(agency="B", family="finance", specialism="Payroll", city="leeds", town="Leeds", link="https://b.example/leeds")]
+        with mock.patch.object(recruiters, "entries", return_value=fake), \
+                mock.patch.object(recruiters, "_breadth", return_value={"A": 1, "B": 1}):
+            out = recruiters.recruiters_for("Payroll administrator", "Leeds")
+        self.assertEqual([o["agency"] for o in out], ["B", "A"])
+
+    def test_items_carry_people_email_and_team(self):
+        fake = [dict(agency="A", family="retail", specialism="Retail (stores)", city="leeds", town="Leeds",
+                     link="https://a.example/leeds", email="leeds@a.example", team_url="https://a.example/leeds/team",
+                     people=[{"name": "Jane Smith", "desk": "retail", "profile_url": "https://a.example/p/jane",
+                              "source_url": "https://a.example/leeds/team", "checked": "2026-12-15"}])]
+        with mock.patch.object(recruiters, "entries", return_value=fake):
+            it = recruiters.recruiters_for("Retail assistant", "Leeds")[0]
+        self.assertEqual(it["email"], "leeds@a.example")
+        self.assertEqual(it["team_url"], "https://a.example/leeds/team")
+        self.assertEqual(it["people"][0]["name"], "Jane Smith")
+        self.assertEqual(it["people"][0]["desk"], "Retail desk")
+        import cards
+        el = cards.role_recruiters_element({"heading": "h", "message": "m", "place": "Leeds", "items": [it]})
+        texts = [k.get("value") for k in el["children"] if k.get("type") == "text"]
+        self.assertTrue(any("Ask for: Jane Smith (Retail desk)" in (t or "") for t in texts), texts)
+        import extras
+        self.assertIn("Ask for: [Jane Smith](https://a.example/p/jane) (Retail desk)", extras._ask_for(it))
+
+    def test_button_desk_word_names_the_field(self):
+        import cards
+        self.assertEqual(cards._desk_word("Business & financial operations", "finance"), "Financial operations")
+        self.assertEqual(cards._desk_word("Nurses (RGN/RMN), healthcare assistants", "health"), "Nurses")
 
 
 class AutoExtrasWordingTest(unittest.TestCase):

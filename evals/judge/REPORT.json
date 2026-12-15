@@ -1,0 +1,160 @@
+{
+ "run": "rc2",
+ "batches": 23,
+ "answered": 23,
+ "queued_for_adjudicator": 0,
+ "rates": {
+  "all": {
+   "location_ok": {
+    "yes": 1129,
+    "no": 136,
+    "unsure": 93,
+    "disputed": 0,
+    "yes_rate": 0.8314,
+    "yes_rate_of_decided": 0.8925
+   },
+   "role_relevant": {
+    "yes": 1098,
+    "no": 176,
+    "unsure": 84,
+    "disputed": 0,
+    "yes_rate": 0.8085,
+    "yes_rate_of_decided": 0.8619
+   },
+   "level_ok": {
+    "yes": 1177,
+    "no": 4,
+    "unsure": 12,
+    "disputed": 0,
+    "yes_rate": 0.9866,
+    "yes_rate_of_decided": 0.9966
+   }
+  },
+  "jobs": {
+   "location_ok": {
+    "yes": 1037,
+    "no": 117,
+    "unsure": 39,
+    "disputed": 0,
+    "yes_rate": 0.8692,
+    "yes_rate_of_decided": 0.8986
+   },
+   "role_relevant": {
+    "yes": 1003,
+    "no": 145,
+    "unsure": 45,
+    "disputed": 0,
+    "yes_rate": 0.8407,
+    "yes_rate_of_decided": 0.8737
+   },
+   "level_ok": {
+    "yes": 1177,
+    "no": 4,
+    "unsure": 12,
+    "disputed": 0,
+    "yes_rate": 0.9866,
+    "yes_rate_of_decided": 0.9966
+   }
+  },
+  "recruiters": {
+   "location_ok": {
+    "yes": 92,
+    "no": 19,
+    "unsure": 49,
+    "disputed": 0,
+    "yes_rate": 0.575,
+    "yes_rate_of_decided": 0.8288
+   },
+   "role_relevant": {
+    "yes": 92,
+    "no": 29,
+    "unsure": 39,
+    "disputed": 0,
+    "yes_rate": 0.575,
+    "yes_rate_of_decided": 0.7603
+   }
+  },
+  "events": {
+   "location_ok": {
+    "yes": 0,
+    "no": 0,
+    "unsure": 5,
+    "disputed": 0,
+    "yes_rate": 0.0,
+    "yes_rate_of_decided": null
+   },
+   "role_relevant": {
+    "yes": 3,
+    "no": 2,
+    "unsure": 0,
+    "disputed": 0,
+    "yes_rate": 0.6,
+    "yes_rate_of_decided": 0.6
+   }
+  }
+ },
+ "disagreement": {
+  "all": {
+   "location_ok": {
+    "disagree": 21,
+    "of": 1358,
+    "rate": 0.0155
+   },
+   "role_relevant": {
+    "disagree": 53,
+    "of": 1358,
+    "rate": 0.039
+   },
+   "level_ok": {
+    "disagree": 7,
+    "of": 1193,
+    "rate": 0.0059
+   }
+  },
+  "jobs": {
+   "location_ok": {
+    "disagree": 14,
+    "of": 1193,
+    "rate": 0.0117
+   },
+   "role_relevant": {
+    "disagree": 50,
+    "of": 1193,
+    "rate": 0.0419
+   },
+   "level_ok": {
+    "disagree": 7,
+    "of": 1193,
+    "rate": 0.0059
+   }
+  },
+  "recruiters": {
+   "location_ok": {
+    "disagree": 7,
+    "of": 160,
+    "rate": 0.0437
+   },
+   "role_relevant": {
+    "disagree": 3,
+    "of": 160,
+    "rate": 0.0187
+   }
+  },
+  "events": {
+   "location_ok": {
+    "disagree": 0,
+    "of": 5,
+    "rate": 0.0
+   },
+   "role_relevant": {
+    "disagree": 0,
+    "of": 5,
+    "rate": 0.0
+   }
+  }
+ },
+ "unanswered_fields": 0,
+ "items_judged": 1358,
+ "items_with_any_disagreement": 79,
+ "item_disagreement_rate": 0.0582
+}
