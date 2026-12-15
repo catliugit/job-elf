@@ -139,4 +139,4 @@ You will need your own `AGENT_SEED` (generate one with `python3 -c "import secre
 
 ## Built for
 
-Merry Shipmas 2026, by NERDCONF × Fetch.ai, built with Agentverse and ASI:One. Thanks to the NERDCONF and Fetch.ai teams, the London kick-off crew and fellow builders, and to every employer, job board and public body that publishes open data.
+Merry Shipmas 2026, by NERDCONF × Fetch.ai, built with Agentverse and ASI:One. Thanks to the NERDCONF and Fetch.ai teams and fellow builders, and to every employer, job board and public body that publishes open data.
