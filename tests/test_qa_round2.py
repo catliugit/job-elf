@@ -283,7 +283,7 @@ class TextTests(unittest.TestCase):
         self.assertEqual(agent._home_place({"location": "the UK", "city": "Manchester"}), "Manchester")
         self.assertEqual(agent._home_place({"location": "the UK"}), "UK")
         md = extras.recruiters_reply("", [], default_role="graphic designer", default_city="the UK")["markdown"]
-        self.assertIn("Recruiter graphic designer UK", md)
+        self.assertIn("UK recruiters who hire for graphic designer jobs", md)
         self.assertNotIn("the UK", md)
 
     def test_typo_in_place_is_corrected(self):

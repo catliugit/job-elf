@@ -1,6 +1,6 @@
-"""Related-title families: an everyday job with nothing exact in the user's city shows the closest similar jobs in
-that city first ('cashier' -> 'customer assistant', 'paralegal' -> 'legal assistant'), never a bare generic word and
-never a word that also names tech jobs."""
+"""Related-title families: an everyday job with nothing exact in the user's city gets the closest similar job in that
+city as a one-tap offer ('cashier' -> 'Show customer assistant jobs (closest)'), never shown unasked (option A; see
+test_related_offer.py), never a bare generic word and never a word that also names tech jobs."""
 import os
 import re
 import sys
@@ -157,6 +157,21 @@ class BroaderRoles(unittest.TestCase):
             self.assertIn(t, agent._broader_roles("admin assistant"))
 
 
+class OfferNotAutoShow(unittest.TestCase):
+    def test_related_role_from_the_family_becomes_an_offer(self):
+        agent._SENDER_STATE.clear()
+        note = "No live cashier jobs in Leeds right now, so these are the closest match: customer assistant jobs in Leeds."
+        with mock.patch.object(agent, "_localize", return_value=("customer assistant", "Leeds", note)), \
+                mock.patch.object(agent, "_localize_ring", return_value=None), \
+                mock.patch.object(agent.sources, "enabled", return_value=True), \
+                mock.patch.object(agent, "find_matches") as fm:
+            r = agent._place_search("fam-user", {"role": "cashier", "location": "Leeds"}, {}, city="Leeds",
+                                    country="United Kingdom")
+        fm.assert_not_called()
+        self.assertIn("No live **cashier** jobs in **Leeds** right now", r["text"])
+        self.assertIn("Show customer assistant jobs (closest)", r["metadata"]["card_payload"])
+
+
 class TechTitlesStayOut(unittest.TestCase):
     """The matcher reads words in any order inside one part of a title, so a family value must not also name
     these tech or unrelated titles (seen in the live index)."""
@@ -182,7 +197,8 @@ class TechTitlesStayOut(unittest.TestCase):
 
 
 class LocalFirst(unittest.TestCase):
-    """With nothing exact in the city, the closest similar job in that city comes before the whole country."""
+    """With nothing exact in the city, the related role offered is the closest similar job in that city, before the
+    whole country. The localizer picks it; _place_search turns it into the 'Show {related} jobs (closest)' button."""
     INDEX = [_job("Customer Assistant", "Leeds, UK"), _job("Cashier", "Bristol, UK"),
              _job("Legal Assistant", "New York, NY"), _job("Paralegal", "Boston, MA"),
              _job("Executive Assistant", "New York, NY"), _job("Administrative Assistant", "Dallas, TX"),

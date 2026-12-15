@@ -65,13 +65,9 @@ class CareersLinkTests(unittest.TestCase):
     def test_employer_site_wins(self):
         self.assertEqual(extras.careers_link(SCHOOL)["link"], "https://www.holte.example.sch.uk")
 
-    def test_search_fallback_for_aggregators_and_nhs(self):
-        for job in (AGG, NHS, SCHOOL_NO_SITE):
-            link = extras.careers_link(job)
-            self.assertTrue(link["link"].startswith("https://www.google.com/search?q="), job)
-            self.assertIn(urllib.parse.quote(f'"{job["company"]}"'), link["link"])
-            self.assertNotIn(" ", link["link"])
-        self.assertIn("recruitment%20team", extras.careers_link(NHS)["link"])
+    def test_no_search_fallback_for_aggregators_and_nhs(self):
+        for job in (AGG, NHS, SCHOOL_NO_SITE):  # no careers page in the link: nothing, never a web search
+            self.assertIsNone(extras.careers_link(job), job)
 
 
 class MessageTests(unittest.TestCase):
@@ -105,10 +101,6 @@ class MessageTests(unittest.TestCase):
         self.assertIn("as a UX designer", m)  # acronyms keep their case
         self.assertIn("as an engineer", extras.outreach_message("Engineer", "X", None, "Engineer", "tech"))
 
-    def test_plural_labels(self):
-        self.assertEqual(extras._plural("Head of Design"), "Heads of Design")
-        self.assertEqual(extras._plural("Engineering Manager"), "Engineering Managers")
-
     def test_top_skill_only_from_the_job(self):
         self.assertEqual(extras.top_skill(TECH, ["SQL"]), "Figma")
         self.assertEqual(extras.top_skill(AGG, ["Python", "SQL"]), "SQL")  # in the advert text
@@ -121,23 +113,15 @@ class ContactsTests(unittest.TestCase):
         got = extras.contacts_for_jobs([NHS, SCHOOL, RETAIL, HOSP, TECH], role=None, skills=["SQL"], limit=5)
         self.assertEqual([c["kind"] for c in got], ["nhs", "school", "retail", "hospitality", "tech"])
         by = {c["kind"]: c for c in got}
-        # NHS: link to the advert (never extract the named person), recruitment + ward manager searches
+        # NHS: link to the advert (never extract the named person); no LinkedIn or web searches for anyone
         self.assertEqual(by["nhs"]["advert_contact"]["link"], NHS["url"])
-        self.assertEqual([_kw(l["link"]) for l in by["nhs"]["linkedin"]],
-                         ['"The Christie NHS Foundation Trust" recruitment',
-                          '"The Christie NHS Foundation Trust" ward manager'])
-        self.assertEqual([_kw(l["link"]) for l in by["school"]["linkedin"]],
-                         ['"Holte School" headteacher', '"Holte School" school business manager'])
-        self.assertEqual(_kw(by["retail"]["linkedin"][1]["link"]), '"Morrisons" store manager')
-        self.assertEqual(_kw(by["hospitality"]["linkedin"][1]["link"]), '"Greene King" head chef')
-        self.assertEqual(_kw(by["tech"]["linkedin"][0]["link"]), '"Monzo" recruiter')
-        self.assertEqual(_kw(by["tech"]["linkedin"][1]["link"]), '"Monzo" Head of Design')
         self.assertIsNone(by["retail"]["advert_contact"])
         for c in got:
             self.assertLessEqual(len(c["message"]), 300)
             self.assertIn(c["company"], c["message"])
-            for l in c["linkedin"]:
-                self.assertTrue(l["link"].startswith("https://www.linkedin.com/search/results/people/?keywords="))
+            self.assertEqual(c["linkedin"], [])
+            if c["careers"]:
+                self.assertNotRegex(c["careers"]["link"], r"google\.|linkedin\.")
         self.assertIn("Figma", by["tech"]["message"])
         self.assertNotIn("SQL", by["school"]["message"])
 
@@ -147,9 +131,11 @@ class ContactsTests(unittest.TestCase):
         self.assertNotIn("Jane", blob)
         self.assertNotIn("@nhs.net", blob)
 
-    def test_gp_practice_gets_practice_manager(self):
+    def test_gp_practice_contact_is_the_advert(self):
         c = extras.contacts_for_jobs([GP], role="practice nurse")[0]
-        self.assertEqual(_kw(c["linkedin"][1]["link"]), '"New Islington Medical Practice" practice manager')
+        self.assertEqual(c["kind"], "nhs")
+        self.assertEqual(c["advert_contact"]["link"], GP["url"])
+        self.assertEqual(c["linkedin"], [])
 
     def test_one_entry_per_company_and_limit(self):
         jobs = [TECH, dict(TECH, title="Product Designer"), RETAIL, HOSP, NHS]
@@ -172,12 +158,14 @@ class ReplyTests(unittest.TestCase):
         self.assertIn("**1. Staff Nurse - Oncology · The Christie NHS Foundation Trust**", md)
         self.assertIn("Contact named in the advert", md)
         self.assertIn("Message to copy:", md)
-        self.assertIn("never scrapes LinkedIn", md)
+        self.assertIn("stores no personal data", md)
+        self.assertNotIn("linkedin.com", md)
+        self.assertNotIn("google.com/search", md)
         self.assertEqual(len(r["contacts"]), 3)
 
     def test_people_reply_without_jobs_falls_back(self):
         r = extras.people_reply([], role="data analyst", city="London")
-        self.assertTrue(r["title"].startswith("Job Elf · LinkedIn searches"))
+        self.assertTrue(r["title"].startswith("Job Elf · Recruiters for data analyst jobs in London"))
         self.assertEqual(r["contacts"], [])
 
     def test_recruiters_reply_with_jobs(self):
@@ -185,10 +173,9 @@ class ReplyTests(unittest.TestCase):
                                     default_city="London", jobs=[TECH, RETAIL], skills=["Figma"])
         md = r["markdown"]
         self.assertIn("### Who to contact for your top jobs", md)
-        self.assertLess(md.index("Who to contact"), md.index("More LinkedIn searches"))
         self.assertEqual(len(r["contacts"]), 2)
-        self.assertEqual(len(r["items"]), 5)  # the role-level searches are unchanged
-        self.assertTrue(all(i["kind"] == "linkedin_search" for i in r["items"]))
+        self.assertTrue(all(i["kind"] == "agency" for i in r["items"]))  # agencies, never searches
+        self.assertNotIn("linkedin.com", md)
 
     def test_recruiters_reply_without_jobs_unchanged(self):
         r = extras.recruiters_reply("recruiters for marketing in Leeds")

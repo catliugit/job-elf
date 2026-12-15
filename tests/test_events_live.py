@@ -12,14 +12,21 @@ import extras
 _GREY = mock.patch.dict("os.environ", {"JOB_ELF_EVENTS_GREY": "on"})
 
 
+_UNBLOCK = []
+
+
 def setUpModule():
     # These tests cover the legacy Luma-discover + Eventbrite readers, which are off by default since the Dec 2026
     # owner decision (JOB_ELF_EVENTS_GREY). The default open-feed mode is tested in test_events_more / test_events_feeds.
     _GREY.start()
+    from _offline import block_network
+    _UNBLOCK.append(block_network())  # fully offline: a real fetch fails at once instead of hanging
 
 
 def tearDownModule():
     _GREY.stop()
+    while _UNBLOCK:
+        _UNBLOCK.pop()()
 
 
 NOW = dt.datetime(2026, 12, 14, 12, 0, tzinfo=dt.timezone.utc)

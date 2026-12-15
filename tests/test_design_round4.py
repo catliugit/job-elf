@@ -58,21 +58,18 @@ class EmptyPageTests(Base):
         self.assertNotIn("best match", r["title"].lower())
         self.assertNotIn("Tap **Apply**", r["narration"])
 
-    def test_head_noun_fallback_is_never_a_good_match_and_waits_behind_weaker(self):
-        note = "No live marine biologist jobs in Inverness right now, so these are the closest match: biologist jobs in the UK."
-        with patch.object(agent, "_localize", return_value=("biologist", "the UK", note)):
-            r = self.say("Marine biologist jobs in Inverness")
-        self.assertEqual(r["title"], "Job Elf · No close matches yet")
-        self.assertIn("Show weaker matches (under 70%)", labels(r))
-        self.assertFalse(any(l.startswith("See ") for l in labels(r)))  # no 'See 1 more good match'
-        for t in ("more", "top10"):  # every button agrees: nothing at 70%+
-            self.assertIn("reach 70% fit", self.say(tap(t))["text"], t)
-        w = self.say(tap("weaker"))
-        self.assertIn("Weaker matches (under 70%)", w["title"])
-        fits = [b for b in badges(w) if b["label"].endswith("Related role")]
+    def test_head_noun_parent_is_shown_labelled_and_never_a_top_pick(self):
+        # 'Marine biologist' -> 'biologist': the same profession (same head noun), so shown unasked, but each title
+        # without 'marine' says so and is capped at 79% (never a Top pick)
+        note = "No live marine biologist jobs in London right now, so these are the closest match: biologist jobs in London."
+        with patch.object(agent, "_localize", return_value=("biologist", "London", note)):
+            r = self.say("Marine biologist jobs in London")
+        self.assertEqual(self.requests[-1]["role"], "biologist")
+        fits = [b for b in badges(r) if "% fit" in b["label"]]
         self.assertTrue(fits)
-        self.assertTrue(all(b["variant"] == "warning" for b in fits))
-        self.assertTrue(all(int(b["label"].split("%")[0]) < 70 for b in fits))
+        self.assertTrue(all(b["label"].endswith("Biologist · marine not in title") for b in fits), fits)
+        self.assertTrue(all(int(b["label"].split("%")[0]) <= 79 for b in fits))
+        self.assertNotIn("Top pick", json.dumps(card_root(r)).split("Top pick = ")[0])
 
     def test_more_count_and_more_pages_only_count_good_matches(self):
         self.ranked[:] = make_jobs(3) + make_jobs(6, score=60)[3:]

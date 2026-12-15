@@ -50,3 +50,31 @@ class FirstJobIsALevel(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StaffIsALevelOnlyForTechRoles(unittest.TestCase):
+    """'Staff Engineer' is senior; 'Staff Accountant', 'Staff Nurse', 'Staff Pharmacist', 'Staff Writer' are regular
+    (often entry-level) jobs that a graduate should see."""
+    PLAIN = ("Staff Accountant", "Staff Nurse", "Staff Pharmacist", "Staff Writer", "Staff Auditor",
+             "Staff Accountant - Technical Accounting", "Staff Accountant Data Analytics", "Staff Attorney")
+    SENIOR = ("Staff Engineer", "Staff Software Engineer", "Staff Product Manager", "Staff Designer",
+              "Staff Data Scientist", "Staff Brand Designer")
+
+    def test_plain_staff_jobs_are_ok_for_a_graduate(self):
+        for t in self.PLAIN:
+            self.assertTrue(matcher.level_ok("entry", t, "accountant"), t)
+            self.assertNotRegex(matcher._level_title(t).lower(), r"\bstaff\b", t)
+
+    def test_tech_staff_jobs_stay_senior(self):
+        for t in self.SENIOR:
+            self.assertFalse(matcher.level_ok("entry", t, "engineer"), t)
+
+    def test_eval_senior_check_agrees(self):
+        import os
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "evals"))
+        import agent_eval_checks as chk
+        for t in ("Staff Accountant", "Staff Nurse", "Staff Pharmacist", "Staff Writer", "Staff Analyst"):
+            self.assertIsNone(chk.SENIOR_RE.search(t), t)
+        for t in self.SENIOR:
+            self.assertIsNotNone(chk.SENIOR_RE.search(t), t)

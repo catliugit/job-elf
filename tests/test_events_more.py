@@ -100,6 +100,19 @@ Dorset Winter Social </a> <div class="listing-card__tags">
 <div class="listing-card__tag body-text--large">16 December 2026, 6.30pm to 9pm</div> </div> </div>'''
 
 
+_UNBLOCK = []
+
+
+def setUpModule():
+    from _offline import block_network
+    _UNBLOCK.append(block_network())  # fully offline: a real fetch fails at once instead of hanging
+
+
+def tearDownModule():
+    while _UNBLOCK:
+        _UNBLOCK.pop()()
+
+
 class ParserTests(unittest.TestCase):
     def test_allevents(self):
         rows = events_sources.parse_allevents(AE_PAGE)

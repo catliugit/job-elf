@@ -381,33 +381,38 @@ def events_card(title: str, events: list[dict[str, Any]], *, intro: str = "", li
     return _metadata("custom", {"root": {"type": "section", "title": title, "children": children}})
 
 
-def role_recruiters_element(rr: dict[str, Any]) -> dict[str, Any]:
-    """'Recruiters who hire for nurse jobs in Birmingham': LinkedIn people searches (no company) and specialist
-    agencies for the field, as link buttons."""
-    btns = [("👥 " + str(l["label"])[:34] + " ↗", l["link"]) for l in rr.get("linkedin") or []]
-    btns += [("🏢 " + str(a["name"])[:34] + " ↗", a["link"]) for a in rr.get("agencies") or []]
-    btns = [(lbl, link) for lbl, link in btns if str(link or "").startswith(("http://", "https://"))]
+def role_recruiters_element(rr: dict[str, Any], limit: int = 8) -> dict[str, Any]:
+    """'Recruiters who hire for nurse jobs in Birmingham': a list to pick from, one row per real agency (name, why
+    it matches, branch phone) with one button to its own branch / desk page. An honest line when there are few or
+    none; never a search page."""
+    place = str(rr.get("place") or "")
     kids: list[dict[str, Any]] = [
         {"type": "heading", "value": str(rr.get("heading") or "Recruiters for this kind of job"), "level": 3},
-        {"type": "text", "value": "Specialist agencies and in-house recruiters for this kind of job, at any "
-                                  "employer. Send one a short note with your CV.", "style": "muted"},
+        {"type": "text", "value": str(rr.get("message") or ""), "style": "muted"},
     ]
-    if btns:
-        kids.append(button_rows(btns))
+    for it in (rr.get("items") or [])[:limit]:
+        link = str(it.get("link") or "")
+        if not link.startswith(("http://", "https://")):
+            continue
+        spec = re.split(r"\s*(?:[(,:;&/]| and )\s*", str(it.get("specialism") or ""))[0][:18]
+        where = f"near {place}" if it.get("match") == "nearby" and place else place
+        label = " ".join(x for x in (str(it.get("agency") or "")[:22], where[:16]) if x) + (f" · {spec}" if spec else "")
+        line = f"{it.get('agency')} · {it.get('why')}" + (f" · ☎ {it['phone']}" if it.get("phone") else "")
+        kids.append({"type": "text", "value": line})
+        kids.append(button_rows([("🏢 " + label + " ↗", link)]))
     return {"type": "group", "direction": "column", "gap": 1, "children": kids}
 
 
 def people_card(title: str, contacts: list[dict[str, Any]], *, intro: str = "",
                 buttons: list[tuple[str, Any]] | None = None,
                 role_recruiters: dict[str, Any] | None = None) -> dict[str, str]:
-    """Who to contact: first the recruiters who hire for this kind of job in this place (any employer), then each
-    top job's employer, the note to copy, and link buttons (advert contact, careers page, LinkedIn searches scoped
-    to that employer)."""
+    """Who to contact: first the recruitment agencies for this kind of job in this place (any employer), then each
+    top job's employer, the note to copy, and link buttons (advert contact, careers page)."""
     children: list[dict[str, Any]] = []
     if intro:
         children.append({"type": "text", "value": intro.replace("**", "").replace("_", ""), "style": "muted"})
-    if role_recruiters:
-        children.append(role_recruiters_element(role_recruiters))
+    if role_recruiters:  # fewer agencies when employer rows follow, so the card stays under the button cap
+        children.append(role_recruiters_element(role_recruiters, limit=5 if contacts else 8))
         if contacts:
             children.append({"type": "divider"})
             children.append({"type": "text", "value": "At the employers on your list", "style": "emphasis"})
@@ -417,14 +422,8 @@ def people_card(title: str, contacts: list[dict[str, Any]], *, intro: str = "",
         btns: list[tuple[str, Any]] = []
         if c.get("advert_contact"):
             btns.append(("📄 Contact in the advert ↗", c["advert_contact"]["link"]))
-        if c.get("careers", {}).get("link"):
+        if (c.get("careers") or {}).get("link"):
             btns.append(("🏢 Careers page ↗", c["careers"]["link"]))
-        company = str(c.get("company") or "")
-        for l in (c.get("linkedin") or [])[:2]:
-            label = str(l["label"])
-            if company and label.endswith(f" at {company}"):  # the heading already names the employer
-                label = label[: -len(f" at {company}")]
-            btns.append((label[:38] + " ↗", l["link"]))
         kids: list[dict[str, Any]] = [
             {"type": "heading", "value": f"{c.get('company')}", "level": 3},
             {"type": "text", "value": str(c.get("job_title") or ""), "style": "muted"},

@@ -204,6 +204,7 @@ _UK_OUTCODE_RE = re.compile(r"^([A-Z]{1,2}\d[A-Z\d]?)$")
 _ZIP_RE = re.compile(r"(?:^|\s)(\d{4,5})(?:-\d{4})?\s*$")
 _SPLIT_SEG = re.compile(r"\s*(?:[;|\n\r]+|\s/\s|/|\s+or\s+|\s*&\s*|\s+and\s+|\s+\+\s+)\s*", re.I)
 _SPLIT_TOK = re.compile(r"\s*(?:[,()\[\]{}·•:]+|\s[-–—]+\s|\s[-–—]+|[-–—]+\s)\s*")
+_REPUBLIC_OF = re.compile(r"(?i),\s*(?:the\s+)?(?:(?:democratic|islamic|united|federal|people'?s)\s+)*republic\s+of(?:\s+the)?\b")
 _CODE_DASH = re.compile(r"\b([A-Z]{2,3})[-–](?=[A-Z][a-zA-Z])")
 _MODE_DASH = re.compile(r"(?i)\b(remote|hybrid|onsite|on-site)[-–](?=\w)|(?<=\w)[-–](remote|hybrid|onsite)\b")
 
@@ -580,6 +581,8 @@ def _classify(raw: str, db: _Gazetteer) -> _Tok | None:
             t.ids, t.is_city_abbr = (ak,), True
         if code == "DC":
             t.a1 = [("US", "DC")]
+        if t.zip == 5 and any(x[0] == "US" for x in t.a1):  # 'San Francisco, CA 94111' is California, not Canada
+            t.a1, t.cc, t.region, t.ids = [x for x in t.a1 if x[0] == "US"], set(), None, ()
         if t.a1 or t.cc or t.region or t.ids:
             return t
     if k in db.regions and not (k == "na" and not t.abbr):
@@ -893,6 +896,8 @@ def _resolve(db, g: _Group, prior: set, hint: str | None) -> dict | None:
         want = {"US"} if city.zip == 5 else {"AU", "NZ", "CH", "AT", "DK", "NO", "BE"}
         keep = [i for i in cands if db.c_cc[i] in want]
         cands = keep or cands
+        if keep and mods and all(m.cc == {"GB"} and not m.a1 and not m.pc for m in mods):
+            mods = []  # UK postcodes are never all digits: 'Villawood, 2163, United Kingdom' is Sydney's (a feed slip)
     # a modifier that fits none of the towns is ignored when another one fits ('Magdeburg, SA, Germany')
     fitting = [m for m in mods if any(_fits(db, i, m) for i in cands)] if cands else []
     if fitting:
@@ -1037,6 +1042,7 @@ def normalize(location: str, hint_country: str | None = None) -> dict:
     restrict_unknown = bool(_UNKNOWN_RESTRICT.search(low))
     t = _protect_and(db, low, text)
     t = re.sub(r"(?i)\bn/a\b", " ", t)
+    t = _REPUBLIC_OF.sub("", t)  # 'Yongin, Korea, republic of': the ISO list's country name, not Republic, Missouri
     t = re.sub(r"(?i)\b(?:remote|hybrid)\s*/\s*(?:remote|hybrid|on-?site|office)\b", " remote ", t)
     t = _CODE_DASH.sub(r"\1 - ", t)
     t = _MODE_DASH.sub(lambda m: (m.group(1) or "") + " - " + (m.group(2) or ""), t)
@@ -1049,7 +1055,9 @@ def normalize(location: str, hint_country: str | None = None) -> dict:
             if not piece:
                 continue
             ct = _classify(piece, db)
-            if ct is not None:
+            if ct is None and toks and re.fullmatch(r"\d{4}", piece) and not toks[-1].zip:
+                toks[-1].zip = 4  # 'Villawood, 2163, United Kingdom': the town's own (Australian-style) postcode
+            elif ct is not None:
                 toks.append(ct)
             elif toks and _MODE_WORD.match(fold(piece)):
                 # 'UK - Remote, Dublin, Spain': a work mode closes the place before it (UK is not Dublin's country)

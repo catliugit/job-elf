@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import os
+import time
 import unittest
 from unittest import mock
 
@@ -50,6 +51,19 @@ TRIBE = {"events": [{
     "start_date": "2026-12-16 10:00:00", "timezone": "America/Chicago", "all_day": False, "cost": "Free",
     "is_virtual": False, "description": "<p>15 employers</p>",
     "venue": {"venue": "Central Texas Food Bank", "address": "6500 Metropolis Dr", "city": "Austin"}}]}
+
+
+_UNBLOCK = []
+
+
+def setUpModule():
+    from _offline import block_network
+    _UNBLOCK.append(block_network())  # fully offline: a real fetch fails at once instead of hanging
+
+
+def tearDownModule():
+    while _UNBLOCK:
+        _UNBLOCK.pop()()
 
 
 class ParseTests(unittest.TestCase):
@@ -150,6 +164,103 @@ class DefaultModeTests(unittest.TestCase):
         names = " ".join(link["name"] for link in out["search_links"])
         for site in ("Luma", "Meetup", "Eventbrite"):
             self.assertIn(site, names)
+
+
+class HangingServerTests(unittest.TestCase):
+    """A server that accepts and never answers, or trickles one byte at a time: every fetch still ends on time and
+    the reply comes back within its budget."""
+
+    @classmethod
+    def setUpClass(cls):
+        import socket
+        import threading
+        cls.socks = []
+
+        def serve(handler):
+            srv = socket.socket()
+            srv.bind(("127.0.0.1", 0))
+            srv.listen(16)
+            cls.socks.append(srv)
+
+            def loop():
+                while True:
+                    try:
+                        conn, _ = srv.accept()
+                    except OSError:
+                        return
+                    cls.socks.append(conn)
+                    threading.Thread(target=handler, args=(conn,), daemon=True).start()
+            threading.Thread(target=loop, daemon=True).start()
+            return f"http://127.0.0.1:{srv.getsockname()[1]}"
+
+        def silent(conn):
+            pass  # accept, read nothing, send nothing
+
+        def drip(conn):
+            import time as t
+            try:
+                conn.recv(4096)
+                conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: text/calendar\r\nContent-Length: 100000\r\n\r\n")
+                for _ in range(1000):
+                    conn.sendall(b"x")
+                    t.sleep(0.2)
+            except OSError:
+                pass
+        cls.silent_url = serve(silent)
+        cls.drip_url = serve(drip)
+
+    @classmethod
+    def tearDownClass(cls):
+        for s in cls.socks:
+            try:
+                s.close()
+            except OSError:
+                pass
+
+    def setUp(self):
+        events_live.clear_cache()
+        events_feeds.clear_robots()
+        self.addCleanup(events_live.clear_cache)
+        self.addCleanup(events_feeds.clear_robots)
+
+    def _timed(self, fn):
+        t0 = time.monotonic()
+        try:
+            fn()
+        except Exception as exc:  # noqa: BLE001
+            return time.monotonic() - t0, exc
+        return time.monotonic() - t0, None
+
+    def test_silent_server_times_out(self):
+        took, exc = self._timed(lambda: events_live._http_get(self.silent_url + "/x.ics", timeout=1.0))
+        self.assertIsNotNone(exc)
+        self.assertLess(took, 2.0)
+
+    def test_trickling_server_hits_the_hard_deadline(self):
+        took, exc = self._timed(lambda: events_live._http_get(self.drip_url + "/x.ics", timeout=1.0))
+        self.assertIsInstance(exc, TimeoutError)
+        self.assertLess(took, 2.0)
+
+    def test_reply_comes_back_within_budget(self):
+        feeds = [{"id": f"hang-{i}", "name": "Hang", "kind": "ics", "source": "Hang", "scope": "city",
+                  "city": "London", "lat": 51.507, "lon": -0.128, "tz": "Europe/London", "families": ["*"],
+                  "url": (self.silent_url if i % 2 else self.drip_url) + f"/feed{i}.ics"} for i in range(12)]
+        env = {k: v for k, v in os.environ.items() if k != "JOB_ELF_EVENTS_GREY"}
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch.object(events_live, "FETCH_TIMEOUT_SECONDS", 1.0), \
+                mock.patch.object(events_feeds, "load_feeds", return_value=feeds):
+            t0 = time.monotonic()
+            out = events_live.find_events("data analyst", "London", budget=1.5)
+            took = time.monotonic() - t0
+            self.assertLess(took, 2.5)
+            self.assertEqual(out["events"], [])
+            self.assertTrue(out["sources_failed"])
+            import extras
+            t0 = time.monotonic()
+            r = extras.events_reply("", default_role="nurse", default_city="London", live=True)
+            self.assertLess(time.monotonic() - t0, 8.0)  # find_events' 6s budget, plus formatting
+            self.assertIn("Eventbrite", r["markdown"])  # the search links still come back
+            time.sleep(2.5)  # let the shared pool's timed-out fetches (robots + feed, 1s each) finish before other tests
 
 
 if __name__ == "__main__":

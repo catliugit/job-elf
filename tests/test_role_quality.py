@@ -1,5 +1,6 @@
 """Role-matching quality (QA 'roles' cluster): no substring title fits, no generic broader-role fallback,
 70%+ promise kept everywhere, sensible skill gaps and people to contact. Offline."""
+import re
 import json
 import unittest
 from unittest.mock import patch
@@ -118,8 +119,9 @@ class PeopleAndDisplayTests(unittest.TestCase):
     def test_financial_analyst_gets_finance_contacts(self):
         names = [i["name"] for i in extras.recruiters_reply("", ["Frasers Group"], default_role="Financial analyst",
                                                             default_city="Edinburgh")["items"]]
-        self.assertEqual(names[0], "Head of Finance Frasers Group")
-        self.assertFalse(any("Head of Data" in n or "Technical Recruiter" in n for n in names), names)
+        self.assertTrue(names)
+        self.assertTrue(all(re.search(r"Financ|Accountan|Account", n) for n in names), names)  # finance desks only
+        self.assertFalse(any("Technology" in n or "Data" in n for n in names), names)
 
     def test_source_label_not_doubled(self):
         md = matcher.results_markdown({"role": "Nurse", "location": "Leeds", "mode": "quick match", "matches": [

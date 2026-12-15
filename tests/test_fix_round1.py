@@ -187,7 +187,7 @@ class PeopleTests(unittest.TestCase):
         link = extras.careers_link({"company": "Lyft", "url": "https://app.careerpuck.com/job-board/lyft/job/1"})
         self.assertEqual(link["link"], "https://app.careerpuck.com/job-board/lyft")
         bare = extras.careers_link({"company": "Lyft", "url": "https://app.careerpuck.com/x"})
-        self.assertNotEqual(bare["link"], "https://app.careerpuck.com")
+        self.assertIsNone(bare)  # never the platform's bare host, and never a web search in its place
 
     def test_note_never_claims_experience_for_a_starter_and_uses_own_skill(self):
         m = extras.outreach_message("Retail Assistant", "Next", None, "retail assistant", "retail", level="entry")

@@ -265,7 +265,7 @@ class CareersPageNeverAnAggregator(unittest.TestCase):
                     "https://www.arbeitnow.com/jobs/companies/x/y-3",
                     "https://weworkremotely.com/remote-jobs/pinterest-staff-engineer"):
             link = extras.careers_link({"company": "Acme", "url": url})
-            self.assertNotIn("careers page", link["label"], url)
+            self.assertTrue(link is None or "careers page" not in link["label"], url)
 
 
 # ------------------------------------------------------------------------------------------------ 12. prep questions

@@ -1,47 +1,52 @@
 {
- "when": "2026-12-14 23:16:10",
- "run": "gate",
+ "when": "2026-12-15 01:20:55",
+ "run": "geo-gate-2",
  "full": false,
  "gate": true,
- "elapsed_s": 272.4,
+ "elapsed_s": 6209.8,
  "scenarios": 1000,
- "scenarios_passed": 987,
- "scenario_pass_rate": 0.987,
- "turns": 1546,
+ "scenarios_passed": 923,
+ "scenario_pass_rate": 0.923,
+ "turns": 1539,
  "location_truth": "/Users/catliu/code/job-elf/evals/location_truth.json (11685 strings)",
- "latency_p50_s": 0.47,
- "latency_p95_s": 1.4,
- "latency_max_s": 5.78,
+ "latency_p50_s": 0.52,
+ "latency_p95_s": 1.69,
+ "latency_max_s": 6.39,
  "latency_recovered_serial": 0,
  "by_check": {
-  "role": {
-   "pass": 546,
-   "fail": 13,
-   "rate": 0.9767
+  "place_echo": {
+   "pass": 1147,
+   "fail": 79,
+   "rate": 0.9356
+  },
+  "location": {
+   "pass": 406,
+   "fail": 5,
+   "rate": 0.9878
   }
  },
  "job_level": {
   "level": {
-   "jobs": 1195,
+   "jobs": 939,
    "bad": 0
   },
   "location": {
-   "jobs": 1195,
-   "bad": 29
+   "jobs": 939,
+   "bad": 9
   },
   "role": {
-   "jobs": 1195,
-   "bad": 23
+   "jobs": 939,
+   "bad": 0
   },
   "unverifiable": {
-   "jobs": 15,
+   "jobs": 10,
    "bad": 0
   }
  },
  "by_style": {
   "bare": {
    "scenarios": 50,
-   "passed": 50
+   "passed": 42
   },
   "career_change": {
    "scenarios": 40,
@@ -53,23 +58,23 @@
   },
   "events": {
    "scenarios": 30,
-   "passed": 29
+   "passed": 30
   },
   "followup": {
    "scenarios": 170,
-   "passed": 168
+   "passed": 143
   },
   "grad": {
    "scenarios": 100,
-   "passed": 100
+   "passed": 97
   },
   "intake": {
    "scenarios": 60,
-   "passed": 59
+   "passed": 36
   },
   "plain": {
    "scenarios": 240,
-   "passed": 235
+   "passed": 236
   },
   "recruiters": {
    "scenarios": 30,
@@ -77,49 +82,49 @@
   },
   "remote": {
    "scenarios": 60,
-   "passed": 59
+   "passed": 60
   },
   "senior": {
    "scenarios": 40,
-   "passed": 40
+   "passed": 38
   },
   "typo": {
    "scenarios": 80,
-   "passed": 79
+   "passed": 74
   },
   "visa": {
    "scenarios": 40,
-   "passed": 39
+   "passed": 38
   }
  },
  "by_place_cat": {
   "ambiguous": {
    "scenarios": 63,
-   "passed": 63
+   "passed": 55
   },
   "ca_city": {
    "scenarios": 41,
-   "passed": 40
+   "passed": 38
   },
   "continent": {
    "scenarios": 63,
-   "passed": 62
+   "passed": 59
   },
   "country": {
    "scenarios": 63,
-   "passed": 63
+   "passed": 57
   },
   "postcode": {
    "scenarios": 63,
-   "passed": 61
+   "passed": 59
   },
   "remote": {
    "scenarios": 121,
-   "passed": 120
+   "passed": 118
   },
   "uk_city": {
    "scenarios": 94,
-   "passed": 93
+   "passed": 89
   },
   "uk_country": {
    "scenarios": 60,
@@ -127,81 +132,81 @@
   },
   "uk_county": {
    "scenarios": 59,
-   "passed": 59
+   "passed": 47
   },
   "uk_nation": {
    "scenarios": 59,
-   "passed": 57
+   "passed": 51
   },
   "uk_town": {
    "scenarios": 81,
-   "passed": 79
+   "passed": 76
   },
   "us_city": {
    "scenarios": 90,
-   "passed": 89
+   "passed": 85
   },
   "us_state": {
    "scenarios": 57,
-   "passed": 57
+   "passed": 49
   },
   "world_city": {
    "scenarios": 86,
-   "passed": 85
+   "passed": 81
   }
  },
  "by_role_group": {
   "business": {
    "scenarios": 55,
-   "passed": 55
+   "passed": 51
   },
   "care": {
    "scenarios": 51,
-   "passed": 50
+   "passed": 45
   },
   "data": {
    "scenarios": 42,
-   "passed": 42
+   "passed": 39
   },
   "design": {
    "scenarios": 50,
-   "passed": 50
+   "passed": 45
   },
   "engineering": {
    "scenarios": 38,
-   "passed": 38
+   "passed": 37
   },
   "finance": {
    "scenarios": 64,
-   "passed": 64
+   "passed": 63
   },
   "grad": {
    "scenarios": 54,
-   "passed": 54
+   "passed": 48
   },
   "hospitality": {
    "scenarios": 43,
-   "passed": 42
+   "passed": 38
   },
   "legal": {
    "scenarios": 47,
-   "passed": 47
+   "passed": 42
   },
   "logistics": {
    "scenarios": 39,
-   "passed": 39
+   "passed": 37
   },
   "marketing": {
    "scenarios": 72,
-   "passed": 72
+   "passed": 67
   },
   "misc": {
    "scenarios": 48,
-   "passed": 48
+   "passed": 44
   },
   "nhs": {
    "scenarios": 68,
-   "passed": 66
+   "passed": 64
   },
   "office": {
    "scenarios": 70,
@@ -209,228 +214,853 @@
   },
   "retail": {
    "scenarios": 30,
-   "passed": 28
+   "passed": 25
   },
   "teaching": {
    "scenarios": 67,
-   "passed": 66
+   "passed": 60
   },
   "tech": {
    "scenarios": 86,
-   "passed": 86
+   "passed": 78
   },
   "trades": {
    "scenarios": 76,
    "passed": 73
   }
  },
- "location_by_place_cat": {},
+ "location_by_place_cat": {
+  "ambiguous": {
+   "replies": 22,
+   "pass": 22
+  },
+  "ca_city": {
+   "replies": 14,
+   "pass": 14
+  },
+  "continent": {
+   "replies": 19,
+   "pass": 19
+  },
+  "country": {
+   "replies": 16,
+   "pass": 16
+  },
+  "postcode": {
+   "replies": 41,
+   "pass": 41
+  },
+  "remote": {
+   "replies": 46,
+   "pass": 46
+  },
+  "uk_city": {
+   "replies": 62,
+   "pass": 60
+  },
+  "uk_country": {
+   "replies": 50,
+   "pass": 50
+  },
+  "uk_county": {
+   "replies": 4,
+   "pass": 4
+  },
+  "uk_nation": {
+   "replies": 27,
+   "pass": 27
+  },
+  "uk_town": {
+   "replies": 43,
+   "pass": 43
+  },
+  "us_city": {
+   "replies": 37,
+   "pass": 37
+  },
+  "us_state": {
+   "replies": 18,
+   "pass": 15
+  },
+  "world_city": {
+   "replies": 12,
+   "pass": 12
+  }
+ },
  "clusters": [
   {
-   "check": "role",
-   "sig": "role:trades/Bricklayer",
+   "check": "place_echo",
+   "sig": "place_not_echoed:uk_county",
+   "count": 12,
+   "scenarios": 11,
+   "examples": [
+    {
+     "id": "ae0699",
+     "say": "it support, Cornwall",
+     "detail": "wanted one of ['cornwall', 'cornwall']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    },
+    {
+     "id": "ae0767",
+     "say": "Veterinary nurse Lancashire",
+     "detail": "wanted one of ['lancashire', 'lancashire']",
+     "reply": "Job Elf · Where do you want to work? | 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. Got it: **veterinary nurse** jobs. **Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city. _Options: UK, "
+    },
+    {
+     "id": "ae0872",
+     "say": "cashier positions in Greater Manchester",
+     "detail": "wanted one of ['greater manchester', 'greater manchester']",
+     "reply": "Job Elf · No live matches | _I read Manchester as Manchester, England. For Richmond, Virginia, send: cashier jobs in Richmond, Virginia._ No live **cashier** jobs in **Manchester** right now, and I won't pad your results with other jobs. The closest related jo"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:us_city",
+   "count": 11,
+   "scenarios": 10,
+   "examples": [
+    {
+     "id": "ae0250",
+     "say": "auditor jobs",
+     "detail": "wanted one of ['las vegas', 'las vegas']",
+     "reply": "Job Elf · Where do you want to work? | Got it: **auditor** jobs. **Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Remote / anywhere, Other country_"
+    },
+    {
+     "id": "ae0250",
+     "say": "what about office manager?",
+     "detail": "wanted one of ['las vegas', 'las vegas']",
+     "reply": "Job Elf · Where do you want to work? | Let's find out. **Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Remote / anywhere, Other country_"
+    },
+    {
+     "id": "ae2024",
+     "say": "acccount manager jobs Columbus",
+     "detail": "wanted one of ['columbus', 'columbus']",
+     "reply": "Job Elf · Where do you want to work? | 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. I read *acccount* as *account*. Got it: **account manager** jobs. **Step 1 · Place** · First, **where** do you want to work? Tap one,"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:uk_nation",
+   "count": 9,
+   "scenarios": 8,
+   "examples": [
+    {
+     "id": "ae0167",
+     "say": "it support in England",
+     "detail": "wanted one of ['england', 'england']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    },
+    {
+     "id": "ae2701",
+     "say": "jobs in Wales",
+     "detail": "wanted one of ['wales', 'wales']",
+     "reply": "Job Elf · Which city? | Got it: United Kingdom. **Step 1 · City** · Which **city** in the UK? Tap one, or type any city. _Options: London, Manchester, Edinburgh, Bristol, Birmingham, Any city_"
+    },
+    {
+     "id": "ae2814",
+     "say": "I want to work in Wales",
+     "detail": "wanted one of ['wales', 'wales']",
+     "reply": "Job Elf · Which city? | Got it: United Kingdom. **Step 1 · City** · Which **city** in the UK? Tap one, or type any city. _Options: London, Manchester, Edinburgh, Bristol, Birmingham, Any city_"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:ambiguous",
+   "count": 7,
+   "scenarios": 7,
+   "examples": [
+    {
+     "id": "ae1178",
+     "say": "senior legal secretary in Dublin",
+     "detail": "wanted one of ['dublin', 'dublin']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    },
+    {
+     "id": "ae1488",
+     "say": "Warehouse operative Hamilton",
+     "detail": "wanted one of ['hamilton', 'hamilton']",
+     "reply": "Job Elf · Where do you want to work? | 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. Got it: **warehouse operative** jobs. **Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city. _Options: U"
+    },
+    {
+     "id": "ae1972",
+     "say": "jobs Hamilton",
+     "detail": "wanted one of ['hamilton', 'hamilton']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:uk_town",
+   "count": 6,
+   "scenarios": 6,
+   "examples": [
+    {
+     "id": "ae0804",
+     "say": "jobs Llanelli",
+     "detail": "wanted one of ['llanelli', 'llanelli']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    },
+    {
+     "id": "ae2692",
+     "say": "I'm looking for seo specialist work in Perth, Scotland",
+     "detail": "wanted one of ['perth', 'perth, scotland']",
+     "reply": "Job Elf · Which job? | **Step 3 · Job** · What **job** are you looking for? Tap one, or type any job title. _Options: Nurse, Teacher, Care assistant, Retail assistant, Chef, Admin assistant, Data analyst, Software engineer_"
+    },
+    {
+     "id": "ae3531",
+     "say": "entry level intern in Chester",
+     "detail": "wanted one of ['chester', 'chester']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:world_city",
+   "count": 6,
+   "scenarios": 6,
+   "examples": [
+    {
+     "id": "ae1445",
+     "say": "jobs Nairobi",
+     "detail": "wanted one of ['nairobi', 'nairobi']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    },
+    {
+     "id": "ae1792",
+     "say": "events near me",
+     "detail": "wanted one of ['hong kong', 'hong kong']",
+     "reply": "Job Elf · Cashier events online | Search links for meetups online (14 Dec to 13 Jan). ### Live search links (open in your browser) - [Luma: events discover (online)](https://luma.com/discover) - [Meetup: cashier meetups (online)](https://www.meetup.com/find/?k"
+    },
+    {
+     "id": "ae1896",
+     "say": "entry level intern in Tokyo",
+     "detail": "wanted one of ['tokyo', 'tokyo']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:postcode",
+   "count": 5,
+   "scenarios": 3,
+   "examples": [
+    {
+     "id": "ae0146",
+     "say": "compliance officer jobs",
+     "detail": "wanted one of ['g1', 'glasgow', 'g1 1xq']",
+     "reply": "Job Elf · Where do you want to work? | Got it: **compliance officer** jobs. **Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Remote / anywhere, Other country_"
+    },
+    {
+     "id": "ae0146",
+     "say": "actually, restaurant manager jobs instead",
+     "detail": "wanted one of ['g1', 'glasgow', 'g1 1xq']",
+     "reply": "Job Elf · Where do you want to work? | Sorry, I don't know **restaurant manager jobs instead** as a place. **Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Remote / anywher"
+    },
+    {
+     "id": "ae0146",
+     "say": "actually, hgv driver jobs instead",
+     "detail": "wanted one of ['g1', 'glasgow', 'g1 1xq']",
+     "reply": "Job Elf · Where do you want to work? | Sorry, I don't know **hgv driver jobs instead** as a place. **Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Remote / anywhere, Other"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:us_state",
+   "count": 5,
+   "scenarios": 5,
+   "examples": [
+    {
+     "id": "ae1032",
+     "say": "jobs California",
+     "detail": "wanted one of ['california', 'california']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    },
+    {
+     "id": "ae1786",
+     "say": "jobs Massachusetts",
+     "detail": "wanted one of ['massachusetts', 'massachusetts']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    },
+    {
+     "id": "ae1825",
+     "say": "support worker in North Carolina, sponsor my visa",
+     "detail": "wanted one of ['north carolina', 'north carolina']",
+     "reply": "Job Elf · Which job? | 🛂 Got it: I'll only show jobs at companies that sponsor UK visas. **Step 1 · Job** · What **job** are you looking for? Tap one, or type any job title. _Options: Nurse, Teacher, Care assistant, Retail assistant, Chef, Admin assistant, Dat"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:uk_city",
+   "count": 5,
+   "scenarios": 4,
+   "examples": [
+    {
+     "id": "ae1363",
+     "say": "pr officer jobs",
+     "detail": "wanted one of ['brighton', 'brighton']",
+     "reply": "Job Elf · Where do you want to work? | Got it: **pr officer** jobs. **Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Remote / anywhere, Other country_"
+    },
+    {
+     "id": "ae1859",
+     "say": "support worker, Leicester",
+     "detail": "wanted one of ['leicester', 'leicester']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    },
+    {
+     "id": "ae2708",
+     "say": "jobs Leeds",
+     "detail": "wanted one of ['leeds', 'leeds']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:country",
+   "count": 4,
+   "scenarios": 4,
+   "examples": [
+    {
+     "id": "ae1088",
+     "say": "Ireland",
+     "detail": "wanted one of ['ireland', 'ireland']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    },
+    {
+     "id": "ae3731",
+     "say": "what events are on this week?",
+     "detail": "wanted one of ['ireland', 'ireland']",
+     "reply": "Job Elf · Payroll administrator events online | Search links for meetups online (15 Dec to 22 Dec). ### Live search links (open in your browser) - [Luma: events discover (online)](https://luma.com/discover) - [Meetup: payroll administrator meetups (online)](ht"
+    },
+    {
+     "id": "ae3750",
+     "say": "jobs France",
+     "detail": "wanted one of ['france', 'france']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:continent",
+   "count": 4,
+   "scenarios": 4,
+   "examples": [
+    {
+     "id": "ae1502",
+     "say": "tutor jobs in North America with visa sponsorship",
+     "detail": "wanted one of ['north america', 'usa', 'canada']",
+     "reply": "Job Elf · No visa sponsors in your tutor results | I found 1 tutor job, but its employer isn't on the UK visa sponsor list, so there are no visa sponsors to show. Tap **Show all employers** to see them anyway, or try a bigger city for sponsor jobs."
+    },
+    {
+     "id": "ae1503",
+     "say": "I want to work in South America",
+     "detail": "wanted one of ['south america', 'latin america', 'latam']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    },
+    {
+     "id": "ae3358",
+     "say": "Europe",
+     "detail": "wanted one of ['europe', 'european', 'eu']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "location",
+   "sig": "region/us_state:same_country_other_region",
+   "count": 3,
+   "scenarios": 2,
+   "examples": [
+    {
+     "id": "ae0264",
+     "say": "paralegal jobs in Georgia, USA",
+     "detail": "'Paralegal 4 | Consumer Protection Divisi' @ 'Seattle, WA, United States' [same_country_other_region]; 'Paralegal' @ 'San Diego, CA, United States' [same_country_other_region]; 'Paralegal II - Economic Crimes Unit' @ 'Seattle, WA, United States' [same_country_other_region]",
+     "reply": "Job Elf · Your top 3 paralegal jobs in the US | ⚠️ _No live paralegal jobs in Georgia, USA right now, so here's all of the US. Check each job's location._ 🎯 **Your top 3 paralegal jobs in the US** **1. Paralegal 4 | Consumer Protection Division | Seattle** · S  JOBS: Paralegal 4 | Consumer Protection Division | Seattle @ Seattle, WA, United States || Paralegal @ San Diego, CA, United States || Paralegal II - Economic Crimes Unit @ Seattle, WA, United States"
+    },
+    {
+     "id": "ae0264",
+     "say": "more",
+     "detail": "'Paralegal 1 - Medicaid Fraud & Abuse Div' @ 'Spokane, WA, United States' [same_country_other_region]; 'Paralegal II - Economic Crimes Unit (Int' @ 'Seattle, WA, United States' [same_country_other_region]",
+     "reply": "Job Elf · More paralegal jobs | **Next 3 paralegal jobs in the US**: **4. Paralegal 1 - Medicaid Fraud & Abuse Division | Spokane, WA** · State of Washington · Spokane, WA, United States ✅ Good fit · **79% fit** · 💵 $57k–$77k · Posted 3 days ago · Closes in 6   JOBS: Paralegal 1 - Medicaid Fraud & Abuse Division | Spokane, WA @ Spokane, WA, United States || Paralegal II - Economic Crimes Unit (Internal Applicants Only) @ Seattle, WA, United States || Civil Litigation Paralegal @ Remote (USA)"
+    },
+    {
+     "id": "ae0778",
+     "say": "healthcare assistant vacancies in Georgia, USA",
+     "detail": "'Per Diem Primary Care Nurse Practitioner' @ 'San Francisco, CA' [same_country_other_region]",
+     "reply": "Job Elf · Your top 3 healthcare assistant jobs in the US | ⚠️ _No live healthcare assistant jobs in Georgia, USA right now, so here's all of the US. Check each job's location._ 🎯 **Your top 3 healthcare assistant jobs in the US** **1. Care Professional (Care A  JOBS: Care Professional (Care Assistant) - Blackpool South @ South Shore, England, United Kingdom || Per Diem Primary Care Nurse Practitioner or Physician Assistant (Casual Employee) @ San Francisco, CA || Care Assistant @ United Kingdom (Remote) +3 more"
+    }
+   ],
+   "root_cause_hint": "widening/ring: agent._near_cities/_localize_ring, matcher.distance_adj (root causes #1-4, #26)"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:ca_city",
    "count": 3,
    "scenarios": 3,
    "examples": [
     {
-     "id": "ae0735",
-     "say": "bricklayer vacancies in London, Ontario",
-     "detail": "'Labour Relations Lawyer' @ City of Calgary",
-     "reply": "Job Elf · No bricklayer jobs in London, Ontario today · closest: labourer | ⚠️ _No live bricklayer jobs in London, Ontario right now, so these are the closest match: labourer jobs in Canada._ 🎯 **Your top 2 labourer jobs in Canada** **1. Labour Relations Lawye  JOBS: Labour Relations Lawyer @ Calgary, AB, Canada || Labourer II - Paving Operations / SNIC @ Edmonton, AB, Canada"
+     "id": "ae3468",
+     "say": "London, Ontario",
+     "detail": "wanted one of ['london', 'london, ontario']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
     },
     {
-     "id": "ae3294",
-     "say": "bricklayer jobs in England",
-     "detail": "'Senior Labour Relations Partner' @ OpenAI",
-     "reply": "Job Elf · No bricklayer jobs in England today · closest: labourer | ⚠️ _No strong bricklayer jobs in England right now, so these are the closest match: labourer jobs in England._ 🎯 **Your best match: labourer job in England** **1. Senior Labour Relations Partn  JOBS: Senior Labour Relations Partner @ London, UK"
+     "id": "ae4924",
+     "say": "compliance officer jobs",
+     "detail": "wanted one of ['london', 'london, ontario']",
+     "reply": "Job Elf · Where do you want to work? | Got it: **compliance officer** jobs. **Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Remote / anywhere, Other country_"
     },
     {
-     "id": "ae3388",
-     "say": "briclayer in the UK",
-     "detail": "'Senior Labour Relations Partner' @ OpenAI",
-     "reply": "Job Elf · No bricklayer jobs in the UK today · closest: labourer | ⚠️ _I read *briclayer* as *bricklayer*. No strong bricklayer jobs in the UK right now, so these are the closest match: labourer jobs in the UK._ 🎯 **Your best match: labourer job in the UK** **  JOBS: Senior Labour Relations Partner @ London, UK"
+     "id": "ae4930",
+     "say": "management trainee - London, Ontario",
+     "detail": "wanted one of ['london', 'london, ontario']",
+     "reply": "Job Elf · Where do you want to work? | **Step 1 · Place** · 👋 Hi, I'm **Job Elf**. I find live jobs that fit you. I'm free and I work only for you. **Where** do you want to work? Tap one, or type a city. _Options: UK, US, India, Germany, Canada, Australia, Rem"
     }
    ],
-   "root_cause_hint": "matcher.py role/title matching (role synonyms, fit_tier) and sources.search_index title filter"
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
   },
   {
-   "check": "role",
-   "sig": "role:retail/Visual merchandiser",
-   "count": 2,
-   "scenarios": 2,
-   "examples": [
-    {
-     "id": "ae2054",
-     "say": "visual merchandiser jobs, remote UK",
-     "detail": "'Sales Associate - San Francisco/Los Angeles' @ Instacart; 'Senior Sales Associate' @ Parsley Health; 'Sales Associate - New York' @ Instacart",
-     "reply": "Job Elf · No visual merchandiser jobs in the UK today · closest: retail assistant | ⚠️ _No strong remote visual merchandiser matches right now, so here are remote retail assistant jobs._ 🎯 **Your top 3 remote retail assistant jobs open to the UK** **1. Sales A  JOBS: Sales Associate - San Francisco/Los Angeles @ Remote (Worldwide) || Senior Sales Associate @ Remote || Sales Associate - New York @ Remote (Worldwide)"
-    },
-    {
-     "id": "ae4886",
-     "say": "Visual merchandiser",
-     "detail": "'Joules Short-term Temporary Sales Assistant - Bristol Cribbs' @ Next; 'Customer Assistant - Market Street & Cafe' @ Morrisons; 'Customer Advisor - 18 Hours' @ JoJo Maman Bébé",
-     "reply": "Job Elf · No visual merchandiser jobs in Bristol today · closest: retail assistant | ⚠️ _No live visual merchandiser jobs in Bristol right now, so these are the closest match: retail assistant jobs in Bristol._ 🎯 **Your top 3 retail assistant jobs in Bristol**  JOBS: Joules Short-term Temporary Sales Assistant - Bristol Cribbs @ Bristol, Avon, United Kingdom || Customer Assistant - Market Street & Cafe @ Bristol, Avon, United Kingdom || Customer Advisor - 18 Hours @ Bristol, BS8 4JG, United Kingdom"
-    }
-   ],
-   "root_cause_hint": "matcher.py role/title matching (role synonyms, fit_tier) and sources.search_index title filter"
-  },
-  {
-   "check": "role",
-   "sig": "role:office/Personal assistant",
-   "count": 2,
-   "scenarios": 2,
-   "examples": [
-    {
-     "id": "ae2480",
-     "say": "personal assistant job near Seattle",
-     "detail": "'Clinical Administrative Assistant/Front Desk Coordinator - FLEX - Downtown Seattle' @ One Medical",
-     "reply": "Job Elf · No personal assistant jobs in Seattle today · closest: administrative assistant | ⚠️ _No live personal assistant jobs in Seattle right now, so these are the closest match: administrative assistant jobs in Seattle._ 🎯 **Your best match: administrative  JOBS: Clinical Administrative Assistant/Front Desk Coordinator - FLEX - Downtown Seattle @ Seattle, WA"
-    },
-    {
-     "id": "ae4319",
-     "say": "personal assistant jobs in Cheltenham",
-     "detail": "'Receptionist/Administration Assistant' @ Herefordshire and Worcestershire Health and Care NHS Trust; 'School Administrative Assistant' @ Kings Norton Girls' School; 'Assistant Patient Pathway Administrator' @ Oxford University Hospitals NHS Foundation Trust",
-     "reply": "Job Elf · No personal assistant jobs in Cheltenham today · closest: administrative assistant | ⚠️ _No live personal assistant jobs in Cheltenham right now, so here are administrative assistant jobs within 50 miles: Worcester, Birmingham, Oxford._ 🎯 **Your top   JOBS: Receptionist/Administration Assistant @ Worcester, WR5 1JG, United Kingdom · ~19 miles away || School Administrative Assistant @ Birmingham, B30 1HW, United Kingdom · ~36 miles away || Assistant Patient Pathway Administrator @ Oxford, OX3 9DU, United Kingdom · ~38 miles away"
-    }
-   ],
-   "root_cause_hint": "matcher.py role/title matching (role synonyms, fit_tier) and sources.search_index title filter"
-  },
-  {
-   "check": "role",
-   "sig": "role:office/Office manager",
+   "check": "location",
+   "sig": "city/us_city:same_country_far(Nmi)",
    "count": 1,
    "scenarios": 1,
    "examples": [
     {
-     "id": "ae0018",
-     "say": "Find me office manager roles in Madrid",
-     "detail": "'Executive Assistant' @ Celonis",
-     "reply": "Job Elf · No office manager jobs in Madrid today · closest: executive assistant | ⚠️ _No live office manager jobs in Madrid right now, so these are the closest match: executive assistant jobs in Madrid._ 🎯 **Your best match: executive assistant job in Madrid**  JOBS: Executive Assistant @ Madrid, Spain"
+     "id": "ae0362",
+     "say": "barista vacancies in Cambridge, MA",
+     "detail": "'Barista - Specialty Coffee - Del Amo Fas' @ 'Torrance, CA, United States' [same_country_far(2600mi)]; 'Starbucks Barista (T1011)' @ 'Williamsville, NY, United States' [same_country_far(389mi)]",
+     "reply": "Job Elf · Your top 3 barista jobs in the US | ⚠️ _Your barista jobs in Cambridge, MA come first; the rest are elsewhere in the US, so check each job's location._ 🎯 **Your top 3 barista jobs in the US** **1. Barista | Boston** · Blank Street · Boston, MA ✅ Good  JOBS: Barista | Boston @ Boston, MA || Barista - Specialty Coffee - Del Amo Fashion Center @ Torrance, CA, United States || Starbucks Barista (T1011) @ Williamsville, NY, United States"
     }
    ],
-   "root_cause_hint": "matcher.py role/title matching (role synonyms, fit_tier) and sources.search_index title filter"
+   "root_cause_hint": "widening/ring: agent._near_cities/_localize_ring, matcher.distance_adj (root causes #1-4, #26)"
   },
   {
-   "check": "role",
-   "sig": "role:nhs/Medical receptionist",
+   "check": "place_echo",
+   "sig": "place_not_echoed:uk_country",
    "count": 1,
    "scenarios": 1,
    "examples": [
     {
-     "id": "ae0567",
-     "say": "looking for a medical receptionist job in Perth, Scotland",
-     "detail": "'Front Desk Agent' @ Accor",
-     "reply": "Job Elf · No medical receptionist jobs in Perth, Scotland today · closest: front desk | ⚠️ _No live medical receptionist jobs in Perth, Scotland right now, so these are the closest match: front desk jobs in Scotland._ 🎯 **Your best match: front desk job in Sco  JOBS: Front Desk Agent @ St Andrews, Scotland, United Kingdom"
+     "id": "ae0999",
+     "say": "intren in United Kingdom",
+     "detail": "wanted one of ['uk', 'united kingdom', 'britain']",
+     "reply": "Job Elf · Which job? | **Step 2 · Job** · What **job** are you looking for? Tap one, or type any job title. _Options: Nurse, Teacher, Care assistant, Retail assistant, Chef, Admin assistant, Data analyst, Software engineer_"
     }
    ],
-   "root_cause_hint": "matcher.py role/title matching (role synonyms, fit_tier) and sources.search_index title filter"
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
   },
   {
-   "check": "role",
-   "sig": "role:nhs/Nurse",
+   "check": "place_echo",
+   "sig": "place_not_echoed:remote",
    "count": 1,
    "scenarios": 1,
    "examples": [
     {
-     "id": "ae1676",
-     "say": "I need visa sponsorship, nurse in Scotland",
-     "detail": "'Care Assistant - Care Home' @ Barchester Healthcare; 'Community Care Assistant' @ Home Instead; 'Care Assistant' @ Home Instead",
-     "reply": "Job Elf · Your 3 healthcare assistant jobs at UK visa sponsors | ⚠️ _No strong nurse jobs in Scotland right now, so these are the closest match: healthcare assistant jobs in Scotland._ 🎯 **Your 3 healthcare assistant jobs at UK visa sponsors** **1. Care Assist  JOBS: Care Assistant - Care Home @ Portlethen, Aberdeen AB12 4UF +1 more || Community Care Assistant @ Helensburgh, Scotland, United Kingdom (Remote) || Care Assistant @ Clydebank, Scotland, United Kingdom"
+     "id": "ae1312",
+     "say": "networking events",
+     "detail": "wanted one of ['remote', 'canada', 'remote canada']",
+     "reply": "Job Elf · Paralegal events online | Search links for meetups online (14 Dec to 13 Jan). ### Live search links (open in your browser) - [Luma: events discover (online)](https://luma.com/discover) - [Meetup: paralegal meetups (online)](https://www.meetup.com/fin"
     }
    ],
-   "root_cause_hint": "matcher.py role/title matching (role synonyms, fit_tier) and sources.search_index title filter"
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
   },
   {
-   "check": "role",
-   "sig": "role:hospitality/Hotel receptionist",
+   "check": "location",
+   "sig": "city/uk_city:same_country_far(Nmi)",
    "count": 1,
    "scenarios": 1,
    "examples": [
     {
-     "id": "ae2819",
-     "say": "what about in Melbourne?",
-     "detail": "'Boardroom Waiter | Mon-Fri | Full-time | Melbourne, VIC' @ Sodexo",
-     "reply": "Job Elf · No bartender jobs in Melbourne today · closest: waiter | ⚠️ _No live bartender jobs in Melbourne right now, so these are the closest match: waiter jobs in Melbourne._ 🎯 **Your best match: waiter job in Melbourne** **1. Boardroom Waiter | Mon-Fri | Fu  JOBS: Boardroom Waiter | Mon-Fri | Full-time | Melbourne, VIC @ Melbourne, VIC, Australia"
+     "id": "ae3410",
+     "say": "try shop assistant instead",
+     "detail": "'Customer Assistant - Replenishment' @ 'Hadleigh, Suffolk, United Kingdom' [same_country_far(79mi)]",
+     "reply": "Job Elf · Your best match: shop assistant job near Norwich | ⚠️ _No live shop assistant jobs in Norwich right now, so here are jobs within 50 miles: Hadleigh._ 🎯 **Your best match: shop assistant job near Norwich** **1. Customer Assistant - Replenishment** · M  JOBS: Customer Assistant - Replenishment @ Hadleigh, Suffolk, United Kingdom · ~43 miles away"
     }
    ],
-   "root_cause_hint": "matcher.py role/title matching (role synonyms, fit_tier) and sources.search_index title filter"
-  },
-  {
-   "check": "role",
-   "sig": "role:care/Social worker",
-   "count": 1,
-   "scenarios": 1,
-   "examples": [
-    {
-     "id": "ae3228",
-     "say": "I'm looking for social worker work in Exeter",
-     "detail": "'Support Worker' @ Devon Partnership NHS Trust; 'Clinical Support Worker' @ Royal Devon University Healthcare NHS Foundation Trust; 'Senior AHP Support Worker (Surgery) (Rehabilitation)' @ Royal Devon University Healthcare NHS Foundation Trust",
-     "reply": "Job Elf · No social worker jobs in Exeter today · closest: support worker | ⚠️ _No live social worker jobs in Exeter right now, so these are the closest match: support worker jobs in Exeter._ 🎯 **Your top 3 support worker jobs in Exeter** **1. Support Worker**  JOBS: Support Worker @ Exeter, EX2 5AF, United Kingdom || Clinical Support Worker @ Exeter, EX2 5DW, United Kingdom || Senior AHP Support Worker (Surgery) (Rehabilitation) @ Exeter, EX2 5DW, United Kingdom"
-    }
-   ],
-   "root_cause_hint": "matcher.py role/title matching (role synonyms, fit_tier) and sources.search_index title filter"
-  },
-  {
-   "check": "role",
-   "sig": "role:teaching/Tutor",
-   "count": 1,
-   "scenarios": 1,
-   "examples": [
-    {
-     "id": "ae3487",
-     "say": "tutor jobs in Asia",
-     "detail": "'Associate TA Partner' @ Palmetto Clean Technology",
-     "reply": "Job Elf · No tutor jobs in Asia today · closest: teaching assistant | ⚠️ _No live tutor jobs in Asia right now, so these are the closest match: teaching assistant jobs in Asia._ 🎯 **Your best match: teaching assistant job in Asia** **1. Associate TA Partner**   JOBS: Associate TA Partner @ Remote (Philippines)"
-    }
-   ],
-   "root_cause_hint": "matcher.py role/title matching (role synonyms, fit_tier) and sources.search_index title filter"
+   "root_cause_hint": "widening/ring: agent._near_cities/_localize_ring, matcher.distance_adj (root causes #1-4, #26)"
   }
  ],
  "failed_ids": {
-  "ae0018": [
-   "role"
+  "ae0146": [
+   "place_echo"
   ],
-  "ae0567": [
-   "role"
+  "ae0167": [
+   "place_echo"
   ],
-  "ae0735": [
-   "role"
+  "ae0250": [
+   "place_echo"
   ],
-  "ae1676": [
-   "role"
+  "ae0264": [
+   "location"
   ],
-  "ae2054": [
-   "role"
+  "ae0362": [
+   "location"
   ],
-  "ae2480": [
-   "role"
+  "ae0699": [
+   "place_echo"
+  ],
+  "ae0767": [
+   "place_echo"
+  ],
+  "ae0778": [
+   "location"
+  ],
+  "ae0804": [
+   "place_echo"
+  ],
+  "ae0872": [
+   "place_echo"
+  ],
+  "ae0999": [
+   "place_echo"
+  ],
+  "ae1032": [
+   "place_echo"
+  ],
+  "ae1088": [
+   "place_echo"
+  ],
+  "ae1178": [
+   "place_echo"
+  ],
+  "ae1312": [
+   "place_echo"
+  ],
+  "ae1363": [
+   "place_echo"
+  ],
+  "ae1445": [
+   "place_echo"
+  ],
+  "ae1488": [
+   "place_echo"
+  ],
+  "ae1502": [
+   "place_echo"
+  ],
+  "ae1503": [
+   "place_echo"
+  ],
+  "ae1786": [
+   "place_echo"
+  ],
+  "ae1792": [
+   "place_echo"
+  ],
+  "ae1825": [
+   "place_echo"
+  ],
+  "ae1859": [
+   "place_echo"
+  ],
+  "ae1896": [
+   "place_echo"
+  ],
+  "ae1972": [
+   "place_echo"
+  ],
+  "ae2024": [
+   "place_echo"
+  ],
+  "ae2034": [
+   "place_echo"
+  ],
+  "ae2111": [
+   "place_echo"
+  ],
+  "ae2506": [
+   "place_echo"
+  ],
+  "ae2574": [
+   "place_echo"
+  ],
+  "ae2658": [
+   "place_echo"
+  ],
+  "ae2692": [
+   "place_echo"
+  ],
+  "ae2701": [
+   "place_echo"
+  ],
+  "ae2708": [
+   "place_echo"
+  ],
+  "ae2760": [
+   "place_echo"
+  ],
+  "ae2810": [
+   "place_echo"
+  ],
+  "ae2814": [
+   "place_echo"
   ],
   "ae2819": [
-   "role"
+   "place_echo"
   ],
-  "ae3228": [
-   "role"
+  "ae2907": [
+   "place_echo"
   ],
-  "ae3294": [
-   "role"
+  "ae2969": [
+   "place_echo"
   ],
-  "ae3388": [
-   "role"
+  "ae3017": [
+   "place_echo"
   ],
-  "ae3487": [
-   "role"
+  "ae3029": [
+   "place_echo"
   ],
-  "ae4319": [
-   "role"
+  "ae3045": [
+   "place_echo"
   ],
-  "ae4886": [
-   "role"
+  "ae3124": [
+   "place_echo"
+  ],
+  "ae3343": [
+   "place_echo"
+  ],
+  "ae3344": [
+   "place_echo"
+  ],
+  "ae3358": [
+   "place_echo"
+  ],
+  "ae3385": [
+   "place_echo"
+  ],
+  "ae3410": [
+   "location"
+  ],
+  "ae3447": [
+   "place_echo"
+  ],
+  "ae3468": [
+   "place_echo"
+  ],
+  "ae3469": [
+   "place_echo"
+  ],
+  "ae3470": [
+   "place_echo"
+  ],
+  "ae3474": [
+   "place_echo"
+  ],
+  "ae3526": [
+   "place_echo"
+  ],
+  "ae3531": [
+   "place_echo"
+  ],
+  "ae3550": [
+   "place_echo"
+  ],
+  "ae3672": [
+   "place_echo"
+  ],
+  "ae3695": [
+   "place_echo"
+  ],
+  "ae3731": [
+   "place_echo"
+  ],
+  "ae3750": [
+   "place_echo"
+  ],
+  "ae3910": [
+   "place_echo"
+  ],
+  "ae3942": [
+   "place_echo"
+  ],
+  "ae4107": [
+   "place_echo"
+  ],
+  "ae4262": [
+   "place_echo"
+  ],
+  "ae4271": [
+   "place_echo"
+  ],
+  "ae4387": [
+   "place_echo"
+  ],
+  "ae4402": [
+   "place_echo"
+  ],
+  "ae4454": [
+   "place_echo"
+  ],
+  "ae4489": [
+   "place_echo"
+  ],
+  "ae4518": [
+   "place_echo"
+  ],
+  "ae4520": [
+   "place_echo"
+  ],
+  "ae4664": [
+   "place_echo"
+  ],
+  "ae4849": [
+   "place_echo"
+  ],
+  "ae4924": [
+   "place_echo"
+  ],
+  "ae4930": [
+   "place_echo"
   ]
  },
  "filters": {
   "sample": 0,
-  "only": "role",
+  "only": "location,place_echo",
   "shard": ""
  },
- "diff": null
+ "diff": {
+  "prev_run": "gate",
+  "prev_when": "2026-12-14 23:39:28",
+  "scenario_pass_rate": [
+   1.0,
+   0.923
+  ],
+  "by_check": {
+   "place_echo": [
+    null,
+    0.9356
+   ],
+   "location": [
+    null,
+    0.9878
+   ]
+  },
+  "clusters": [
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:uk_county",
+    "before": 0,
+    "after": 12
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:us_city",
+    "before": 0,
+    "after": 11
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:uk_nation",
+    "before": 0,
+    "after": 9
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:ambiguous",
+    "before": 0,
+    "after": 7
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:uk_town",
+    "before": 0,
+    "after": 6
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:world_city",
+    "before": 0,
+    "after": 6
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:postcode",
+    "before": 0,
+    "after": 5
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:us_state",
+    "before": 0,
+    "after": 5
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:uk_city",
+    "before": 0,
+    "after": 5
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:continent",
+    "before": 0,
+    "after": 4
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:country",
+    "before": 0,
+    "after": 4
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:ca_city",
+    "before": 0,
+    "after": 3
+   },
+   {
+    "check": "location",
+    "sig": "region/us_state:same_country_other_region",
+    "before": 0,
+    "after": 3
+   },
+   {
+    "check": "location",
+    "sig": "city/uk_city:same_country_far(Nmi)",
+    "before": 0,
+    "after": 1
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:uk_country",
+    "before": 0,
+    "after": 1
+   }
+  ],
+  "fixed": 0,
+  "newly_failing": 77,
+  "fixed_ids": [],
+  "newly_failing_ids": [
+   "ae0146",
+   "ae0167",
+   "ae0250",
+   "ae0264",
+   "ae0362",
+   "ae0699",
+   "ae0767",
+   "ae0778",
+   "ae0804",
+   "ae0872"
+  ]
+ }
 }

@@ -23,7 +23,7 @@ from typing import Any, Iterable
 
 import sources
 import visa
-from jobs import AdzunaConfigError, adzuna_search
+from jobs import AdzunaConfigError, adzuna_configured, adzuna_search
 from llm_client import complete_sync, resolve_llm_config
 
 LOGGER = logging.getLogger("job_elf.matcher")
@@ -261,10 +261,16 @@ def _find_location(text: str) -> str | None:
             # 'London, Ontario', 'Perth, Scotland': a state, province or country after the city names which one
             after = re.match(r"\s*,?\s*([A-Za-z][A-Za-z .]{1,30}?)\s*(?=[,.!?;]|$|\s+(?:and|or|please|for|with)\b)",
                              text[m.end():] if len(folded) == len(text) else folded[m.end():])
+            comma = bool(re.match(r"\s*,", text[m.end():] if len(folded) == len(text) else folded[m.end():]))
+            if after and comma and not places._countries_named(after.group(1)):
+                import geo  # 'London, Onario': a misspelt province after the comma still picks the town
+
+                fixed = geo.parse_place(after.group(1).strip()).get("corrected")
+                if fixed and geo.parse_place(fixed).get("kind") in ("admin1", "country"):
+                    return f"{found}, {fixed}"
             if after:
                 named = places._countries_named(after.group(1))
                 home = places.country_of(found)
-                comma = bool(re.match(r"\s*,", text[m.end():] if len(folded) == len(text) else folded[m.end():]))
                 if len(named) == 1 and home not in named and (comma or after.group(1).strip().isupper()
                                                               or after.group(1)[0].isupper()):
                     return f"{found}, {after.group(1).strip()}"
@@ -297,6 +303,15 @@ def _find_location(text: str) -> str | None:
         return places.country_display(m.group(1))
     if m and not m.group(1)[0].isupper():
         m = None
+    pair = re.search(r"(?<![\w,])([A-Z][\w'-]+(?:\s+[A-Z][\w'-]+)?)\s*,\s*([A-Z][A-Za-z .]{1,30}?)\s*(?=[,.!?;]|$)", text)
+    if pair:
+        import geo  # 'ml engineer jobs Newport, Wales', 'jobs Georgia, USA': a town or state with its qualifier, no 'in'
+
+        town, qual = pair.group(1), pair.group(2).strip()
+        both = geo.parse_place(f"{town}, {qual}")
+        if both.get("kind") in ("city", "admin1") and geo.parse_place(qual).get("kind") in ("admin1", "country") \
+                and not _looks_like_role(town) and places.fold(town) not in _NOT_PLACE_WORDS:
+            return f"{town}, {qual}"
     if m is None:
         country = _named_country(text, after_in=True)
         if country:
@@ -363,6 +378,8 @@ def _place_at_end(text: str) -> str | None:
             return p.get("city")
         if p.get("corrected") and n == 1:
             return p["corrected"]
+        if p.get("kind") == "region" and not p.get("corrected") and places.PLACE_REGIONS.get(places.fold(phrase)):
+            return _region_display(places.PLACE_REGIONS[places.fold(phrase)])  # 'designer jobs Oceania'
         if p.get("kind") == "admin2" and not p.get("corrected") and n >= 2:
             return p["name"]  # 'civil engineer jobs West Yorkshire'
         if p.get("kind") in ("admin1", "country") and not p.get("corrected") and (
@@ -1177,8 +1194,15 @@ _STAFF_LEVEL_NEXT = (r"(?:software|engineer\w*|data|product|machine|ml|ai|resear
                      r"solutions?|frontend|web|database|network\w*|firmware|hardware|game|graphics)")
 
 
+# ...and never in front of these everyday jobs: a Staff Accountant / Auditor is a classic entry-level job, a Staff
+# Nurse / Pharmacist / Writer / Attorney a regular one ('Staff Accountant Data Analytics' is no tech level either)
+_STAFF_PLAIN_NEXT_RE = re.compile(r"\bstaff\s+(?=(?:accountant|accounting|auditor|audit|nurse|pharmacist|writer|"
+                                  r"attorney|physician|therapist|psychologist|chaplain|tax|bookkeeper)\b)", re.I)
+
+
 def _level_title(title: str) -> str:
     t = re.sub(r"\bstaff\s+nurse", "nurse", str(title or ""), flags=re.I)
+    t = _STAFF_PLAIN_NEXT_RE.sub("", t)
     # 'Staff+ Engineer', 'Member of Technical Staff (Software Engineer)' stay a level; 'Kitchen Staff' doesn't
     # 'Staff Brand Designer', 'Staff Forward Deployed Product Manager' (one or two words between) are a level too
     return re.sub(rf"(?<!technical )\bstaff\b(?![+])(?![\s(,:–-]+(?:[A-Za-z&]+\s+){{0,2}}{_STAFF_LEVEL_NEXT}\b)", " ", t,
@@ -1901,7 +1925,9 @@ def tier_line(job: dict[str, Any]) -> str:
 def fit_label(job: dict[str, Any]) -> str:
     """One unit everywhere (card badge and text): '84% fit'; a related (not exact) role says so."""
     score = int(job.get("score", 0) or 0)
-    return f"{score}% fit · Related role" if job.get("related") else f"{score}% fit"
+    if job.get("related"):
+        return f"{score}% fit · Related role"
+    return f"{score}% fit · {job['parent_label']}" if job.get("parent_label") else f"{score}% fit"
 
 
 def is_forum_post(job: dict[str, Any]) -> bool:
@@ -2550,9 +2576,13 @@ def fit_breakdown(job: dict[str, Any], profile: dict[str, Any], *, sponsors: boo
 
     # role
     if job.get("related"):
-        rows.append(("⚠️", f"Role: a related job to {role}"))
+        rows.append(("⚠️", f"Role: a related job to {profile.get('user_role') or role}"))
         gap_list.append((1, "it's a related role to the one you asked for",
                          "Read the duties: if most of them are things you've done, apply and say so in line one."))
+    elif job.get("parent_qual"):  # 'physics teacher' searched as 'teacher': the specialism isn't in the title
+        rows.append(("⚠️", f"Role: a {role} job; {job['parent_qual']} isn't in the title"))
+        gap_list.append((1, f"the title doesn't say {job['parent_qual']}",
+                         "Check the ad's duties for your specialism before you apply."))
     elif role_hit >= 0.99:
         rows.append(("✅", f"Role: the title matches {role}"))
     elif role_hit > 0:
@@ -2682,7 +2712,7 @@ def fit_breakdown(job: dict[str, Any], profile: dict[str, Any], *, sponsors: boo
         "This one ticks your boxes: apply soon, and mirror two phrases from the ad in your CV summary." if has_cv else
         "Apply soon, and mirror two phrases from the ad in your CV summary.")
     # with no CV I can't see your gaps, so I never say there are none: what matched, and how to see more
-    title_lead = "Title match" if role_hit >= 0.99 and not job.get("related") else (
+    title_lead = "Title match" if role_hit >= 0.99 and not job.get("related") and not job.get("parent_qual") else (
         "Partial title match" if role_hit > 0 else "Related title")
     return {"rows": rows, "how": how, "gap": gap, "tip": tip, "score": score, "has_cv": has_cv,
             "title_lead": title_lead}

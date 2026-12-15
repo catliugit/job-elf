@@ -208,7 +208,7 @@ class ExtrasWiringTests(Base):
         r = self.say(tap("recruiters"))
         self.assertEqual(r["title"], "Job Elf · Who to contact for your top jobs")
         self.assertIn("Co0", r["text"])
-        self.assertTrue(any("LinkedIn" in l or "Careers page" in l or " at Co0" in l for l in labels(r)))
+        self.assertFalse([l for l in labels(r) if "LinkedIn" in l])  # agencies and employer pages, no searches
 
     def test_people_question_is_answered_not_searched(self):
         self.say("Data analyst jobs in London")

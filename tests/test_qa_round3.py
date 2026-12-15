@@ -62,11 +62,14 @@ class FallbackRoleKeptTests(Base):
         note = "No strong Graphic designer jobs in London right now, so here are brand designer jobs in London."
         with patch.object(agent, "_localize", return_value=("brand designer", "London", note)) as loc:
             r = self.say("Graphic designer jobs in London")
+            self.assertEqual(self.requests, [])  # a related role is never searched unasked (option A)
+            self.assertIn("brand designer", r["text"])
+            r = self.say(tap("related", "brand designer"))  # one tap: the related role's jobs
             st = agent._get_state(S)
             self.assertEqual(self.requests[-1]["role"], "brand designer")  # the fallback search ran
             self.assertEqual(st["role"].lower(), "graphic designer")  # but the user's role is kept
-            self.assertIn("brand designer", r["text"])
-            self.assertIn("brand designer", self.say(tap("more"))["text"].lower())  # 'more' pages this result
+            self.assertIn("brand designer", r["title"].lower())
+            self.assertIn("brand designer", self.say(tap("weaker"))["text"].lower())  # the next page: this result
             self.say("in Manchester")  # a refinement searches what the user asked for
             self.assertEqual(loc.call_args[0][0].lower(), "graphic designer")
 
@@ -81,7 +84,9 @@ class FallbackRoleKeptTests(Base):
                 self.say(tap("intake", a))
             self.say("actually customer success")
             self.say(tap("intake", "0-1 years"))
-            self.say(tap("intake", "Skip, show my jobs"))
+            r = self.say(tap("intake", "Skip, show my jobs"))
+            self.assertIn("Show customer support jobs (closest)", r["metadata"].get("card_payload", ""))
+            self.say(tap("related", "customer support"))
         self.assertEqual(self.requests[-1]["role"], "customer support")
         self.assertEqual(agent._get_state(S)["role"].lower(), "customer success")
 

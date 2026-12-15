@@ -626,11 +626,37 @@ def add_geo(key: str, jobs: list) -> None:
     import geo
 
     hint = feed_country(key)
+    seen: dict = {}  # country -> jobs of this feed placed there (feeds with no country of their own)
     for j in jobs:
         if isinstance(j, dict):
             if hint:
                 j["geo_hint"] = hint
-            geo.normalize(str(j.get("location") or ""), j.get("geo_hint"))
+            g = geo.normalize(str(j.get("location") or ""), j.get("geo_hint"))
+            if not hint:
+                for c in {loc["country"] for loc in g["locs"] if loc.get("country") and not loc.get("remote")}:
+                    seen[c] = seen.get(c, 0) + 1
+    main = [c for c, n in sorted(seen.items(), key=lambda kv: -kv[1]) if n >= 3][:4]
+    if hint or not main:
+        return
+    # a town name that is also a town elsewhere is read in a country the company hires in: Doctolib's 'Orléans' is
+    # France's, not the Ottawa suburb, when its other jobs are in France and Germany and none are in Canada
+    for j in jobs:
+        if not isinstance(j, dict) or j.get("geo_hint"):
+            continue
+        loc = str(j.get("location") or "")
+        cs = {x["country"] for x in geo.normalize(loc)["locs"] if x.get("country") and not x.get("remote")}
+        if not cs or any(seen.get(c, 0) > 1 for c in cs):
+            continue
+        pops = [(x.get("country"), x.get("pop") or 0) for x in geo.parse_place(loc).get("candidates") or []]
+        top = max((n for _, n in pops), default=0)
+        for c in main:
+            # only between towns of a similar size: Asana's 'Paris' stays Paris, France (never Paris, Texas)
+            if not top or max((n for cc, n in pops if cc == c), default=0) < top / 2:
+                continue
+            got = [x for x in geo.normalize(loc, c)["locs"] if not x.get("remote")]
+            if got and all(x.get("country") == c for x in got):
+                j["geo_hint"] = c
+                break
 
 
 def _store(key: str, label: str, jobs: list[dict[str, str]]) -> None:
@@ -1007,6 +1033,14 @@ def location_filter(jobs: list[dict[str, str]], location: str | None, min_hits: 
         return city
     uk_city = any(loc == c.lower() for c in UK_CITIES)
     extra = [j for j in jobs if j not in city and ((uk_city and _is_uk(j.get("location", ""))) or remote_ok(j))]
+    if extra and places.has_coords(location):
+        # the top-up goes nearest first (newest first within the same distance band), so 100 newer jobs in London
+        # never push a Barnsley job out of a Sheffield search before the hit limit
+        def band(j: dict) -> int:
+            miles = places.miles_between(j.get("location", ""), location, j.get("geo_hint"))
+            return int(miles // 25) if miles is not None else 9999
+
+        extra.sort(key=band)
     return city + extra
 
 

@@ -156,5 +156,65 @@ class OneScanPerRole(unittest.TestCase):
             self.assertEqual(len(sources.search_index("lecturer", "Preston")), 1)
 
 
+class HandedOverMisses(unittest.TestCase):
+    """Place misses round-a handed over after its follow-up work."""
+
+    def test_big_cities_are_read_and_never_spell_checked(self):
+        for text, want in (("nurse jobs in Miami", "Miami"), ("waiter jobs in Los Angeles", "Los Angeles"),
+                           ("barista Los Angeles", "Los Angeles"), ("teacher jobs in Boston", "Boston"),
+                           ("developer jobs in Vienna", "Vienna"), ("warehouse jobs in Chester", "Chester"),
+                           ("payroll administrator vacancies in Las Vegas", "Las Vegas")):
+            self.assertEqual(loc(text), want, text)
+            self.assertEqual(agent._typo_fixed(text)[1], [], text)  # never 'I read *Los* as *loss*'
+
+    def test_each_city_means_the_usual_one(self):
+        import places
+
+        self.assertTrue(places.in_place("Vienna, Austria", "Vienna"))
+        self.assertFalse(places.in_place("Vienna, VA", "Vienna"))
+        self.assertTrue(places.in_place("Chester, CH1 1AA, United Kingdom", "Chester"))
+        self.assertFalse(places.in_place("Chester, PA", "Chester"))
+        self.assertTrue(places.in_place("Boston, MA", "Boston"))
+        self.assertFalse(places.in_place("Boston, PE21 7TW, United Kingdom", "Boston"))
+
+    def test_oceania_is_a_region(self):
+        import places
+
+        self.assertEqual(loc("designer jobs Oceania"), "Oceania")
+        self.assertEqual(loc("jobs in Oceania"), "Oceania")
+        self.assertTrue(places.in_place("Auckland, New Zealand", "Oceania"))
+        self.assertTrue(places.in_place("Sydney, NSW", "Oceania"))
+
+    def test_dublin_ohio_is_not_a_dublin_search(self):
+        import places
+
+        self.assertFalse(places.in_place("Dublin, Ohio", "Dublin"))  # a bare 'Dublin' is Dublin, Ireland
+        self.assertTrue(places.in_place("Dublin, Ohio", "Dublin, Ohio"))
+        self.assertTrue(places.in_city("Dublin, OH", "Dublin"))  # string-level: any Dublin (golden file)
+
+
+class NearbyJobsBeatTheHitLimit(unittest.TestCase):
+    """100 newer jobs far away must never push 3 local ones out of the capped hit list."""
+
+    @staticmethod
+    def job(i, where, days):
+        day = time.strftime("%Y-%m-%d", time.gmtime(time.time() - days * 86400))
+        return {"id": f"x{i}", "title": "Customer Service Advisor", "company": f"Co{i}", "location": where,
+                "url": f"https://x/{i}", "created": day, "source": "fixture"}
+
+    def test_local_jobs_survive_100_newer_far_ones(self):
+        far = [self.job(i, "London, EC2A 4NE, United Kingdom", 1) for i in range(100)]
+        local = [self.job(200, "Sheffield, S1 2HE, United Kingdom", 6), self.job(201, "Rotherham, S60 1AA, United Kingdom", 6),
+                 self.job(202, "Barnsley, S70 1AA, United Kingdom", 7)]
+        feeds = {"f": {"label": "f", "jobs": far + local, "fetched": time.time()}}
+        with patch.dict(sources._FEEDS, feeds, clear=True):
+            for place, near in (("Sheffield", None), ("United Kingdom", "Sheffield")):
+                hits = sources.search_index("customer service", place, near=near)
+                self.assertLessEqual(len(hits), sources.INDEX_HITS_LIMIT)
+                got = {j["id"] for j in hits}
+                self.assertTrue({"x200", "x201", "x202"} <= got, (place, near))
+                self.assertEqual(hits[0]["id"], "x200")  # the city's own job first
+
+
 if __name__ == "__main__":
     unittest.main()

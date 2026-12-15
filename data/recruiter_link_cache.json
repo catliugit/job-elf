@@ -55,6 +55,134 @@
 "title": "Temporary Work - Berkeley Scott",
 "why": ""
 },
+"https://bhsg.com/bh-associates": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/bh-associates",
+"ok": true,
+"status": 200,
+"title": "Beacon Hill Associates: Office, Administrative & Operations Solutions\u2026",
+"why": ""
+},
+"https://bhsg.com/bh-financial": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/bh-financial",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "TimeoutError"
+},
+"https://bhsg.com/bh-hr": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/bh-hr",
+"ok": true,
+"status": 200,
+"title": "Human Resources Staffing & Executive Search | Beacon Hill HR",
+"why": ""
+},
+"https://bhsg.com/bh-legal": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/bh-legal",
+"ok": true,
+"status": 200,
+"title": "Hire Attorneys, Paralegals & Legal Support | Beacon Hill Legal",
+"why": ""
+},
+"https://bhsg.com/bh-life-sciences": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/bh-life-sciences",
+"ok": true,
+"status": 200,
+"title": "Specialized Resourcing Solutions for Biotech & More | Beacon Hill\u2026",
+"why": ""
+},
+"https://bhsg.com/bh-technologies": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/bh-technologies",
+"ok": true,
+"status": 200,
+"title": "Technology Consulting & Digital Transformation | Beacon Hill\u2026",
+"why": ""
+},
+"https://bhsg.com/contact-us": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/contact-us",
+"ok": true,
+"status": 200,
+"title": "Contact Beacon Hill | Jobs, Careers & Workforce\u2026 | Beacon Hill",
+"why": ""
+},
+"https://bhsg.com/locations/austin": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/locations/austin",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "TimeoutError"
+},
+"https://bhsg.com/locations/boston": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/locations/boston",
+"ok": true,
+"status": 200,
+"title": "Massachusetts - Boston Staffing Agencies | Beacon Hill",
+"why": ""
+},
+"https://bhsg.com/locations/chicago": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/locations/chicago",
+"ok": true,
+"status": 200,
+"title": "Staffing & Consulting Services in Chicago | Beacon Hill",
+"why": ""
+},
+"https://bhsg.com/locations/los-angeles": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/locations/los-angeles",
+"ok": true,
+"status": 200,
+"title": "Temp Staffing and Consulting in Los Angeles \u2013 El Segundo | Beacon Hill",
+"why": ""
+},
+"https://bhsg.com/locations/new-york": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/locations/new-york",
+"ok": true,
+"status": 200,
+"title": "Leading Temp NYC Staffing & Consulting Firm | Beacon Hill",
+"why": ""
+},
+"https://bhsg.com/locations/san-francisco": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/locations/san-francisco",
+"ok": true,
+"status": 200,
+"title": "Beacon Hill \u2013 San Francisco Staffing & Consulting | Beacon Hill",
+"why": ""
+},
+"https://bhsg.com/locations/seattle": {
+"checked": "2026-12-15",
+"final": "https://bhsg.com/locations/seattle",
+"ok": true,
+"status": 200,
+"title": "Seattle Staffing & Consulting Agency | BH Financial | Beacon Hill",
+"why": ""
+},
+"https://careers.maximhealthcare.com/": {
+"checked": "2026-12-15",
+"final": "https://careers.maximhealthcare.com/",
+"ok": true,
+"status": 200,
+"title": "Working at Maxim Healthcare Services",
+"why": ""
+},
+"https://careers.maximhealthcare.com/category/caregivers-jobs/49382/9383232/1": {
+"checked": "2026-12-15",
+"final": "https://careers.maximhealthcare.com/category/caregivers-jobs/49382/9383232/1",
+"ok": true,
+"status": 200,
+"title": "Search Caregivers Jobs at Maxim Healthcare Services",
+"why": ""
+},
 "https://cathcarttechnology.com/contact-technology/": {
 "checked": "2026-12-14",
 "final": "https://cathcarttechnology.com/contact-technology/",
@@ -93,6 +221,198 @@
 "ok": true,
 "status": 200,
 "title": "Nursing Jobs (with Salaries) | Healthcare Australia",
+"why": ""
+},
+"https://insightglobal.com/contact/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/contact/",
+"ok": true,
+"status": 200,
+"title": "Contact Insight Global | Staffing, Consulting, and AI",
+"why": ""
+},
+"https://insightglobal.com/industries/accounting/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/accounting/",
+"ok": true,
+"status": 200,
+"title": "Accounting Staffing Agency | Hire Accounting Professionals",
+"why": ""
+},
+"https://insightglobal.com/industries/administrative-staffing/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/administrative-staffing/",
+"ok": true,
+"status": 200,
+"title": "Administrative Staffing Agency | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/industries/construction/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/construction/",
+"ok": true,
+"status": 200,
+"title": "Construction Staffing Agency | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/industries/creative/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/creative/",
+"ok": true,
+"status": 200,
+"title": "Creative Staffing Agency | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/industries/customer-service-staffing/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/customer-service-staffing/",
+"ok": true,
+"status": 200,
+"title": "Customer Service Staffing Agency | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/industries/engineering/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/engineering/",
+"ok": true,
+"status": 200,
+"title": "Engineering Staffing Agency | Engineering Staffing",
+"why": ""
+},
+"https://insightglobal.com/industries/healthcare/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/healthcare/",
+"ok": true,
+"status": 200,
+"title": "Healthcare Staffing Agency | Healthcare Staffing | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/industries/hospitality/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/hospitality/",
+"ok": true,
+"status": 200,
+"title": "Hospitality Staffing Solutions | Hospitality Staffing Agency",
+"why": ""
+},
+"https://insightglobal.com/industries/human-resources-staffing/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/human-resources-staffing/",
+"ok": true,
+"status": 200,
+"title": "Human Resources (HR) Staffing Agency | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/industries/it/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/it/",
+"ok": true,
+"status": 200,
+"title": "IT Staffing & Services Company | 25+ Years in IT Staffing",
+"why": ""
+},
+"https://insightglobal.com/industries/legal/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/legal/",
+"ok": true,
+"status": 200,
+"title": "Legal Recruiter and Staffing Agency | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/industries/life-sciences/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/life-sciences/",
+"ok": true,
+"status": 200,
+"title": "Life Sciences Functional Service Provider & Staffing Agency",
+"why": ""
+},
+"https://insightglobal.com/industries/logistics-staffing/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/logistics-staffing/",
+"ok": true,
+"status": 200,
+"title": "Logistics Staffing Agency | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/industries/marketing/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/marketing/",
+"ok": true,
+"status": 200,
+"title": "Marketing Recruitment Agency | Marketing Staffing Agency",
+"why": ""
+},
+"https://insightglobal.com/industries/retail-recruiting/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/retail-recruiting/",
+"ok": true,
+"status": 200,
+"title": "Retail Staffing Agency | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/industries/sales-recruiting/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/industries/sales-recruiting/",
+"ok": true,
+"status": 200,
+"title": "Sales Recruiting | Sales Staffing Agency | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/locations/california/staffing-agency-los-angeles-ca/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/locations/california/staffing-agency-los-angeles-ca/",
+"ok": true,
+"status": 200,
+"title": "Staffing and Temp Agency in Los Angeles | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/locations/california/staffing-agency-san-francisco-ca/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/locations/california/staffing-agency-san-francisco-ca/",
+"ok": true,
+"status": 200,
+"title": "Staffing and Temp Agency in San Francisco | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/locations/illinois/staffing-agency-chicago-il/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/locations/illinois/staffing-agency-chicago-il/",
+"ok": true,
+"status": 200,
+"title": "Staffing and Temp Agency in Chicago | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/locations/massachusetts/staffing-agency-boston-ma/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/locations/massachusetts/staffing-agency-boston-ma/",
+"ok": true,
+"status": 200,
+"title": "Professional Services and Staffing Agency in Boston | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/locations/new-york/staffing-agency-new-york-ny/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/locations/new-york/staffing-agency-new-york-ny/",
+"ok": true,
+"status": 200,
+"title": "Professional Services and Staffing Agency in New York City",
+"why": ""
+},
+"https://insightglobal.com/locations/texas/staffing-agency-austin-tx/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/locations/texas/staffing-agency-austin-tx/",
+"ok": true,
+"status": 200,
+"title": "Professional Services & Staffing Agency in Austin | Insight Global",
+"why": ""
+},
+"https://insightglobal.com/locations/washington/staffing-agency-seattle-wa/": {
+"checked": "2026-12-15",
+"final": "https://insightglobal.com/locations/washington/staffing-agency-seattle-wa/",
+"ok": true,
+"status": 200,
+"title": "Staffing and Professional Services Agency in Seattle | Insight Global",
 "why": ""
 },
 "https://jobs.goodmanmasson.com/": {
@@ -181,6 +501,70 @@
 "ok": true,
 "status": 200,
 "title": "Brook Street in Brook Street UK Leeds and Yorkshire - Contact our branch in Brook Street UK Leeds and Yorkshire",
+"why": ""
+},
+"https://servisource.ie/care-support-services/": {
+"checked": "2026-12-15",
+"final": "https://servisource.ie/care-support-services/",
+"ok": true,
+"status": 200,
+"title": "Care & Support Services - Servisource",
+"why": ""
+},
+"https://servisource.ie/contact-us/": {
+"checked": "2026-12-15",
+"final": "https://servisource.ie/contact-us/",
+"ok": true,
+"status": 200,
+"title": "Contact Us - Servisource",
+"why": ""
+},
+"https://servisource.ie/healthcare-staffing-solutions/": {
+"checked": "2026-12-15",
+"final": "https://servisource.ie/healthcare-staffing-solutions/",
+"ok": true,
+"status": 200,
+"title": "Temporary Healthcare Staffing - Servisource",
+"why": ""
+},
+"https://servisource.ie/servisource-jobs/": {
+"checked": "2026-12-15",
+"final": "https://servisource.ie/servisource-jobs/",
+"ok": true,
+"status": 200,
+"title": "Jobs - Servisource",
+"why": ""
+},
+"https://spectrumhealthcare.com/careers/": {
+"checked": "2026-12-15",
+"final": "https://spectrumhealthcare.com/careers/",
+"ok": true,
+"status": 200,
+"title": "PSW Jobs Near Me | PSW Jobs Toronto | Spectrum Health",
+"why": ""
+},
+"https://spectrumhealthcare.com/contact/": {
+"checked": "2026-12-15",
+"final": "https://spectrumhealthcare.com/contact/",
+"ok": true,
+"status": 200,
+"title": "Contact Us",
+"why": ""
+},
+"https://swingeducation.com/substitute-teaching-jobs/california/los-angeles-county/los-angeles/": {
+"checked": "2026-12-15",
+"final": "https://swingeducation.com/substitute-teaching-jobs/california/los-angeles-county/los-angeles/",
+"ok": true,
+"status": 200,
+"title": "Substitute Teacher Jobs in Los Angeles: Get Started Today! - Swing Education",
+"why": ""
+},
+"https://swingeducation.com/substitute-teaching-jobs/texas/travis-county/austin/": {
+"checked": "2026-12-15",
+"final": "https://swingeducation.com/substitute-teaching-jobs/texas/travis-county/austin/",
+"ok": true,
+"status": 200,
+"title": "Find substitute teacher jobs in Austin, TX - Swing Education",
 "why": ""
 },
 "https://thornbury-nursing.com/contact-us/": {
@@ -575,6 +959,118 @@
 "title": "Teaching Agency in Southampton | Academics Ltd",
 "why": ""
 },
+"https://www.actalentservices.com/en/contact-us": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/contact-us",
+"ok": true,
+"status": 200,
+"title": "Contact Us",
+"why": ""
+},
+"https://www.actalentservices.com/en/locations/north-america/united-states/california/alameda": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/locations/north-america/united-states/california/alameda",
+"ok": true,
+"status": 200,
+"title": "Alameda, CA",
+"why": ""
+},
+"https://www.actalentservices.com/en/locations/north-america/united-states/california/san-francisco": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/locations/north-america/united-states/california/san-francisco",
+"ok": true,
+"status": 200,
+"title": "San Francisco, CA",
+"why": ""
+},
+"https://www.actalentservices.com/en/locations/north-america/united-states/california/torrance": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/locations/north-america/united-states/california/torrance",
+"ok": true,
+"status": 200,
+"title": "Torrance, CA",
+"why": ""
+},
+"https://www.actalentservices.com/en/locations/north-america/united-states/california/woodland-hills": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/locations/north-america/united-states/california/woodland-hills",
+"ok": true,
+"status": 200,
+"title": "Woodland Hills, CA",
+"why": ""
+},
+"https://www.actalentservices.com/en/locations/north-america/united-states/illinois/chicago": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/locations/north-america/united-states/illinois/chicago",
+"ok": true,
+"status": 200,
+"title": "Chicago, IL",
+"why": ""
+},
+"https://www.actalentservices.com/en/locations/north-america/united-states/illinois/schaumburg": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/locations/north-america/united-states/illinois/schaumburg",
+"ok": true,
+"status": 200,
+"title": "Schaumburg, IL",
+"why": ""
+},
+"https://www.actalentservices.com/en/locations/north-america/united-states/massachusetts/braintree": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/locations/north-america/united-states/massachusetts/braintree",
+"ok": true,
+"status": 200,
+"title": "Braintree, MA",
+"why": ""
+},
+"https://www.actalentservices.com/en/locations/north-america/united-states/massachusetts/woburn": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/locations/north-america/united-states/massachusetts/woburn",
+"ok": true,
+"status": 200,
+"title": "Woburn, MA",
+"why": ""
+},
+"https://www.actalentservices.com/en/locations/north-america/united-states/new-york/new-york": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/locations/north-america/united-states/new-york/new-york",
+"ok": true,
+"status": 200,
+"title": "New York, NY",
+"why": ""
+},
+"https://www.actalentservices.com/en/locations/north-america/united-states/texas/austin": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/locations/north-america/united-states/texas/austin",
+"ok": true,
+"status": 200,
+"title": "Austin, TX",
+"why": ""
+},
+"https://www.actalentservices.com/en/locations/north-america/united-states/washington/bellevue": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/locations/north-america/united-states/washington/bellevue",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "URLError"
+},
+"https://www.actalentservices.com/en/services-and-solutions/engineering-services": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/services-and-solutions/engineering-services",
+"ok": true,
+"status": 200,
+"title": "Engineering Services & Solutions - Actalent",
+"why": ""
+},
+"https://www.actalentservices.com/en/services-and-solutions/sciences-services": {
+"checked": "2026-12-15",
+"final": "https://www.actalentservices.com/en/services-and-solutions/sciences-services",
+"ok": true,
+"status": 200,
+"title": "Sciences Services - Laboratory & Clinical - Actalent",
+"why": ""
+},
 "https://www.adecco.com/de-de": {
 "checked": "2026-12-14",
 "final": "https://www.adecco.com/de-de",
@@ -767,6 +1263,142 @@
 "title": "Adecco Dublin | Adecco Ireland",
 "why": ""
 },
+"https://www.aerotek.com/en/career-opportunities/specializations/construction-jobs": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/career-opportunities/specializations/construction-jobs",
+"ok": true,
+"status": 200,
+"title": "Construction Jobs Hiring | Construction Laborers | Aerotek",
+"why": ""
+},
+"https://www.aerotek.com/en/career-opportunities/specializations/distribution-and-logistics-jobs": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/career-opportunities/specializations/distribution-and-logistics-jobs",
+"ok": true,
+"status": 200,
+"title": "Distribution & Logistics Jobs | Aerotek",
+"why": ""
+},
+"https://www.aerotek.com/en/career-opportunities/specializations/facilities-and-maintenance-jobs": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/career-opportunities/specializations/facilities-and-maintenance-jobs",
+"ok": true,
+"status": 200,
+"title": "Facility Maintenance Jobs | Aerotek",
+"why": ""
+},
+"https://www.aerotek.com/en/contact-us": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/contact-us",
+"ok": true,
+"status": 200,
+"title": "Contact Aerotek & Solve Your Hiring or Business Challenges",
+"why": ""
+},
+"https://www.aerotek.com/en/locations/united-states/california/emeryville": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/california/emeryville",
+"ok": true,
+"status": 200,
+"title": "Award-Winning Staffing Agency in Emeryville, CA | Find a Job Today",
+"why": ""
+},
+"https://www.aerotek.com/en/locations/united-states/california/los-angeles": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/california/los-angeles",
+"ok": true,
+"status": 200,
+"title": "Award-Winning Staffing Agency in Los Angeles, CA | Find a Job Today",
+"why": ""
+},
+"https://www.aerotek.com/en/locations/united-states/california/south-san-francisco": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/california/south-san-francisco",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "URLError"
+},
+"https://www.aerotek.com/en/locations/united-states/california/woodland-hills": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/california/woodland-hills",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "TimeoutError"
+},
+"https://www.aerotek.com/en/locations/united-states/illinois/deerfield": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/illinois/deerfield",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "TimeoutError"
+},
+"https://www.aerotek.com/en/locations/united-states/illinois/oak-brook": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/illinois/oak-brook",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "URLError"
+},
+"https://www.aerotek.com/en/locations/united-states/illinois/schaumburg": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/illinois/schaumburg",
+"ok": true,
+"status": 200,
+"title": "Award-Winning Staffing Agency in Schaumburg, IL | Find a Job Today",
+"why": ""
+},
+"https://www.aerotek.com/en/locations/united-states/massachusetts/quincy": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/massachusetts/quincy",
+"ok": true,
+"status": 200,
+"title": "Award-Winning Staffing Agency in Quincy, MA | Find a Job Today",
+"why": ""
+},
+"https://www.aerotek.com/en/locations/united-states/massachusetts/woburn": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/massachusetts/woburn",
+"ok": true,
+"status": 200,
+"title": "Award-Winning Staffing Agency in Woburn, MA | Find a Job Today",
+"why": ""
+},
+"https://www.aerotek.com/en/locations/united-states/new-jersey/rutherford": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/new-jersey/rutherford",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "RemoteDisconnected"
+},
+"https://www.aerotek.com/en/locations/united-states/new-york/new-york": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/new-york/new-york",
+"ok": true,
+"status": 200,
+"title": "Award-Winning Staffing Agency in New York, NY | Find a Job Today",
+"why": ""
+},
+"https://www.aerotek.com/en/locations/united-states/texas/austin": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/texas/austin",
+"ok": true,
+"status": 200,
+"title": "Award-Winning Staffing Agency in Austin, TX | Find a Job Today",
+"why": ""
+},
+"https://www.aerotek.com/en/locations/united-states/washington/kirkland": {
+"checked": "2026-12-15",
+"final": "https://www.aerotek.com/en/locations/united-states/washington/kirkland",
+"ok": true,
+"status": 200,
+"title": "Award-Winning Staffing Agency in Kirkland, WA | Find a Job Today",
+"why": ""
+},
 "https://www.amadeus-fire.de/fuer-freelancer/it-freelancer-projekte": {
 "checked": "2026-12-14",
 "final": "https://www.amadeus-fire.de/fuer-freelancer/it-freelancer-projekte",
@@ -781,6 +1413,70 @@
 "ok": true,
 "status": 200,
 "title": "Zeitarbeit & Personalvermittlung Berlin",
+"why": ""
+},
+"https://www.amnhealthcare.com/contact-us/": {
+"checked": "2026-12-15",
+"final": "https://www.amnhealthcare.com/contact-us/",
+"ok": true,
+"status": 200,
+"title": "AMN Contact Us Form | AMN Healthcare",
+"why": ""
+},
+"https://www.amnhealthcare.com/jobs/c/Allied/": {
+"checked": "2026-12-15",
+"final": "https://www.amnhealthcare.com/jobs/c/Allied/",
+"ok": true,
+"status": 200,
+"title": "Find Allied Jobs | AMN Healthcare",
+"why": ""
+},
+"https://www.amnhealthcare.com/jobs/c/Nursing/": {
+"checked": "2026-12-15",
+"final": "https://www.amnhealthcare.com/jobs/c/Nursing/",
+"ok": true,
+"status": 200,
+"title": "Find Nursing Jobs | AMN Healthcare",
+"why": ""
+},
+"https://www.amnhealthcare.com/jobs/c/schools/": {
+"checked": "2026-12-15",
+"final": "https://www.amnhealthcare.com/jobs/c/schools/",
+"ok": true,
+"status": 200,
+"title": "Find Schools Jobs | AMN Healthcare",
+"why": ""
+},
+"https://www.ayahealthcare.com/contact/": {
+"checked": "2026-12-15",
+"final": "https://www.ayahealthcare.com/contact/",
+"ok": true,
+"status": 200,
+"title": "Aya Healthcare Address & Contact Info | Corporate Office",
+"why": ""
+},
+"https://www.ayahealthcare.com/healthcare-jobs/allied/": {
+"checked": "2026-12-15",
+"final": "https://www.ayahealthcare.com/healthcare-jobs/allied/",
+"ok": true,
+"status": 200,
+"title": "10,140 Allied Health Jobs | Aya Healthcare",
+"why": ""
+},
+"https://www.ayahealthcare.com/healthcare-jobs/nursing/": {
+"checked": "2026-12-15",
+"final": "https://www.ayahealthcare.com/healthcare-jobs/nursing/",
+"ok": true,
+"status": 200,
+"title": "16,331 Nursing Jobs | Aya Healthcare",
+"why": ""
+},
+"https://www.ayahealthcare.com/travel-nursing/travel-nursing-jobs/": {
+"checked": "2026-12-15",
+"final": "https://www.ayahealthcare.com/travel-nursing/travel-nursing-jobs/",
+"ok": true,
+"status": 200,
+"title": "Travel Nursing Jobs | Most Jobs in the Country | Aya Healthcare",
 "why": ""
 },
 "https://www.bluearrow.co.uk/contact-us/": {
@@ -1119,6 +1815,38 @@
 "title": "Healthcare Jobs UK | Cpl",
 "why": ""
 },
+"https://www.crosscountry.com/contact-us": {
+"checked": "2026-12-15",
+"final": "https://www.crosscountry.com/contact-us",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
+"https://www.crosscountry.com/education": {
+"checked": "2026-12-15",
+"final": "https://www.crosscountry.com/education",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
+"https://www.crosscountry.com/local": {
+"checked": "2026-12-15",
+"final": "https://www.crosscountry.com/local",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
+"https://www.crosscountry.com/travel": {
+"checked": "2026-12-15",
+"final": "https://www.crosscountry.com/travel",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
 "https://www.driverhire.co.uk/": {
 "checked": "2026-12-14",
 "final": "https://www.driverhire.co.uk/",
@@ -1285,6 +2013,526 @@
 "ok": true,
 "status": 200,
 "title": "Driving Jobs Southampton | Driving Agency Southampton | Driver Hire",
+"why": ""
+},
+"https://www.excelrecruitment.com/contact/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/contact/",
+"ok": true,
+"status": 200,
+"title": "Recruitment Agency Near Me | Recruitment in IE and NI",
+"why": ""
+},
+"https://www.excelrecruitment.com/jobs/account-finance/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/jobs/account-finance/",
+"ok": true,
+"status": 200,
+"title": "Accounting & Finance - Excel Recruitment",
+"why": ""
+},
+"https://www.excelrecruitment.com/jobs/chef/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/jobs/chef/",
+"ok": true,
+"status": 200,
+"title": "Chef - Excel Recruitment",
+"why": ""
+},
+"https://www.excelrecruitment.com/jobs/fashion-and-non-food-retail/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/jobs/fashion-and-non-food-retail/",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "TimeoutError"
+},
+"https://www.excelrecruitment.com/jobs/grocery-retail/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/jobs/grocery-retail/",
+"ok": true,
+"status": 200,
+"title": "Grocery Retail - Excel Recruitment",
+"why": ""
+},
+"https://www.excelrecruitment.com/jobs/healthcare/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/jobs/healthcare/",
+"ok": true,
+"status": 200,
+"title": "Healthcare - Excel Recruitment",
+"why": ""
+},
+"https://www.excelrecruitment.com/jobs/hotel-catering/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/jobs/hotel-catering/",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "TimeoutError"
+},
+"https://www.excelrecruitment.com/jobs/human-resources/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/jobs/human-resources/",
+"ok": true,
+"status": 200,
+"title": "Human Resources - Excel Recruitment",
+"why": ""
+},
+"https://www.excelrecruitment.com/jobs/industrial-and-warehouse/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/jobs/industrial-and-warehouse/",
+"ok": true,
+"status": 200,
+"title": "Industrial and Warehouse - Excel Recruitment",
+"why": ""
+},
+"https://www.excelrecruitment.com/jobs/office-administrative/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/jobs/office-administrative/",
+"ok": true,
+"status": 200,
+"title": "Office & Administrative - Excel Recruitment",
+"why": ""
+},
+"https://www.excelrecruitment.com/jobs/sales-marketing/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/jobs/sales-marketing/",
+"ok": true,
+"status": 200,
+"title": "Sales & Marketing - Excel Recruitment",
+"why": ""
+},
+"https://www.excelrecruitment.com/jobs/transport-and-logistics/": {
+"checked": "2026-12-15",
+"final": "https://www.excelrecruitment.com/jobs/transport-and-logistics/",
+"ok": true,
+"status": 200,
+"title": "Transport and Logistics - Excel Recruitment",
+"why": ""
+},
+"https://www.expresspros.com/job-seekers/types-of-jobs/call-center-and-customer-service": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/job-seekers/types-of-jobs/call-center-and-customer-service",
+"ok": true,
+"status": 200,
+"title": "Call Center and Customer Service Jobs | EEP US Corporate",
+"why": ""
+},
+"https://www.expresspros.com/job-seekers/types-of-jobs/healthcare-jobs": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/job-seekers/types-of-jobs/healthcare-jobs",
+"ok": true,
+"status": 200,
+"title": "Healthcare and Social Assistance Jobs Through Express Healthcare Staffing | EEP US Corporate",
+"why": ""
+},
+"https://www.expresspros.com/job-seekers/types-of-jobs/light-industrial-jobs": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/job-seekers/types-of-jobs/light-industrial-jobs",
+"ok": true,
+"status": 200,
+"title": "Light Industrial Jobs | EEP US Corporate",
+"why": ""
+},
+"https://www.expresspros.com/job-seekers/types-of-jobs/logistics": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/job-seekers/types-of-jobs/logistics",
+"ok": true,
+"status": 200,
+"title": "Logistics and Supply Chain Jobs | EEP US Corporate",
+"why": ""
+},
+"https://www.expresspros.com/job-seekers/types-of-jobs/office-services-jobs": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/job-seekers/types-of-jobs/office-services-jobs",
+"ok": true,
+"status": 200,
+"title": "Office Services Jobs | EEP US Corporate",
+"why": ""
+},
+"https://www.expresspros.com/job-seekers/types-of-jobs/skilled-trades-jobs": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/job-seekers/types-of-jobs/skilled-trades-jobs",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "TimeoutError"
+},
+"https://www.expresspros.com/northernnj": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/northernnj",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Parsippany, NJ",
+"why": ""
+},
+"https://www.expresspros.com/us-california-anaheim-south": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-anaheim-south",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Anaheim South, CA",
+"why": ""
+},
+"https://www.expresspros.com/us-california-covina": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-covina",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Covina, CA",
+"why": ""
+},
+"https://www.expresspros.com/us-california-downey": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-downey",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Downey, CA",
+"why": ""
+},
+"https://www.expresspros.com/us-california-glendale": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-glendale",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "RemoteDisconnected"
+},
+"https://www.expresspros.com/us-california-la-mirada": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-la-mirada",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
+"https://www.expresspros.com/us-california-lakewood-cerritos": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-lakewood-cerritos",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Lakewood-Cerritos, CA",
+"why": ""
+},
+"https://www.expresspros.com/us-california-long-beach": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-long-beach",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "URLError"
+},
+"https://www.expresspros.com/us-california-montebello": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-montebello",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Montebello, CA",
+"why": ""
+},
+"https://www.expresspros.com/us-california-richmond": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-richmond",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
+"https://www.expresspros.com/us-california-san-francisco-south": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-san-francisco-south",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | South San Francisco, CA",
+"why": ""
+},
+"https://www.expresspros.com/us-california-san-rafael": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-san-rafael",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | San Rafael, CA",
+"why": ""
+},
+"https://www.expresspros.com/us-california-san-ramon": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-san-ramon",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in your community from Express Employment Professionals | San Ramon, CA",
+"why": ""
+},
+"https://www.expresspros.com/us-california-south-pasadena": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-south-pasadena",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | South Pasadena, CA",
+"why": ""
+},
+"https://www.expresspros.com/us-california-torrance": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-torrance",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Torrance, CA",
+"why": ""
+},
+"https://www.expresspros.com/us-california-van-nuys": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-van-nuys",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Van Nuys, CA",
+"why": ""
+},
+"https://www.expresspros.com/us-california-west-hills": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-california-west-hills",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
+"https://www.expresspros.com/us-illinois-brookfield-suburban-west-cook-county": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-illinois-brookfield-suburban-west-cook-county",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Brookfield (Suburban West Cook ",
+"why": ""
+},
+"https://www.expresspros.com/us-illinois-chicago-west-loop": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-illinois-chicago-west-loop",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Chicago (West Loop), IL",
+"why": ""
+},
+"https://www.expresspros.com/us-illinois-elk-grove-village": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-illinois-elk-grove-village",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in from Express Employment Professionals | Elk Grove Village, IL",
+"why": ""
+},
+"https://www.expresspros.com/us-illinois-lombard": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-illinois-lombard",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "TimeoutError"
+},
+"https://www.expresspros.com/us-illinois-naperville": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-illinois-naperville",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
+"https://www.expresspros.com/us-illinois-northbrook": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-illinois-northbrook",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Northbrook, IL",
+"why": ""
+},
+"https://www.expresspros.com/us-illinois-oak-lawn": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-illinois-oak-lawn",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Oak Lawn, IL",
+"why": ""
+},
+"https://www.expresspros.com/us-illinois-rolling-meadows": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-illinois-rolling-meadows",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Rolling Meadows, IL",
+"why": ""
+},
+"https://www.expresspros.com/us-new-jersey-bloomfield": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-new-jersey-bloomfield",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Bloomfield, NJ",
+"why": ""
+},
+"https://www.expresspros.com/us-new-jersey-edison-south": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-new-jersey-edison-south",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Edison South, NJ",
+"why": ""
+},
+"https://www.expresspros.com/us-new-jersey-elizabeth-union": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-new-jersey-elizabeth-union",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Elizabeth-Union, NJ",
+"why": ""
+},
+"https://www.expresspros.com/us-new-jersey-fairfield": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/northernnj",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Parsippany, NJ",
+"why": ""
+},
+"https://www.expresspros.com/us-new-jersey-hasbrouck-heights": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-new-jersey-hasbrouck-heights",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
+"https://www.expresspros.com/us-new-jersey-hawthorne": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/northernnj",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Parsippany, NJ",
+"why": ""
+},
+"https://www.expresspros.com/us-new-jersey-jersey-city": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-new-jersey-jersey-city",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Jersey City, NJ",
+"why": ""
+},
+"https://www.expresspros.com/us-new-jersey-union-city": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-new-jersey-union-city",
+"ok": false,
+"status": 0,
+"title": "",
+"why": "BrokenPipeError"
+},
+"https://www.expresspros.com/us-new-jersey-woodbridge-avenel": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-new-jersey-woodbridge-avenel",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Woodbridge-Avenel, NJ",
+"why": ""
+},
+"https://www.expresspros.com/us-new-york-brooklyn": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-new-york-brooklyn",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
+"https://www.expresspros.com/us-new-york-nassau-county-north": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-new-york-nassau-county-north",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Nassau County (North), NY",
+"why": ""
+},
+"https://www.expresspros.com/us-new-york-queens-east": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-new-york-queens-east",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions from Express Employment Professionals | Queens East, NY",
+"why": ""
+},
+"https://www.expresspros.com/us-new-york-queens-northwest": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-new-york-queens-northwest",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Queens Northwest, NY",
+"why": ""
+},
+"https://www.expresspros.com/us-texas-austin-north": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-texas-austin-north",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Austin (North), TX",
+"why": ""
+},
+"https://www.expresspros.com/us-texas-round-rock": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-texas-round-rock",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
+"https://www.expresspros.com/us-washington-bellevue": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-washington-bellevue",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Bellevue, WA",
+"why": ""
+},
+"https://www.expresspros.com/us-washington-bremerton": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-washington-bremerton",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Bremerton, WA",
+"why": ""
+},
+"https://www.expresspros.com/us-washington-everett": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-washington-everett",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Everett, WA",
+"why": ""
+},
+"https://www.expresspros.com/us-washington-kent": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-washington-kent",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Kent, WA",
+"why": ""
+},
+"https://www.expresspros.com/us-washington-lynnwood": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-washington-lynnwood",
+"ok": true,
+"status": 200,
+"title": "Jobs and Staffing Solutions in in your community from Express Employment Professionals | Lynnwood, WA",
+"why": ""
+},
+"https://www.expresspros.com/us-washington-seattle-north": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/us-washington-seattle-north",
+"ok": false,
+"status": 200,
+"title": "",
+"why": "no title"
+},
+"https://www.expresspros.com/website-contact": {
+"checked": "2026-12-15",
+"final": "https://www.expresspros.com/website-contact",
+"ok": true,
+"status": 200,
+"title": "Website Contact | EEP US Corporate",
 "why": ""
 },
 "https://www.frazerjones.com/get-in-touch/": {
@@ -1503,6 +2751,70 @@
 "title": "Software Development & Engineering Recruitment | Harvey Nash UK",
 "why": ""
 },
+"https://www.hays.ca/jobs/accounting-finance": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ca/jobs/accounting-finance",
+"ok": true,
+"status": 200,
+"title": "Search Accounting & Finance jobs | Hays Canada",
+"why": ""
+},
+"https://www.hays.ca/jobs/construction": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ca/jobs/construction",
+"ok": true,
+"status": 200,
+"title": "Search Construction and Property jobs | Hays Canada",
+"why": ""
+},
+"https://www.hays.ca/jobs/engineering": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ca/jobs/engineering",
+"ok": true,
+"status": 200,
+"title": "Search Engineering jobs | Hays Canada",
+"why": ""
+},
+"https://www.hays.ca/jobs/human-resources": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ca/jobs/human-resources",
+"ok": true,
+"status": 200,
+"title": "Search Human Resources jobs | Hays Canada",
+"why": ""
+},
+"https://www.hays.ca/jobs/it": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ca/jobs/it",
+"ok": true,
+"status": 200,
+"title": "Search Information Technology jobs | Hays Canada",
+"why": ""
+},
+"https://www.hays.ca/jobs/legal": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ca/jobs/legal",
+"ok": true,
+"status": 200,
+"title": "Search Legal jobs | Hays Canada",
+"why": ""
+},
+"https://www.hays.ca/jobs/sales": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ca/jobs/sales",
+"ok": true,
+"status": 200,
+"title": "Search Sales jobs | Hays Canada",
+"why": ""
+},
+"https://www.hays.ca/recruitment/contact-us": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ca/recruitment/contact-us",
+"ok": true,
+"status": 200,
+"title": "Get in touch with a Recruiting Expert | Hays Recruitment Specialist",
+"why": ""
+},
 "https://www.hays.co.uk/contact/offices-near-me": {
 "checked": "2026-12-14",
 "final": "https://www.hays.co.uk/contact/offices-near-me",
@@ -1623,6 +2935,62 @@
 "title": "Browse Social Care & Social Work Jobs - Apply Now | Hays",
 "why": ""
 },
+"https://www.hays.ie/contact/offices-near-me": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ie/contact/offices-near-me",
+"ok": true,
+"status": 200,
+"title": "Find your Nearest Hays Office | Hays",
+"why": ""
+},
+"https://www.hays.ie/jobs/accountancy-finance": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ie/jobs/accountancy-finance",
+"ok": true,
+"status": 200,
+"title": "Accountancy & Finance Job Opportunities & Careers | Hays",
+"why": ""
+},
+"https://www.hays.ie/jobs/business-support": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ie/jobs/business-support",
+"ok": true,
+"status": 200,
+"title": "Business Support & Office Admin Jobs in Ireland | Hays",
+"why": ""
+},
+"https://www.hays.ie/jobs/construction": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ie/jobs/construction",
+"ok": true,
+"status": 200,
+"title": "Wide Range of Construction Jobs Near You in Ireland | Hays",
+"why": ""
+},
+"https://www.hays.ie/jobs/engineering": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ie/jobs/engineering",
+"ok": true,
+"status": 200,
+"title": "Find Engineering Jobs Near You in Ireland | Recruiting Now | Hays",
+"why": ""
+},
+"https://www.hays.ie/jobs/it": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ie/jobs/it",
+"ok": true,
+"status": 200,
+"title": "Search and Apply to the Latest IT Jobs Near You | Hays",
+"why": ""
+},
+"https://www.hays.ie/jobs/legal": {
+"checked": "2026-12-15",
+"final": "https://www.hays.ie/jobs/legal",
+"ok": true,
+"status": 200,
+"title": "Browse Legal Jobs With Top Employers Near You | Hays",
+"why": ""
+},
 "https://www.hourglasseducation.com/about-us/our-locations/": {
 "checked": "2026-12-14",
 "final": "https://www.hourglasseducation.com/about-us/our-locations/",
@@ -1647,6 +3015,86 @@
 "title": "Teaching Jobs in the UK - Hourglass Education",
 "why": ""
 },
+"https://www.hssstaffing.com/contact/": {
+"checked": "2026-12-15",
+"final": "https://www.hssstaffing.com/contact/",
+"ok": true,
+"status": 200,
+"title": "Department Contacts | Hospitality Staffing Solutions",
+"why": ""
+},
+"https://www.hssstaffing.com/hospitality-jobs/": {
+"checked": "2026-12-15",
+"final": "https://www.hssstaffing.com/hospitality-jobs/",
+"ok": true,
+"status": 200,
+"title": "Find Hospitality Jobs - Hospitality Staffing Solutions",
+"why": ""
+},
+"https://www.hssstaffing.com/hotel-jobs/": {
+"checked": "2026-12-15",
+"final": "https://www.hssstaffing.com/hotel-jobs/",
+"ok": true,
+"status": 200,
+"title": "Hotel Jobs - Hospitality Staffing Solutions",
+"why": ""
+},
+"https://www.interimhealthcare.com/careers": {
+"checked": "2026-12-15",
+"final": "https://www.interimhealthcare.com/careers",
+"ok": true,
+"status": 200,
+"title": "Healthcare Careers at Interim HealthCare - Make a Difference Today | Interim HealthCare",
+"why": ""
+},
+"https://www.interimhealthcare.com/location/bellevue-wa": {
+"checked": "2026-12-15",
+"final": "https://www.interimhealthcare.com/location/bellevue-wa",
+"ok": true,
+"status": 200,
+"title": "Home Healthcare and Medical Staffing Services in Bellevue, WA | Interim HealthCare",
+"why": ""
+},
+"https://www.interimhealthcare.com/location/elmhurst-il": {
+"checked": "2026-12-15",
+"final": "https://www.interimhealthcare.com/location/elmhurst-il",
+"ok": true,
+"status": 200,
+"title": "Home Healthcare and Medical Staffing Services in Elmhurst, IL | Interim HealthCare",
+"why": ""
+},
+"https://www.interimhealthcare.com/location/lexington-ma": {
+"checked": "2026-12-15",
+"final": "https://www.interimhealthcare.com/location/lexington-ma",
+"ok": true,
+"status": 200,
+"title": "Home Healthcare Services in Lexington, MA | Interim HealthCare",
+"why": ""
+},
+"https://www.interimhealthcare.com/location/los-angeles-ca": {
+"checked": "2026-12-15",
+"final": "https://www.interimhealthcare.com/location/los-angeles-ca",
+"ok": true,
+"status": 200,
+"title": "Home Healthcare and Medical Staffing Services in West LA, CA | Interim HealthCare",
+"why": ""
+},
+"https://www.interimhealthcare.com/location/union-nj": {
+"checked": "2026-12-15",
+"final": "https://www.interimhealthcare.com/location/union-nj",
+"ok": true,
+"status": 200,
+"title": "Home Healthcare and Medical Staffing Services in Union, NJ | Interim HealthCare",
+"why": ""
+},
+"https://www.interimhealthcare.com/services/medical-staffing": {
+"checked": "2026-12-15",
+"final": "https://www.interimhealthcare.com/services/medical-staffing",
+"ok": true,
+"status": 200,
+"title": "Affordable Local Medical Staffing Agency & Solutions | Interim HealthCare",
+"why": ""
+},
 "https://www.kcr.ie/contact-us/": {
 "checked": "2026-12-14",
 "final": "https://www.kcr.ie/contact-us/",
@@ -1661,6 +3109,30 @@
 "ok": true,
 "status": 200,
 "title": "Jobseekers | KCR",
+"why": ""
+},
+"https://www.kellyservices.com/divisions/education/contact-us/": {
+"checked": "2026-12-15",
+"final": "https://www.kellyservices.com/divisions/education/contact-us/",
+"ok": true,
+"status": 200,
+"title": "Contact us | Kelly Education",
+"why": ""
+},
+"https://www.kellyservices.com/divisions/education/expertise/paraeducators/": {
+"checked": "2026-12-15",
+"final": "https://www.kellyservices.com/divisions/education/expertise/paraeducators/",
+"ok": true,
+"status": 200,
+"title": "Recruit & Hire Paraeducators | Kelly Education",
+"why": ""
+},
+"https://www.kellyservices.com/divisions/education/expertise/substitute-teachers/": {
+"checked": "2026-12-15",
+"final": "https://www.kellyservices.com/divisions/education/expertise/substitute-teachers/",
+"ok": true,
+"status": 200,
+"title": "Recruit & Hire Substitute Teachers | Kelly Education",
 "why": ""
 },
 "https://www.liquidpersonnel.com/contact-us/": {
@@ -1887,6 +3359,70 @@
 "title": "Technology Recruitment Experts | Tech Jobs & Talent | Matchtech",
 "why": ""
 },
+"https://www.maximhealthcare.com/contact-maxim-healthcare/": {
+"checked": "2026-12-15",
+"final": "https://www.maximhealthcare.com/contact-maxim-healthcare/",
+"ok": true,
+"status": 200,
+"title": "Contact Us | Get Support from Maxim Healthcare",
+"why": ""
+},
+"https://www.maximhealthcare.com/maxim-healthcare-locations/austin-tx-regional-office/": {
+"checked": "2026-12-15",
+"final": "https://www.maximhealthcare.com/maxim-healthcare-locations/austin-tx-regional-office/",
+"ok": true,
+"status": 200,
+"title": "Austin, TX Regional Office | Maxim Healthcare",
+"why": ""
+},
+"https://www.maximhealthcare.com/maxim-healthcare-locations/boston-ma-regional-office/": {
+"checked": "2026-12-15",
+"final": "https://www.maximhealthcare.com/maxim-healthcare-locations/boston-ma-regional-office/",
+"ok": true,
+"status": 200,
+"title": "Boston, MA Regional Office | Maxim Healthcare",
+"why": ""
+},
+"https://www.maximhealthcare.com/maxim-healthcare-locations/chicago-il-regional-office/": {
+"checked": "2026-12-15",
+"final": "https://www.maximhealthcare.com/maxim-healthcare-locations/chicago-il-regional-office/",
+"ok": true,
+"status": 200,
+"title": "Chicago, IL Regional Office | Maxim Healthcare",
+"why": ""
+},
+"https://www.maximhealthcare.com/maxim-healthcare-locations/emeryville-ca-regional-office/": {
+"checked": "2026-12-15",
+"final": "https://www.maximhealthcare.com/maxim-healthcare-locations/emeryville-ca-regional-office/",
+"ok": true,
+"status": 200,
+"title": "Emeryville, CA Regional Office | Maxim Healthcare",
+"why": ""
+},
+"https://www.maximhealthcare.com/maxim-healthcare-locations/los-angeles-ca-regional-office/": {
+"checked": "2026-12-15",
+"final": "https://www.maximhealthcare.com/maxim-healthcare-locations/los-angeles-ca-regional-office/",
+"ok": true,
+"status": 200,
+"title": "Los Angeles, CA Regional Office | Maxim Healthcare",
+"why": ""
+},
+"https://www.maximhealthcare.com/maxim-healthcare-locations/seattle-wa-regional-office/": {
+"checked": "2026-12-15",
+"final": "https://www.maximhealthcare.com/maxim-healthcare-locations/seattle-wa-regional-office/",
+"ok": true,
+"status": 200,
+"title": "Seattle, WA Regional Office | Maxim Healthcare",
+"why": ""
+},
+"https://www.maximhealthcare.com/maxim-healthcare-locations/westbury-ny-regional-office/": {
+"checked": "2026-12-15",
+"final": "https://www.maximhealthcare.com/maxim-healthcare-locations/westbury-ny-regional-office/",
+"ok": true,
+"status": 200,
+"title": "Westbury, NY Regional Office | Maxim Healthcare",
+"why": ""
+},
 "https://www.mcsgroup.jobs/contact-us/": {
 "checked": "2026-12-14",
 "final": "https://www.mcsgroup.jobs/contact-us/",
@@ -1981,6 +3517,38 @@
 "ok": true,
 "status": 200,
 "title": "Nurse & Midwife Jobs UK & Abroad | Agency & Permanent Roles",
+"why": ""
+},
+"https://www.medicalsolutions.com/clinician/local/": {
+"checked": "2026-12-15",
+"final": "https://www.medicalsolutions.com/clinician/local/",
+"ok": true,
+"status": 200,
+"title": "Local Nursing & Allied Jobs | Medical Solutions",
+"why": ""
+},
+"https://www.medicalsolutions.com/contact/": {
+"checked": "2026-12-15",
+"final": "https://www.medicalsolutions.com/contact/",
+"ok": true,
+"status": 200,
+"title": "Contact Us - General Inquiries - Medical Solutions Travel Nursing",
+"why": ""
+},
+"https://www.medicalsolutions.com/for-allied-health/": {
+"checked": "2026-12-15",
+"final": "https://www.medicalsolutions.com/for-allied-health/",
+"ok": true,
+"status": 200,
+"title": "Allied Health Jobs | Medical Solutions Allied Healthcare Staffing",
+"why": ""
+},
+"https://www.medicalsolutions.com/jobs/": {
+"checked": "2026-12-15",
+"final": "https://www.medicalsolutions.com/jobs/",
+"ok": true,
+"status": 200,
+"title": "Nursing & Allied Healthcare Jobs | Medical Solutions",
 "why": ""
 },
 "https://www.michaelpage.co.uk/contact-us": {
@@ -2712,12 +4280,12 @@
 "why": "HTTP 404"
 },
 "https://www.michaelpage.co.uk/jobs/logistics/leicester": {
-"checked": "2026-12-14",
+"checked": "2026-12-15",
 "final": "https://www.michaelpage.co.uk/jobs/logistics/leicester",
 "ok": false,
-"status": 0,
+"status": 404,
 "title": "",
-"why": "RemoteDisconnected"
+"why": "HTTP 404"
 },
 "https://www.michaelpage.co.uk/jobs/logistics/newcastle": {
 "checked": "2026-12-14",
@@ -3207,6 +4775,14 @@
 "title": "Find Accounting & Finance Jobs in Ireland",
 "why": ""
 },
+"https://www.morganmckinley.com/ie/jobs/discipline/business-support-jobs": {
+"checked": "2026-12-15",
+"final": "https://www.morganmckinley.com/ie/jobs/discipline/business-support-jobs",
+"ok": true,
+"status": 200,
+"title": "Find Business Support Jobs in Ireland",
+"why": ""
+},
 "https://www.morganmckinley.com/ie/jobs/discipline/engineering-jobs": {
 "checked": "2026-12-14",
 "final": "https://www.morganmckinley.com/ie/jobs/discipline/engineering-jobs",
@@ -3245,6 +4821,14 @@
 "ok": true,
 "status": 200,
 "title": "Find Sales & Marketing Jobs in Ireland",
+"why": ""
+},
+"https://www.morganmckinley.com/ie/jobs/discipline/supply-chain-procurement-jobs": {
+"checked": "2026-12-15",
+"final": "https://www.morganmckinley.com/ie/jobs/discipline/supply-chain-procurement-jobs",
+"ok": true,
+"status": 200,
+"title": "Find Supply Chain & Procurement Jobs in Ireland",
 "why": ""
 },
 "https://www.morganmckinley.com/ie/jobs/discipline/technology-jobs": {
@@ -4383,6 +5967,54 @@
 "title": "Toronto Jobs | Randstad Canada",
 "why": ""
 },
+"https://www.randstad.ca/jobs/s-administrative-support/": {
+"checked": "2026-12-15",
+"final": "https://www.randstad.ca/jobs/s-administrative-support/",
+"ok": true,
+"status": 200,
+"title": "Business Administration Jobs overview | Randstad Canada",
+"why": ""
+},
+"https://www.randstad.ca/jobs/s-contact-centre-and-customer-care/": {
+"checked": "2026-12-15",
+"final": "https://www.randstad.ca/jobs/s-contact-centre-and-customer-care/",
+"ok": true,
+"status": 200,
+"title": "Customer Care Jobs | Randstad Canada",
+"why": ""
+},
+"https://www.randstad.ca/jobs/s-engineering/": {
+"checked": "2026-12-15",
+"final": "https://www.randstad.ca/jobs/s-engineering/",
+"ok": true,
+"status": 200,
+"title": "Engineering and Design Jobs overview | Randstad Canada",
+"why": ""
+},
+"https://www.randstad.ca/jobs/s-finance-and-accounting/": {
+"checked": "2026-12-15",
+"final": "https://www.randstad.ca/jobs/s-finance-and-accounting/",
+"ok": true,
+"status": 200,
+"title": "Finance and Accounting Jobs | Randstad Canada",
+"why": ""
+},
+"https://www.randstad.ca/jobs/s-human-resources/": {
+"checked": "2026-12-15",
+"final": "https://www.randstad.ca/jobs/s-human-resources/",
+"ok": true,
+"status": 200,
+"title": "Human Resources Jobs | Randstad Canada",
+"why": ""
+},
+"https://www.randstad.ca/locations/toronto-ontario_1157/": {
+"checked": "2026-12-15",
+"final": "https://www.randstad.ca/locations/toronto-ontario_1157/",
+"ok": true,
+"status": 200,
+"title": "Recruitment Agency in Toronto, Ontario",
+"why": ""
+},
 "https://www.randstad.co.uk/contact-us/": {
 "checked": "2026-12-14",
 "final": "https://www.randstad.co.uk/contact-us/",
@@ -5495,12 +7127,140 @@
 "title": "Personalvermittlung Berlin & Zeitarbeit | Randstad",
 "why": ""
 },
+"https://www.randstadusa.com/get-in-touch/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/get-in-touch/",
+"ok": true,
+"status": 200,
+"title": "Get in Touch | Randstad USA",
+"why": ""
+},
 "https://www.randstadusa.com/jobs/new-york/": {
 "checked": "2026-12-14",
 "final": "https://www.randstadusa.com/jobs/new-york/",
 "ok": true,
 "status": 200,
 "title": "Find & Apply to Jobs in New York | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/jobs/r-biotechnology-pharmaceutical/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/jobs/r-biotechnology-pharmaceutical/",
+"ok": true,
+"status": 200,
+"title": "Find Biotechnology & Pharmaceutical Jobs Near You | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/jobs/r-business-and-financial-operations-occupations/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/jobs/r-business-and-financial-operations-occupations/",
+"ok": true,
+"status": 200,
+"title": "Find Business and Financial Operations Occupations Jobs Near You | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/jobs/r-computer-and-mathematical-occupations/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/jobs/r-computer-and-mathematical-occupations/",
+"ok": true,
+"status": 200,
+"title": "Find IT Jobs Near You | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/jobs/r-legal-occupations/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/jobs/r-legal-occupations/",
+"ok": true,
+"status": 200,
+"title": "Find Legal Occupations Jobs Near You | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/jobs/r-office-and-administrative-support-occupations/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/jobs/r-office-and-administrative-support-occupations/",
+"ok": true,
+"status": 200,
+"title": "Find Office and Administrative Support Occupations Jobs Near You | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/jobs/r-sales-and-related-occupations/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/jobs/r-sales-and-related-occupations/",
+"ok": true,
+"status": 200,
+"title": "Find Sales and Related Occupations Jobs Near You | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/jobs/r-transportation-and-material-moving-occupations/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/jobs/r-transportation-and-material-moving-occupations/",
+"ok": true,
+"status": 200,
+"title": "Find Transportation and Material Moving Occupations Jobs Near You | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/local/ca/city-of-industry/13200-crossroads-parkway-north/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/local/ca/city-of-industry/13200-crossroads-parkway-north/",
+"ok": true,
+"status": 200,
+"title": "Temp & Staffing Agency in City of Industry, California | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/local/ca/oakland/7677-oakport-street/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/local/ca/oakland/7677-oakport-street/",
+"ok": true,
+"status": 200,
+"title": "Temp & Staffing Agency in Oakland, California | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/local/ca/san-francisco/27-maiden-lane/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/local/ca/san-francisco/27-maiden-lane/",
+"ok": true,
+"status": 200,
+"title": "Temp & Staffing Agency in San Francisco, California | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/local/il/chicago/8755-w-higgins-rd/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/local/il/chicago/8755-w-higgins-rd/",
+"ok": true,
+"status": 200,
+"title": "Temp & Staffing Agency in Chicago, Illinois | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/local/ma/boston/100-summer-street/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/local/ma/boston/100-summer-street/",
+"ok": true,
+"status": 200,
+"title": "Temp & Staffing Agency in Boston, Massachusetts | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/local/ma/woburn/120-presidential-way/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/local/ma/woburn/120-presidential-way/",
+"ok": true,
+"status": 200,
+"title": "Temp & Staffing Agency in Woburn, Massachusetts | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/local/ny/new-york/140-broadway/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/local/ny/new-york/140-broadway/",
+"ok": true,
+"status": 200,
+"title": "Temp & Staffing Agency in New York, New York | Randstad USA",
+"why": ""
+},
+"https://www.randstadusa.com/local/tx/austin/8310-capital-of-texas-hwy-north/": {
+"checked": "2026-12-15",
+"final": "https://www.randstadusa.com/local/tx/austin/8310-capital-of-texas-hwy-north/",
+"ok": true,
+"status": 200,
+"title": "Temp & Staffing Agency in Austin, Texas | Randstad USA",
 "why": ""
 },
 "https://www.randstadusa.com/locations/new-york_new-york/": {
@@ -5711,6 +7471,22 @@
 "title": "Sydney's Leading Recruitment Agency | Robert Half",
 "why": ""
 },
+"https://www.roberthalf.com/ca/en/accounting-finance-recruitment": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/ca/en/accounting-finance-recruitment",
+"ok": true,
+"status": 200,
+"title": "Accounting Staffing & Finance Recruitment Agencies in Canada | Robert Half & Accountemps",
+"why": ""
+},
+"https://www.roberthalf.com/ca/en/administrative-recruitment": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/ca/en/administrative-recruitment",
+"ok": true,
+"status": 200,
+"title": "Administrative Staffing & Recruitment Agencies in Canada | Robert Half & OfficeTeam",
+"why": ""
+},
 "https://www.roberthalf.com/ca/en/jobs/all/finance-accounting": {
 "checked": "2026-12-14",
 "final": "https://www.roberthalf.com/ca/en/jobs/all/finance-accounting",
@@ -5743,12 +7519,44 @@
 "title": "85 Results for Technology Jobs",
 "why": ""
 },
+"https://www.roberthalf.com/ca/en/legal-recruitment": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/ca/en/legal-recruitment",
+"ok": true,
+"status": 200,
+"title": "Legal Recruitment Agencies & Staffing Agency in Canada | Robert Half",
+"why": ""
+},
+"https://www.roberthalf.com/ca/en/locations/on-north-york/5140-yonge-st": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/ca/en/locations/on-north-york/5140-yonge-st",
+"ok": true,
+"status": 200,
+"title": "Robert Half North York, ON | North York Employment Agencies & Recruiters",
+"why": ""
+},
 "https://www.roberthalf.com/ca/en/locations/on-toronto/181-bay-st": {
 "checked": "2026-12-14",
 "final": "https://www.roberthalf.com/ca/en/locations/on-toronto/181-bay-st",
 "ok": true,
 "status": 200,
 "title": "Robert Half Toronto, ON | Toronto Employment Agencies & Recruiters",
+"why": ""
+},
+"https://www.roberthalf.com/ca/en/marketing-creative-recruitment": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/ca/en/marketing-creative-recruitment",
+"ok": true,
+"status": 200,
+"title": "Marketing Recruitment Agencies & Creative Staffing Canada | Robert Half & The Creative Group",
+"why": ""
+},
+"https://www.roberthalf.com/ca/en/tech-it-recruitment": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/ca/en/tech-it-recruitment",
+"ok": true,
+"status": 200,
+"title": "Technology Recruitment Agencies & IT Staffing in Canada | Robert Half",
 "why": ""
 },
 "https://www.roberthalf.com/de/de/jobs/berlin/finanz-rechnungswesen": {
@@ -5927,6 +7735,30 @@
 "title": "Southampton Recruitment Agency | Jobs in Southampton | Robert Half UK",
 "why": ""
 },
+"https://www.roberthalf.com/us/en/accounting-finance": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/accounting-finance",
+"ok": true,
+"status": 200,
+"title": "Finance & Accounting Staffing and Recruiting | Robert Half",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/administrative": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/administrative",
+"ok": true,
+"status": 200,
+"title": "Administrative & Office Staffing and Recruiting | Robert Half",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/contact": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/contact",
+"ok": true,
+"status": 200,
+"title": "Contact Us | Robert Half",
+"why": ""
+},
 "https://www.roberthalf.com/us/en/jobs/all/finance-accounting": {
 "checked": "2026-12-14",
 "final": "https://www.roberthalf.com/us/en/jobs/all/finance-accounting",
@@ -5959,12 +7791,100 @@
 "title": "1,274 Results for Technology Jobs",
 "why": ""
 },
+"https://www.roberthalf.com/us/en/legal": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/legal",
+"ok": true,
+"status": 200,
+"title": "Legal, Attorney & Paralegal Staffing and Recruiting | Robert Half",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/locations/ca-los-angeles/10960-wilshire-blvd": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/locations/ca-los-angeles/10960-wilshire-blvd",
+"ok": true,
+"status": 200,
+"title": "Robert Half Westwood, CA | Westwood Staffing Agencies & Recruiters | Accounting and Finance, Tech and IT, Admin and Cust",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/locations/ca-oakland/1999-harrison-st-ste-1950": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/locations/ca-oakland/1999-harrison-st-ste-1950",
+"ok": true,
+"status": 200,
+"title": "Robert Half Oakland CA | Oakland Staffing Agencies & Recruiters | Accounting and Finance, Tech and IT, Admin and Custome",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/locations/ca-san-francisco/50-california-st-fl-10": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/locations/ca-san-francisco/50-california-st-fl-10",
+"ok": true,
+"status": 200,
+"title": "Robert Half San Francisco, CA | San Francisco Staffing Agencies & Recruiters | Accounting and Finance, Tech and IT, Admi",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/locations/il-chicago/10-s-riverside-plz": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/locations/il-chicago/10-s-riverside-plz",
+"ok": true,
+"status": 200,
+"title": "Robert Half Chicago IL | Chicago Staffing Agencies & Recruiters | Accounting and Finance, Tech and IT, Admin and Custome",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/locations/ma-boston/125-high-street": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/locations/ma-boston/125-high-street",
+"ok": true,
+"status": 200,
+"title": "Robert Half Boston MA | Boston Staffing Agencies & Recruiters | Accounting and Finance, Tech and IT, Admin and Customer ",
+"why": ""
+},
 "https://www.roberthalf.com/us/en/locations/ny-new-york/101-park-ave": {
 "checked": "2026-12-14",
 "final": "https://www.roberthalf.com/us/en/locations/ny-new-york/101-park-ave",
 "ok": true,
 "status": 200,
 "title": "Robert Half New York City - Midtown | New York Staffing Agencies & Recruiters | Accounting and Finance, Tech and IT, Adm",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/locations/tx-austin/10801-n-mo-pac-expy-bldg-2-220": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/locations/tx-austin/10801-n-mo-pac-expy-bldg-2-220",
+"ok": true,
+"status": 200,
+"title": "Robert Half Austin TX | Austin Staffing Agencies & Recruiters | Accounting and Finance, Tech and IT, Admin and Customer ",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/locations/wa-bellevue/3380-146th-pl-se": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/locations/wa-bellevue/3380-146th-pl-se",
+"ok": true,
+"status": 200,
+"title": "Robert Half Bellevue WA | Bellevue Staffing Agencies & Recruiters | Accounting and Finance, Tech and IT, Admin and Custo",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/locations/wa-seattle/601-union-street": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/locations/wa-seattle/601-union-street",
+"ok": true,
+"status": 200,
+"title": "Robert Half Seattle WA | Seattle Staffing Agencies & Recruiters | Accounting and Finance, Tech and IT, Admin and Custome",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/marketing-creative": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/marketing-creative",
+"ok": true,
+"status": 200,
+"title": "Creative & Marketing Staffing and Recruiting | Robert Half",
+"why": ""
+},
+"https://www.roberthalf.com/us/en/tech-it": {
+"checked": "2026-12-15",
+"final": "https://www.roberthalf.com/us/en/tech-it",
+"ok": true,
+"status": 200,
+"title": "IT Recruiters & Tech Staffing | Robert Half",
 "why": ""
 },
 "https://www.sanctuarypersonnel.com/contact/": {
@@ -6111,6 +8031,14 @@
 "title": "Accountancy & Finance Recruitment | Sigmar Recruitment",
 "why": ""
 },
+"https://www.sigmarrecruitment.com/specialisms/constructionandproperty/": {
+"checked": "2026-12-15",
+"final": "https://www.sigmarrecruitment.com/specialisms/constructionandproperty/",
+"ok": true,
+"status": 200,
+"title": "Construction & Property Recruitment | Sigmar Recruitment",
+"why": ""
+},
 "https://www.sigmarrecruitment.com/specialisms/engineering/": {
 "checked": "2026-12-14",
 "final": "https://www.sigmarrecruitment.com/specialisms/engineering/",
@@ -6175,6 +8103,14 @@
 "title": "Sales Recruitment | Sigmar Recruitment",
 "why": ""
 },
+"https://www.sigmarrecruitment.com/specialisms/supplychainandlogistics/": {
+"checked": "2026-12-15",
+"final": "https://www.sigmarrecruitment.com/specialisms/supplychainandlogistics/",
+"ok": true,
+"status": 200,
+"title": "Supply Chain & Logistics Recruitment | Sigmar Recruitment",
+"why": ""
+},
 "https://www.smile-education.co.uk/jobs/": {
 "checked": "2026-12-14",
 "final": "https://www.smile-education.co.uk/jobs/",
@@ -6205,6 +8141,62 @@
 "ok": true,
 "status": 200,
 "title": "Teaching jobs in the West Midlands | Smile Education",
+"why": ""
+},
+"https://www.soliant.com/allied-health-jobs/": {
+"checked": "2026-12-15",
+"final": "https://www.soliant.com/allied-health-jobs/",
+"ok": true,
+"status": 200,
+"title": "Allied Health Jobs - Soliant Health",
+"why": ""
+},
+"https://www.soliant.com/contact/": {
+"checked": "2026-12-15",
+"final": "https://www.soliant.com/contact/",
+"ok": true,
+"status": 200,
+"title": "Contact Us - Soliant Health",
+"why": ""
+},
+"https://www.soliant.com/nursing-jobs/": {
+"checked": "2026-12-15",
+"final": "https://www.soliant.com/nursing-jobs/",
+"ok": true,
+"status": 200,
+"title": "Nursing Jobs - Soliant Health",
+"why": ""
+},
+"https://www.soliant.com/nursing-jobs/travel-nursing-jobs/": {
+"checked": "2026-12-15",
+"final": "https://www.soliant.com/nursing-jobs/travel-nursing-jobs/",
+"ok": true,
+"status": 200,
+"title": "Registered Travel Nurse Jobs - Soliant Health",
+"why": ""
+},
+"https://www.soliant.com/school-healthcare-jobs/": {
+"checked": "2026-12-15",
+"final": "https://www.soliant.com/school-healthcare-jobs/",
+"ok": true,
+"status": 200,
+"title": "Education Jobs - Soliant Health",
+"why": ""
+},
+"https://www.soliant.com/school-healthcare-jobs/special-education-jobs/": {
+"checked": "2026-12-15",
+"final": "https://www.soliant.com/school-healthcare-jobs/special-education-jobs/",
+"ok": true,
+"status": 200,
+"title": "Special Education Jobs - Soliant Health",
+"why": ""
+},
+"https://www.soliant.com/school-healthcare-jobs/teaching-jobs/": {
+"checked": "2026-12-15",
+"final": "https://www.soliant.com/school-healthcare-jobs/teaching-jobs/",
+"ok": true,
+"status": 200,
+"title": "Teaching Jobs - Soliant",
 "why": ""
 },
 "https://www.srgtalent.com/contact-us": {
@@ -6431,6 +8423,30 @@
 "title": "North East | Teaching Jobs | Teaching Personnel",
 "why": ""
 },
+"https://www.teksystems.com/en/contact-us": {
+"checked": "2026-12-15",
+"final": "https://www.teksystems.com/en/contact-us",
+"ok": true,
+"status": 200,
+"title": "Contact Us | TEKsystems",
+"why": ""
+},
+"https://www.teksystems.com/en/what-we-do/data-modernization": {
+"checked": "2026-12-15",
+"final": "https://www.teksystems.com/en/what-we-do/data-modernization",
+"ok": true,
+"status": 200,
+"title": "Data Modernization Services | TEKsystems Global Services",
+"why": ""
+},
+"https://www.teksystems.com/en/what-we-do/talent-services": {
+"checked": "2026-12-15",
+"final": "https://www.teksystems.com/en/what-we-do/talent-services",
+"ok": true,
+"status": 200,
+"title": "Talent Services | TEKsystems",
+"why": ""
+},
 "https://www.tmmrecruitment.com/contact": {
 "checked": "2026-12-14",
 "final": "https://www.tmmrecruitment.com/contact",
@@ -6654,6 +8670,78 @@
 "status": 404,
 "title": "",
 "why": "HTTP 404"
+},
+"https://www.vaco.com/about/locations/austin/": {
+"checked": "2026-12-15",
+"final": "https://www.vaco.com/about/locations/austin/",
+"ok": true,
+"status": 200,
+"title": "Strategic Staffing Agency and Recruitment Partner in Austin, TX | Vaco",
+"why": ""
+},
+"https://www.vaco.com/about/locations/boston/": {
+"checked": "2026-12-15",
+"final": "https://www.vaco.com/about/locations/boston/",
+"ok": true,
+"status": 200,
+"title": "Strategic Staffing Agency and Recruitment Partner in Boston, MA | Vaco",
+"why": ""
+},
+"https://www.vaco.com/about/locations/los-angeles/": {
+"checked": "2026-12-15",
+"final": "https://www.vaco.com/about/locations/los-angeles/",
+"ok": true,
+"status": 200,
+"title": "Strategic Staffing Agency and Recruitment Partner in Los Angeles, CA | Vaco",
+"why": ""
+},
+"https://www.vaco.com/about/locations/new-york/": {
+"checked": "2026-12-15",
+"final": "https://www.vaco.com/about/locations/new-york/",
+"ok": true,
+"status": 200,
+"title": "Top Staffing & Recruiting Agency | Vaco | Accounting, Finance & IT Experts | New York City",
+"why": ""
+},
+"https://www.vaco.com/about/locations/san-francisco/": {
+"checked": "2026-12-15",
+"final": "https://www.vaco.com/about/locations/san-francisco/",
+"ok": true,
+"status": 200,
+"title": "Strategic Staffing and Recruiting Agency in San Francisco, CA | Vaco",
+"why": ""
+},
+"https://www.vaco.com/contact-us/": {
+"checked": "2026-12-15",
+"final": "https://www.vaco.com/contact-us/",
+"ok": true,
+"status": 200,
+"title": "Contact Vaco | Connect With Our Talent Advisors",
+"why": ""
+},
+"https://www.vaco.com/talent-solutions/accounting-finance/": {
+"checked": "2026-12-15",
+"final": "https://www.vaco.com/talent-solutions/accounting-finance/",
+"ok": true,
+"status": 200,
+"title": "Accounting and Finance - Vaco",
+"why": ""
+},
+"https://www.vaco.com/talent-solutions/hr-operations/": {
+"checked": "2026-12-15",
+"final": "https://www.vaco.com/talent-solutions/hr-operations/",
+"ok": true,
+"status": 200,
+"title": "HR and Operations - Vaco",
+"why": ""
+},
+"https://www.vaco.com/talent-solutions/technology-digital/": {
+"checked": "2026-12-15",
+"final": "https://www.vaco.com/talent-solutions/technology-digital/",
+"ok": true,
+"status": 200,
+"title": "Technology and Digital - Vaco",
+"why": ""
 },
 "https://www.venngroup.com/contact-us": {
 "checked": "2026-12-14",

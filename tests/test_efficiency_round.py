@@ -118,37 +118,31 @@ class SeenBeforeTests(Base):
 
 
 class RoleRecruiterTests(unittest.TestCase):
+    """Recruiters by role and city are real agencies (recruiters.py): their own branch / desk pages, no searches."""
+
     def test_no_company_in_any_link(self):
         for role, place in [("Nurse", "Birmingham"), ("Junior graphic designer", "London"),
                             ("Data analyst", "Manchester"), ("Admin assistant", "New York")]:
             rr = extras.role_recruiters(role, place)
-            for l in rr["linkedin"]:
-                self.assertTrue(l["link"].startswith("https://www.linkedin.com/search/results/people/?keywords="))
+            self.assertEqual(rr["linkedin"], [])
             for a in rr["agencies"]:
-                self.assertTrue(a["link"].startswith("https://www.google.com/search?q="))
+                self.assertNotRegex(a["link"], r"linkedin\.com|google\.|[?&]q=")
             self.assertTrue(rr["heading"].startswith("Recruiters who hire for"))
 
     def test_the_examples_from_the_brief(self):
-        def kw(rr, i=0):
-            return urllib.parse.unquote(rr["linkedin"][i]["link"].split("keywords=")[1])
-        self.assertEqual(kw(extras.role_recruiters("Junior graphic designer", "London")),
-                         '"recruitment consultant" "graphic design" London')
-        self.assertEqual(kw(extras.role_recruiters("Nurse", "Birmingham")), '"nurse recruiter" Birmingham')
-        self.assertEqual(kw(extras.role_recruiters("Data analyst", "Manchester")),
-                         '"technical recruiter" "data" Manchester')
-        hays = [a for a in extras.role_recruiters("Nurse", "Birmingham")["agencies"] if a["name"] == "Hays"][0]
-        self.assertEqual(urllib.parse.unquote(hays["link"].split("q=")[1]), "Hays nursing jobs Birmingham")
+        nurse = extras.role_recruiters("Nurse", "Birmingham")
+        self.assertGreaterEqual(len(nurse["agencies"]), 3)
+        self.assertTrue(all("Birmingham" in a["why"] for a in nurse["agencies"]))
+        self.assertIn("Newcross Healthcare", [a["name"] for a in nurse["agencies"]])
+        self.assertTrue(extras.role_recruiters("Data analyst", "Manchester")["agencies"])
 
     def test_agencies_fit_the_field_and_country(self):
         names = lambda r, p: [a["name"] for a in extras.role_recruiters(r, p)["agencies"]]  # noqa: E731
-        self.assertIn("Tradewind", names("Primary teacher", "Leeds"))
+        self.assertIn("Teaching Personnel", names("Primary teacher", "Leeds"))
         self.assertIn("Protocol Education", names("Teaching assistant", "Leeds"))
-        self.assertIn("Aquent", names("Junior graphic designer", "London"))
-        self.assertIn("Harnham", names("Data analyst", "Manchester"))
-        self.assertIn("Aya Healthcare", names("Nurse", "New York"))
-        self.assertIn("Robert Half", names("Admin assistant", "New York"))
+        self.assertIn("Harnham", names("Data analyst", "London"))
         self.assertNotIn("Harnham", names("Nurse", "Birmingham"))
-        self.assertNotIn("Tradewind", names("Software engineer", "London"))
+        self.assertNotIn("Teaching Personnel", names("Software engineer", "London"))
         self.assertEqual(extras.role_family("Healthcare assistant"), "care")
         self.assertEqual(extras.role_family("Security officer"), "security")
 
@@ -167,14 +161,14 @@ class WhoToContactCardTests(Base):
         self.assertEqual(headings[0], "Recruiters who hire for data analyst jobs in London")
         self.assertIn("Co0", headings)  # the per-employer contacts are still there
         self.assertIn("At the employers on your list", [t for t in texts(r)])
-        self.assertIn("🏢 Harnham ↗", labels(r))
+        self.assertTrue([l for l in labels(r) if l.startswith("🏢 Harnham London")])
         self.assertIn("Recruiters who hire for data analyst jobs in London", r["text"])
 
     def test_results_card_quick_links_are_role_recruiters(self):
         r = self.say("Data analyst jobs in London")
         quick = [l for l in labels(r) if l.startswith(("👥 ", "🏢 "))]
-        self.assertIn("👥 Tech recruiters · data", quick)
-        self.assertIn("🏢 Harnham", quick)
+        self.assertTrue([l for l in quick if l.startswith("🏢 ")])  # the top verified agency
+        self.assertFalse([l for l in quick if l.startswith("👥 ") and "Who to contact" not in l])  # no LinkedIn
         self.assertFalse([l for l in quick if "Co0" in l])  # no company in these links
 
 

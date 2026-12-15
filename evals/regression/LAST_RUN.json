@@ -1,73 +1,326 @@
 {
- "when": "2026-12-14 23:21:46",
- "elapsed_s": 5.0,
+ "when": "2026-12-15 03:02:28",
+ "elapsed_s": 8975.5,
  "seed": 20261213,
- "scenarios": 1,
- "scenarios_passed": 1,
- "turns": 1,
- "checks": 21,
- "failed_checks": 0,
- "latency_p50_s": 1.7,
- "latency_p95_s": 1.7,
- "latency_max_s": 1.7,
+ "scenarios": 701,
+ "scenarios_passed": 683,
+ "turns": 1803,
+ "checks": 17289,
+ "failed_checks": 18,
+ "latency_p50_s": 0.01,
+ "latency_p95_s": 1.62,
+ "latency_max_s": 6.05,
  "by_check": {
   "no_crash": {
-   "pass": 1,
-   "fail": 0
+   "pass": 1786,
+   "fail": 17
   },
   "identity": {
-   "pass": 1,
+   "pass": 1786,
    "fail": 0
   },
   "latency": {
-   "pass": 1,
+   "pass": 1786,
    "fail": 0
   },
   "card_valid": {
-   "pass": 1,
+   "pass": 1786,
+   "fail": 0
+  },
+  "on_topic": {
+   "pass": 284,
    "fail": 0
   },
   "understood": {
-   "pass": 1,
+   "pass": 798,
    "fail": 0
   },
   "role_family": {
-   "pass": 3,
+   "pass": 1372,
    "fail": 0
   },
   "location": {
-   "pass": 3,
+   "pass": 1372,
    "fail": 0
   },
   "level": {
-   "pass": 3,
+   "pass": 1372,
    "fail": 0
   },
   "one_per_company": {
-   "pass": 1,
+   "pass": 553,
+   "fail": 0
+  },
+  "more_no_repeat": {
+   "pass": 173,
    "fail": 0
   },
   "fit_cap": {
-   "pass": 3,
+   "pass": 1372,
+   "fail": 0
+  },
+  "why_skills": {
+   "pass": 79,
    "fail": 0
   },
   "currency": {
-   "pass": 3,
+   "pass": 1372,
+   "fail": 0
+  },
+  "honest_none": {
+   "pass": 657,
+   "fail": 1
+  },
+  "sponsors_rule": {
+   "pass": 43,
+   "fail": 0
+  },
+  "top10_rule": {
+   "pass": 18,
+   "fail": 0
+  },
+  "state_kept": {
+   "pass": 324,
+   "fail": 0
+  },
+  "intake_kept": {
+   "pass": 20,
+   "fail": 0
+  },
+  "stale_safe": {
+   "pass": 27,
+   "fail": 0
+  },
+  "malformed_safe": {
+   "pass": 20,
    "fail": 0
   }
  },
  "by_family": {
+  "bare_title": {
+   "scenarios": 4,
+   "passed": 4,
+   "checks": 28,
+   "failed_checks": 0
+  },
+  "buttons": {
+   "scenarios": 55,
+   "passed": 55,
+   "checks": 2530,
+   "failed_checks": 0
+  },
+  "change_city": {
+   "scenarios": 15,
+   "passed": 15,
+   "checks": 480,
+   "failed_checks": 0
+  },
+  "change_remote": {
+   "scenarios": 15,
+   "passed": 15,
+   "checks": 540,
+   "failed_checks": 0
+  },
+  "change_role": {
+   "scenarios": 15,
+   "passed": 15,
+   "checks": 469,
+   "failed_checks": 0
+  },
+  "check_job": {
+   "scenarios": 15,
+   "passed": 15,
+   "checks": 157,
+   "failed_checks": 0
+  },
+  "cv_long": {
+   "scenarios": 15,
+   "passed": 15,
+   "checks": 367,
+   "failed_checks": 0
+  },
+  "cv_short": {
+   "scenarios": 15,
+   "passed": 15,
+   "checks": 439,
+   "failed_checks": 0
+  },
+  "events": {
+   "scenarios": 18,
+   "passed": 18,
+   "checks": 373,
+   "failed_checks": 0
+  },
+  "filler": {
+   "scenarios": 35,
+   "passed": 35,
+   "checks": 496,
+   "failed_checks": 0
+  },
+  "followup_kept": {
+   "scenarios": 5,
+   "passed": 3,
+   "checks": 121,
+   "failed_checks": 2
+  },
+  "forget_me": {
+   "scenarios": 11,
+   "passed": 11,
+   "checks": 414,
+   "failed_checks": 0
+  },
+  "freetext": {
+   "scenarios": 95,
+   "passed": 95,
+   "checks": 1097,
+   "failed_checks": 0
+  },
+  "malformed_tap": {
+   "scenarios": 20,
+   "passed": 20,
+   "checks": 360,
+   "failed_checks": 0
+  },
+  "midflow_intake": {
+   "scenarios": 20,
+   "passed": 20,
+   "checks": 916,
+   "failed_checks": 0
+  },
+  "midflow_results": {
+   "scenarios": 20,
+   "passed": 20,
+   "checks": 528,
+   "failed_checks": 0
+  },
+  "more_x3": {
+   "scenarios": 40,
+   "passed": 40,
+   "checks": 1718,
+   "failed_checks": 0
+  },
+  "no_search_cmd": {
+   "scenarios": 4,
+   "passed": 4,
+   "checks": 28,
+   "failed_checks": 0
+  },
   "nontech_role": {
+   "scenarios": 58,
+   "passed": 57,
+   "checks": 724,
+   "failed_checks": 1
+  },
+  "not_for_me": {
+   "scenarios": 19,
+   "passed": 19,
+   "checks": 1161,
+   "failed_checks": 0
+  },
+  "offtopic": {
+   "scenarios": 15,
+   "passed": 15,
+   "checks": 75,
+   "failed_checks": 0
+  },
+  "people": {
+   "scenarios": 18,
+   "passed": 3,
+   "checks": 299,
+   "failed_checks": 15
+  },
+  "preferences": {
+   "scenarios": 13,
+   "passed": 13,
+   "checks": 380,
+   "failed_checks": 0
+  },
+  "prep_me": {
+   "scenarios": 9,
+   "passed": 9,
+   "checks": 219,
+   "failed_checks": 0
+  },
+  "returning": {
+   "scenarios": 12,
+   "passed": 12,
+   "checks": 302,
+   "failed_checks": 0
+  },
+  "sponsors": {
+   "scenarios": 35,
+   "passed": 35,
+   "checks": 925,
+   "failed_checks": 0
+  },
+  "stale_chain": {
    "scenarios": 1,
    "passed": 1,
-   "checks": 21,
+   "checks": 49,
+   "failed_checks": 0
+  },
+  "stale_tap": {
+   "scenarios": 25,
+   "passed": 25,
+   "checks": 293,
+   "failed_checks": 0
+  },
+  "top10": {
+   "scenarios": 30,
+   "passed": 30,
+   "checks": 1005,
+   "failed_checks": 0
+  },
+  "typo": {
+   "scenarios": 35,
+   "passed": 35,
+   "checks": 419,
+   "failed_checks": 0
+  },
+  "why_fit": {
+   "scenarios": 14,
+   "passed": 14,
+   "checks": 377,
    "failed_checks": 0
   }
  },
- "failure_groups": {},
+ "failure_groups": {
+  "no_crash:NameError: name '_TITLE_NOISE_RE' is not defined |": {
+   "count": 17,
+   "scenarios": 17,
+   "examples": [
+    {
+     "id": "followup_kept-003",
+     "say": "contacts for job 2",
+     "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and"
+    },
+    {
+     "id": "followup_kept-004",
+     "say": "who should I contact about job 1?",
+     "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and"
+    },
+    {
+     "id": "people-001",
+     "say": "{\"action\": \"recruiters\"}",
+     "detail": "NameError: name '_TITLE_NOISE_RE' is not defined | ^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5238, in route_message\n    return _route_and_remember(user_text, sender)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/catliu/code/job-elf/agent.py\", line 5244, in _route_and"
+    }
+   ]
+  },
+  "honest_none:70% claim": {
+   "count": 1,
+   "scenarios": 1,
+   "examples": [
+    {
+     "id": "nontech_role-051",
+     "say": "physics teacher jobs in Bristol",
+     "detail": "says none reach 70%, but exact-title level-ok jobs here: ['Teacher of RE and Geography @ Malvern, WR14 1WD, United Kingdom', 'EYFS & Year 1 Teacher @ Winscombe, BS25 5PA, United Kingdom', 'Maths Teacher @ Bristol, BS11 0QA, United Kingdom']"
+    }
+   ]
+  }
+ },
  "filters": {
   "family": "",
-  "id": "nontech_role-029",
+  "id": "",
   "limit": 0
  }
 }

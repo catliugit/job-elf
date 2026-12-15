@@ -76,10 +76,12 @@ _COUNTRY = {"united kingdom": "uk", "uk": "uk", "great britain": "uk", "britain"
             "scotland": "uk", "wales": "uk", "northern ireland": "uk", "ireland": "ie", "republic of ireland": "ie",
             "united states": "us", "usa": "us", "us": "us", "germany": "de", "canada": "ca", "australia": "au"}
 _ABROAD_CITY = {"dublin": "ie", "new york": "us", "new york city": "us", "nyc": "us", "manhattan": "us",
-                "brooklyn": "us", "berlin": "de", "toronto": "ca", "sydney": "au"}
+                "brooklyn": "us", "seattle": "us", "bellevue": "us", "san francisco": "us", "sf": "us",
+                "oakland": "us", "los angeles": "us", "la": "us", "chicago": "us", "austin": "us", "boston": "us",
+                "berlin": "de", "toronto": "ca", "sydney": "au"}
 _CITY_ALIAS = {"city of london": "london", "central london": "london", "greater london": "london",
                "newcastle upon tyne": "newcastle", "new york city": "new york", "nyc": "new york",
-               "manhattan": "new york", "brooklyn": "new york", "hove": "brighton", "brighton and hove": "brighton"}
+               "manhattan": "new york", "sf": "san francisco", "la": "los angeles", "hove": "brighton", "brighton and hove": "brighton"}
 _COUNTRY_WIDE = {"uk": "UK-wide", "ie": "Ireland-wide", "us": "US-wide", "de": "Germany-wide", "ca": "Canada-wide",
                  "au": "Australia-wide"}
 
@@ -147,17 +149,22 @@ def _country_key(country: str | None, city: str | None) -> str:
     return _ABROAD_CITY.get(_fold(city), "uk")
 
 
-def _coords(city: str) -> tuple[float, float] | None:
-    try:
-        import places
-        c = places.coords(city)
-        if c:
-            return c
-    except Exception:
-        pass
+def _coords(city: str, ckey: str = "uk") -> tuple[float, float] | None:
+    """(lat, lon) of the user's city: places.py for the UK, the dataset's own table for other countries."""
     key = _fold(city)
+    if ckey == "uk":
+        try:
+            import places
+            c = places.coords(city)
+            if c:
+                return c
+        except Exception:
+            pass
+    c = _data().get("city_coords", {}).get(f"{ckey}:{key}")
+    if c:
+        return c[0], c[1]
     for e in _data()["entries"]:  # an office town the dataset knows
-        if e.get("lat") is not None and _fold(e.get("city")) == key:
+        if e.get("lat") is not None and e.get("country", "uk") == ckey and _fold(e.get("city")) == key:
             return e["lat"], e["lon"]
     return None
 
@@ -216,12 +223,13 @@ def recruiters_for(role_text: str | None, city: str | None = None, country: str 
     breadth = _breadth()
     ranked: list[tuple] = []
     if want:
-        here = _coords(city) if ckey == "uk" else None
+        here = _coords(city, ckey)
         for e in pool:
             spec = _short(e["specialism"])
-            if not e.get("national") and _fold(e.get("city")) == want:
+            # a country-wide desk with its office in (or near) the city counts like any local branch
+            if e.get("city") and _fold(e.get("city")) == want:
                 ranked.append((0, breadth.get(e["agency"], 99), 0.0, e, "local", f"{spec}, {e.get('town')} office"))
-            elif not e.get("national") and here and e.get("lat") is not None:
+            elif here and e.get("lat") is not None:
                 d = _miles(here, (e["lat"], e["lon"]))
                 if d <= LOCAL_MILES:
                     ranked.append((0, breadth.get(e["agency"], 99), d, e, "local", f"{spec}, {e.get('town')} office"))
@@ -255,6 +263,7 @@ def recruiters_summary(role_text: str | None, city: str | None = None, country: 
     fam = role_family(role_text)
     items = recruiters_for(role_text, city, country, limit) if fam else []
     field = _data()["families"].get(fam, "this kind of") if fam else "this kind of"
+    field = field[:1].lower() + field[1:]  # 'health & nursing', 'tech & IT'
     where = f" in or near {city}" if city else ""
     if not fam:
         msg = "I couldn't tell which field this job is in, so I'm not guessing at agencies."

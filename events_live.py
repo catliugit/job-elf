@@ -378,12 +378,35 @@ def _space(url: str) -> None:
             return
 
 
-def _http_get(url: str, accept: str = "*/*") -> str:
+def read_with_deadline(resp: Any, deadline: float, cap: int = 3_000_000) -> bytes:
+    """Read a response body, but never past `deadline` (time.monotonic()): a server that trickles a byte every few
+    seconds would beat the per-read socket timeout forever. Raises TimeoutError at the deadline."""
+    read = getattr(resp, "read1", None) or resp.read
+    chunks: list[bytes] = []
+    size = 0
+    while size < cap:
+        if time.monotonic() > deadline:
+            raise TimeoutError("response took too long")
+        chunk = read(min(65536, cap - size))
+        if not chunk:
+            break
+        chunks.append(chunk)
+        size += len(chunk)
+    return b"".join(chunks)
+
+
+def _http_get(url: str, accept: str = "*/*", timeout: float | None = None) -> str:
+    """One GET with a hard limit: `timeout` seconds in all (connect, each socket read, redirects and the whole body;
+    robots.txt goes through here too)."""
     _space(url)
+    timeout = FETCH_TIMEOUT_SECONDS if timeout is None else timeout
+    deadline = time.monotonic() + timeout
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept,
                                                "Accept-Language": "en-GB,en;q=0.8"})
-    with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT_SECONDS) as resp:
-        return resp.read(3_000_000).decode("utf-8", errors="replace")
+    with urllib.request.urlopen(req, timeout=min(timeout, FETCH_TIMEOUT_SECONDS)) as resp:
+        if time.monotonic() > deadline:
+            raise TimeoutError(f"{url} took longer than {timeout}s")
+        return read_with_deadline(resp, deadline).decode("utf-8", errors="replace")
 
 
 def _pause_for(source: str, exc: BaseException) -> None:

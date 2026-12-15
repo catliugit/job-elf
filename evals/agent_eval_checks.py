@@ -76,10 +76,10 @@ class Geo:
     def _load(self) -> None:
         for r in self._rows("cities.tsv"):
             try:
-                name, iso, a1, _a2, lat, lon, pop = r[0], r[1], r[2], r[3], float(r[4]), float(r[5]), int(r[6] or 0)
+                name, iso, a1, a2, lat, lon, pop = r[0], r[1], r[2], r[3], float(r[4]), float(r[5]), int(r[6] or 0)
             except (ValueError, IndexError):
                 continue
-            self.cities.setdefault(fold(name).replace("-", " "), []).append((iso, a1, lat, lon, pop))
+            self.cities.setdefault(fold(name).replace("-", " "), []).append((iso, a1, lat, lon, pop, a2))
         for r in self._rows("admin1.tsv"):
             iso, code, name = r[0], r[1], r[2]
             self.admin1_name[(iso, code)] = fold(name)
@@ -94,7 +94,7 @@ class Geo:
                 self.country_name.setdefault(fold(al), iso)
         self.country_name.update({"uk": "GB", "usa": "US", "u.s.": "US", "u.s.a.": "US", "america": "US", "england": "GB",
                                   "scotland": "GB", "wales": "GB", "northern ireland": "GB", "great britain": "GB",
-                                  "holland": "NL", "uae": "AE", "united states": "US", "united kingdom": "GB",
+                                  "holland": "NL", "uae": "AE", "united states": "US", "united kingdom": "GB", "us": "US", "u.s": "US",
                                   "korea": "KR", "south korea": "KR", "czechia": "CZ", "turkiye": "TR"})
         for r in self._rows("uk_outcodes.tsv"):
             try:
@@ -121,8 +121,10 @@ class Geo:
             return self.admin1_code.get(("US", k))
         return self.admin1_code.get((iso, k)) or a1
 
-    def city(self, name: str, iso: str | None, a1: str | None = None) -> tuple | None:
-        """Best (iso, admin1, lat, lon, pop) for a place name, optionally constrained by country and admin1."""
+    def city(self, name: str, iso: str | None, a1: str | None = None, raw: str | None = None) -> tuple | None:
+        """Best (iso, admin1, lat, lon, pop, admin2) for a place name, optionally constrained by country and admin1.
+        `raw` is the job's location string: in the UK a county written in it ('Hadleigh, Suffolk') picks the
+        same-named town in that county before anything else."""
         k = fold(name).replace("-", " ")
         k = _CITY_ALIAS.get(k, k)
         rows = self.cities.get(k) or []
@@ -130,6 +132,11 @@ class Geo:
             rows = [r for r in rows if r[0] == iso]
         if not rows:
             return None
+        if raw and iso == "GB":
+            toks = {fold(t) for t in re.split(r"[,;()|]", raw)}
+            same_county = [r for r in rows if r[5] and fold(r[5]) in toks]
+            if same_county:
+                rows = same_county
         code = self.norm_admin1(iso, a1) if iso else None
         if code:
             sub = [r for r in rows if r[1] == code]
@@ -195,6 +202,7 @@ _REMOTE_RE = re.compile(r"\bremote\b|work from home|\bwfh\b|anywhere|distributed
 _US_CODES = {"AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA",
              "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK",
              "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"}
+_UK_FULL_PC = re.compile(r"\b([A-Z]{1,2}\d[A-Z\d]?)\s*\d[A-Z]{2}\b", re.I)
 _UK_PC = re.compile(r"\b([A-Z]{1,2}\d[A-Z\d]?)\s*\d[A-Z]{2}\b|\b([A-Z]{1,2}\d[A-Z\d]?)\b(?=,|$)")
 
 
@@ -233,7 +241,8 @@ def fallback_label(raw: str) -> dict:
 
 def label_for(raw: str) -> dict:
     labs, _ = truth_labels()
-    return labs.get(raw) or fallback_label(raw)
+    lab = labs.get(raw) or fallback_label(raw)
+    return {**lab, "locs": [{**l, "_raw": raw} for l in lab.get("locs") or []]}
 
 
 # --------------------------------------------------------------------------------------------------- reply parsing
@@ -348,14 +357,15 @@ NONE_RE = re.compile(r"\bno (?:live|strong|matching|current|\d+%|close|good)?\s*
                      r"not (?:finding|seeing) any|right now", re.I)
 QUESTION_RE = re.compile(r"Step \d|Search in .+\?|did you mean|which one|do you mean|which (?:city|country|place)|pick one|"
                          r"what (?:job|role|kind)|where do you want", re.I)
-WIDEN_RE = re.compile(r"so here|here['’]?s all|here are jobs|widen|within \d+ miles|nearby|close matches|no (?:strong|live)|"
+WIDEN_RE = re.compile(r"so here|elsewhere|here['’]?s all|here are jobs|widen|within \d+ miles|nearby|close matches|no (?:strong|live)|"
                       r"all of the|across (?:the )?\w+|instead|expand", re.I)
 SEARCH_URL_RE = re.compile(r"linkedin\.com/(?:search|jobs/search)|google\.[a-z.]+/search|bing\.com/search|duckduckgo\.|"
                            r"indeed\.[a-z.]+/(?:jobs\?|q-|m/jobs|find)|[?&](?:q|query|keywords?|search|k)=|/search/?\?|/search/results|"
                            r"glassdoor\.[a-z.]+/(?:Job|Search)|/find\?", re.I)
 SENIOR_RE = re.compile(r"\b(?:senior|sr\.?|principal|head of|director|vp|vice president|chief|distinguished|"
-                       r"staff(?=\s+(?:software|engineer|data|machine|ml|product|designer|scientist|security|backend|frontend|full|"
-                       r"sre|research|technical|infrastructure|platform|accountant|analyst|developer)))\b", re.I)
+                       r"staff(?!\s+(?:accountant|accounting|auditor|audit|nurse|pharmacist|writer|attorney|physician|therapist|"
+                       r"psychologist|chaplain|tax|bookkeeper)\b)(?=\s+(?:[A-Za-z&]+\s+){0,2}(?:software|engineer|data|machine|ml|product|designer|scientist|security|backend|frontend|full|"
+                       r"sre|research|technical|infrastructure|platform|developer)))\b", re.I)
 JUNIOR_RE = re.compile(r"\b(?:junior|jr\.?|intern(?:ship)?|graduate|apprentice(?:ship)?|trainee|entry[- ]level|placement|"
                        r"student|work experience)\b", re.I)
 EVENT_GENERIC = re.compile(r"career|job|hiring|network|recruit|meetup|workshop|cv\b|resume|interview|skills|industry|talent|"
@@ -393,7 +403,14 @@ def _loc_coords(loc: dict) -> tuple[float, float] | None:
     if not loc.get("city"):
         return None
     iso = loc.get("country")
-    c = geo().city(loc["city"], iso, loc.get("admin1"))
+    raw = loc.get("_raw")
+    if raw and iso in (None, "GB"):
+        outs = {m.group(1).upper() for m in _UK_FULL_PC.finditer(raw)}
+        if len(outs) == 1:  # one full UK postcode in the string: its outcode centroid places the job
+            oc = geo().outcode_by_code.get(next(iter(outs)))
+            if oc:
+                return (oc[1], oc[2])
+    c = geo().city(loc["city"], iso, loc.get("admin1"), raw)
     return (c[2], c[3]) if c else None
 
 
@@ -479,7 +496,12 @@ def widened_scope(text: str) -> dict:
         out["miles"] = float(m.group(1))
     isos = set()
     for m in re.finditer(r"(?:all of|across|anywhere in|jobs in|here['’]?s all of|elsewhere in) (?:the )?([a-z. ]{2,25}?)(?=[.,_!?\n]| so | check|$)", t):
-        c = geo().country_name.get(m.group(1).strip())
+        name = m.group(1).strip()
+        # '<US state>, USA' names the state, never the country of the same name (Georgia, USA is not Georgia, GE)
+        tail = t[m.end(1):m.end(1) + 16]
+        if re.match(r"\s*,\s*(?:usa|us|u\.s\.a?\.?|united states)\b", tail) and ("US", name) in geo().admin1_code:
+            continue
+        c = geo().country_name.get(name)
         if c:
             isos.add(c)
     if isos:

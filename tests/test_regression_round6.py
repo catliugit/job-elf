@@ -72,7 +72,9 @@ class AshbyPlaceLists(unittest.TestCase):
         for loc, city in [("Dublin, Ohio", "Dublin"), ("United States, Dublin, Ohio", "Dublin"),
                           ("Birmingham, Alabama", "Birmingham"), ("Alabama, Birmingham, Montgomery", "Birmingham"),
                           ("Remote, London, Canada", "London"), ("London, Ontario", "London"), ("Paris, Texas", "Paris")]:
-            self.assertFalse(places.in_city(loc, city), loc)
+            # in_place, not in_city: a bare city defaults to its usual country (in_city is string-level and, per the
+            # golden file, counts any town of that name: 'London, Ontario' is in_city 'London')
+            self.assertFalse(places.in_place(loc, city), loc)
 
 
 class MyJobsKeepsTheWideningNote(unittest.TestCase):

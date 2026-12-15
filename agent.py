@@ -628,7 +628,7 @@ def _auto_extras(state: dict) -> str:
         people = [l for l in rec.splitlines() if re.match(r"^\s*\d+\.\s*\[", l)][:10]
         if people:
             links = [re.sub(r"^\s*\d+\.\s*", "", l) for l in people]
-            out.append("👥 **People to contact:** " + " · ".join(links))
+            out.append("🏢 **Recruitment agencies near you:** " + " · ".join(links))
     except Exception:  # noqa: BLE001
         pass
     try:
@@ -650,14 +650,11 @@ def _role_recruiters(state: dict) -> dict:
 
 
 def _quick_links(state: dict, batch: list) -> list:
-    """2 people links (recruiters who hire for this kind of job here, and the top specialist agency) and 1 event
-    link, on every results card so nobody has to find a button. Links only (LinkedIn and web searches, public
-    event pages)."""
+    """1 recruitment agency link (the top verified agency for this kind of job here, its own branch / desk page) and
+    1 event link, on every results card so nobody has to find a button. Links only (agency and event pages)."""
     out: list = []
     try:
         rr = _role_recruiters(state)
-        if rr["linkedin"]:
-            out.append(("👥 " + rr["linkedin"][0]["label"][:34], rr["linkedin"][0]["link"]))
         if rr["agencies"]:
             out.append(("🏢 " + rr["agencies"][0]["name"][:34], rr["agencies"][0]["link"]))
     except Exception:  # noqa: BLE001
@@ -773,7 +770,8 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
         )
     if error == "no_results" or not result["matches"]:
         if isinstance(request, dict) and (remote_for is None or not state.get("role")):  # remember the search so "remote only" etc. still work
-            for k in ("ranked", "all_hidden", "seen", "search_role", "ranked_all", "note", "page", "page_start", "weak", "weak_seen"):
+            for k in ("ranked", "all_hidden", "seen", "search_role", "ranked_all", "note", "page", "page_start", "weak", "weak_seen",
+                      "related_offer", "related_shown"):
                 state.pop(k, None)  # an old search's jobs are never 'on screen' for this one
             state.pop("no_strong", None)
             state.pop("sponsors_only", None)
@@ -798,12 +796,16 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
                 # 200+ miles from the user's own city is a move across the country: a weaker match, never top 3
                 and not (isinstance(j.get("miles"), (int, float)) and j["miles"] > FAR_MILES))
 
+    related_tap = isinstance(request, dict) and bool(request.get("related_tap"))
+    qual = _parent_role(saved_role, result["role"])
+    if qual and not related_tap:
+        # 'Physics teacher' -> 'teacher': the same profession, so these can be good matches, but a title without the
+        # user's specialism says so ('Teacher · physics not in title') and is capped at 79%: never a Top pick
+        result = {**result, "ranked": [_as_parent(j, saved_role, result["role"], qual) for j in result["ranked"]]}
     strong = [j for j in result["ranked"] if _is_strong(j)]
     weak = [j for j in result["ranked"] if not _is_strong(j) and (_job_fit(j) or 0) >= WEAK_MIN_FIT]
-    if _is_head_noun_swap(saved_role, result["role"]):
-        # 'Marine biologist' -> 'biologist': only the head noun is shared, so these are related roles, never 'good'
-        # matches: the fit is capped below 70%, each job says 'Related role', and they wait behind 'Show weaker'
-        weak = [{**j, "related": True, "score": min(int(j.get("score") or 0), TOP10_MIN_FIT - 1)} for j in strong + weak]
+    if related_tap:  # 'Show {related} jobs (closest)': every job is a related role, under 70%, never a title match
+        weak = [_as_related(j) for j in strong + weak]
         strong = []
     # what this user told me: 'Not for me' answers filter, old ads (30+ days) hide, 'more of' nudges the order
     want = ((request.get("want_more") if isinstance(request, dict) else None) or state.get("want_more")
@@ -867,10 +869,17 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
                                   else state.get("country"))})
         state.update({"n_jobs": result.get("n_jobs", 0), "n_scanned": result.get("n_scanned", 0),
                       "n_sources": result.get("n_sources", 0)})
+        state.pop("related_offer", None)
+        state.pop("related_shown", None)
+        if isinstance(request, dict) and request.get("related_offer"):
+            state["related_offer"] = request["related_offer"]
         if weak:
             state.update({"weak": weak, "weak_seen": [], "search_role": result["role"]})
         _keep_cv(state, state, cv_text)
         _set_state(sender, state)
+        if related_tap and weak:
+            state["related_shown"] = True
+            return _weaker_reply(sender, state)
         return _no_strong_reply(state, note=note, footer=footer, latency_ms=result["latency_ms"])
     # never the same job twice: jobs this person was shown before (an earlier search or visit) move to the end,
     # marked 'Seen before', so the first page is new to them (copies: the cached job dicts are never changed)
@@ -906,6 +915,7 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
         "near": NEAR_MILES if near_city else None,
         "want_more": want,
         "fresh_note": n_old,
+        "related_offer": request.get("related_offer") if isinstance(request, dict) else None,
         # the place the user chose stays in state, even while showing remote results
         "city": request.get("home_city", state.get("city")) if isinstance(request, dict) else state.get("city"),
         "country": request.get("home_country", state.get("country")) if isinstance(request, dict) else state.get("country"),
@@ -921,6 +931,14 @@ def _search_reply(sender: str, request, state: dict, cv_text: str = "", note: st
         card_title = (f"No {_lc(saved_role)} jobs {where_phrase(home)} today · closest: {_lc(result['role'])}")
     return _page_reply(new_state, picked, note=note, card_title=card_title, first=True,
                        latency_ms=result["latency_ms"], footer=footer, lead=seen_lead)
+
+
+def _as_related(j: dict) -> dict:
+    """A related-role job: labelled 'Related role', capped under 70% fit, and its why line never says 'title match'."""
+    why = re.sub(r"Job title matches your search", "Related role from your search", str(j.get("why") or ""))
+    why = re.sub(r"Title match only", "Related role only", why)
+    return {**j, "related": True, "score": min(int(j.get("score") or 0), TOP10_MIN_FIT - 1),
+            **({"why": why} if j.get("why") else {})}
 
 
 def _plain_first(jobs: list, role: str) -> list:
@@ -964,6 +982,29 @@ def _lc(role) -> str:
     """'Data analyst' -> 'data analyst' mid-sentence; acronyms stay ('UX designer')."""
     r = str(role or "")
     return r if r[:2].isupper() else r[:1].lower() + r[1:]
+
+
+def _parent_role(user_role, search_role) -> str | None:
+    """'physics teacher' -> 'teacher' (a parent role: the same head noun, a proper suffix of the user's role) ->
+    the specialism the parent leaves out ('physics'); None for anything else ('nurse' -> 'care assistant')."""
+    u = re.findall(r"[a-z]+", str(user_role or "").lower())
+    r = re.findall(r"[a-z]+", str(search_role or "").lower())
+    if not r or len(r) >= len(u) or u[-len(r):] != r:
+        return None
+    return " ".join(u[:-len(r)])
+
+
+def _as_parent(j: dict, user_role: str, parent: str, qual: str) -> dict:
+    """A parent-role job: a title that names the user's own role keeps its fit; any other says the specialism isn't
+    in the title and is capped at 79% (never a Top pick), and its why line never says 'title match'."""
+    if matcher._role_hit(user_role, str(j.get("title") or "")) >= 0.99:
+        return j
+    label = f"{_cap(_lc(parent))} · {qual} not in title"
+    why = str(j.get("why") or "")
+    why = re.sub(r"Job title matches your search|Related role from your search", label, why)
+    why = re.sub(r"Title match only", f"{qual.capitalize()} not in title", why)
+    return {**j, "parent_label": label, "parent_qual": qual,
+            "score": min(int(j.get("score") or 0), matcher.TOP_PICK_FIT - 1), **({"why": why} if why else {})}
 
 
 def _is_head_noun_swap(user_role: str, search_role: str) -> bool:
@@ -1193,6 +1234,8 @@ def _related_place(state: dict):
 
 
 def _state_related(state: dict) -> str | None:
+    if state.get("related_offer"):
+        return None  # the offer's own 'Show {related} jobs (closest)' button is already there
     rel = _related_role(state.get("role"), _related_place(state), state.get("level"))
     if rel and state.get("weak") and str(state.get("search_role") or "").lower() == rel.lower():
         return None  # those jobs are already behind 'Show weaker matches' (as related roles, under 70%)
@@ -1210,6 +1253,10 @@ def _widen_button(state: dict):
 def _anywhere(state: dict) -> bool:
     """A 'Remote / anywhere' search (no place at all)."""
     return not str(state.get("location") or "").strip() and not state.get("city") and not state.get("country")
+
+
+def _related_button(related: str) -> tuple:
+    return (f"Show {_lc(related)} jobs (closest)", {"action": "related", "value": related})
 
 
 def _action_buttons(state: dict, kind: str = "results") -> list:
@@ -1233,6 +1280,8 @@ def _action_buttons(state: dict, kind: str = "results") -> list:
         widen = _widen_button(state)
         if widen:
             out.append(widen)
+        if state.get("related_offer"):  # the user's own role further out is on screen; the related role is one tap
+            out.append(_related_button(state["related_offer"]))
         if state.get("sponsors_only"):
             out.append(("Show all employers", "sponsors_off"))
         elif visa.search_is_uk(loc) and not remote_now:
@@ -1261,7 +1310,9 @@ def _action_buttons(state: dict, kind: str = "results") -> list:
     if board:
         out.append((f"Search {board[1]} ↗", board[2]))
     rel = _state_related(state)
-    if rel:
+    if state.get("related_offer"):
+        out.insert(0, _related_button(state["related_offer"]))
+    elif rel:
         out.append((f"🔁 Try: {rel}", {"action": "role", "value": rel}))
     if state.get("role"):  # nothing good listed today: recruiters for this kind of job often know of more
         out.append(("👥 Recruiters for this job", "recruiters"))
@@ -1662,9 +1713,13 @@ def _weaker_reply(sender: str, state: dict) -> dict:
     if state.get("role"):
         _set_state(sender, state)
     headline = f"Weaker matches (under 70%): {jobs_phrase(_lc(role), where, len(batch))}"
-    reply = _page_reply(state, batch, headline=headline, start=start, buttons_kind="weaker",
-                        lead="These miss the 70% cut (a related role, a higher level, or few of your skills). "
-                             "Check each ad before you apply.")
+    lead = ("These miss the 70% cut (a related role, a higher level, or few of your skills). "
+            "Check each ad before you apply.")
+    if state.get("related_shown"):  # tapped 'Show {related} jobs (closest)'
+        headline = f"Related role: {jobs_phrase(_lc(role), where, len(batch))}"
+        lead = (f"No live {_lc(state.get('role') or 'matching')} jobs here, so these are {_lc(role)} jobs, the closest "
+                f"related role. Each is capped under 70% fit. Check each ad before you apply.")
+    reply = _page_reply(state, batch, headline=headline, start=start, buttons_kind="weaker", lead=lead)
     reply["narration"] = f"{headline} 👇 Check each ad before you apply."
     return reply
 
@@ -1992,6 +2047,50 @@ def _sector_of(text: str) -> str | None:
     return None
 
 
+def _trailing_place(text: str, request: dict) -> dict:
+    """'acccount manager jobs Columbus', 'Veterinary nurse Lancashire': a role and a bare place with no 'in' parse the
+    place as a skill. The last skill, when it ends the message, is capitalised, is no known skill and names a town,
+    county, state or country, is the place."""
+    skills = list(request.get("skills") or [])
+    if not request.get("role") or request.get("location") or not skills:
+        return request
+    last = str(skills[-1]).strip()
+    if not last[:1].isupper() or last.lower() in {s.lower() for s in SKILL_VOCAB} or _vocab_skills(last) \
+            or not re.search(rf"{re.escape(last)}\W*$", str(text or "")):
+        return request
+    import geo
+    p = geo.parse_place(last)
+    if p.get("corrected") or p.get("kind") not in ("city", "admin1", "admin2", "country"):
+        return request
+    return {**request, "location": last, "skills": skills[:-1]}
+
+
+# 'can you suggest recruiters…', 'show me…': a request, never a role-only search to rerun in the saved place
+_ASK_START_RE = re.compile(r"^\s*(?:can|could|would|will|please|pls|do|does|did|is|are|who|what|how|why|where|when|"
+                           r"tell|give|show|suggest|help|find\s+me)\b", re.I)
+_PLACE_HEAD_FILLER_RE = re.compile(r"[\s,;:–-]*\b(?:jobs?|roles?|vacanc(?:y|ies)|positions?|openings?|work)?\s*"
+                                   r"(?:in|near|around|at)?\s*$", re.I)
+_PLACE_HEAD_NOT_ROLE_RE = re.compile(r"\b(?:i|i'?m|me|my|we|looking|want|wanna|need|find|any|some|got|get|for)\b", re.I)
+
+
+def _role_before_place(text: str, request: dict) -> dict:
+    """'support worker in Essex', 'senior legal secretary in Dublin': a job title the parser doesn't know, in front of
+    the place, is the role (never a sentence: 'I want to work in Wales' stays a place-only message)."""
+    loc = str(request.get("location") or "")
+    if request.get("role") or not loc:
+        return request
+    i = str(text or "").lower().rfind(loc.lower())
+    if i <= 0:
+        return request
+    head = _PLACE_HEAD_FILLER_RE.sub("", text[:i]).strip(" ,.-")
+    head = re.sub(r"^(?:(?:entry|junior|mid|senior)[- ]level|entry|junior|senior|graduate|grad)\s+", "", head,
+                  flags=re.I).strip()
+    if not head or len(head.split()) > 4 or _PLACE_HEAD_NOT_ROLE_RE.search(head):
+        return request
+    role = _role_from(head)
+    return {**request, "role": role} if role else request
+
+
 def _role_from(text: str, raw_ok: bool = True) -> str | None:
     """A job title from typed text, or None when there isn't a believable one (sentences, numbers, places)."""
     a = text.strip(" .!?")
@@ -2074,6 +2173,17 @@ def _resolve_place(text: str) -> dict | None:
         return None
     if "," in a:  # "Munich, Germany"
         head, tail = a.split(",", 1)[0].strip(), a.rsplit(",", 1)[1].strip()
+        nation = places.fold(tail) in places.UK_NATIONS
+        if not places.is_country(tail) or (nation and not _city_display(head)):
+            import geo  # 'London, Ontario', 'Portland, Maine', 'Newport, Wales': the state or nation picks the town
+
+            full, alone = geo.parse_place(a), geo.parse_place(head)
+            if full.get("kind") == "city" and full.get("country") in geo._db().countries and (
+                    nation or alone.get("kind") != "city"
+                    or (full.get("country"), full.get("admin1")) != (alone.get("country"), alone.get("admin1"))):
+                town = head.title() if head.islower() else head
+                return {"city": f"{town}, {tail.title() if tail.islower() else tail}",
+                        "country": _country_name(geo._db().countries[full["country"]][1])}
         if places.is_country(tail):
             country = _country_name(tail)
             city = _city_display(head) or ((head.title() if head.islower() else head) if _live_city(head) else None)
@@ -2747,7 +2857,8 @@ def _localize_ring(role: str, city: str, country: str, profile: dict | None = No
         rings.append((country, None))
     # the exact role close by beats a broader role in the city: 'Staff nurse' in Smethwick (4 miles) is a better
     # answer than 'Practice nurse' in Birmingham shown as a related role; the country ring comes last either way
-    broader = _broader_roles(role)
+    # 'Search wider' (exact_only): the user's own role in wider rings, never a related role
+    broader = [] if (profile or {}).get("exact_only") else _broader_roles(role)
     sources.prefetch_roles([role] + list(broader))  # one pass over the index for every role and ring below
     local_rings = [rg for rg in rings if rg[0] == where[0] or rg[1]]
     wide_rings = [rg for rg in rings if rg not in local_rings]
@@ -3584,11 +3695,19 @@ def _place_search(sender: str, request: dict, state: dict, cv_text: str = "", ci
             prof = {**request, "location": rloc}
             def remote_hits(r: str) -> list:
                 return [j for j in _index_hits(r, rloc) if places.remote_open_to(j.get("location", ""), target or None)]
-            if not _strong_hits(remote_hits(role), prof, role, rloc):
+            if not request.get("related_tap") and not _strong_hits(remote_hits(role), prof, role, rloc):
                 for broader in _broader_roles(role):
                     if _strong_hits(remote_hits(broader), prof, broader, rloc):
-                        role, rnote = broader, f"No strong remote {request['role']} matches right now, so here are remote {broader} jobs."
-                        break
+                        if _parent_role(role, broader):  # the same profession: shown, labelled (see _as_parent)
+                            role, rnote = broader, (f"No strong remote {request['role']} matches right now, so here "
+                                                    f"are remote {broader} jobs.")
+                            break
+                        # a related role is never shown unasked: an honest 'none' with a one-tap offer
+                        return _related_offer(
+                            sender, state, request, broader, what=f"remote **{_lc(role)}** jobs",
+                            none_word="strong" if remote_hits(role) else "live", cv_text=cv_text,
+                            keep={"location": rloc, "remote_for": target or "", "city": home_city or "",
+                                  "country": home_country or ""})
         request = {**request, "role": role, "user_role": request.get("user_role") or request["role"],
                    "location": rloc, "remote_for": target or "",
                    "home_city": home_city or "", "home_country": home_country or ""}
@@ -3614,8 +3733,30 @@ def _place_search(sender: str, request: dict, state: dict, cv_text: str = "", ci
         _keep_cv(state, state, cv_text)
         return _intake_none(sender, state, {"role": request["role"], "level": request.get("level")}, city or country,
                             label)
-    role, location, place_note = local
+    role, location, place_note = local[:3]
     near = getattr(local, "near", None)
+    if str(role).lower() != str(request["role"]).lower() and not request.get("related_tap") \
+            and not _parent_role(request["role"], role) and matcher.adzuna_configured():
+        # the index has no exact match, but a keyed live feed (Adzuna) might: search the user's own role there
+        role, location, place_note, near = request["role"], city or country or location, "", None
+    if str(role).lower() != str(request["role"]).lower() and not request.get("related_tap") \
+            and not _parent_role(request["role"], role):
+        # a related role is never shown unasked (a parent role with the same head noun is the same profession). The user's own role further out (nearby towns, the whole country)
+        # comes first, with the related role one tap away; with nothing exact anywhere, an honest 'none' + the offer
+        wider = None
+        if city and country:
+            wider = _localize_ring(request["role"], city, country, {**request, "exact_only": True})
+        if wider and (wider[1] != city or wider[3]):
+            request = {**request, "related_offer": role}
+            role, location, place_note, near = wider
+        else:
+            shown = places.country_display(country) if places.is_country(country) else country
+            where = city or shown or location
+            return _related_offer(sender, state, request, role,
+                                  what=f"**{_lc(request['role'])}** jobs in **{where}**",
+                                  none_word="strong" if re.match(r"No strong\b", place_note or "") else "live",
+                                  cv_text=cv_text,
+                                  keep={"location": city or country, "city": city or "", "country": country or ""})
     request = {**request, "role": role, "user_role": request.get("user_role") or request["role"],
                "location": location, "strict_place": location, "near_city": near,
                "strict_country": country or None, "home_city": city or "", "home_country": country or ""}
@@ -3647,6 +3788,37 @@ def _place_search(sender: str, request: dict, state: dict, cv_text: str = "", ci
         _set_state(sender, st)
         return _no_live_reply(st, where_label=f"{city} or anywhere else in {shown}")
     return reply
+
+
+def _related_offer(sender: str, state: dict, request: dict, related: str, *, what: str, none_word: str = "live",
+                   cv_text: str = "", keep: dict | None = None) -> dict:
+    """Nothing live for the user's own role here: say so plainly and offer the closest related role as one tap
+    (never shown unasked)."""
+    for k in ("ranked", "all_hidden", "seen", "search_role", "ranked_all", "note", "page", "page_start", "weak",
+              "weak_seen", "no_strong", "sponsors_only", "near", "remote_wanted", "related_shown"):
+        state.pop(k, None)
+    state.update({"role": request["role"], "level": request.get("level"), "skills": list(request.get("skills") or []),
+                  "no_results": True, "related_offer": related, **(keep or {})})
+    _keep_cv(state, state, cv_text)
+    _set_state(sender, state)
+    text = (f"No {none_word} {what} right now, and I won't pad your results with other jobs. The closest related job "
+            f"with live ads is **{_lc(related)}**: tap below to see those, each marked *Related role*.")
+    return _reply("Job Elf · No live matches", text, [], status="no_results", narration=text,
+                  metadata=quick_actions_card("What next?", _action_buttons(state, "none")))
+
+
+def _related_tap(sender: str, state: dict, related: str) -> dict:
+    """'Show {related} jobs (closest)': those jobs, each labelled 'Related role' and capped under 70% fit."""
+    loc = str(state.get("location") or "")
+    req = {"role": related, "user_role": state["role"], "level": state.get("level"),
+           "skills": list(state.get("skills") or []), "years": None, "related_tap": True}
+    if places.is_remote(loc):
+        return _place_search(sender, {**req, "location": loc}, state, cv_text=state.get("cv", ""))
+    city, country = state.get("city") or "", state.get("country") or ""
+    req["location"] = city or country or loc
+    if city or country:
+        return _place_search(sender, req, state, cv_text=state.get("cv", ""), city=city, country=country)
+    return _place_search(sender, req, state, cv_text=state.get("cv", ""))
 
 
 def _cv_reply(sender: str, state: dict, text: str) -> dict:
@@ -3945,7 +4117,7 @@ def _profile_of(state: dict, sender: str = "") -> dict:
     """What I'm using to score jobs for this user: the live search, else what I remember."""
     mem = memory.prefs(sender) if sender else {}
     skills = list(state.get("skills") or state.get("cv_skills") or mem.get("skills") or mem.get("cv_skills") or [])
-    return {"role": _shown_role(state) or mem.get("role"), "skills": skills[:8],
+    return {"role": _shown_role(state) or mem.get("role"), "user_role": state.get("role"), "skills": skills[:8],
             "has_cv": bool(state.get("cv") or state.get("cv_skills") or mem.get("cv_skills")),
             "level": state.get("level") if state.get("role") else mem.get("level"),
             "location": state.get("location") if state.get("role") else mem.get("location")}
@@ -5321,6 +5493,8 @@ def _route_payload(sender: str, state: dict, payload: dict) -> dict:
         return _edit_reply(sender, state, value)
     if action == "role" and value and state.get("role"):
         return _refine_reply(sender, state, role=value)
+    if action == "related" and value and state.get("role"):
+        return _related_tap(sender, state, value)
     if action == "place" and value and state.get("role"):
         req = {"role": state["role"], "location": value, "level": state.get("level"),
                "skills": list(state.get("skills") or []), "years": None}
@@ -5789,6 +5963,7 @@ def _route_message(user_text: str, sender: str) -> dict:
         if fixes and (gained or changed) and not shrank:
             text, request = fixed, better
             typo_note = "I read " + ", ".join(f"*{a}* as *{b}*" for a, b in fixes) + "."
+    request = _role_before_place(text, _trailing_place(text, request))
     if top10_wanted:
         reply = _place_search(sender, request, state)
         new_state = _get_state(sender)
@@ -5839,14 +6014,16 @@ def _route_message(user_text: str, sender: str) -> dict:
         if _is_chitchat(text) and not _GREETING_RE.match(text):
             return _intake_start(sender, state, {}, OFF_TOPIC)
         loc = request.get("location")
-        if loc and not places.is_remote(loc) and (len(text.split()) >= 6 or re.search(
-                r"\b(?:jobs?|work|roles?|vacanc\w*|positions?|openings?)\s+(?:in|near|around|across)\b", text, re.I)):
-            # 'I'm from Nigeria studying an MSc and need a part time job in Coventry': keep the place, ask the job
+        if loc and not places.is_remote(loc):
+            # 'I'm from Nigeria studying an MSc and need a part time job in Coventry', 'jobs Leeds', 'Chicago': keep
+            # the place, echo it, ask the job
             place = _resolve_place(loc)
+            if place and place.get("city") and not place.get("country"):
+                place = {**place, "country": _city_country(place["city"]) or ""}
             if place and (place.get("city") or place.get("country")):
                 known = {k: v for k, v in {"country": place.get("country"), "city": place.get("city")}.items() if v}
                 hours = re.search(r"(part[- ]?time|full[- ]?time|weekends?|evenings?|nights?)", text, re.I)
-                ack = (f"Got it: {place.get('city') or place.get('country')}"
+                ack = (f"Got it: {place.get('city') or loc}"
                        + (f", {hours.group(1).lower()}" if hours else "") + ". ")
                 return _intake_start(sender, state, known, ack)
         return _intake_start(sender, state, {})
@@ -5862,6 +6039,14 @@ def _route_message(user_text: str, sender: str) -> dict:
         # 'Marketing jobs anywhere': the same search as the 'Remote / anywhere' button (remote first, on-site labelled)
         return _with_note(_place_search(sender, {**request, "location": None}, state, cv_text=state.get("cv", ""),
                                         city="", country="", note=typo_note), typo_note)
+    saved_place = state.get("city") or _search_place(state)
+    if not request.get("location") and state.get("role") and saved_place and len(text.split()) <= 8 \
+            and not _question_not_search(text) and not _ASK_START_RE.match(text):
+        # 'compliance officer jobs' after a search: the new role in the place already chosen, never 'Where?' again
+        request = {**request, "location": saved_place, "level": request.get("level") or state.get("level"),
+                   "skills": list(request.get("skills") or [])}
+        note = " ".join(n for n in (typo_note, f"Same place as your last search: {saved_place}.") if n)
+        return _with_note(_place_search(sender, request, state, note=note), note)
     if not request.get("location"):  # role only: ask where -> experience -> CV before searching
         known = _intake_known_from(request, state)
         ack = f"Got it: **{_lc(_tidy_role(str(request['role'])))}** jobs. " if known.get("role") else ""

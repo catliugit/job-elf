@@ -318,6 +318,69 @@ class RecruiterDeskLinks(unittest.TestCase):
         self.assertFalse(C.is_desk_link("https://www.hays.co.uk/"))
 
 
+class CheckerBugFixes(unittest.TestCase):
+    """Four checker bugs found by geo-builder: each test pins one."""
+
+    GEORGIA = "No live paralegal jobs in Georgia, USA right now, so here's all of the US. Check each job's location."
+
+    def test_georgia_usa_is_the_us_state_not_the_country_georgia(self):
+        self.assertEqual(C.widened_scope(self.GEORGIA).get("isos"), {"US"})
+
+    def test_all_of_the_us_is_read_as_the_united_states(self):
+        self.assertEqual(C.widened_scope("No jobs in Leeds, so here's all of the US.").get("isos"), {"US"})
+
+    def test_a_us_wide_job_is_accepted_when_the_reply_widened_a_georgia_usa_search(self):
+        lab = {"locs": [{"city": "Seattle", "admin1": "WA", "country": "US"}], "remote": False}
+        self.assertEqual(verdict("Georgia", lab, text=self.GEORGIA), "widened_ok")
+
+    def test_georgia_usa_widening_still_rejects_a_uk_job(self):
+        lab = {"locs": [{"city": "Leeds", "admin1": "England", "country": "GB"}], "remote": False}
+        self.assertEqual(verdict("Georgia", lab, text=self.GEORGIA), "out")
+
+    ELSEWHERE = "Your barista jobs in Cambridge, MA come first; the rest are elsewhere in the US, so check each job's location."
+
+    def test_elsewhere_in_the_us_counts_as_a_widening_note(self):
+        sc = C.widened_scope(self.ELSEWHERE)
+        self.assertTrue(sc.get("noted"))
+        self.assertEqual(sc.get("isos"), {"US"})
+
+    def test_far_us_job_is_accepted_after_an_elsewhere_in_the_us_note(self):
+        lab = {"locs": [{"city": "Torrance", "admin1": "CA", "country": "US"}], "remote": False}
+        self.assertEqual(verdict("Cambridge, MA", lab, text=self.ELSEWHERE), "widened_ok")
+
+    def test_far_us_job_is_still_out_without_any_widening_note(self):
+        lab = {"locs": [{"city": "Torrance", "admin1": "CA", "country": "US"}], "remote": False}
+        self.assertEqual(verdict("Cambridge, MA", lab), "out")
+
+    def test_uk_county_in_the_raw_string_picks_hadleigh_suffolk_not_essex(self):
+        lat, lon = C._loc_coords({"city": "Hadleigh", "admin1": "England", "country": "GB",
+                                  "_raw": "Hadleigh, Suffolk, United Kingdom"})
+        self.assertAlmostEqual(lat, 52.045, delta=0.05)
+
+    def test_without_a_county_the_key_admin1_still_resolves_hadleigh(self):
+        self.assertIsNotNone(C._loc_coords({"city": "Hadleigh", "admin1": "England", "country": "GB"}))
+
+    def test_hadleigh_suffolk_is_within_50_miles_of_norwich(self):
+        lab = {"locs": [{"city": "Hadleigh", "admin1": "England", "country": "GB", "_raw": "Hadleigh, Suffolk, United Kingdom"}],
+               "remote": False}
+        self.assertIn(verdict("Norwich", lab, text="No live jobs in Norwich right now, so here are jobs within 50 miles: Hadleigh."),
+                      ("ok", "widened_ok"))
+
+    def test_a_job_really_far_from_norwich_is_still_out_after_the_50_mile_note(self):
+        lab = {"locs": [{"city": "Hadleigh", "admin1": "England", "country": "GB", "_raw": "Hadleigh, Essex, United Kingdom"}],
+               "remote": False}
+        self.assertEqual(verdict("Norwich", lab, text="No live jobs in Norwich right now, so here are jobs within 50 miles: Hadleigh."), "out")
+
+    def test_uk_postcode_places_southend_in_essex_not_kintyre(self):
+        lat, lon = C._loc_coords({"city": "Southend", "admin1": None, "country": "GB", "_raw": "Southend, SS0 0RY, United Kingdom"})
+        self.assertAlmostEqual(lat, 51.54, delta=0.1)
+        self.assertAlmostEqual(lon, 0.70, delta=0.1)
+
+    def test_two_different_postcodes_in_one_string_do_not_force_a_place(self):
+        lat, _ = C._loc_coords({"city": "Southend", "admin1": None, "country": "GB", "_raw": "Southend, SS0 0RY; Leeds, LS1 4AP"})
+        self.assertIsNotNone(lat)
+
+
 class LowConfidenceKey(unittest.TestCase):
     def test_low_confidence_label_is_not_scored(self):
         lab = {"locs": [{"city": "Sydney", "admin1": "NSW", "country": "AU"}], "remote": False, "confidence": "low"}

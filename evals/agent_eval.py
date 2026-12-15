@@ -293,6 +293,9 @@ def gate_subset(all_scns: list[dict], n: int = GATE_N) -> list[dict]:
 
 def select(all_scns: list[dict], args) -> list[dict]:
     scns = all_scns
+    if args.ids:
+        want = {x.strip() for x in args.ids.split(",") if x.strip()}
+        return [s for s in all_scns if s["id"] in want]
     if args.gate:
         return gate_subset(all_scns)
     if args.sample:
@@ -321,6 +324,7 @@ def main() -> None:
     ap.add_argument("--fresh", action="store_true", help="discard saved results for this run name")
     ap.add_argument("--report-only", action="store_true")
     ap.add_argument("--no-serial-latency", action="store_true")
+    ap.add_argument("--ids", default="", help="comma-separated scenario ids to run (e.g. ae0264,ae0362)")
     ap.add_argument("--gate", action="store_true",
                     help="fixed stratified 1,000-scenario subset, max 3 workers, results in runs/gate (for release gates)")
     ap.add_argument("--parser", action="store_true",
@@ -367,7 +371,7 @@ def main() -> None:
     results = [done[s["id"]] for s in scns if s["id"] in done]
     if not args.no_serial_latency and not args.report_only:
         retime_serial(results, {s["id"]: s for s in scns}, path)
-    full = not (args.sample or args.shard or args.only or args.gate)
+    full = not (args.sample or args.shard or args.only or args.gate or args.ids)
     write_report(results, scns, args, time.time() - started, full)
 
 

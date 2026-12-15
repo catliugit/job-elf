@@ -44,6 +44,19 @@ def _out(events, more=False, **kw):
     return out
 
 
+_UNBLOCK = []
+
+
+def setUpModule():
+    from _offline import block_network
+    _UNBLOCK.append(block_network())  # fully offline: a real fetch fails at once instead of hanging
+
+
+def tearDownModule():
+    while _UNBLOCK:
+        _UNBLOCK.pop()()
+
+
 class CardAndLineTests(unittest.TestCase):
     def test_event_line_uses_place_and_price(self):
         self.assertEqual(extras.event_line(_ev(1)),

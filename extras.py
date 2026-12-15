@@ -4,10 +4,9 @@ Events: events_reply(..., live=True) adds up to 3 real upcoming events (Luma + E
 events_live.py), then conferences from the open confs.tech dataset (GitHub JSON, cached 24h),
 then pre-filled Luma / Meetup / Eventbrite search links as the always-working backup.
 People: contacts_for_jobs / people_reply give, per top job, the advert's own contact (a link to the
-advert, never the name), the employer's careers page, LinkedIn searches scoped to company + the right
-titles (recruitment / ward manager / headteacher / store manager ...) and a <=300-char note to copy.
-recruiters_reply keeps the role-level LinkedIn searches. Job Elf never fetches or scrapes LinkedIn
-or adverts and stores no personal data.
+advert, never the name), the employer's careers page and a <=300-char note to copy. role_recruiters /
+recruiters_reply list real recruitment agencies for the role and city (recruiters.py: verified branch and desk
+pages). No LinkedIn or web-search links; Job Elf never fetches or scrapes adverts and stores no personal data.
 """
 from __future__ import annotations
 
@@ -26,7 +25,6 @@ CONFS_URL = "https://raw.githubusercontent.com/tech-conferences/conference-data/
 CONFS_TIMEOUT_SECONDS = 4.0
 CONFS_CACHE_SECONDS = 24 * 3600
 MAX_EVENTS = 10
-MAX_PEOPLE = 5
 
 _CACHE: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 _CACHE_LOCK = threading.Lock()
@@ -198,8 +196,10 @@ def _fetch_json(url: str) -> list[dict[str, Any]]:
             return hit[1]
     req = urllib.request.Request(url, headers={"User-Agent": "job-elf/1.0"})
     try:
+        deadline = time.monotonic() + CONFS_TIMEOUT_SECONDS  # a hard cap, even for a server that trickles bytes
         with urllib.request.urlopen(req, timeout=CONFS_TIMEOUT_SECONDS) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+            import events_live
+            data = json.loads(events_live.read_with_deadline(resp, deadline).decode("utf-8"))
     except Exception as exc:  # noqa: BLE001 - 404 (no file that year), timeout, bad JSON
         code = getattr(exc, "code", None)
         if code == 404:
@@ -247,8 +247,13 @@ def find_conferences(role: str, city: str | None, start: dt.date, end: dt.date,
     """-> (events, scope label). Raises on network failure (caller degrades to links-only)."""
     rows: list[dict[str, Any]] = []
     seen: set[str] = set()
+    stop = time.monotonic() + CONFS_TIMEOUT_SECONDS  # every file together, not 4s each (the reply has a budget)
     for topic in topic_files(role):
         for year in sorted({start.year, end.year}):
+            if time.monotonic() > stop:
+                if not rows:
+                    raise TimeoutError("confs.tech too slow")
+                break
             for r in _fetch_json(CONFS_URL.format(year=year, topic=topic)):
                 key = f"{r.get('name')}|{r.get('startDate')}"
                 if key not in seen and _in_window(r, start, end):
@@ -520,14 +525,6 @@ def hiring_manager_titles(role: str) -> list[str]:
     return ["Hiring Manager", "Head of Department"]
 
 
-def linkedin_people_url(keywords: str) -> str:
-    return "https://www.linkedin.com/search/results/people/?" + urllib.parse.urlencode(
-        {"keywords": keywords}, quote_via=urllib.parse.quote)
-
-
-_FIELD_WORDS = {"data", "software", "marketing", "product", "sales", "finance", "hr", "it", "design", "engineering",
-                "security", "cloud", "frontend", "backend", "devops", "ml", "ai", "customer", "operations", "content",
-                "brand", "growth", "people", "talent", "legal", "compliance", "research", "web", "mobile", "platform"}
 
 
 def recruiters_reply(text: str, companies: list[str] | None = None, *, default_role: str | None = None,
@@ -536,62 +533,28 @@ def recruiters_reply(text: str, companies: list[str] | None = None, *, default_r
     """companies: from the sender's last results. default_role/default_city fill gaps in the text.
 
     jobs/skills (optional): the user's top ranked jobs and skills. When given, the reply starts with who to
-    contact at each employer (advert contact, careers page, scoped LinkedIn searches, a note to copy);
-    result["contacts"] holds the same data. "items" stays the role-level LinkedIn searches."""
+    contact at each employer (advert contact, careers page, a note to copy); result["contacts"] holds the same
+    data. "items" are the recruitment agencies for the role and city (recruiters.py), one per line."""
     role, city = _parse(text)
     role, city = role or (default_role or ""), city or default_city
     if city and city.lower() == "remote uk":
         city = None
     role = role or "tech"
-    finance = bool(_FINANCE_RE.search(role))
-    first = role.split()[0].lower() if role.split() else ""
-    # 'data analyst' -> 'data'; 'graphic designer' stays whole ('Recruiter graphic' reads like a cut-off)
-    short = "finance" if finance else (role.split()[0] if first in _FIELD_WORDS else role)
     if city:
         city = re.sub(r"^the\s+", "", city.strip(), flags=re.I)
-    loc = f" {city}" if city else ""
-    recruiter = "Technical Recruiter" if _TECH_RE.search(role) and not finance else "Recruiter"
-    hm = hiring_manager_titles(role)
-
-    generic = [f"{recruiter} {short}{loc}", f"Talent Acquisition {role}{loc}", f"{short} Recruitment Consultant{loc}"]
-    managers = [f"{t}{loc}" for t in hm]
-    company_q: list[str] = []
-    company_names = [str(c).strip() for c in (companies or []) if str(c or "").strip()][:3]
-    for c in company_names:
-        company_q += [f"{hm[0]} {c}", f"Recruiter {c}"]
-    fillers = [f"Hiring Manager {role}{loc}", f"Talent Partner {short}{loc}", f"Recruitment Agency {short}{loc}",
-               f"Team Lead {role}{loc}", f"{recruiter} {role}{loc}"]
-    if short != role:
-        fillers.append(f"Head of {short.title()}{loc}")
-    # Company-specific first (from the user's last results), then role+city recruiters, managers, fillers.
-    queries = company_q + (generic[:2] if company_q else generic) + managers + fillers
-    seen: set[str] = set()
-    items: list[dict[str, Any]] = []
-    for q in queries:
-        q = re.sub(r"\s+", " ", q).strip()
-        if q and q.lower() not in seen:
-            seen.add(q.lower())
-            link_q = q
-            for c in company_names:  # quote the company in the URL so LinkedIn keeps people who work there
-                if c and c in link_q:
-                    link_q = link_q.replace(c, f'"{c}"')
-                    break
-            items.append({"kind": "linkedin_search", "name": q, "link": linkedin_people_url(link_q)})
-    items = items[:MAX_PEOPLE]
-
-    title = f"Job Elf · LinkedIn searches: recruiters for {role} jobs{' in ' + city if city else ''}"
+    title = f"Job Elf · Recruiters for {role} jobs{' in ' + city if city else ''}"
     contacts = contacts_for_jobs(jobs, role=role if role != "tech" else default_role, skills=skills) if jobs else []
     by_role = role_recruiters(role if role != "tech" else (default_role or role), city)
-    lines = [f"## {title}", "", by_role["markdown"], ""]
+    # one numbered line per agency: real agency pages only (no LinkedIn or web searches)
+    items = [{"kind": "agency", "name": f"{a['name']} · {a['why']}", "link": a["link"]} for a in by_role["agencies"]]
+    lines = [f"## {title}", "", f"### {by_role['heading']}", by_role["message"], ""]
+    if items:
+        lines += [f"{i}. [{it['name']}]({it['link']})" for i, it in enumerate(items, 1)]
+        lines.append("")
     if contacts:
-        lines += ["### Who to contact for your top jobs", contact_markdown(contacts), "",
-                  "### More LinkedIn searches"]
-    lines += ["Each link opens a LinkedIn search. Message 2-3 people with a short note.", ""]
-    lines += [f"{i}. [{it['name']}]({it['link']})" for i, it in enumerate(items, 1)]
-    lines += ["",
-              "Tip: say who you are, the role, and one line on why them. Follow up once after a week.",
-              "",
-              "_Job Elf never scrapes LinkedIn and stores no personal data._"]
+        lines += ["### Who to contact for your top jobs", contact_markdown(contacts), ""]
+    lines += ["Tip: say who you are, the role, and one line on why them. Follow up once after a week.", "",
+              "_Job Elf links to agencies' own public pages only and stores no personal data._"]
     return {"title": title, "markdown": "\n".join(lines), "items": items, "contacts": contacts,
             "role_recruiters": by_role}
 
@@ -639,97 +602,6 @@ _ROLE_FAMILIES: list[tuple[str, re.Pattern]] = [
     ("admin", re.compile(r"admin|receptionist|secretar|\boffice\b|personal assistant|\bpa\b|executive assistant|"
                          r"data entry|clerk|coordinator|operations", re.I)),
 ]
-# the word agencies and recruiters use for the field ('Hays nursing jobs Birmingham')
-_FAMILY_FIELD = {"social work": "social work", "care": "care", "childcare": "childcare", "nursing": "nursing",
-                 "healthcare": "healthcare", "teaching": "teaching", "design": "design", "data": "data",
-                 "product": "product", "finance": "finance", "legal": "legal", "hr": "HR", "tech": "software",
-                 "engineering": "engineering", "marketing": "marketing", "sales": "sales",
-                 "hospitality": "hospitality", "retail": "retail", "logistics": "warehouse", "trades": "construction",
-                 "admin": "admin", "security": "security"}
-# Well-known specialist recruitment agencies per field: (name shown, name searched). Each is linked through a web
-# search ('Hays nursing jobs Birmingham'), so a link always lands on something real.
-_AGENCIES: dict[str, dict[str, list[tuple[str, str]]]] = {
-    "uk": {
-        "nursing": [("NHS Professionals", "NHS Professionals"), ("Pulse", "Pulse Jobs"),
-                    ("Medacs Healthcare", "Medacs Healthcare"), ("Hays", "Hays")],
-        "healthcare": [("Medacs Healthcare", "Medacs Healthcare"), ("Pulse", "Pulse Jobs"), ("Hays", "Hays"),
-                       ("Randstad", "Randstad")],
-        "care": [("Newcross Healthcare", "Newcross Healthcare"), ("Pertemps", "Pertemps"), ("Randstad", "Randstad")],
-        "social work": [("Sanctuary Personnel", "Sanctuary Personnel"), ("Hays", "Hays"),
-                        ("Liquid Personnel", "Liquid Personnel")],
-        "childcare": [("Tinies", "Tinies"), ("Protocol Education", "Protocol Education"),
-                      ("Randstad Education", "Randstad Education")],
-        "teaching": [("Tradewind", "Tradewind Recruitment"), ("Protocol Education", "Protocol Education"),
-                     ("Hays Education", "Hays Education"), ("Engage Education", "Engage Education")],
-        "design": [("Aquent", "Aquent"), ("Major Players", "Major Players"), ("Vitamin T", "Vitamin T")],
-        "data": [("Harnham", "Harnham"), ("Hays", "Hays"), ("Robert Walters", "Robert Walters")],
-        "product": [("Harvey Nash", "Harvey Nash"), ("Robert Walters", "Robert Walters"), ("Hays", "Hays")],
-        "tech": [("Harvey Nash", "Harvey Nash"), ("Hays", "Hays"), ("Computer Futures", "Computer Futures"),
-                 ("Robert Walters", "Robert Walters")],
-        "engineering": [("Gattaca", "Gattaca"), ("Hays", "Hays"), ("Randstad", "Randstad")],
-        "finance": [("Robert Half", "Robert Half"), ("Hays", "Hays"), ("Michael Page", "Michael Page"),
-                    ("Robert Walters", "Robert Walters")],
-        "legal": [("Hays", "Hays"), ("Michael Page", "Michael Page"), ("Robert Walters", "Robert Walters")],
-        "hr": [("Hays", "Hays"), ("Michael Page", "Michael Page"), ("Robert Walters", "Robert Walters")],
-        "marketing": [("Major Players", "Major Players"), ("Michael Page", "Michael Page"), ("Hays", "Hays")],
-        "sales": [("Michael Page", "Michael Page"), ("Hays", "Hays"), ("Randstad", "Randstad")],
-        "hospitality": [("Berkeley Scott", "Berkeley Scott"), ("Blue Arrow", "Blue Arrow"),
-                        ("Pertemps", "Pertemps")],
-        "retail": [("Blue Arrow", "Blue Arrow"), ("Pertemps", "Pertemps"), ("Randstad", "Randstad")],
-        "logistics": [("Driver Hire", "Driver Hire"), ("Blue Arrow", "Blue Arrow"), ("Adecco", "Adecco"),
-                      ("Pertemps", "Pertemps")],
-        "trades": [("Hays", "Hays"), ("Randstad", "Randstad"), ("Pertemps", "Pertemps")],
-        "admin": [("Office Angels", "Office Angels"), ("Hays", "Hays"), ("Pertemps", "Pertemps")],
-        "security": [("Blue Arrow", "Blue Arrow"), ("Pertemps", "Pertemps"), ("Randstad", "Randstad")],
-        "general": [("Hays", "Hays"), ("Michael Page", "Michael Page"), ("Randstad", "Randstad"),
-                    ("Pertemps", "Pertemps")],
-    },
-    "us": {
-        "nursing": [("AMN Healthcare", "AMN Healthcare"), ("Aya Healthcare", "Aya Healthcare"),
-                    ("Cross Country Healthcare", "Cross Country Healthcare")],
-        "healthcare": [("AMN Healthcare", "AMN Healthcare"), ("Cross Country Healthcare", "Cross Country Healthcare"),
-                       ("Medical Solutions", "Medical Solutions staffing")],
-        "care": [("Maxim Healthcare", "Maxim Healthcare"), ("Interim HealthCare", "Interim HealthCare"),
-                 ("BrightStar Care", "BrightStar Care")],
-        "social work": [("AMN Healthcare", "AMN Healthcare"), ("Maxim Healthcare", "Maxim Healthcare"),
-                        ("Robert Half", "Robert Half")],
-        "childcare": [("Kelly Education", "Kelly Education"), ("ESS", "ESS Education"),
-                      ("Swing Education", "Swing Education")],
-        "teaching": [("Kelly Education", "Kelly Education"), ("ESS", "ESS Education"),
-                     ("Swing Education", "Swing Education")],
-        "design": [("Aquent", "Aquent"), ("Creative Circle", "Creative Circle"), ("Vitamin T", "Vitamin T")],
-        "data": [("Harnham", "Harnham"), ("Robert Half", "Robert Half"), ("TEKsystems", "TEKsystems")],
-        "product": [("TEKsystems", "TEKsystems"), ("Robert Half", "Robert Half"), ("Insight Global", "Insight Global")],
-        "tech": [("TEKsystems", "TEKsystems"), ("Insight Global", "Insight Global"), ("Robert Half", "Robert Half")],
-        "engineering": [("Aerotek", "Aerotek"), ("Kforce", "Kforce"), ("Randstad", "Randstad")],
-        "finance": [("Robert Half", "Robert Half"), ("Michael Page", "Michael Page"), ("Kforce", "Kforce")],
-        "legal": [("Robert Half", "Robert Half"), ("Michael Page", "Michael Page"),
-                  ("Special Counsel", "Special Counsel")],
-        "hr": [("Robert Half", "Robert Half"), ("Michael Page", "Michael Page"), ("Randstad", "Randstad")],
-        "marketing": [("Aquent", "Aquent"), ("Creative Circle", "Creative Circle"), ("Robert Half", "Robert Half")],
-        "sales": [("Michael Page", "Michael Page"), ("Randstad", "Randstad"), ("Robert Half", "Robert Half")],
-        "hospitality": [("Adecco", "Adecco"), ("Kelly Services", "Kelly Services"), ("Instawork", "Instawork")],
-        "retail": [("Adecco", "Adecco"), ("Randstad", "Randstad"), ("Kelly Services", "Kelly Services")],
-        "logistics": [("PeopleReady", "PeopleReady"), ("Adecco", "Adecco"),
-                      ("Express Employment Professionals", "Express Employment Professionals")],
-        "trades": [("Tradesmen International", "Tradesmen International"), ("Aerotek", "Aerotek"),
-                   ("PeopleReady", "PeopleReady")],
-        "admin": [("Robert Half", "Robert Half"), ("Kelly Services", "Kelly Services"), ("Adecco", "Adecco")],
-        "security": [("PeopleReady", "PeopleReady"), ("Adecco", "Adecco"), ("Randstad", "Randstad")],
-        "general": [("Robert Half", "Robert Half"), ("Randstad", "Randstad"), ("Adecco", "Adecco"),
-                    ("Kelly Services", "Kelly Services")],
-    },
-    # anywhere else: the big international agencies, searched with the field and the place
-    "intl": {
-        "general": [("Hays", "Hays"), ("Michael Page", "Michael Page"), ("Randstad", "Randstad"),
-                    ("Adecco", "Adecco")],
-        "tech": [("Hays", "Hays"), ("Michael Page", "Michael Page"), ("Robert Walters", "Robert Walters")],
-        "data": [("Harnham", "Harnham"), ("Hays", "Hays"), ("Robert Walters", "Robert Walters")],
-        "design": [("Aquent", "Aquent"), ("Hays", "Hays"), ("Michael Page", "Michael Page")],
-        "finance": [("Robert Half", "Robert Half"), ("Michael Page", "Michael Page"), ("Hays", "Hays")],
-    },
-}
-_FAMILY_FALLBACK = {"product": "tech", "marketing": "design"}  # for the shorter 'intl' list
 
 
 def role_family(role: str | None) -> str:
@@ -741,67 +613,14 @@ def role_family(role: str | None) -> str:
     return "general"
 
 
-def role_field(role: str | None, family: str | None = None) -> str:
-    """The field words recruiters use: 'graphic design' for a graphic designer, 'UX design', 'data', 'nursing'."""
-    fam = family or role_family(role)
-    r = re.sub(r"\b(?:junior|senior|lead|principal|graduate|trainee|entry level|mid|head of)\b", " ",
-               str(role or ""), flags=re.I)
-    r = " ".join(r.split())
-    if fam == "design":
-        m = re.search(r"([A-Za-z/]+)\s+design(?:er)?\b", r, re.I)
-        word = m.group(1) if m else ""
-        word = word if word.isupper() else word.lower()  # 'UX design', 'graphic design', 'product design'
-        return f"{word} design" if word and word.lower() not in {"a", "the", "and", "of"} else "design"
-    if fam == "tech" and re.search(r"\bit\b|support|helpdesk|service desk", r, re.I):
-        return "IT"
-    if fam == "sales" and re.search(r"customer service|call cent", r, re.I):
-        return "customer service"
-    if fam == "logistics" and re.search(r"driver|courier|delivery", r, re.I):
-        return "driving"
-    if fam == "general":
-        return r.lower() or "jobs"
-    return _FAMILY_FIELD.get(fam, r.lower())
-
-
-def _country_key(country: str | None, place: str | None) -> str:
-    """'uk', 'us' or 'intl' (a place I can't pin to a country counts as the UK, where most users are)."""
-    import places
-    c = places.canonical_country(country) if country else None
-    if not c and place:
-        p = re.sub(r"^the\s+", "", str(place).strip(), flags=re.I)
-        c = (places.remote_country(p) if places.is_remote(p) else None) or places.country_of(p) or (
-            "united kingdom" if places.fold(p).strip() in getattr(places, "UK_COORDS", {}) else None)
-    return {"united kingdom": "uk", "united states": "us"}.get(c or "", "intl" if c else "uk")
-
-
-def _recruiter_titles(family: str, field: str, key: str) -> list[tuple[str, str]]:
-    """[(label, LinkedIn keywords)] for people who recruit for this field. No company is named."""
-    uk = key != "us"
-    consultant = "recruitment consultant" if uk else "recruiter"
-    nice = field[:1].upper() + field[1:]
-    if family == "nursing":
-        return [("Nurse recruiters", '"nurse recruiter"'),
-                ("Healthcare recruiters", '"healthcare recruitment consultant"' if uk else '"healthcare recruiter"')]
-    if family == "healthcare":
-        return [("Healthcare recruiters", '"healthcare recruitment consultant"' if uk else '"healthcare recruiter"'),
-                ("Medical recruiters", '"medical recruiter"')]
-    if family in ("teaching", "childcare"):
-        return [("Education recruiters", '"education recruitment consultant"' if uk else '"education recruiter"'),
-                ("Teacher recruiters", '"teacher recruiter"') if family == "teaching" else
-                ("Childcare recruiters", f'"{consultant}" "childcare"')]
-    if family in ("tech", "data", "product"):
-        return [(f"Tech recruiters · {field}", f'"technical recruiter" "{field}"'),
-                (f"{nice} recruiters", f'"{consultant}" "{field}"')]
-    return [(f"{nice} recruiters", f'"{consultant}" "{field}"'),
-            ("In-house recruiters", f'"talent acquisition" "{field}"')]
-
-
 def role_recruiters(role: str | None, place: str | None = None, country: str | None = None) -> dict[str, Any]:
-    """Recruiters who hire for this KIND of job in this place, at any company: specialist agency and in-house
-    recruiters (LinkedIn people searches) and well-known specialist agencies for the field (web searches, so a link
-    is never a wrong address). Links only: nothing is fetched or stored.
-    -> {heading, family, field, place, linkedin: [{label, link}], agencies: [{name, label, link}], markdown}"""
+    """Recruitment agencies for this KIND of job in this place (any employer): real, named agencies with a desk
+    for the field and an office in or near the city, from recruiters.py (verified branch / desk pages, never a
+    search page, no individuals). Fewer, or none, when nothing verified matches: never padded.
+    -> {heading, family, field, place, message, items: [recruiters.recruiters_for item], agencies: [{name, label,
+        link, why, phone}], linkedin: [], markdown}"""
     import places
+    import recruiters
     role = re.sub(r"\s+", " ", str(role or "")).strip() or "your field"
     p = re.sub(r"^the\s+", "", str(place or "").strip(), flags=re.I)
     if p and places.is_remote(p):
@@ -810,25 +629,21 @@ def role_recruiters(role: str | None, place: str | None = None, country: str | N
     elif p and places.is_country(p):
         p = re.sub(r"^the\s+", "", places.country_display(p))
     whole_country = bool(p) and places.is_country(p)  # 'UK recruiters who hire for ...', never 'in UK'
-    family = role_family(role)
-    field = role_field(role, family)
-    key = _country_key(country, p)
-    table = _AGENCIES[key]
-    agencies = table.get(family) or table.get(_FAMILY_FALLBACK.get(family, "general")) or table["general"]
-    loc = f" {p}" if p else ""
-    linkedin = [{"label": label, "link": linkedin_people_url(f"{kw}{loc}")}
-                for label, kw in _recruiter_titles(family, field, key)]
-    ag = [{"name": name, "label": name, "link": _search_link(f"{q} {field} jobs{loc}")} for name, q in agencies[:4]]
+    if whole_country and not country:
+        country = p
+    summary = recruiters.recruiters_summary(role, None if whole_country else (p or None), country)
+    items = summary["items"]
     role_lc = role if role[:2].isupper() else role[:1].lower() + role[1:]
     heading = (f"{p} recruiters who hire for {role_lc} jobs" if whole_country else
                f"Recruiters who hire for {role_lc} jobs{' in ' + p if p else ''}")
-    lines = [f"### {heading}",
-             "Specialist agencies and in-house recruiters for this kind of job, at any employer. "
-             "Send one a short note with your CV.", ""]
-    lines += [f"- 👥 [{l['label']}{' · ' + p if p else ''}]({l['link']}) (LinkedIn search)" for l in linkedin]
-    lines += [f"- 🏢 [{a['name']}]({a['link']}) ({field} jobs{loc})" for a in ag]
-    return {"heading": heading, "family": family, "field": field, "place": p, "linkedin": linkedin, "agencies": ag,
-            "markdown": "\n".join(lines)}
+    lines = [f"### {heading}", summary["message"], ""]
+    lines += [f"- 🏢 **[{it['agency']}]({it['link']})** · {it['why']}"
+              + (f" · {it['phone']}" if it.get("phone") else "") for it in items]
+    agencies = [{"name": it["agency"], "label": it["agency"], "link": it["link"], "why": it["why"],
+                 "phone": it.get("phone"), "specialism": it["specialism"]} for it in items]
+    return {"heading": heading, "family": summary["family"], "field": summary["field"], "place": p,
+            "message": summary["message"], "items": items, "agencies": agencies, "linkedin": [],
+            "markdown": "\n".join(lines).rstrip()}
 
 
 # ---------------------------------------------------------------- people to contact, per job
@@ -906,13 +721,9 @@ def employer_kind(company: str = "", source: str = "", role: str = "", url: str 
     return "general"
 
 
-def _search_link(q: str) -> str:
-    return "https://www.google.com/search?" + urllib.parse.urlencode({"q": q}, quote_via=urllib.parse.quote)
-
-
-def careers_link(job: dict[str, Any]) -> dict[str, str]:
-    """The employer's own careers / recruitment page, worked out from the job link (never fetched).
-    Falls back to a web search for '<company> careers recruitment team'."""
+def careers_link(job: dict[str, Any]) -> dict[str, str] | None:
+    """The employer's own careers / recruitment page, worked out from the job link (never fetched); None when the
+    link doesn't show it."""
     company = str(job.get("company") or "").strip()
     for key in ("employer_url", "company_url", "careers_url", "website"):
         if str(job.get(key) or "").startswith("http"):
@@ -956,47 +767,7 @@ def careers_link(job: dict[str, Any]) -> dict[str, str]:
         root = f"{p.scheme or 'https'}://{host}"
     if root:
         return {"label": f"{company or 'Employer'} careers page", "link": root}
-    kind = employer_kind(company, str(job.get("source") or ""), "", url)
-    if kind == "school":
-        return {"label": f"Find {company or 'the school'}'s website", "link": _search_link(f'"{company}" school')}
-    q = f'"{company}" recruitment team' if kind == "nhs" else f'"{company}" careers recruitment team'
-    return {"label": f"Find {company or 'the employer'}'s recruitment team", "link": _search_link(q)}
-
-
-def contact_titles(kind: str, role: str = "", company: str = "") -> list[tuple[str, str]]:
-    """-> [(button label, LinkedIn keywords after the company)], most useful first."""
-    role = str(role or "")
-    if kind == "nhs":
-        second = ("Practice managers", "practice manager") if re.search(
-            r"practice|surgery|medical centre|health centre", company, re.I) else (
-            ("Ward managers", "ward manager") if _NURSE_ROLE_RE.search(role) else ("Service managers", "manager"))
-        return [("Recruitment team", "recruitment"), second]
-    if kind == "school":
-        return [("Headteachers", "headteacher"), ("School business managers", "school business manager")]
-    if kind == "care":
-        return [("Registered managers", "registered manager"), ("Recruitment team", "recruitment")]
-    if kind == "retail":
-        return [("Talent acquisition", "talent acquisition"), ("Store managers", "store manager")]
-    if kind == "hospitality":
-        hm = ("Head chefs", "head chef") if re.search(r"chef|cook|kitchen", role, re.I) else (
-            "General managers", "general manager")
-        return [("Talent acquisition", "talent acquisition"), hm]
-    if kind == "tech":
-        hm = hiring_manager_titles(role)[0] if role else "Hiring Manager"
-        rec = "technical recruiter" if _TECH_RE.search(role) else "recruiter"
-        return [("Recruiters", rec), (_plural(hm), hm)]
-    hm = hiring_manager_titles(role)[0] if role else "Hiring Manager"
-    return [("Recruiters & talent team", "recruiter OR talent"), (_plural(hm), hm.lower())]
-
-
-def _plural(title: str) -> str:
-    """'Head of Design' -> 'Heads of Design'; 'Engineering Manager' -> 'Engineering Managers'; 'CTO' -> 'CTOs'."""
-    words = title.split()
-    if " of " in f" {title} ":
-        words[0] += "s"
-    elif words:
-        words[-1] += "s"
-    return " ".join(words)
+    return None  # no web-search fallback: a search page is not a contact
 
 
 _TITLE_NOISE_RE = re.compile(r"\s*\((?:[mwfdx]\s*/\s*){1,3}[mwfdx]\)|\s*\[[^\]]*\]|\s*[-–|:]?\s*\bID\s*[:#]?\s*\d+\b|"
@@ -1096,8 +867,8 @@ def contacts_for_jobs(jobs: list[dict[str, Any]] | None, *, role: str | None = N
     """Who to contact at each of the user's top jobs, and how. Links only: nothing is fetched or stored.
 
     jobs: ranked job dicts (title, company, url, source, optional matched_skills / employer_url / contact flags).
-    -> [{company, job_title, job_url, kind, advert_contact: {label, link} | None, careers: {label, link},
-         linkedin: [{label, link}], message}]"""
+    -> [{company, job_title, job_url, kind, advert_contact: {label, link} | None, careers: {label, link} | None,
+         linkedin: [] (kept for callers; no LinkedIn or web searches are given), message}]"""
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
     for job in jobs or []:
@@ -1119,10 +890,8 @@ def contacts_for_jobs(jobs: list[dict[str, Any]] | None, *, role: str | None = N
                    "school": "School adverts say who to contact about visits"}.get(
                 kind, "The advert lists a contact")
             advert = {"label": "Contact named in the advert", "link": url, "note": why}
-        linkedin = [{"label": f"{label} at {company}", "link": linkedin_people_url(f'"{company}" {kw}')}
-                    for label, kw in contact_titles(kind, f"{role or ''} {title}", company)]
         out.append({"company": company, "job_title": title, "job_url": url, "kind": kind,
-                    "advert_contact": advert, "careers": careers_link(job), "linkedin": linkedin,
+                    "advert_contact": advert, "careers": careers_link(job), "linkedin": [],
                     "message": outreach_message(title, company, skill, role, kind, level=level,
                                                 # a desk skill only to a desk job: never 'SQL' to a school
                                                 # and never a skill the ad text I hold doesn't mention
@@ -1142,8 +911,8 @@ def contact_markdown(contacts: list[dict[str, Any]]) -> str:
         if c.get("advert_contact"):
             a = c["advert_contact"]
             lines.append(f"- [{a['label']}]({a['link']}): {a['note']}")
-        lines.append(f"- [{c['careers']['label']}]({c['careers']['link']})")
-        lines.append("- LinkedIn: " + " · ".join(f"[{l['label']}]({l['link']})" for l in c["linkedin"]))
+        if c.get("careers"):
+            lines.append(f"- [{c['careers']['label']}]({c['careers']['link']})")
         lines.append(f"- Message to copy: `{c['message']}`")
         lines.append("")
     return "\n".join(lines).rstrip()
@@ -1164,6 +933,6 @@ def people_reply(jobs: list[dict[str, Any]] | None, *, role: str | None = None, 
              "For each job: who to message, where, and a short note you can copy (edit it to sound like you).", "",
              contact_markdown(contacts), "",
              "Tip: apply first, then send one note per job. Follow up once after a week.", "",
-             "_Links only: Job Elf never scrapes LinkedIn or adverts and stores no personal data._"]
+             "_Links only: Job Elf never scrapes adverts and stores no personal data._"]
     return {"title": title, "markdown": "\n".join(lines), "items": contacts, "contacts": contacts,
             "role_recruiters": by_role}

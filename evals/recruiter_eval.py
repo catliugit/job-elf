@@ -32,7 +32,9 @@ UK_CITIES = ["London", "Manchester", "Birmingham", "Leeds", "Glasgow", "Edinburg
              "Cambridge", "Oxford", "Aberdeen"]
 UK_TOWNS = ["Wolverhampton", "Coventry", "Salford", "Stockport", "Bradford", "Sunderland", "Derby", "Reading",
             "Milton Keynes", "Portsmouth", "Swansea", "Dundee", "Plymouth", "Norwich", "York", "Inverness"]
-ABROAD = [("Dublin", "Ireland"), ("New York", "United States"), ("Berlin", "Germany"), ("Toronto", "Canada"),
+ABROAD = [("Dublin", "Ireland"), ("New York", "United States"), ("Seattle", "United States"),
+          ("San Francisco", "United States"), ("Los Angeles", "United States"), ("Chicago", "United States"),
+          ("Austin", "United States"), ("Boston", "United States"), ("Berlin", "Germany"), ("Toronto", "Canada"),
           ("Sydney", "Australia")]
 # role title -> the family an agency must recruit for (written by hand, independent of recruiters.ROLE_FAMILIES)
 ROLES = {
@@ -92,7 +94,8 @@ def main(argv=None) -> int:
     for role, city, country in cases:
         fam = ROLES[role]
         items = recruiters.recruiters_for(role, city, country)
-        here = places.coords(city) if not country else None
+        ck = recruiters._country_key(country, city)
+        here = places.coords(city) if ck == "uk" else data.get("city_coords", {}).get(f"{ck}:{_key(city)}")
         ok_case = True
         for it in items:
             returned += 1
@@ -101,9 +104,9 @@ def main(argv=None) -> int:
             # (a) place
             place_ok = False
             for e in ents:
-                if not e.get("national") and _key(e.get("city")) == _key(city):
+                if e.get("city") and _key(e.get("city")) == _key(city):
                     place_ok = True
-                elif not e.get("national") and here and e.get("lat") is not None and \
+                elif here and e.get("lat") is not None and \
                         _miles(here, (e["lat"], e["lon"])) <= RADIUS:
                     place_ok = True
                 elif any(_key(c) == _key(city) for c in e.get("covers") or []):
