@@ -12,3 +12,10 @@ agent.prev.log
 HANDOFF.md
 data/visa_sponsors.csv
 data/visa_sponsors.csv.tmp
+data/geo-src/
+
+# local run outputs
+agent*.log
+now.json
+b2_now.json
+evals/agent_eval/runs/

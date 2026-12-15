@@ -107,7 +107,7 @@ class ResultsCardTests(CardShapeMixin, unittest.TestCase):
         root = payload["root"]
         self.assertLessEqual(cards.element_depth(root), cards.MAX_DEPTH)
         self.assertEqual(root["type"], "section")
-        self.assertIn("Your top 3 · Data analyst in Manchester", root["title"])
+        self.assertIn("Your top 3 · Data analyst jobs in Manchester", root["title"])
 
         elements = list(self.walk(root))
         for el in elements:
@@ -123,28 +123,34 @@ class ResultsCardTests(CardShapeMixin, unittest.TestCase):
                     self.assertTrue(action["redirect"].startswith(("http://", "https://")))
 
         buttons = [el for el in elements if el["type"] == "button"]
-        applies = [b for b in buttons if b["label"] == "Apply ↗"]
-        self.assertEqual(len(applies), 3)
+        # one Apply button per job, each naming its company (screen readers can tell them apart)
+        applies = [b for b in buttons if "redirect" in b["action"]]
+        self.assertEqual([b["label"] for b in applies], ["Apply at Co 0", "Apply at Co 1", "Apply at Co 2"])
+        self.assertTrue(all(b.get("primary") for b in applies))
         selections = [b["action"]["selection"] for b in buttons if "selection" in b["action"]]
         self.assertIn({"action": "more"}, selections)
         self.assertIn({"action": "refine"}, selections)
-        for action in ("top10", "sponsors", "remote", "cv", "events", "recruiters"):
-            self.assertIn({"action": action}, selections)
-        labels = {b["label"] for b in buttons}
-        self.assertTrue({"More matches", "Visa sponsors only", "Remote only", "Paste my CV", "Events near me", "10 people to contact"} <= labels)
+        self.assertLessEqual(len(selections), cards.MAX_ACTION_BUTTONS + 1)  # never an 8-button wall
         badges = [el for el in elements if el["type"] == "badge"]
-        self.assertEqual(badges[0]["variant"], "success")  # 85
-        self.assertTrue(any(b["variant"] == "warning" for b in badges))  # 75 / 65
+        fits = [b for b in badges if b["label"].endswith("% fit")]
+        self.assertEqual([b["label"] for b in fits], ["85% fit", "75% fit", "65% fit"])  # same unit as the text
+        # design round 4: green 80%+ = strong, blue 70-79% = worth a look (as the explainer says), amber under 70
+        self.assertEqual([b["variant"] for b in fits], ["success", "info", "warning"])
         self.assertTrue(any(b["variant"] == "info" and "£" in b["label"] for b in badges))
-        self.assertTrue(any(el.get("value") == "💡 Biggest gap: Tableau" for el in elements))
+        self.assertTrue(any(b["label"] == "Salary not listed" for b in badges))
+        self.assertTrue(any(el.get("value", "").startswith("💡 3 of these 3 jobs ask for Tableau") for el in elements))
+        self.assertTrue(any(el.get("value") == matcher.FIT_EXPLAINER for el in elements))
+        self.assertNotIn("quick match", root.get("subtitle", ""))
+        self.assertFalse(any(str(el.get("value", "")).startswith("via ") for el in elements))
 
-        # Narration = full plain-text fallback.
+        # Narration = full plain-text fallback, same fit unit, no coloured circles.
         for job in sample_result()["matches"]:
             self.assertIn(job["title"], narration)
             self.assertIn(job["url"], narration)
-        self.assertIn("🟢", narration)
-        self.assertIn("🟡", narration)
-        self.assertIn("Biggest gap", narration)
+        self.assertIn("**85% fit**", narration)
+        self.assertNotIn("🟢", narration)
+        self.assertNotIn("🟡", narration)
+        self.assertIn("ask for Tableau", narration)
 
     def test_results_card_without_gap_or_url(self) -> None:
         result = sample_result(gap=None)
@@ -152,8 +158,26 @@ class ResultsCardTests(CardShapeMixin, unittest.TestCase):
         _narration, metadata = cards.results_card(result)
         root = json.loads(metadata["card_payload"])["root"]
         elements = list(self.walk(root))
-        self.assertEqual(sum(1 for el in elements if el.get("label") == "Apply ↗"), 2)
-        self.assertFalse(any("Biggest gap" in str(el.get("value", "")) for el in elements))
+        self.assertEqual(sum(1 for el in elements if el.get("type") == "button" and "redirect" in el.get("action", {})), 2)
+        self.assertFalse(any("ask for" in str(el.get("value", "")) for el in elements))
+
+    def test_one_off_gap_and_swap_note(self) -> None:
+        result = sample_result(gap="Tableau")
+        for j in result["matches"][1:]:
+            j["missing_skills"] = []
+        result["card_title"] = "No graphic designer jobs in London today · closest: brand designer"
+        _n, metadata = cards.results_card(result, note="No graphic designer jobs in London, so these are brand designer jobs.")
+        root = json.loads(metadata["card_payload"])["root"]
+        self.assertEqual(root["title"], "No graphic designer jobs in London today · closest: brand designer")
+        first = root["children"][0]
+        self.assertEqual((first["type"], first["style"]), ("text", "emphasis"))  # the swap is the first thing seen
+        self.assertTrue(first["value"].startswith("⚠️ No graphic designer"))
+        self.assertFalse(any("ask for" in str(el.get("value", "")) for el in self.walk(root)))  # 1 job is no pattern
+
+    def test_buttons_wrap_in_rows_of_two(self) -> None:
+        row = cards.button_rows([("A", "a"), ("B", "b"), ("C", "c"), ("D", "d")])
+        self.assertEqual(row["direction"], "column")
+        self.assertEqual([len(r["children"]) for r in row["children"]], [2, 2])
 
 
 class AgentCardWiringTests(CardShapeMixin, unittest.TestCase):
@@ -164,7 +188,7 @@ class AgentCardWiringTests(CardShapeMixin, unittest.TestCase):
         text, metadata = asyncio.run(agent.handle_user_query_with_card("hi", sender="agent1qcard", track_usage=False))
         self.assertIn("### Job Elf", text)
         self.assertEqual(metadata["card_kind"], "custom")  # guided question card with tap buttons
-        self.assertIn("Europe", metadata["card_payload"])
+        self.assertIn("Other country", metadata["card_payload"])
 
         fake = [
             {"id": f"j{i}", "title": "Data Analyst", "company": f"Co {i}", "location": "Leeds", "salary": "",
@@ -180,7 +204,9 @@ class AgentCardWiringTests(CardShapeMixin, unittest.TestCase):
                 agent.handle_user_query_with_card('{"action": "more"}', sender="agent1qcard", track_usage=False)
             )
         self.assertIn("### Job Elf", text)
-        self.assertIn("scanned 15 live jobs", text)
+        self.assertNotIn("status:", text)  # telemetry goes to the log, never into the chat
+        self.assertIn("Tap **Apply**", text)  # one narration line: the card carries the jobs
+        self.assertNotIn("https://e.com/", text)
         self.assert_valid_metadata(metadata)
         self.assertEqual(metadata["card_kind"], "custom")
         self.assertIn("### Job Elf", more_text)
@@ -239,10 +265,10 @@ class QuickActionRoutingTests(CardShapeMixin, unittest.TestCase):
 
     def test_events_and_recruiters_fallback_when_extras_missing(self) -> None:
         with patch.dict(sys.modules, {"extras": None}):  # import extras -> ImportError
-            for msg, what in (('{"action": "events"}', "Events near you"), ("events", "Events near you"),
-                              ('{"action": "recruiters"}', "10 people to contact"), ("recruiters", "10 people to contact")):
+            for msg, what in (('{"action": "events"}', "Local meetups"), ("events", "Local meetups"),
+                              ('{"action": "recruiters"}', "Recruiter searches"), ("recruiters", "Recruiter searches")):
                 text, meta = self.ask(msg)
-                self.assertIn(f"Job Elf · {what} is coming soon", text)
+                self.assertIn(f"Job Elf · {what} are coming soon", text)
                 self.assertIsNone(meta)
 
     def test_form_with_cv_uses_cv_skills_and_level(self) -> None:

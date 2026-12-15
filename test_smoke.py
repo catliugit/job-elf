@@ -158,18 +158,23 @@ class FetchAgentSmokeTests(unittest.TestCase):
     def test_end_to_end_query_and_telemetry(self) -> None:
         sender = "agent1qtestuser0001"
         # asyncio.run waits for the telemetry executor during shutdown.
-        reply = asyncio.run(
-            agent.handle_user_query(
-                "Data analyst jobs in Manchester, SQL and Python",
-                sender=sender,
-                sla_seconds=5.0,
+        with self.assertLogs("shipmas.fetch_agent", level="INFO") as logs:
+            reply = asyncio.run(
+                agent.handle_user_query(
+                    "Data analyst jobs in Manchester, SQL and Python",
+                    sender=sender,
+                    sla_seconds=5.0,
+                )
             )
-        )
         self.assertIn("### Job Elf", reply)
         self.assertIn("Uses SQL and Python daily", reply)  # LLM output reached the reply
-        self.assertIn("meta-llama/Meta-Llama-3.1-8B-Instruct", reply)
-        self.assertIn("status: completed", reply)
-        self.assertIn("scanned 6 live jobs", reply)
+        log = "\n".join(logs.output)
+        # telemetry (status, model, scanned count) goes to the log, never into the user's chat
+        self.assertIn("meta-llama/Meta-Llama-3.1-8B-Instruct", log)
+        self.assertIn("status: completed", log)
+        self.assertIn("scanned 6 live jobs", log)
+        self.assertNotIn("status:", reply)
+        self.assertIn("Checked 6 live jobs today", reply)
         self.assertEqual(len(self.mock.adzuna_calls), 1)
         self.assertIn("where=Manchester", self.mock.adzuna_calls[0])
 
@@ -192,7 +197,8 @@ class FetchAgentSmokeTests(unittest.TestCase):
         )
 
         # Follow-up turn from same sender must use prior context (per-sender state):
-        # "more" returns the next unseen jobs without re-querying Adzuna or the LLM.
+        # "more" answers from the saved search without re-querying Adzuna or the LLM. The first reply showed the
+        # top 3; "more" shows the remaining 70%+ match and never pads with sub-70% jobs (Junior Data Analyst, 66%).
         first_titles = {"Data Analyst", "Data Analyst (Marketing)", "BI Analyst"}
         follow_up = asyncio.run(
             agent.handle_user_query(
@@ -203,7 +209,8 @@ class FetchAgentSmokeTests(unittest.TestCase):
             )
         )
         self.assertIn("### Job Elf", follow_up)
-        self.assertIn("Junior Data Analyst", follow_up)
+        self.assertIn("Next 1", follow_up)  # the first reply showed the top 3; 'more' shows the last good one
+        self.assertNotIn("Junior Data Analyst", follow_up)
         for title in first_titles:
             self.assertNotIn(f"**{title}**", follow_up)
         self.assertEqual(len(self.mock.llm_calls), 1)
@@ -218,15 +225,17 @@ class FetchAgentSmokeTests(unittest.TestCase):
         os.environ["OPENAI_MODEL"] = "gpt-4o-mini"
         os.environ["AGENT_SLA_SECONDS"] = ""  # blank env must not crash
 
-        reply = asyncio.run(
-            agent.handle_user_query(
-                "Data analyst jobs in Manchester, SQL and Python",
-                sender="agent1qopenaiuser",
-                track_usage=False,
+        with self.assertLogs("shipmas.fetch_agent", level="INFO") as logs:
+            reply = asyncio.run(
+                agent.handle_user_query(
+                    "Data analyst jobs in Manchester, SQL and Python",
+                    sender="agent1qopenaiuser",
+                    track_usage=False,
+                )
             )
-        )
-        self.assertIn("status: completed", reply)
-        self.assertIn("gpt-4o-mini", reply)
+        self.assertIn("### Job Elf", reply)
+        self.assertIn("status: completed", "\n".join(logs.output))
+        self.assertIn("gpt-4o-mini", "\n".join(logs.output))
         self.assertEqual(self.mock.llm_calls[0]["auth"], "Bearer test-openai-key")
         self.assertEqual(self.mock.llm_calls[0]["body"]["model"], "gpt-4o-mini")
 
@@ -252,19 +261,20 @@ class FetchAgentSmokeTests(unittest.TestCase):
             return {"text": "too late", "model": "slow", "latency_ms": 2000}
 
         started = time.perf_counter()
-        reply = asyncio.run(
-            agent.handle_user_query(
-                "Slow request",
-                sender="agent1qslowtest",
-                sla_seconds=0.15,
-                worker=slow_worker,
-                track_usage=False,
+        with self.assertLogs("shipmas.fetch_agent", level="INFO") as logs:
+            reply = asyncio.run(
+                agent.handle_user_query(
+                    "Slow request",
+                    sender="agent1qslowtest",
+                    sla_seconds=0.15,
+                    worker=slow_worker,
+                    track_usage=False,
+                )
             )
-        )
         elapsed = time.perf_counter() - started
         self.assertLess(elapsed, 0.8)
         self.assertIn("Fast Fallback (SLA Guard Triggered)", reply)
-        self.assertIn("status: fallback_timeout", reply)
+        self.assertIn("status: fallback_timeout", "\n".join(logs.output))
 
     def test_telemetry_never_raises_on_network_failure(self) -> None:
         with patch("urllib.request.urlopen", side_effect=OSError("unreachable")) as request:
@@ -276,9 +286,11 @@ class FetchAgentSmokeTests(unittest.TestCase):
         with (
             patch("sys.argv", ["agent.py", "--local-test", "Data analyst jobs in Manchester, SQL and Python"]),
             redirect_stdout(output),
+            self.assertLogs("shipmas.fetch_agent", level="INFO") as logs,
         ):
             agent.main()
-        self.assertIn("status: completed", output.getvalue())
+        self.assertIn("### Job Elf", output.getvalue())
+        self.assertIn("status: completed", "\n".join(logs.output))
         self.assertEqual(len(self.mock.llm_calls), 1)
         self.assertEqual(self.mock.ingest_calls, [])
 

@@ -25,8 +25,13 @@ CACHE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "v
 REFRESH_SECONDS = 24 * 3600
 TIMEOUT = 30
 KEEP_ROUTES = ("skilled worker", "global business mobility", "scale-up")
-FOOTNOTE = "🛂 = company is on the UK Home Office sponsor register (not a guarantee this role sponsors)."
-BADGES = {"licensed": "🛂 Visa sponsor", "possible": "🛂 Possible visa sponsor"}
+FOOTNOTE = "🛂 = this company is licensed to sponsor UK visas. Check the job ad to confirm this role does."
+SALARY_NOTE = ("Sponsorship usually also needs a salary of at least £41,700 (check gov.uk), so ask the employer "
+               "before you apply.")
+BADGES = {"licensed": "🛂 Sponsors UK visas", "possible": "🛂 Possibly a sponsor: check the ad"}
+POSSIBLE_NOTE = ("'Possibly a sponsor' = a company with a very similar name is on the register, so check the ad "
+                 "says it sponsors visas.")
+BADGE_VARIANTS = {BADGES["licensed"]: "success", BADGES["possible"]: "warning"}
 
 _SUFFIXES = {
     "ltd", "limited", "plc", "llp", "lp", "uk", "group", "holdings", "holding", "inc", "incorporated",
@@ -36,6 +41,12 @@ _GENERIC = {
     "london", "british", "united", "global", "first", "best", "care", "data", "tech", "digital", "smart",
     "home", "health", "solutions", "consulting", "software", "systems", "management", "people", "recruitment",
     "royal", "national", "city", "north", "south", "east", "west", "new", "great", "green", "blue", "star",
+}
+# Words a company adds to its brand name in its legal name ('Monzo Bank', 'Wise Payments', 'Notion Labs').
+_BRAND_TAILS = {
+    "technologies", "technology", "tech", "labs", "lab", "ai", "software", "digital", "payments", "pay", "bank",
+    "app", "apps", "io", "com", "hq", "platform", "platforms", "online", "cloud", "fintech", "computing",
+    "europe", "emea", "uk", "london", "and", "co",
 }
 _TA_RE = re.compile(r"\s+(?:t/a|ta|trading as|t\.a\.)\s+", re.I)
 
@@ -109,8 +120,12 @@ def sponsor_status(company: str) -> str | None:
         toks = stem.split()
         if len(toks) > 2:
             continue
-        if _prefix.get(stem):  # stem equals the first 1-2 tokens of a register name
-            return "possible"
+        # stem equals the first 1-2 tokens of a register name, and the rest of that name reads like the same
+        # company ('Monzo Bank', 'Notion Labs'), not another business ('Notion Capital Managers', 'Dojo Construction')
+        for full in _prefix.get(stem) or ():
+            rest = full.split()[len(toks):]
+            if all(t in _BRAND_TAILS for t in rest):
+                return "possible"
     return None
 
 
@@ -161,35 +176,49 @@ def start_background() -> None:
     threading.Thread(target=_refresh_loop, name="visa-sponsors", daemon=True).start()
 
 
-_UK_RE = re.compile(
-    r"\b(uk|u\.k\.|united kingdom|england|scotland|wales|northern ireland|britain|london|manchester|birmingham|"
-    r"leeds|bristol|edinburgh|glasgow|liverpool|sheffield|newcastle|nottingham|cardiff|belfast|cambridge|oxford|"
-    r"reading|brighton|leicester|southampton|aberdeen|york|coventry|milton keynes)\b",
-    re.I,
-)
-
-
 def is_uk(location: str | None) -> bool:
-    return bool(location) and bool(_UK_RE.search(str(location)))
+    """UK-located job? Country-aware: 'New York City, NY' and 'Cambridge, MA' are not UK."""
+    if not location:
+        return False
+    import places
+
+    return places.in_country(str(location), "united kingdom")
 
 
-def badge_for(job: dict) -> str | None:
-    """Badge label for a UK job whose company is on the register, else None."""
-    if not is_uk(job.get("location")):
+def search_is_uk(where: str | None) -> bool:
+    """Does the UK sponsor register apply to a search for this place? (UK place, remote/anywhere, or none.)"""
+    w = str(where or "").strip()
+    import places
+
+    if not w or re.search(r"\b(?:anywhere|worldwide|global)\b", w, re.I):
+        return True
+    if re.search(r"\bremote\b", w, re.I):  # "Remote UK" / "Remote" -> yes; "Remote India" -> no
+        country = places.remote_country(w)
+        return country is None or country == "united kingdom"
+
+    country = places.country_of(w)
+    return country is None or country == "united kingdom"
+
+
+def badge_for(job: dict, search_location: str | None = None) -> str | None:
+    """Badge label for a UK job whose company is on the register, else None.
+    No badge at all when the search itself is for a non-UK place (Berlin, New York...)."""
+    if not search_is_uk(search_location) or not is_uk(job.get("location")):
         return None
     status = sponsor_status(str(job.get("company") or ""))
     return BADGES.get(status) if status else None
 
 
 def filter_sponsors(jobs: list[dict]) -> list[dict]:
-    """UK jobs at licensed then possible sponsors (stable order within each group)."""
-    licensed, possible = [], []
-    for j in jobs:
-        if not is_uk(j.get("location")):
-            continue
-        s = sponsor_status(str(j.get("company") or ""))
-        (licensed if s == "licensed" else possible if s == "possible" else []).append(j)
-    return licensed + possible
+    """UK jobs at licensed or possible sponsors, in the order given (the fit order: a 88% job is never shown
+    after a 73% one just because its sponsor match is the 'possible' kind)."""
+    return [j for j in jobs if is_uk(j.get("location"))
+            and sponsor_status(str(j.get("company") or "")) in ("licensed", "possible")]
+
+
+def count_licensed(jobs: list[dict]) -> int:
+    """How many of these jobs are at a confirmed (licensed) sponsor; 'possible' name matches never count."""
+    return sum(1 for j in jobs if sponsor_status(str(j.get("company") or "")) == "licensed")
 
 
 SPONSOR_CMD_RE = re.compile(

@@ -1,0 +1,78 @@
+{
+ "failures": [
+  {
+   "id": "malformed_tap-010",
+   "family": "malformed_tap",
+   "check": "honest_none",
+   "ok": false,
+   "detail": "says none, but index has: ['Senior Recruitment Consultant - Doctors Division @ Remote (United Kingdom)']",
+   "turn": 0,
+   "say": "Senior doctor jobs remote in the UK",
+   "signature": "honest_none:index has matches"
+  },
+  {
+   "id": "midflow_results-003",
+   "family": "midflow_results",
+   "check": "honest_none",
+   "ok": false,
+   "detail": "says none, but index has: ['Senior Recruitment Consultant - Doctors Division @ Remote (United Kingdom)']",
+   "turn": 0,
+   "say": "Doctor jobs remote UK",
+   "signature": "honest_none:index has matches"
+  }
+ ],
+ "transcripts": {
+  "malformed_tap-010": [
+   {
+    "say": "Senior doctor jobs remote in the UK",
+    "kind": "search",
+    "title": "Job Elf · No live matches",
+    "latency_s": 0.3,
+    "n_jobs": 0,
+    "text": "No strong remote **doctor** jobs right now, and I won't pad your results with other jobs. The closest related job with live ads is **physician**: tap below to see those, each marked *Related role*."
+   },
+   {
+    "say": "{\"action\": \"intake\", \"value\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "kind": "malformed",
+    "title": "Job Elf · Where do you want to work?",
+    "latency_s": 0.01,
+    "n_jobs": 0,
+    "text": "Sorry, I don't know **AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA…** as a place.\n\n**Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city.\n\n_Options: UK, US, India, Germany, Canada, Australia, Remote / anywhere, Othe"
+   },
+   {
+    "say": "more",
+    "kind": "more",
+    "title": "Job Elf · No live doctor jobs to show",
+    "latency_s": 1.06,
+    "n_jobs": 0,
+    "text": "There are no live **remote doctor jobs open to the UK** right now, so there's nothing to show more of.\n\nTry a nearby city or a broader job title."
+   }
+  ],
+  "midflow_results-003": [
+   {
+    "say": "Doctor jobs remote UK",
+    "kind": "search",
+    "title": "Job Elf · No live matches",
+    "latency_s": 0.36,
+    "n_jobs": 0,
+    "text": "No strong remote **doctor** jobs right now, and I won't pad your results with other jobs. The closest related job with live ads is **physician**: tap below to see those, each marked *Related role*."
+   },
+   {
+    "say": "thanks!",
+    "kind": "chat",
+    "title": "Job Elf · Still here when you need me",
+    "latency_s": 0.0,
+    "n_jobs": 0,
+    "text": "Anytime! Want to look for more? 🧝 Your **Doctor** search is still here."
+   },
+   {
+    "say": "next",
+    "kind": "more",
+    "title": "Job Elf · No live Doctor jobs to show",
+    "latency_s": 1.15,
+    "n_jobs": 0,
+    "text": "There are no live **remote doctor jobs open to the UK** right now, so there's nothing to show more of.\n\nTry a nearby city or a broader job title."
+   }
+  ]
+ }
+}

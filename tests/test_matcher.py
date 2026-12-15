@@ -195,7 +195,7 @@ class ScoringTests(unittest.TestCase):
         self.assertNotIn("Kubernetes", result["matches"][0]["why"])  # invented skill rejected
         self.assertEqual(result["matches"][0]["missing_skills"], ["Tableau"])  # 'Rust' not in job text
         self.assertEqual(result["matches"][1]["why"], "Python and SQL for marketing data")
-        self.assertEqual(result["biggest_gap"], "Tableau")
+        self.assertIsNone(result["biggest_gap"])  # one job asking for Tableau is not a pattern worth a 'gap' line
 
     def test_sla_budget_with_slow_llm(self) -> None:
         def slow_llm(*_a, **_k):
@@ -302,7 +302,7 @@ class RoutingTests(unittest.TestCase):
                 if text in ("hello", "tell me a joke"):  # greetings and off-topic start the guided questions
                     self.assertIn("where", reply["text"])
                 else:
-                    self.assertIn("top 10", reply["text"])
+                    self.assertIn("top 3", reply["text"])
 
     def test_more_pagination_and_exhaustion(self) -> None:
         p1, p2 = self._patches()
@@ -312,19 +312,19 @@ class RoutingTests(unittest.TestCase):
             third = agent.route_message(json.dumps({"action": "more"}), self.sender)
             fourth = agent.route_message("more", self.sender)
         self.assertEqual(search.call_count, 1)
-        # First reply = every 70%+ match (5 of the 8 fakes); "more" pages through the rest, then says it's done.
-        self.assertTrue(first["title"].startswith("Job Elf · Top 5"), first["title"])
-        self.assertIn("70%+ fit", first["text"])
-        self.assertIn("Next 3", second["text"])
+        # First reply = the top 3 of the 5 strong (70%+) matches; "more" shows the other 2 and never pads
+        # with the weaker 3 (QA: "that's every one live right now" then "more" returned another job).
+        self.assertTrue(first["title"].startswith("Job Elf · Your top 3"), first["title"])
+        self.assertIn("See 2 more good matches", first["metadata"]["card_payload"])
+        self.assertIn("More", second["title"])
         state = agent._get_state(self.sender)
-        self.assertEqual(len(state["seen"]), 8)
-        self.assertEqual(len(set(state["seen"])), 8)
+        self.assertEqual(len(state["seen"]), 5)
         self.assertIn("every live match", third["title"])
         self.assertIn("every live match", fourth["title"])
 
     def test_more_without_state_asks_again(self) -> None:
         reply = agent.route_message("more", "agent1qfresh")
-        self.assertIn("recent search", reply["text"])
+        self.assertIn("last search", reply["text"])
         self.assertTrue(reply["title"].startswith("Job Elf"))
 
     def test_missing_adzuna_keys_message(self) -> None:
@@ -344,7 +344,7 @@ class RoutingTests(unittest.TestCase):
             )
         search.assert_called_once()
         self.assertEqual(search.call_args.args[1], "Remote UK")
-        self.assertTrue(reply["title"].startswith("Job Elf · Top 3"))
+        self.assertTrue(reply["title"].startswith("Job Elf · Your top 3"), reply["title"])
 
     def test_delete_my_data_flow(self) -> None:
         p1, p2 = self._patches()

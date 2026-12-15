@@ -1,0 +1,159 @@
+{
+ "when": "2026-12-15 12:40:20",
+ "run": "push-rec-ids2",
+ "full": false,
+ "gate": false,
+ "elapsed_s": 15.9,
+ "scenarios": 6,
+ "scenarios_passed": 5,
+ "scenario_pass_rate": 0.8333,
+ "turns": 17,
+ "location_truth": "/Users/catliu/code/job-elf/evals/location_truth.json (11685 strings)",
+ "latency_p50_s": 0.09,
+ "latency_p95_s": 6.31,
+ "latency_max_s": 6.31,
+ "latency_recovered_serial": 0,
+ "by_check": {
+  "recruiters_links": {
+   "pass": 6,
+   "fail": 0,
+   "rate": 1.0
+  },
+  "recruiters_match": {
+   "pass": 5,
+   "fail": 1,
+   "rate": 0.8333
+  }
+ },
+ "job_level": {
+  "level": {
+   "jobs": 14,
+   "bad": 0
+  },
+  "location": {
+   "jobs": 14,
+   "bad": 0
+  },
+  "role": {
+   "jobs": 14,
+   "bad": 0
+  }
+ },
+ "by_style": {
+  "followup": {
+   "scenarios": 3,
+   "passed": 3
+  },
+  "recruiters": {
+   "scenarios": 3,
+   "passed": 2
+  }
+ },
+ "by_place_cat": {
+  "ambiguous": {
+   "scenarios": 1,
+   "passed": 1
+  },
+  "uk_city": {
+   "scenarios": 3,
+   "passed": 2
+  },
+  "uk_country": {
+   "scenarios": 1,
+   "passed": 1
+  },
+  "us_city": {
+   "scenarios": 1,
+   "passed": 1
+  }
+ },
+ "by_role_group": {
+  "care": {
+   "scenarios": 1,
+   "passed": 1
+  },
+  "design": {
+   "scenarios": 1,
+   "passed": 0
+  },
+  "finance": {
+   "scenarios": 1,
+   "passed": 1
+  },
+  "nhs": {
+   "scenarios": 1,
+   "passed": 1
+  },
+  "teaching": {
+   "scenarios": 1,
+   "passed": 1
+  },
+  "tech": {
+   "scenarios": 1,
+   "passed": 1
+  }
+ },
+ "location_by_place_cat": {},
+ "clusters": [
+  {
+   "check": "recruiters_match",
+   "sig": "recruiter_link_wrong_role",
+   "count": 1,
+   "scenarios": 1,
+   "examples": [
+    {
+     "id": "ae1909",
+     "say": "recruiters for this",
+     "detail": "3/5 links lack role words: ['🏢 Adecco UK Sheffield · IT ↗', '🏢 Hays Sheffield · IT & technology ↗', '🏢 Michael Page Sheffield · Technology ↗']",
+     "reply": "Job Elf · Who to contact for your top jobs | ### Recruiters who hire for ux designer jobs in Sheffield 5 tech & IT agencies in or near Sheffield. Pick one and call or send your CV. - 🏢 **[Reed](https://www.reed.com/offices/reed-recruitment-sheffield)** · Marke"
+    }
+   ],
+   "root_cause_hint": "extras.py role_recruiters link builder (city/role terms)"
+  }
+ ],
+ "failed_ids": {
+  "ae1909": [
+   "recruiters_match"
+  ]
+ },
+ "filters": {
+  "sample": 0,
+  "only": "recruiters_links,recruiters_match",
+  "shard": ""
+ },
+ "diff": {
+  "prev_run": "push-rec-sample2",
+  "prev_when": "2026-12-15 12:39:46",
+  "scenario_pass_rate": [
+   0.9933,
+   0.8333
+  ],
+  "by_check": {
+   "recruiters_links": [
+    1.0,
+    1.0
+   ],
+   "recruiters_match": [
+    0.8667,
+    0.8333
+   ]
+  },
+  "clusters": [
+   {
+    "check": "recruiters_match",
+    "sig": "recruiter_link_wrong_role",
+    "before": 2,
+    "after": 1
+   }
+  ],
+  "fixed": 2,
+  "newly_failing": 1,
+  "fixed_ids": [
+   "ae3270",
+   "ae3369"
+  ],
+  "newly_failing_ids": [
+   "ae1909"
+  ]
+ }
+}

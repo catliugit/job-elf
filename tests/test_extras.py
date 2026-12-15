@@ -99,8 +99,14 @@ class EventsTests(Base):
         self.assertNotIn("Manchester Data Day", names)  # 20 Dec is outside 12-19 Dec
         self.assertNotIn("Past Data", names)
         self.assertNotIn("Next Year Data", names)
-        self.assertTrue(r["title"].startswith("Job Elf · Events"))
-        self.assertIn("confs.tech", r["markdown"])
+        self.assertTrue(r["title"].startswith("Job Elf · Local meetups"))
+        self.assertIn("Conferences", r["markdown"])  # tech/data roles still get the confs.tech list
+
+    def test_no_tech_conferences_for_non_tech_roles(self):
+        r = extras.events_reply("", NOW, default_role="care assistant", default_city="Glasgow")
+        self.assertNotIn("Conferences", r["markdown"])
+        self.assertFalse([i for i in r["items"] if i["kind"] == "conference"])
+        self.assertIn("Local meetups", r["title"])
 
     def test_city_filter_and_country_fallback(self):
         with mock.patch("urllib.request.urlopen", _Fake()):
@@ -159,43 +165,45 @@ class EventsTests(Base):
 
 
 class RecruiterTests(unittest.TestCase):
+    """Recruiters are real agencies for the role and city (recruiters.py), never LinkedIn or web searches."""
+
     def test_without_companies(self):
         r = extras.recruiters_reply("who should I contact for data analyst roles in London")
-        self.assertTrue(r["title"].startswith("Job Elf · 10 people to contact"))
-        self.assertEqual(len(r["items"]), 10)
-        names = [i["name"] for i in r["items"]]
-        self.assertIn("Technical Recruiter data London", names)
-        self.assertIn("Talent Acquisition data analyst London", names)
-        self.assertIn("Head of Data London", names)
-        self.assertIn("Analytics Manager London", names)
-        self.assertEqual(len(set(n.lower() for n in names)), 10)
-        self.assertIn("never scrapes LinkedIn", r["markdown"])
+        self.assertTrue(r["title"].startswith("Job Elf · Recruiters for"))
+        self.assertGreaterEqual(len(r["items"]), 3)
+        for it in r["items"]:
+            self.assertEqual(it["kind"], "agency")
+            self.assertNotRegex(it["link"], r"linkedin\.com|google\.")
+            self.assertIn("London", it["name"])
+        self.assertNotIn("LinkedIn search", r["markdown"])
         self.assertIn("Tip:", r["markdown"])
 
     def test_with_companies(self):
-        r = extras.recruiters_reply("recruiters for software engineer roles", ["Monzo", "Marks & Spencer"])
-        names = [i["name"] for i in r["items"]]
-        self.assertEqual(names[:4], ["Engineering Manager Monzo", "Recruiter Monzo",
-                                     "Engineering Manager Marks & Spencer", "Recruiter Marks & Spencer"])
-        self.assertEqual(len(r["items"]), 10)
+        # employer names never turn into searches: the list is agencies for the role and place
+        r = extras.recruiters_reply("recruiters for software engineer roles in Manchester", ["Monzo", "Marks & Spencer"])
+        self.assertTrue(r["items"])
+        self.assertFalse(any("Monzo" in i["name"] or "Marks" in i["name"] for i in r["items"]))
 
     def test_cap_with_many_companies(self):
-        r = extras.recruiters_reply("hiring managers for design", [f"Co{i}" for i in range(20)])
-        self.assertEqual(len(r["items"]), 10)
-        self.assertIn("Head of Design Co0", [i["name"] for i in r["items"]])
+        r = extras.recruiters_reply("hiring managers for design in Leeds", [f"Co{i}" for i in range(20)])
+        self.assertLessEqual(len(r["items"]), 8)
 
     def test_link_encoding(self):
-        url = extras.linkedin_people_url("Recruiter Marks & Spencer")
-        self.assertEqual(url, "https://www.linkedin.com/search/results/people/?keywords=Recruiter%20Marks%20%26%20Spencer")
         for it in extras.recruiters_reply("recruiters for marketing in Leeds")["items"]:
-            self.assertTrue(it["link"].startswith("https://www.linkedin.com/search/results/people/?keywords="))
+            self.assertTrue(it["link"].startswith("https://"))
             self.assertNotIn(" ", it["link"])
+            self.assertNotIn("linkedin.com", it["link"])
 
     def test_defaults_from_last_search(self):
         r = extras.recruiters_reply("who should I contact?", ["Monzo"], default_role="data analyst",
                                     default_city="London")
-        self.assertIn("Head of Data Monzo", [i["name"] for i in r["items"]])
-        self.assertIn("data analyst · London", r["title"])
+        self.assertIn("data analyst jobs in London", r["title"])
+        self.assertTrue(any("Data" in i["name"] or "Technology" in i["name"] for i in r["items"]))
+
+    def test_no_padding_when_nothing_verified(self):
+        r = extras.recruiters_reply("recruiters for nurse jobs in Lagos")
+        self.assertEqual(r["items"], [])
+        self.assertIn("none are shown", r["markdown"])
 
     def test_role_titles(self):
         self.assertEqual(extras.hiring_manager_titles("marketing executive")[0], "Head of Marketing")

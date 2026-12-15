@@ -178,7 +178,8 @@ class IndexTests(unittest.TestCase):
         self.assertIn("3", got)
         self.assertNotIn("4", got)
         self.assertEqual([j["id"] for j in sources.location_filter(jobs, "Remote UK")], ["3"])
-        self.assertEqual([j["id"] for j in sources.location_filter(jobs, "San Francisco")], ["4", "3"])
+        # a remote top-up must be open to the searcher's country: 'Remote (Europe)' is not, for San Francisco
+        self.assertEqual([j["id"] for j in sources.location_filter(jobs, "San Francisco")], ["4"])
 
     def test_refresh_isolates_failing_feed(self) -> None:
         companies = [{"name": "Monzo", "ats": "greenhouse", "slug": "monzo"}, {"name": "Zopa", "ats": "lever", "slug": "zopa"}]
@@ -218,7 +219,9 @@ class IndexTests(unittest.TestCase):
         b = {"id": "gh-monzo-1", "title": "data analyst ", "company": "MONZO", "source": "Greenhouse · Monzo"}
         c = {"id": "1", "title": "Other", "company": "Other"}
         merged = sources.merge_jobs([a], [b], [c])
-        self.assertEqual([j["source"] for j in merged], ["Adzuna"])
+        # one copy of the Monzo job, and it is the employer's own posting (Adzuna is an aggregator, round A review)
+        self.assertEqual([j.get("source") for j in merged], ["Greenhouse · Monzo", None])
+        self.assertEqual(len({j["id"] for j in merged}), len(merged))
 
     def test_live_source_failure_is_isolated(self) -> None:
         def boom(*_a, **_k):
@@ -234,12 +237,8 @@ class IndexTests(unittest.TestCase):
 
 
 class WhoToMessageTests(unittest.TestCase):
-    def test_link(self) -> None:
-        url = sources.who_to_message_url("Senior Data Analyst", "Monzo")
-        self.assertEqual(url, "https://www.linkedin.com/search/results/people/?keywords=Head%20of%20Data%20%22Monzo%22")
-        self.assertIn("Engineering%20Manager", sources.who_to_message_url("Backend Engineer", "Wise"))
-        self.assertIn("Recruiter%20%22Acme%22", sources.who_to_message_url("Warehouse Operative", "Acme"))
-        self.assertEqual(sources.who_to_message_url("Data Analyst", ""), "")
+    def test_no_linkedin_search_builder_left(self) -> None:
+        self.assertFalse(hasattr(sources, "who_to_message_url"))  # no LinkedIn search links for people
 
     def test_head_noun_wins(self) -> None:
         self.assertEqual(sources.hiring_title("Product Designer"), "Head of Design")
@@ -275,12 +274,15 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
         with patch.dict(sources.LIVE_SOURCES, {}, clear=True), \
              patch.object(matcher, "resolve_llm_config", return_value=NO_LLM):
             reply = agent.route_message("Data analyst jobs in London, SQL and Python, junior", "agent1qmulti")
-        self.assertTrue(reply["title"].startswith("Job Elf · Top"), reply["title"])
+        self.assertTrue(reply["title"].startswith("Job Elf · Your"), reply["title"])
         self.assertNotIn("not connected", reply["title"])
-        self.assertIn("via Greenhouse · Monzo", reply["text"])
-        self.assertIn("via Lever · Zopa", reply["text"])
+        self.assertIn("Monzo", reply["text"])
+        # Zopa (Lever) scores below 70% fit, so it is never listed, not even later under "more"
+        ranked = agent._get_state("agent1qmulti")["ranked"]
+        self.assertNotIn("via Lever · Zopa", " ".join(f"via {j.get('source')}" for j in ranked))
+        self.assertNotIn("Zopa", reply["text"])
         self.assertNotIn("Who to message ↗", reply["text"])  # per-job link removed; people section instead
-        self.assertIn("Scanned 2 live jobs from 2 sources", reply["text"])
+        self.assertIn("Checked 2 live jobs today", reply["text"])
         payload = json.dumps(reply["metadata"])
         self.assertNotIn("Who to message", payload)
 
@@ -293,7 +295,8 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
             res = matcher.find_matches("Data analyst jobs in London, SQL")
         self.assertIsNone(res["error"])
         by_source = {j["source"] for j in res["ranked"]}
-        self.assertEqual(by_source, {"Adzuna", "Lever · Zopa", "The Muse"})  # Greenhouse Monzo deduped vs Adzuna
+        # Monzo deduped: the employer's Greenhouse posting is kept over the Adzuna copy (round A review)
+        self.assertEqual(by_source, {"Greenhouse · Monzo", "Lever · Zopa", "The Muse"})
         self.assertEqual(res["n_sources"], 4)
         self.assertEqual(res["n_scanned"], 2 + 1 + 1)
 
@@ -310,8 +313,9 @@ class FindMatchesMultiSourceTests(unittest.TestCase):
                   "matches": [{"id": "1", "title": "Data Analyst", "company": "Monzo", "location": "London",
                                "url": "https://x", "score": 80, "why": "w", "source": "Greenhouse · Monzo"}]}
         text, meta = cards.results_card(result)
-        self.assertIn("Scanned 100 live jobs from 5 sources", text)
-        self.assertIn("via Greenhouse · Monzo", meta["card_payload"])
+        self.assertIn("Checked 100 live jobs today", text)
+        self.assertNotIn("via Greenhouse", meta["card_payload"])  # source names mean nothing to most users
+        self.assertIn("Apply at Monzo", meta["card_payload"])
         self.assertNotIn("linkedin.com/search/results/people", meta["card_payload"])  # per-job link removed
 
 

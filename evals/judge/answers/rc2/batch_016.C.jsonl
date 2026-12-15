@@ -1,0 +1,4 @@
+{"reply_id": "ae1468:0", "items": [{"idx": 2, "role_relevant": {"v": "no", "why": "operations manager role, shares a word with product manager only"}}]}
+{"reply_id": "ae1614:0", "items": [{"idx": 1, "role_relevant": {"v": "yes", "why": "title is an auditor role; no audit type was asked"}}]}
+{"reply_id": "ae4819:0", "items": [{"idx": 0, "location_ok": {"v": "yes", "why": "UK location text marked remote, as asked"}}, {"idx": 1, "location_ok": {"v": "yes", "why": "UK location text marked remote, as asked"}}, {"idx": 2, "location_ok": {"v": "yes", "why": "UK location text marked remote, as asked"}}]}
+{"reply_id": "ae2111:0", "items": [{"idx": 2, "role_relevant": {"v": "no", "why": "BSL level 6 communication role is a specialist profession, not general support work"}}]}

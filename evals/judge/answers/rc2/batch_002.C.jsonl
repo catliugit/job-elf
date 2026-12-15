@@ -1,0 +1,4 @@
+{"reply_id": "ae0884:2", "items": [{"idx": 0, "role_relevant": {"v": "no", "why": "administers an inventory/supplies system, a different job from IT systems administration"}}]}
+{"reply_id": "ae0825:0", "items": [{"idx": 2, "role_relevant": {"v": "yes", "why": "title is an operations manager role (school business lead)"}}]}
+{"reply_id": "ae2879:0", "items": [{"idx": 0, "role_relevant": {"v": "unsure", "why": "BI analyst is a near neighbour of business analyst but more data/reporting focused"}}]}
+{"reply_id": "ae3942:3", "items": [{"idx": 2, "role_relevant": {"v": "unsure", "why": "software engineer on a data solutions team, may or may not be data engineering work"}}]}

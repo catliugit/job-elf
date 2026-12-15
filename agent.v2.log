@@ -1,0 +1,74 @@
+Starting Fetch.ai agent: job-elf
+Agentverse address: agent1qgzc2v476qalsxh5yf0p3gd4djcv49hdff7h34u6hx0p6nxx4v8p5h9g42a
+Agentverse profile: https://agentverse.ai/agents/details/agent1qgzc2v476qalsxh5yf0p3gd4djcv49hdff7h34u6hx0p6nxx4v8p5h9g42a/profile
+INFO:     [job-elf]: Starting agent with address: agent1qgzc2v476qalsxh5yf0p3gd4djcv49hdff7h34u6hx0p6nxx4v8p5h9g42a
+INFO:     [job-elf]: Agent inspector available at https://agentverse.ai/inspect/?uri=http%3A//127.0.0.1%3A8001&address=agent1qgzc2v476qalsxh5yf0p3gd4djcv49hdff7h34u6hx0p6nxx4v8p5h9g42a
+INFO:     [job-elf]: Starting server on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     [job-elf]: Starting mailbox client for https://agentverse.ai
+INFO:     [job-elf]: Agent registration status updated to active
+INFO:     [job-elf]: Manifest published successfully: AgentChatProtocol
+INFO:     [uagents.registration]: Registration on Almanac API successful
+WARNING:  [uagents.registration]: I do not have enough funds to register on Almanac contract
+WARNING:  [uagents.registration]: To enable contract registration, send funds to wallet address: fetch12xmeqj5rgfjywjjm6kyd4h56k44qn2wxn9kdck
+WARNING:  [uagents.registration]: To register on testnet Almanac contract, create agent with 'Agent(..., network="testnet")'
+[INFO] visa: visa sponsor register: 128554 names
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+[WARNING] job_elf.sources: index feed failed: Workable · Bupa HTTPError
+[WARNING] job_elf.sources: index feed failed: Workable · Lantum HTTPError
+[WARNING] job_elf.sources: index feed failed: Workable · Pharmacy2U HTTPError
+[WARNING] job_elf.sources: index feed failed: Workable · Third Space Learning HTTPError
+[WARNING] job_elf.sources: index feed failed: SmartRecruiters · Aramark TimeoutError
+[WARNING] job_elf.sources: index feed failed: Workable · Zoopla HTTPError
+[INFO] job_elf.sources: index refresh: 142/148 feeds ok in 9.4s, 15921 jobs | arbeitnow=600, ashby=3365, greenhouse=8746, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2084, workable=46
+INFO:     [uagents.registration]: Registration on Almanac API successful
+[WARNING] job_elf.sources: index feed failed: Workable · Bupa HTTPError
+[WARNING] job_elf.sources: index feed failed: Workable · Lantum HTTPError
+[WARNING] job_elf.sources: index feed failed: SmartRecruiters · AbbVie TimeoutError
+[WARNING] job_elf.sources: index feed failed: Workable · Pharmacy2U HTTPError
+[WARNING] job_elf.sources: index feed failed: Workable · Third Space Learning HTTPError
+[WARNING] job_elf.sources: index feed failed: Workable · Zoopla HTTPError
+[INFO] job_elf.sources: index refresh: 142/148 feeds ok in 14.4s, 15920 jobs | arbeitnow=600, ashby=3366, greenhouse=8744, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2084, workable=46
+[INFO] job_elf.sources: index refresh: 148/148 feeds ok in 12.4s, 15914 jobs | arbeitnow=600, ashby=3365, greenhouse=8744, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+INFO:     [uagents.registration]: Registration on Almanac API successful
+[INFO] job_elf.sources: index refresh: 148/148 feeds ok in 11.5s, 15909 jobs | arbeitnow=600, ashby=3365, greenhouse=8739, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+[INFO] job_elf.sources: index refresh: 148/148 feeds ok in 12.3s, 15909 jobs | arbeitnow=600, ashby=3363, greenhouse=8741, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+INFO:     [uagents.registration]: Registration on Almanac API successful
+[WARNING] job_elf.sources: index feed failed: SmartRecruiters · Aramark TimeoutError
+[INFO] job_elf.sources: index refresh: 147/148 feeds ok in 17.3s, 15910 jobs | arbeitnow=600, ashby=3362, greenhouse=8742, himalayas=60, hn=207, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+[WARNING] job_elf.sources: index feed failed: Hacker News TimeoutError
+[INFO] job_elf.sources: index refresh: 147/148 feeds ok in 22.4s, 15909 jobs | arbeitnow=600, ashby=3361, greenhouse=8742, himalayas=60, hn=207, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+INFO:     [uagents.registration]: Registration on Almanac API successful
+[INFO] job_elf.sources: index refresh: 148/148 feeds ok in 17.9s, 15910 jobs | arbeitnow=600, ashby=3362, greenhouse=8743, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+[INFO] job_elf.sources: index refresh: 148/148 feeds ok in 9.9s, 15911 jobs | arbeitnow=600, ashby=3363, greenhouse=8743, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+INFO:     [uagents.registration]: Registration on Almanac API successful
+[WARNING] job_elf.sources: index feed failed: Recruitee · Channable HTTPError
+[WARNING] job_elf.sources: index feed failed: Recruitee · Florence HTTPError
+[WARNING] job_elf.sources: index feed failed: Recruitee · Vandebron HTTPError
+[INFO] job_elf.sources: index refresh: 145/148 feeds ok in 20.4s, 15910 jobs | arbeitnow=600, ashby=3363, greenhouse=8742, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+[WARNING] job_elf.sources: index feed failed: Lever · Palantir TimeoutError
+[INFO] job_elf.sources: index refresh: 148/149 feeds ok in 15.9s, 15908 jobs | arbeitnow=600, ashby=3363, greenhouse=8740, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+INFO:     [uagents.registration]: Registration on Almanac API successful
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+[WARNING] job_elf.sources: index feed failed: SmartRecruiters · AbbVie TimeoutError
+[WARNING] job_elf.sources: index feed failed: Lever · Farfetch TimeoutError
+[INFO] job_elf.sources: index refresh: 146/148 feeds ok in 11.8s, 15910 jobs | arbeitnow=600, ashby=3364, greenhouse=8741, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+[INFO] job_elf.sources: index refresh: 148/148 feeds ok in 9.5s, 15909 jobs | arbeitnow=600, ashby=3363, greenhouse=8741, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+INFO:     [uagents.registration]: Registration on Almanac API successful
+[INFO] job_elf.sources: index refresh: 148/148 feeds ok in 24.4s, 15911 jobs | arbeitnow=600, ashby=3363, greenhouse=8744, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2078, workable=46
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+[INFO] job_elf.sources: index refresh: 148/148 feeds ok in 13.0s, 15910 jobs | arbeitnow=600, ashby=3363, greenhouse=8742, himalayas=60, hn=206, jobicy=50, lever=438, recruitee=214, remoteok=100, remotive=12, smartrecruiters=2079, workable=46
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination
+ERROR:    [job-elf]: Failed to retrieve messages: 503:upstream connect error or disconnect/reset before headers. reset reason: connection termination

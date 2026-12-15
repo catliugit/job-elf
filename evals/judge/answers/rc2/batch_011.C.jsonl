@@ -1,0 +1,4 @@
+{"reply_id": "ae2619:0", "items": [{"idx": 1, "role_relevant": {"v": "unsure", "why": "mixed product owner and business analyst title, only partly analyst work"}}]}
+{"reply_id": "ae1863:0", "items": [{"idx": 2, "location_ok": {"v": "unsure", "why": "location says remote US but title names Fairfax VA; page conflicts"}}]}
+{"reply_id": "ae2910:0", "items": [{"idx": 0, "role_relevant": {"v": "no", "why": "research operations is an ops role, not a researcher"}}, {"idx": 1, "role_relevant": {"v": "no", "why": "research operations is an ops role, not a researcher"}}]}
+{"reply_id": "ae2061:0", "items": [{"idx": 0, "level_ok": {"v": "yes", "why": "internship suits someone with no experience"}}]}

@@ -7,8 +7,12 @@ Background index (refreshed in a daemon thread, queries never touch the network 
   - Hacker News "Ask HN: Who is hiring?" (official Algolia API)
   - Remotive (their terms ask for <= 4 calls/day, so it refreshes every 6h) and Arbeitnow (no search param)
   - Remote feeds: Himalayas, Jobicy, Remote OK (their terms: link back to Remote OK and credit it as source)
+  - UK non-tech sources from sources_uk.py: NHS Jobs, Teaching Vacancies, SmartRecruiters keyword pulls
+    (Greene King, Aramark), Teamtailor/Pinpoint boards, and (behind one flag) the M&S / Morrisons /
+    Sainsbury's / Next / Asda / John Lewis / Amazon careers-site endpoints
 Live at query time (concurrent, short timeout, failures skipped):
   - The Muse public jobs API (Adzuna is called from matcher.find_matches alongside this)
+  - NHS Jobs, only for health/care roles (sources_uk.nhs_live_search; other roles make no call)
 
 Every job has the jobs.py shape plus a `source` label, e.g. "Greenhouse · Monzo".
 Logs only source names and error types, never user text.
@@ -17,6 +21,8 @@ Logs only source names and error types, never user text.
 from __future__ import annotations
 
 import concurrent.futures
+import contextlib
+import functools
 import json
 import logging
 import os
@@ -155,8 +161,8 @@ def parse_ashby(data: Any, company: str, slug: str) -> list[dict[str, str]]:
             continue
         location = str(raw.get("location") or "")
         extra = [s.get("location") for s in raw.get("secondaryLocations") or [] if isinstance(s, dict) and s.get("location")]
-        if extra:
-            location = ", ".join([location] + extra[:3])
+        if extra:  # '; ' between places: 'Dublin, Spain' would read as a Dublin in Spain
+            location = "; ".join([location] + extra[:3])
         if (raw.get("workplaceType") == "Remote" or (raw.get("isRemote") and not raw.get("workplaceType"))) \
                 and "remote" not in location.lower():
             location = f"{location} (Remote)".strip()
@@ -413,6 +419,7 @@ _ATS_LABEL = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "s
               "workable": "Workable", "recruitee": "Recruitee"}
 _FAST_ATS = {"smartrecruiters", "workable", "recruitee"}
 SR_MAX_PAGES = 2
+SR_MAX_PAGES_COUNTRY = 8  # a country-filtered (UK) board: up to 800 jobs (Home Instead, City & County, BaxterStorey have 500+)
 
 
 def load_companies(path: Path = COMPANIES_PATH) -> list[dict[str, str]]:
@@ -431,7 +438,7 @@ def fetch_board(company: dict[str, str], timeout: float = BOARD_TIMEOUT_SECONDS)
     if company.get("country"):
         url += "&country=" + urllib.parse.quote(str(company["country"]))
     out: list[dict[str, str]] = []
-    for page in range(SR_MAX_PAGES):
+    for page in range(SR_MAX_PAGES_COUNTRY if company.get("country") else SR_MAX_PAGES):
         data = fetch_json(f"{url}&offset={page * 100}", timeout)
         out.extend(parser(data, company["name"], company["slug"]))
         if (page + 1) * 100 >= int((data or {}).get("totalFound") or 0):
@@ -510,8 +517,21 @@ def muse_search(role: str, location: str | None, timeout: float = LIVE_TIMEOUT_S
     return parse_muse(fetch_json(url, timeout))
 
 
+class SkipSource(Exception):
+    """A live source that doesn't apply to this search (e.g. NHS Jobs for a developer role): no call made,
+    not counted as a source that answered, nothing logged."""
+
+
+def nhs_search(role: str, location: str | None, timeout: float = LIVE_TIMEOUT_SECONDS) -> list[dict[str, str]]:
+    import sources_uk  # lazy: sources_uk imports this module
+
+    if not sources_uk.is_health_role(role) or not (location or "").strip():
+        raise SkipSource("NHS Jobs")
+    return sources_uk.nhs_live_search(role, location, timeout)
+
+
 # Live (query-time) sources other than Adzuna: name -> fn(role, location, timeout).
-LIVE_SOURCES: dict[str, Callable[..., list[dict[str, str]]]] = {"The Muse": muse_search}
+LIVE_SOURCES: dict[str, Callable[..., list[dict[str, str]]]] = {"The Muse": muse_search, "NHS Jobs": nhs_search}
 
 
 # ---------------------------------------------------------------------------
@@ -532,10 +552,120 @@ def _index_tasks() -> list[tuple[str, str, Callable[[], list[dict[str, str]]], f
     tasks.append(("remoteok", "Remote OK", fetch_remoteok, REFRESH_SECONDS))
     tasks.append(("arbeitnow", "Arbeitnow", fetch_arbeitnow, REFRESH_SECONDS))
     tasks.append(("remotive", "Remotive", fetch_remotive, SLOW_FEED_REFRESH_SECONDS))
+    try:
+        import sources_uk  # lazy: sources_uk imports this module
+
+        tasks.extend(sources_uk.index_tasks())
+    except Exception as exc:  # noqa: BLE001 - the UK feeds must never break the rest of the index
+        LOGGER.warning("uk sources unavailable: %s", type(exc).__name__)
+    try:
+        import sources_us  # lazy: sources_us imports this module
+
+        tasks.extend(sources_us.index_tasks())
+    except Exception as exc:  # noqa: BLE001 - the US feeds must never break the rest of the index
+        LOGGER.warning("us sources unavailable: %s", type(exc).__name__)
+    try:
+        import sources_remote  # lazy: sources_remote imports this module
+
+        tasks.extend(sources_remote.index_tasks())
+    except Exception as exc:  # noqa: BLE001 - the extra remote feeds must never break the rest of the index
+        LOGGER.warning("remote sources unavailable: %s", type(exc).__name__)
+    try:
+        import sources_more  # lazy: Workable XML, more ATS boards, JSON-LD careers sites
+
+        tasks.extend(sources_more.index_tasks())
+    except Exception as exc:  # noqa: BLE001 - the extra feeds must never break the rest of the index
+        LOGGER.warning("more sources unavailable: %s", type(exc).__name__)
     return tasks
 
 
+def source_name(label: str) -> str:
+    """The site a job came from, for 'via {source}' on cards: 'via Remote OK' -> 'Remote OK', 'Greenhouse · Monzo' ->
+    'Greenhouse', 'City of Seattle (governmentjobs.com)' -> 'governmentjobs.com', 'NHS Jobs' -> 'NHS Jobs'."""
+    label = re.sub(r"^via\s+", "", str(label or "").strip())
+    paren = re.search(r"\(([^)]*\.[a-z]{2,}[^)]*)\)$", label)
+    return paren.group(1) if paren else label.split(" · ", 1)[0].strip()
+
+
+def add_source_fields(jobs: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Every job keeps `source_name` and `source_url` (its page on that site), so a card can say 'via {source}'
+    (Remotive, Remote OK, Jobicy, Himalayas and WWR require it)."""
+    for j in jobs:
+        if isinstance(j, dict) and "source_name" not in j:
+            j["source_name"] = source_name(j.get("source", ""))
+            j["source_url"] = str(j.get("url") or "")
+    return jobs
+
+
+_UK_FEEDS = ("nhs", "teaching", "uni", "smartrecruiters-uk", "pinpoint", "teamtailor")
+_US_FEEDS = ("nyc-jobs", "neogov", "greenhouse-us", "lever-us", "ashby-us", "smartrecruiters-us", "workday-us")
+
+
+@functools.lru_cache(maxsize=1)
+def _company_countries() -> dict:
+    try:
+        return {f"{c['ats']}:{c['slug']}": str(c["country"]).upper() for c in load_companies() if c.get("country")}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def feed_country(key: str) -> str | None:
+    """The country (ISO2) a feed's jobs are in when the feed itself says so: UK-only boards, the -uk/-us pulls,
+    companies.json 'country'. geo reads 'Newcastle' on a UK board as Newcastle upon Tyne, not Australia's."""
+    kind = str(key or "").split(":", 1)[0]
+    if kind in _UK_FEEDS:
+        return "GB"
+    if kind in _US_FEEDS:
+        return "US"
+    return _company_countries().get(":".join(str(key or "").split(":")[:2]))
+
+
+def add_geo(key: str, jobs: list) -> None:
+    """Read every job's location once at ingest (geo.normalize is memoised per string and hint, so searches and
+    distances reuse it). The job keeps only its feed's country (`geo_hint`): job dicts are saved as JSON."""
+    import geo
+
+    hint = feed_country(key)
+    seen: dict = {}  # country -> jobs of this feed placed there (feeds with no country of their own)
+    import places
+
+    for j in jobs:
+        if isinstance(j, dict):
+            if j.get("location"):  # a carer's '(Remote)' is a feed mistake: on-site at the place listed
+                j["location"] = places.on_site_location(j.get("title"), j["location"])
+            if hint:
+                j["geo_hint"] = hint
+            g = geo.normalize(str(j.get("location") or ""), j.get("geo_hint"))
+            if not hint:
+                for c in {loc["country"] for loc in g["locs"] if loc.get("country") and not loc.get("remote")}:
+                    seen[c] = seen.get(c, 0) + 1
+    main = [c for c, n in sorted(seen.items(), key=lambda kv: -kv[1]) if n >= 3][:4]
+    if hint or not main:
+        return
+    # a town name that is also a town elsewhere is read in a country the company hires in: Doctolib's 'Orléans' is
+    # France's, not the Ottawa suburb, when its other jobs are in France and Germany and none are in Canada
+    for j in jobs:
+        if not isinstance(j, dict) or j.get("geo_hint"):
+            continue
+        loc = str(j.get("location") or "")
+        cs = {x["country"] for x in geo.normalize(loc)["locs"] if x.get("country") and not x.get("remote")}
+        if not cs or any(seen.get(c, 0) > 1 for c in cs):
+            continue
+        pops = [(x.get("country"), x.get("pop") or 0) for x in geo.parse_place(loc).get("candidates") or []]
+        top = max((n for _, n in pops), default=0)
+        for c in main:
+            # only between towns of a similar size: Asana's 'Paris' stays Paris, France (never Paris, Texas)
+            if not top or max((n for cc, n in pops if cc == c), default=0) < top / 2:
+                continue
+            got = [x for x in geo.normalize(loc, c)["locs"] if not x.get("remote")]
+            if got and all(x.get("country") == c for x in got):
+                j["geo_hint"] = c
+                break
+
+
 def _store(key: str, label: str, jobs: list[dict[str, str]]) -> None:
+    add_source_fields(jobs)
+    add_geo(key, jobs)
     with _LOCK:
         _FEEDS[key] = {"label": label, "jobs": jobs, "fetched": time.time()}
 
@@ -590,13 +720,60 @@ def log_source_counts(elapsed: float, ok: int, due: int) -> None:
                 ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
 
 
+SNAPSHOT_KEEP_SECONDS = 3 * 24 * 3600  # a feed from another process is kept in the snapshot for up to 3 days
+
+
+_SNAPSHOT_HEAD = '"feeds": {'
+
+
+def _snapshot_feeds(path: Path, line_format_only: bool = False):
+    """(key, read_feed) pairs from a snapshot. save_snapshot writes one feed per line, so only one feed is ever parsed
+    at a time (a 60 MB json.loads peaked at ~540 MB on a 1 GB server, rc1 review). Older one-line snapshots are parsed
+    whole, unless line_format_only."""
+    with path.open(encoding="utf-8") as fh:
+        head = fh.readline(200)
+        if not head.rstrip("\n").endswith(_SNAPSHOT_HEAD):
+            if line_format_only:
+                return
+            fh.seek(0)
+            for key, feed in (json.load(fh).get("feeds") or {}).items():
+                yield key, (lambda feed=feed: feed)
+            return
+        decoder = json.JSONDecoder()
+        for line in fh:
+            line = line.rstrip().rstrip(",")
+            if line.startswith('"'):
+                key, end = decoder.raw_decode(line)
+                yield key, (lambda rest=line[end:].lstrip()[1:]: json.loads(rest))
+
+
 def save_snapshot(path: Path = INDEX_CACHE_PATH) -> None:
+    """Write the index one feed per line (no whole-index JSON string in memory, and the old file is never parsed
+    whole: feeds another process wrote are copied over one at a time)."""
     try:
         with _LOCK:
-            data = {"saved": time.time(), "feeds": dict(_FEEDS)}
+            feeds = dict(_FEEDS)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        now = time.time()
+        with tmp.open("w", encoding="utf-8") as out:
+            out.write('{"saved": %s, %s\n' % (json.dumps(now), _SNAPSHOT_HEAD))
+            sep = ""
+            for key, feed in feeds.items():
+                out.write(sep + json.dumps(key) + ": " + json.dumps(feed))
+                sep = ",\n"
+            try:  # keep feeds another process wrote that this one doesn't know (an older copy must never drop UK feeds)
+                for key, read_feed in _snapshot_feeds(path, line_format_only=True):
+                    if key in feeds:
+                        continue
+                    feed = read_feed()
+                    if isinstance(feed, dict) and isinstance(feed.get("jobs"), list) \
+                            and now - float(feed.get("fetched") or 0) < SNAPSHOT_KEEP_SECONDS:
+                        out.write(sep + json.dumps(key) + ": " + json.dumps(feed))
+                        sep = ",\n"
+            except (OSError, ValueError, AttributeError, TypeError):
+                pass
+            out.write("\n}}\n")
         os.replace(tmp, path)
     except Exception as exc:  # noqa: BLE001
         LOGGER.warning("index snapshot save failed: %s", type(exc).__name__)
@@ -604,15 +781,27 @@ def save_snapshot(path: Path = INDEX_CACHE_PATH) -> None:
 
 def load_snapshot(path: Path = INDEX_CACHE_PATH) -> int:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        feeds = data.get("feeds") or {}
-    except (OSError, ValueError, AttributeError):
-        return 0
-    with _LOCK:
-        for key, feed in feeds.items():
-            if isinstance(feed, dict) and isinstance(feed.get("jobs"), list) and key not in _FEEDS:
-                _FEEDS[key] = feed
-    return len(feeds)
+        import sources_more  # lazy: grey feeds are not loaded while JOB_ELF_UNPUBLISHED_SOURCES is off
+
+        skip = sources_more.skip_feed
+    except Exception:  # noqa: BLE001
+        skip = lambda key: False  # noqa: E731
+    seen = 0
+    try:
+        for key, read_feed in _snapshot_feeds(path):
+            seen += 1
+            with _LOCK:
+                if key in _FEEDS or skip(key):
+                    continue
+            feed = read_feed()
+            if isinstance(feed, dict) and isinstance(feed.get("jobs"), list):
+                add_source_fields(feed["jobs"])
+                add_geo(key, feed["jobs"])
+                with _LOCK:
+                    _FEEDS.setdefault(key, feed)
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    return seen
 
 
 def _refresh_loop() -> None:
@@ -645,6 +834,12 @@ def enabled() -> bool:
     return _STATE["enabled"]
 
 
+def network_enabled() -> bool:
+    """Query-time network calls outside a job search (NHS Jobs for a town, live events) are allowed: the real
+    switch, not the enabled() function tests patch to fake an index (so offline tests never go online)."""
+    return bool(_STATE["enabled"])
+
+
 def set_enabled(value: bool) -> None:
     _STATE["enabled"] = bool(value)
 
@@ -672,20 +867,170 @@ def _tokens(text: str) -> list[str]:
     return [t for t in re.findall(r"[a-z0-9+#]+", (text or "").lower()) if t not in _STOP]
 
 
-def _tok_match(a: str, b: str) -> bool:
+# Short forms and word families that should count as the same title word.
+_WORD_FAMILIES = [
+    {"admin", "administrator", "administrative", "administration"},
+    {"physio", "physiotherapist", "physiotherapy"},
+    {"accountant", "accounting", "accountancy"},
+    {"nurse", "nursing"},
+    {"dev", "developer"},
+    {"exec", "executive"},
+    {"mgr", "manager"},
+    {"carer", "caring"},
+    {"finance", "financial"},
+]
+_FAMILY_OF = {w: i for i, fam in enumerate(_WORD_FAMILIES) for w in fam}
+# -er words whose bare stem is a different thing: 'officer' is not 'office', 'marketer' is not 'market'.
+_EXACT_BASES = {"market", "account", "engine", "office", "corn", "count", "labour", "labor"}
+# Verbs ads use for anything ('Join our team', 'Joining bonus'): their -er job ('joiner') never matches them
+_VERB_ONLY_BASES = {"join"}
+
+
+def _singular(w: str) -> str:
+    if len(w) > 4 and w.endswith("ies"):
+        return w[:-3] + "y"
+    if len(w) > 4 and w.endswith("es") and w[:-2].endswith(("ss", "x", "ch", "sh")):
+        return w[:-2]
+    if len(w) > 3 and w.endswith("s") and not w.endswith(("ss", "us", "is")):
+        return w[:-1]
+    return w
+
+
+def _stems(base: str) -> set:
+    return {base, base + "e"} | ({base[:-1]} if base[-1] == base[-2] else set())
+
+
+@functools.lru_cache(maxsize=65536)
+def _word_forms(w: str) -> frozenset:
+    """Forms a title word can match on. Plurals; -er and -ing share a stem (teacher ~ teaching, planner ~
+    planning); an -er word matches its bare verb (designer ~ design); -ing matches the -er noun it names
+    (engineering ~ engineer). A bare word never matches an -ing word ('market' is not 'marketing', 'shop'
+    is not 'shopping') and there are no loose prefixes ('team' is not 'teacher', 'development' is not
+    'developer', 'softwaretester' is not 'software')."""
+    w = _singular(w)
+    forms = {w}
+    if w in _FAMILY_OF:
+        forms.add(f"#fam{_FAMILY_OF[w]}")
+    if w.endswith("er") and not w.endswith("eer") and len(w) >= 6:
+        stems = set() if w[:-2] in _VERB_ONLY_BASES else _stems(w[:-2])
+        forms |= {"#" + c for c in stems} | {c for c in stems if c not in _EXACT_BASES}
+    elif w.endswith("ing") and len(w) >= 7:
+        base = w[:-3]
+        forms |= set() if base in _VERB_ONLY_BASES else {"#" + c for c in _stems(base)}
+        if base.endswith("er"):
+            forms.add(base)
+    return frozenset(forms)
+
+
+@functools.lru_cache(maxsize=262144)
+def word_match(a: str, b: str) -> bool:
+    """Do two lowercase title words mean the same thing (plural, -er/-ing, short form)?"""
     if a == b:
         return True
-    n = min(6, len(a) - 1, len(b) - 1)
-    return n >= 3 and a[:n] == b[:n]
+    return not _word_forms(a).isdisjoint(_word_forms(b))
+
+
+def _tok_match(a: str, b: str) -> bool:
+    return word_match(a, b)
+
+
+# Phrases that name the same job: 'UX researcher' = 'User researcher', 'UI designer' = 'User interface designer'.
+# UK frontline titles differ by employer: supermarkets say 'Customer Assistant' for a retail/shop assistant,
+# Amazon says 'Warehouse Associate', care homes say 'Care Worker' or 'Carer' for a care assistant.
+_ROLE_SYNONYMS = [
+    ("user researcher", "ux researcher"), ("user research", "ux research"),
+    ("user experience", "ux"), ("user interface", "ui"), ("business intelligence", "bi"),
+    ("retail assistant", "customer assistant"), ("retail assistant", "sales assistant"),
+    ("retail assistant", "shop assistant"), ("retail assistant", "store assistant"),
+    ("retail assistant", "sales associate"), ("retail assistant", "customer advisor"),
+    ("retail assistant", "retail colleague"), ("retail assistant", "store colleague"),
+    # US shop-floor titles: 'Store Associate', 'Retail Sales Floor Support', 'Stylist (Retail)'
+    ("retail assistant", "retail associate"), ("retail assistant", "store associate"),
+    ("retail assistant", "sales floor"), ("retail assistant", "retail stylist"),
+    ("retail assistant", "retail sales advisor"), ("retail assistant", "retail advisor"),
+    ("warehouse operative", "warehouse associate"), ("warehouse operative", "warehouse worker"),
+    ("warehouse operative", "warehouse assistant"), ("warehouse operative", "warehouse colleague"),
+    ("warehouse operative", "warehouse team member"),
+    ("care assistant", "care worker"), ("care assistant", "carer"), ("care assistant", "healthcare assistant"),
+    ("care assistant", "care support worker"), ("security officer", "security guard"),
+    ("hca", "healthcare assistant"), ("rgn", "registered nurse"), ("ta", "teaching assistant"),
+    ("chef", "cook"),
+    # warehouse, security, nursing and school wording people actually type
+    ("picker packer", "warehouse operative"), ("order picker", "warehouse operative"),
+    ("door supervisor", "security officer"), ("newly qualified nurse", "staff nurse"),
+    ("primary school teacher", "primary teacher"), ("secondary school teacher", "secondary teacher"),
+    ("kitchen porter", "kitchen assistant"),
+]
+# A title splits into parts that each name one thing: 'Executive Assistant, Marketing',
+# 'Software Engineer II – Platform Observability & Analytics', 'Company | Role | Location'.
+_SEGMENT_RE = re.compile(r"[,;|()\[\]:–—]|\s-\s|\s-(?=\S)|(?<=\S)-\s")
+
+
+def role_variants(role: str) -> list[str]:
+    """The role plus same-meaning spellings ('UX researcher' -> 'user researcher')."""
+    return list(_role_variants(role))
+
+
+@functools.lru_cache(maxsize=4096)
+def _role_variants(role: str) -> tuple:
+    base = " ".join(_tokens(role))
+    out = [base]
+    for _ in range(3):  # a few passes so chains work both ways ('carer' -> 'care assistant' -> 'care worker')
+        size = len(out)
+        for a, b in _ROLE_SYNONYMS:
+            for src, dst in ((a, b), (b, a)):
+                for v in list(out):
+                    new = re.sub(rf"(?<![a-z0-9]){re.escape(src)}(?![a-z0-9])", dst, v)
+                    if new != v and new not in out:
+                        out.append(new)
+        if len(out) == size:
+            break
+    return tuple(v for v in out if v)
+
+
+def _segment_hits(want: list[str], title: str) -> list[list[bool]]:
+    """For each part of the title: which role words it has."""
+    return [[any(_tok_match(w, h) for h in _tokens(seg)) for w in want]
+            for seg in _SEGMENT_RE.split((title or "").lower()) if seg.strip()]
+
+
+def role_fit(role: str, title: str) -> float:
+    """0-1: how much of the role names this title. The words must sit in ONE part of the title, and the head
+    noun (last role word) must be there too: 'Product designer' is not 'Accounting Product Specialist;
+    designers', 'Marketing assistant' is not 'Executive Assistant, Marketing'."""
+    best = 0.0
+    for variant in role_variants(role):
+        want = variant.split()
+        for hits in _segment_hits(want, title):
+            frac = sum(hits) / len(want)
+            if len(want) > 1 and not hits[-1]:
+                frac = min(frac, 0.5)
+            best = max(best, frac)
+    return best
+
+
+@functools.lru_cache(maxsize=131072)
+def _title_forms(title: str) -> frozenset:
+    """Every form any word of this title can match on (see _word_forms): w matches the title's words iff
+    _word_forms(w) meets this set. Cached, so a search over the whole index stays fast with many synonyms."""
+    forms: set = set()
+    for h in _tokens(title):
+        forms |= _word_forms(h)
+    return frozenset(forms)
 
 
 def role_matches(role: str, title: str) -> bool:
-    want = _tokens(role)
-    if not want:
-        return False
-    have = _tokens(title)
-    hits = sum(1 for w in want if any(_tok_match(w, h) for h in have))
-    return hits == len(want) or (len(want) >= 3 and hits >= len(want) - 1)
+    have = _title_forms(title or "")
+    for i, variant in enumerate(_role_variants(role)):
+        want = variant.split()
+        slack = 1 if len(want) >= 3 and i == 0 else 0  # 3+ word roles may miss one word (never via a synonym)
+        if sum(1 for w in want if not _word_forms(w).isdisjoint(have)) < len(want) - slack:
+            continue  # quick bag-of-words check first
+        for hits in _segment_hits(want, title):
+            n = sum(hits)
+            if n >= len(want) - slack and hits[-1]:
+                return True
+    return False
 
 
 def _has_word(hay: str, word: str) -> bool:
@@ -693,10 +1038,9 @@ def _has_word(hay: str, word: str) -> bool:
 
 
 def _is_uk(loc: str) -> bool:
-    from matcher import UK_CITIES
+    import places
 
-    low = loc.lower()
-    return any(_has_word(low, w) for w in UK_WORDS) or any(_has_word(low, c.lower()) for c in UK_CITIES)
+    return places.in_country(loc or "", "united kingdom")
 
 
 def location_filter(jobs: list[dict[str, str]], location: str | None, min_hits: int = 3) -> list[dict[str, str]]:
@@ -706,36 +1050,164 @@ def location_filter(jobs: list[dict[str, str]], location: str | None, min_hits: 
     def remote(j: dict[str, str]) -> bool:
         return "remote" in j.get("location", "").lower()
 
-    def remote_ok(j: dict[str, str]) -> bool:
-        low = j.get("location", "").lower()
-        return remote(j) and (any(_has_word(low, w) for w in REMOTE_OK_WORDS) or not re.search(r"\b(us|usa|united states|canada|americas|latam|apac|asia|australia|india|japan)\b", low))
-
     loc = (location or "").strip().lower()
     if not loc:
         return list(jobs)  # no location given: anywhere + remote, no UK bias
-    if "remote" in loc:
-        tier = [j for j in jobs if remote_ok(j)]
-        return tier if len(tier) >= min_hits else tier + [j for j in jobs if remote(j) and j not in tier]
-    city = [j for j in jobs if _has_word(j.get("location", "").lower(), loc)]
+    import places
+
+    home = places.country_of(loc)
+
+    def remote_ok(j: dict[str, str]) -> bool:
+        # a remote top-up must be open to the searcher's country ('Remote (North America)' is not, for Cardiff)
+        if home:
+            return places.remote_open_to(j.get("location", ""), home, j.get("geo_hint"))
+        low = j.get("location", "").lower()
+        return remote(j) and (any(_has_word(low, w) for w in REMOTE_OK_WORDS) or not re.search(r"\b(us|usa|united states|canada|americas|latam|apac|asia|australia|india|japan)\b", low))
+
+    if "remote" in loc:  # "Remote UK" / "Remote Germany" / "Remote": only remote jobs open to that country
+        country = places.remote_country(loc)
+        return [j for j in jobs if places.remote_open_to(j.get("location", ""), country, j.get("geo_hint"))]
+
+    if places.is_country(loc):
+        city = [j for j in jobs if places.in_country(j.get("location", ""), loc, j.get("geo_hint"))]
+    else:
+        city = [j for j in jobs if places.in_place(j.get("location", ""), loc, hint=j.get("geo_hint"))
+                or places.uk_board_city(j, loc)]
     if len(city) >= min_hits:
         return city
     uk_city = any(loc == c.lower() for c in UK_CITIES)
     extra = [j for j in jobs if j not in city and ((uk_city and _is_uk(j.get("location", ""))) or remote_ok(j))]
+    if extra and places.has_coords(location):
+        # the top-up goes nearest first (newest first within the same distance band), so 100 newer jobs in London
+        # never push a Barnsley job out of a Sheffield search before the hit limit
+        def band(j: dict) -> int:
+            miles = places.miles_between(j.get("location", ""), location, j.get("geo_hint"))
+            return int(miles // 25) if miles is not None else 9999
+
+        extra.sort(key=band)
     return city + extra
 
 
-def search_index(role: str, location: str | None, limit: int = INDEX_HITS_LIMIT) -> list[dict[str, str]]:
-    with _LOCK:
-        pool = [j for f in _FEEDS.values() for j in f.get("jobs") or []]
-    hits = [j for j in pool if role_matches(role, j.get("match_text") or j.get("title", ""))]
+_PHASE_RE = re.compile(r"\b(primary|infants?|junior school|first school|nursery|secondary|high school|sixth form|"
+                       r"special school)\b", re.I)
+_PHASE_WORD = {"infant": "primary", "infants": "primary", "junior school": "primary", "first school": "primary",
+               "high school": "secondary", "sixth form": "secondary", "special school": "special"}
+
+
+@functools.lru_cache(maxsize=65536)
+def _school_company(company: str) -> bool:
+    """Cached: this runs for every job on every index scan, and company names repeat."""
+    return bool(re.search(r"\b(school|academy|college)\b", company, re.I))
+
+
+def school_phase(job: dict[str, Any]) -> str:
+    """'primary' / 'secondary' / 'nursery' / 'special' for a school job whose title leaves the phase out ('Class Teacher'
+    at 'Blenheim Primary School'), read from the school's name and then the ad's opening words; '' when unknown."""
+    if "teaching" not in str(job.get("source") or "").lower() and not _school_company(str(job.get("company") or "")):
+        return ""
+    for hay in (str(job.get("company") or ""), str(job.get("description") or "")[:300]):
+        m = _PHASE_RE.search(hay)
+        if m:
+            word = m.group(1).lower()
+            return _PHASE_WORD.get(word, word)
+    if re.search(r"\b(ks1|ks2|key stage [12]|eyfs|reception class|year [1-6])\b",
+                 str(job.get("description") or "")[:600], re.I):
+        return "primary"
+    return ""
+
+
+def match_title(job: dict[str, Any]) -> str:
+    """The text a role is matched against: the title (or a forum post's first line), with a school's phase in front
+    when the title leaves it out, so 'Primary teacher' finds 'Class Teacher' at a primary school."""
+    base = str(job.get("match_text") or job.get("title") or "")
+    # 'Seasonal Stylist (Retail) (Part-time)': the field in brackets belongs to the job name ('Retail ... Stylist')
+    if "(" in base and re.search(r"\((?:retail|store)\)", base, re.I):  # cheap check first: this runs per job per scan
+        base = re.sub(r"^([^()]*?)\s*\((retail|store)\)", r"\2 \1", base, flags=re.I)
+    phase = school_phase(job)
+    if phase and not re.search(rf"\b{phase}\b", base, re.I):
+        return f"{phase.title()} {base}"
+    return base
+
+
+NEAR_FIRST_MILES = 50  # a search near a city (agent.NEAR_MILES): jobs this close come first, before the limit
+
+
+_SCAN = threading.local()  # per message: role -> the index jobs matching it (see role_scan_cache)
+
+
+@contextlib.contextmanager
+def role_scan_cache():
+    """While a message is handled, each role's scan of the index is done once and reused for every place and ring
+    (the city, the nearby towns, the nation, the country) and by every later search_index call in that message."""
+    _SCAN.hits = {}
+    try:
+        yield
+    finally:
+        _SCAN.hits = None
+
+
+def _role_pool(roles: list[str]) -> dict[str, list]:
+    """Index jobs per role, newest first, in ONE pass over the index for all the roles not scanned yet."""
+    cache = getattr(_SCAN, "hits", None)
+    out = {r: cache[r] for r in roles if cache is not None and r in cache}
+    todo = [r for r in dict.fromkeys(roles) if r not in out]
+    if todo:
+        with _LOCK:
+            pool = [j for f in _FEEDS.values() for j in f.get("jobs") or []]
+        found: dict[str, list] = {r: [] for r in todo}
+        seen: dict[str, set] = {r: set() for r in todo}
+        for j in pool:
+            title = match_title(j)
+            for r in todo:
+                if not role_matches(r, title):
+                    continue
+                # the same job can sit in two feeds (a company board and a keyword pull, or one university on two
+                # job-site hosts): same id or same apply link is the same job
+                url, jid, sn = str(j.get("url") or ""), j.get("id"), seen[r]
+                if jid in sn or (url and url in sn):
+                    continue
+                sn.add(jid or "")
+                if url:
+                    sn.add(url)
+                found[r].append(j)
+        for r, hits in found.items():
+            hits.sort(key=lambda j: j.get("created", ""), reverse=True)
+            out[r] = hits
+            if cache is not None:
+                cache[r] = hits
+    return out
+
+
+def prefetch_roles(roles: list[str]) -> None:
+    """Scan the index once for all these roles (only while a role_scan_cache is open)."""
+    if getattr(_SCAN, "hits", None) is not None:
+        _role_pool(list(roles))
+
+
+def search_index(role: str, location: str | None, limit: int = INDEX_HITS_LIMIT,
+                 near: str | None = None) -> list[dict[str, str]]:
+    hits = list(_role_pool([role])[role])
+    # newest first, but the place's own jobs always come before the country/remote top-up, so a local job is never
+    # cut off by the limit behind 80 newer jobs elsewhere
     hits = location_filter(hits, location)
-    hits.sort(key=lambda j: j.get("created", ""), reverse=True)
+    if near and len(hits) > limit:
+        # a country search around the user's city: jobs within NEAR_FIRST_MILES come first (newest first within each
+        # group), so a Dunfermline job is never cut off by the limit behind 80 newer jobs across England
+        import places
+        hits.sort(key=lambda j: (places.miles_between(j.get("location", ""), near, j.get("geo_hint")) or 9999)
+                  > NEAR_FIRST_MILES)
     return [dict(j) for j in hits[:limit]]
+
+
+LIVE_FAIL_TTL = 1800  # a live source that errors is paused this long (seconds): never hit a failing site per search
+_LIVE_PAUSED: dict[str, float] = {}
 
 
 def live_search(role: str, location: str | None, timeout: float = LIVE_TIMEOUT_SECONDS) -> tuple[list[dict[str, str]], list[str]]:
     """Run LIVE_SOURCES concurrently. Returns (role-matching jobs, names of sources that answered)."""
-    futures = {_LIVE_EXECUTOR.submit(fn, role, location, timeout): name for name, fn in LIVE_SOURCES.items()}
+    now = time.time()
+    futures = {_LIVE_EXECUTOR.submit(fn, role, location, timeout): name for name, fn in LIVE_SOURCES.items()
+               if _LIVE_PAUSED.get(name, 0) <= now}
     jobs: list[dict[str, str]] = []
     ok: list[str] = []
     done, not_done = concurrent.futures.wait(futures, timeout=timeout + 0.3)
@@ -744,18 +1216,35 @@ def live_search(role: str, location: str | None, timeout: float = LIVE_TIMEOUT_S
         try:
             found = fut.result()
             ok.append(name)
-            jobs.extend(j for j in found if role_matches(role, j.get("title", "")))
+            jobs.extend(add_source_fields([j for j in found if role_matches(role, j.get("title", ""))]))
+        except SkipSource:
+            continue
         except Exception as exc:  # noqa: BLE001
-            LOGGER.warning("live source failed: %s %s", name, type(exc).__name__)
+            LOGGER.warning("live source failed: %s %s (paused %ds)", name, type(exc).__name__, LIVE_FAIL_TTL)
+            _LIVE_PAUSED[name] = now + LIVE_FAIL_TTL
     for fut in not_done:
         fut.cancel()
-        LOGGER.warning("live source failed: %s TimeoutError", futures[fut])
+        name = futures[fut]
+        LOGGER.warning("live source failed: %s TimeoutError (paused %ds)", name, LIVE_FAIL_TTL)
+        _LIVE_PAUSED[name] = now + LIVE_FAIL_TTL  # a slow site is paused too, never waited on per search
     return location_filter(jobs, location) if jobs else jobs, ok
 
 
+AGGREGATOR_SOURCES = ("Arbeitnow", "Remotive", "Himalayas", "Jobicy", "via Remote OK", "We Work Remotely",
+                      "Working Nomads", "Hacker News", "The Muse", "Adzuna")
+
+
+def is_aggregator(job: dict[str, str]) -> bool:
+    return str(job.get("source") or "").startswith(AGGREGATOR_SOURCES)
+
+
 def merge_jobs(*lists: list[dict[str, str]]) -> list[dict[str, str]]:
-    """Concatenate in priority order, dedupe on (title, company), keep ids unique."""
-    merged = dedupe_jobs([j for lst in lists for j in lst])
+    """Concatenate in priority order, dedupe on (title, company), keep ids unique. When the same job comes from an
+    aggregator (Arbeitnow, Remotive...) and from the employer's own board, the employer's posting is kept."""
+    flat = [j for lst in lists for j in lst]
+    # stable: employer postings go first so dedupe keeps them, then the original order is restored
+    order = {id(j): i for i, j in enumerate(flat)}
+    merged = sorted(dedupe_jobs(sorted(flat, key=is_aggregator)), key=lambda j: order[id(j)])
     seen: set[str] = set()
     out = []
     for job in merged:
@@ -794,11 +1283,3 @@ def hiring_title(job_title: str) -> str:
                 if m.start() > best_pos:
                     best, best_pos = title, m.start()
     return best
-
-
-def who_to_message_url(job_title: str, company: str) -> str:
-    company = re.split(r"\s+/\s+|\s+\|\s+", (company or "").strip())[0][:40].strip()
-    if not company:
-        return ""
-    keywords = f'{hiring_title(job_title)} "{company}"'  # quoted so LinkedIn keeps people at this company
-    return "https://www.linkedin.com/search/results/people/?keywords=" + urllib.parse.quote(keywords)

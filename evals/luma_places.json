@@ -1,0 +1,698 @@
+[
+{
+"id": "discplace-QCcNk3HXowOR97j",
+"name": "London",
+"slug": "london",
+"lat": 51.509865,
+"lon": -0.118092,
+"n": 32
+},
+{
+"id": "discplace-CMxOe3Mv06uUk7l",
+"name": "Brussels",
+"slug": "brussels",
+"lat": 50.8467,
+"lon": 4.3525,
+"n": 3
+},
+{
+"id": "discplace-NdLrh1xJfeotJZC",
+"name": "Paris",
+"slug": "paris",
+"lat": 48.8566,
+"lon": 2.3522,
+"n": 17
+},
+{
+"id": "discplace-FC4SDMUVXiFtMOr",
+"name": "Amsterdam",
+"slug": "amsterdam",
+"lat": 52.3728,
+"lon": 4.8936,
+"n": 20
+},
+{
+"id": "discplace-ffI8KmAB4gC5LMC",
+"name": "Dublin",
+"slug": "dublin",
+"lat": 53.35,
+"lon": -6.2603,
+"n": 5
+},
+{
+"id": "discplace-9fJOlBTzIKNMSda",
+"name": "Frankfurt",
+"slug": "frankfurt",
+"lat": 50.1106,
+"lon": 8.6822,
+"n": 7
+},
+{
+"id": "discplace-xZzD6rDcDK12oi7",
+"name": "Hamburg",
+"slug": "hamburg",
+"lat": 53.55,
+"lon": 10,
+"n": 7
+},
+{
+"id": "discplace-SmrXTBH5rgPvd1h",
+"name": "Lausanne",
+"slug": "lausanne",
+"lat": 46.5197,
+"lon": 6.6323,
+"n": 4
+},
+{
+"id": "discplace-RnVxN1SH4HYTeqF",
+"name": "Geneva",
+"slug": "geneva",
+"lat": 46.2044,
+"lon": 6.1432,
+"n": 4
+},
+{
+"id": "discplace-tSRc3NkTycobe0w",
+"name": "Zurich",
+"slug": "zurich",
+"lat": 47.3769,
+"lon": 8.5417,
+"n": 12
+},
+{
+"id": "discplace-P00kEGGGHNLEYGe",
+"name": "Munich",
+"slug": "munich",
+"lat": 48.1375,
+"lon": 11.575,
+"n": 14
+},
+{
+"id": "discplace-gCfX0s3E9Hgo3rG",
+"name": "Berlin",
+"slug": "berlin",
+"lat": 52.52,
+"lon": 13.405,
+"n": 34
+},
+{
+"id": "discplace-CmmHAjPdBSsqmJf",
+"name": "Copenhagen",
+"slug": "copenhagen",
+"lat": 55.6761,
+"lon": 12.5683,
+"n": 4
+},
+{
+"id": "discplace-9AyCYUvGH7xiqhh",
+"name": "Milan",
+"slug": "milan",
+"lat": 45.4669,
+"lon": 9.19,
+"n": 7
+},
+{
+"id": "discplace-6xx9LRci5NFgdJ5",
+"name": "Prague",
+"slug": "prague",
+"lat": 50.0875,
+"lon": 14.4214,
+"n": 6
+},
+{
+"id": "discplace-WcS4REeayDPXV4n",
+"name": "Barcelona",
+"slug": "barcelona",
+"lat": 41.3874,
+"lon": 2.1686,
+"n": 28
+},
+{
+"id": "discplace-Q5DXX8la0vuCuz2",
+"name": "Oslo",
+"slug": "oslo",
+"lat": 59.9133,
+"lon": 10.7389,
+"n": 4
+},
+{
+"id": "discplace-3YgdIjqj7Pveid3",
+"name": "Vienna",
+"slug": "vienna",
+"lat": 48.2081,
+"lon": 16.3713,
+"n": 5
+},
+{
+"id": "discplace-03jiEcS4mvwJuDa",
+"name": "Madrid",
+"slug": "madrid",
+"lat": 40.4168,
+"lon": -3.70379,
+"n": 13
+},
+{
+"id": "discplace-e7EG0Ef6S2aQnvN",
+"name": "Stockholm",
+"slug": "stockholm",
+"lat": 59.3294,
+"lon": 18.0686,
+"n": 12
+},
+{
+"id": "discplace-CLGg2G8Q96daz0w",
+"name": "Rome",
+"slug": "rome",
+"lat": 41.8931,
+"lon": 12.4828,
+"n": 8
+},
+{
+"id": "discplace-PTcuEQVHuySJe8N",
+"name": "Warsaw",
+"slug": "warsaw",
+"lat": 52.2297,
+"lon": 21.0122,
+"n": 8
+},
+{
+"id": "discplace-zS3rBqHSdNGTSZB",
+"name": "Budapest",
+"slug": "budapest",
+"lat": 47.4925,
+"lon": 19.0514,
+"n": 0
+},
+{
+"id": "discplace-mgGFFo5EDdyekyE",
+"name": "Lisbon",
+"slug": "lisbon",
+"lat": 38.7253,
+"lon": -9.15,
+"n": 12
+},
+{
+"id": "discplace-gEii5B2Ju5KKRNH",
+"name": "Helsinki",
+"slug": "helsinki",
+"lat": 60.1708,
+"lon": 24.9375,
+"n": 10
+},
+{
+"id": "discplace-0vKyo1D6kdT4ml6",
+"name": "Istanbul",
+"slug": "istanbul",
+"lat": 41.0136,
+"lon": 28.955,
+"n": 13
+},
+{
+"id": "discplace-fHkSoyCyugTZSbr",
+"name": "Tel Aviv-Yafo",
+"slug": "tel-aviv",
+"lat": 32.08,
+"lon": 34.78,
+"n": 15
+},
+{
+"id": "discplace-ARF3ZNcu47bs56x",
+"name": "Lagos",
+"slug": "lagos",
+"lat": 6.455,
+"lon": 3.3841,
+"n": 7
+},
+{
+"id": "discplace-CXKKcJmNkbj6ikW",
+"name": "Montr\u00e9al",
+"slug": "montreal",
+"lat": 45.5089,
+"lon": -73.5617,
+"n": 9
+},
+{
+"id": "discplace-VWeZ1zUvnawYHMj",
+"name": "Boston",
+"slug": "boston",
+"lat": 42.3188,
+"lon": -71.0852,
+"n": 16
+},
+{
+"id": "discplace-d3kg1aLIJ5ROF6S",
+"name": "Dubai",
+"slug": "dubai",
+"lat": 25.2048,
+"lon": 55.2708,
+"n": 11
+},
+{
+"id": "discplace-Izx1rQVSh8njYpP",
+"name": "New York",
+"slug": "nyc",
+"lat": 40.73061,
+"lon": -73.935242,
+"n": 47
+},
+{
+"id": "discplace-VGLZZfVwOKRD1Yd",
+"name": "Philadelphia",
+"slug": "philadelphia",
+"lat": 40.0077,
+"lon": -75.1339,
+"n": 16
+},
+{
+"id": "discplace-Cx3JMS6vXKAbhV5",
+"name": "Toronto",
+"slug": "toronto",
+"lat": 43.65107,
+"lon": -79.347015,
+"n": 24
+},
+{
+"id": "discplace-idpnif8MiNuyYI7",
+"name": "Waterloo",
+"slug": "waterloo_ca",
+"lat": 43.4643,
+"lon": -80.5204,
+"n": 3
+},
+{
+"id": "discplace-AANPgOymN6bqFn8",
+"name": "Washington, DC",
+"slug": "dc",
+"lat": 38.9047,
+"lon": -77.0163,
+"n": 19
+},
+{
+"id": "discplace-Dt211oc2OdbLhnS",
+"name": "Pittsburgh",
+"slug": "pittsburgh",
+"lat": 40.4397,
+"lon": -79.9763,
+"n": 2
+},
+{
+"id": "discplace-nkE8zpyEW5OBLlE",
+"name": "Detroit",
+"slug": "detroit",
+"lat": 42.3834,
+"lon": -83.1024,
+"n": 5
+},
+{
+"id": "discplace-gpqryTpxaqtM41R",
+"name": "Raleigh",
+"slug": "raleigh",
+"lat": 35.8324,
+"lon": -78.6429,
+"n": 8
+},
+{
+"id": "discplace-NdGm35qFD0vaXNF",
+"name": "Chicago",
+"slug": "chicago",
+"lat": 41.8375,
+"lon": -87.6866,
+"n": 20
+},
+{
+"id": "discplace-WdZuTYoQlHeu403",
+"name": "Cincinnati",
+"slug": "cincinnati",
+"lat": 39.1413,
+"lon": -84.506,
+"n": 2
+},
+{
+"id": "discplace-IHi0OqR5c6t4Hb3",
+"name": "Minneapolis",
+"slug": "minneapolis",
+"lat": 44.9635,
+"lon": -93.2678,
+"n": 13
+},
+{
+"id": "discplace-CzipmKodUYN2Dfx",
+"name": "New Delhi",
+"slug": "new-delhi",
+"lat": 28.61,
+"lon": 77.23,
+"n": 7
+},
+{
+"id": "discplace-C6hWuH5suHJIUqC",
+"name": "Atlanta",
+"slug": "atlanta",
+"lat": 33.7628,
+"lon": -84.422,
+"n": 8
+},
+{
+"id": "discplace-Boo0oZU0eJQMr24",
+"name": "Edmonton",
+"slug": "edmonton",
+"lat": 53.5344,
+"lon": -113.4903,
+"n": 4
+},
+{
+"id": "discplace-YSx1DPerjjIyq7M",
+"name": "Nairobi",
+"slug": "nairobi",
+"lat": -1.2864,
+"lon": 36.8172,
+"n": 4
+},
+{
+"id": "discplace-7AxSBoZHQy3igIZ",
+"name": "Calgary",
+"slug": "calgary",
+"lat": 51.05,
+"lon": -114.0667,
+"n": 4
+},
+{
+"id": "discplace-fSrrRYurTwydAGK",
+"name": "Miami",
+"slug": "miami",
+"lat": 25.784,
+"lon": -80.2101,
+"n": 15
+},
+{
+"id": "discplace-Q5hkYsjZs1ZDJcU",
+"name": "Mumbai",
+"slug": "mumbai",
+"lat": 19.0761,
+"lon": 72.8775,
+"n": 6
+},
+{
+"id": "discplace-I94ZmQKKyVnCQKv",
+"name": "Denver",
+"slug": "denver",
+"lat": 39.762,
+"lon": -104.8758,
+"n": 11
+},
+{
+"id": "discplace-4fa7ldlAkBTTivm",
+"name": "Vancouver",
+"slug": "vancouver",
+"lat": 49.2827,
+"lon": -123.1207,
+"n": 10
+},
+{
+"id": "discplace-Ez9iuaZfs6AZDls",
+"name": "Dallas",
+"slug": "dallas",
+"lat": 32.7935,
+"lon": -96.7667,
+"n": 5
+},
+{
+"id": "discplace-FQ4E58PeBMHGTKK",
+"name": "Seattle",
+"slug": "seattle",
+"lat": 47.6061,
+"lon": -122.3328,
+"n": 10
+},
+{
+"id": "discplace-aQeJaEtqg3shHZ1",
+"name": "Houston",
+"slug": "houston",
+"lat": 29.786,
+"lon": -95.3885,
+"n": 5
+},
+{
+"id": "discplace-gxZJbB572Ls8RRu",
+"name": "Salt Lake City",
+"slug": "salt-lake-city",
+"lat": 40.7776,
+"lon": -111.9311,
+"n": 9
+},
+{
+"id": "discplace-HthnjGVBzGh90sQ",
+"name": "Portland",
+"slug": "portland",
+"lat": 45.523064,
+"lon": -122.676483,
+"n": 7
+},
+{
+"id": "discplace-0tPy8KGz3xMycnt",
+"name": "Austin",
+"slug": "austin",
+"lat": 30.2672,
+"lon": -97.7413,
+"n": 11
+},
+{
+"id": "discplace-G0tGUVYwl7T17Sb",
+"name": "Bengaluru",
+"slug": "bengaluru",
+"lat": 12.9789,
+"lon": 77.5917,
+"n": 20
+},
+{
+"id": "discplace-RF9Yq9JDUxmcpTr",
+"name": "Las Vegas",
+"slug": "las-vegas",
+"lat": 36.2333,
+"lon": -115.2654,
+"n": 9
+},
+{
+"id": "discplace-K11Mq0Pw6sbManZ",
+"name": "Medell\u00edn",
+"slug": "medellin",
+"lat": 6.2308,
+"lon": -75.5906,
+"n": 1
+},
+{
+"id": "discplace-Vk9M1gTb4AMVXuD",
+"name": "Phoenix",
+"slug": "phoenix",
+"lat": 33.5722,
+"lon": -112.0892,
+"n": 4
+},
+{
+"id": "discplace-Rac9aE9RdKypLVS",
+"name": "Bogot\u00e1",
+"slug": "bogota",
+"lat": 4.7111,
+"lon": -74.0722,
+"n": 3
+},
+{
+"id": "discplace-3ewzk9TI8gm2QCC",
+"name": "Sacramento",
+"slug": "sacramento",
+"lat": 38.5677,
+"lon": -121.4685,
+"n": 8
+},
+{
+"id": "discplace-BDj7GNbGlsF7Cka",
+"name": "San Francisco",
+"slug": "sf",
+"lat": 37.7749,
+"lon": -122.4194,
+"n": 52
+},
+{
+"id": "discplace-OgfEAh5KgfMzise",
+"name": "Los Angeles",
+"slug": "la",
+"lat": 34.052235,
+"lon": -118.243683,
+"n": 25
+},
+{
+"id": "discplace-MNBATdzid940kqJ",
+"name": "San Diego",
+"slug": "sd",
+"lat": 32.8313,
+"lon": -117.1222,
+"n": 8
+},
+{
+"id": "discplace-eQieweHXBFCWbCj",
+"name": "Seoul",
+"slug": "seoul",
+"lat": 37.5519,
+"lon": 126.9918,
+"n": 8
+},
+{
+"id": "discplace-ntiNB0E437TyRqt",
+"name": "Mexico City",
+"slug": "mexico-city",
+"lat": 19.4326,
+"lon": -99.1332,
+"n": 5
+},
+{
+"id": "discplace-EWglyhh4fsHKo2F",
+"name": "Rio de Janeiro",
+"slug": "rio",
+"lat": -22.9068,
+"lon": -43.1729,
+"n": 0
+},
+{
+"id": "discplace-AQZnCu9wl4LmOIp",
+"name": "S\u00e3o Paulo",
+"slug": "saopaulo",
+"lat": -23.5558,
+"lon": -46.6396,
+"n": 5
+},
+{
+"id": "discplace-jiWYrxy3DvINpjv",
+"name": "Osaka",
+"slug": "osaka",
+"lat": 34.6939,
+"lon": 135.5022,
+"n": 6
+},
+{
+"id": "discplace-1bk5q2gBJbv7Ngw",
+"name": "Bangkok",
+"slug": "bangkok",
+"lat": 13.7525,
+"lon": 100.4942,
+"n": 10
+},
+{
+"id": "discplace-9H7asQEvWiv6DA9",
+"name": "Tokyo",
+"slug": "tokyo",
+"lat": 35.6764,
+"lon": 139.65,
+"n": 29
+},
+{
+"id": "discplace-z9B5Guglh2WINA1",
+"name": "Hong Kong",
+"slug": "hongkong",
+"lat": 22.3,
+"lon": 114.2,
+"n": 6
+},
+{
+"id": "discplace-YBoSEMjeIijj03X",
+"name": "Cape Town",
+"slug": "capetown",
+"lat": -33.9221,
+"lon": 18.4231,
+"n": 1
+},
+{
+"id": "discplace-fi7MDZq99wfKWfa",
+"name": "Taipei",
+"slug": "taipei",
+"lat": 25.0375,
+"lon": 121.5625,
+"n": 13
+},
+{
+"id": "discplace-3ixpMOGpQaA4dWG",
+"name": "Ho Chi Minh City",
+"slug": "ho-chi-minh-city",
+"lat": 10.7756,
+"lon": 106.7019,
+"n": 7
+},
+{
+"id": "discplace-O15L1VZiYe0GYGm",
+"name": "Kuala Lumpur",
+"slug": "kuala-lumpur",
+"lat": 3.1478,
+"lon": 101.6953,
+"n": 7
+},
+{
+"id": "discplace-XeAvnK62YmCW54R",
+"name": "Manila",
+"slug": "manila",
+"lat": 14.5958,
+"lon": 120.9772,
+"n": 1
+},
+{
+"id": "discplace-mUbtdfNjfWaLQ72",
+"name": "Singapore",
+"slug": "singapore",
+"lat": 1.29027,
+"lon": 103.851959,
+"n": 25
+},
+{
+"id": "discplace-wX2J5xGwAJpznew",
+"name": "Buenos Aires",
+"slug": "buenos-aires",
+"lat": -34.5997,
+"lon": -58.3819,
+"n": 8
+},
+{
+"id": "discplace-Ce0yAAavKebPHcB",
+"name": "Honolulu",
+"slug": "honolulu",
+"lat": 21.3294,
+"lon": -157.846,
+"n": 1
+},
+{
+"id": "discplace-D0vMN5ttALav9XP",
+"name": "Jakarta",
+"slug": "jakarta",
+"lat": -6.175,
+"lon": 106.8275,
+"n": 5
+},
+{
+"id": "discplace-SQBjjDiskwFZwtG",
+"name": "Brisbane",
+"slug": "brisbane",
+"lat": -27.4678,
+"lon": 153.0281,
+"n": 0
+},
+{
+"id": "discplace-DlA8FnyHTxhIkN2",
+"name": "Melbourne",
+"slug": "melbourne",
+"lat": -37.8142,
+"lon": 144.9631,
+"n": 4
+},
+{
+"id": "discplace-TPdKGPI56hGfOdi",
+"name": "Sydney",
+"slug": "sydney",
+"lat": -33.8678,
+"lon": 151.21,
+"n": 10
+},
+{
+"id": "discplace-NvBaYaVTkHmsPVy",
+"name": "Auckland",
+"slug": "auckland",
+"lat": -36.8406,
+"lon": 174.74,
+"n": 1
+}
+]
