@@ -25,6 +25,8 @@ LOCAL_MILES = 8.0   # this close counts as in the city
 # engineering ('software engineer'), retail before sales ('sales assistant'), trades before engineering
 # ('maintenance engineer'), every desk family before admin ('legal secretary', 'HR administrator').
 ROLE_FAMILIES: list[tuple[str, re.Pattern]] = [
+    # the front desk of a surgery is office work, never a doctor's or nurse's job
+    ("admin", re.compile(r"\b(?:gp|doctors?'?|medical|dental|surgery|veterinary|clinic|hospital)\s+(?:receptionist|secretary|administrator)", re.I)),
     # words that would fall into the wrong family below: 'data entry' is office work (not data), 'health and
     # safety' / HSE is a site and construction desk (not health care)
     ("admin", re.compile(r"data (?:entry|input|clerk|administrator)", re.I)),
@@ -164,6 +166,8 @@ def role_family(role_text: str | None) -> str | None:
     r = re.sub(r"\s+", " ", str(role_text or "")).strip()
     if not r:
         return None
+    if re.search(r"\b(?:veterinar\w*|vet)\b(?!.*(?:reception|secretar|admin))|\btree surgeon", r, re.I):
+        return None  # no agency here hires vets or tree surgeons: say so, never a hospital's desk
     key = r.lower().replace(" ", "_").replace("-", "_")
     if key in _data()["families"]:
         return key
@@ -260,21 +264,51 @@ _DESIGN_DESK = re.compile(r"design|creative|digital|\bux\b|\bui\b", re.I)
 _CREATIVE_DESK = re.compile(r"design|creative|\bux\b|\bui\b", re.I)
 
 
+# Three professions that a general 'health' or 'care' desk often doesn't place. (key, role, what the desk must say it
+# hires, the button's word, the card's word for the agencies). An agency can also have its own page for the
+# profession (data: profession_pages, each one opened and read): that page is then the link, never its nursing page.
+_PROFESSIONS = [
+    ("pharmacist", re.compile(r"pharmac(?:ist|y)|dispens(?:er|ing)", re.I), re.compile(r"pharmac(?:y|ist)", re.I), "Pharmacy", "pharmacy"),
+    ("doctor", re.compile(r"^(?!.*(?:receptionist|nurse|dental|veterinar|\bvet\b|\btree\b|secretar|administrator|practice manager|\bassistant)).*(?:\bdoctor|\bgp\b|general practitioner|physician(?!\s+(?:assistant|associate))|\bsurgeon|psychiatrist|anaesthetist)", re.I),
+     re.compile(r"\bdoctors?\b|physician|\bgps?\b", re.I), "Doctors", "doctor"),
+    ("social_worker", re.compile(r"\bsocial work(?:er)?s?\b", re.I), re.compile(r"\bsocial work(?:ers?)?\b", re.I), "Social work", "social work"),
+]
+# A desk for care staff only: never for a qualified social worker ('social care workers' is a different job in Ireland)
+_CARE_STAFF_DESK = re.compile(r"support workers?|care workers?|care staff|care at home|home care|caregiver|personal care|complex[ -]care|"
+                              r"care & support", re.I)
+
 # Qualified roles go only to desks for that profession: never a doctor or a social worker to a care-staff desk.
 _DESK_NEEDS = [
-    (re.compile(r"\bsocial worker|\bsocial work\b", re.I),
-     re.compile(r"social work|social care|children'?s services|famil|safeguard|local government|public sector", re.I)),
-    (re.compile(r"\bdoctor|\bgp\b|physician|\blocum\b|consultant (?:physician|surgeon)|\bsurgeon", re.I),
-     re.compile(r"doctor|medic|locum|physician|\bgp\b|\bnhs\b", re.I)),
-    (re.compile(r"pharmac", re.I), re.compile(r"pharm|dispens|life science", re.I)),
+    # a dentist, physiotherapist or paramedic never goes to a desk for nurses and care assistants only
+    (re.compile(r"\bdentist|dental surgeon|physio|radiograph|occupational therap|paramedic|podiatr|dietiti|speech and language", re.I),
+     re.compile(r"allied|\bahps?\b|\bhscp\b|dent|therap|healthcare(?! assistant)|medic|\bhealth\b(?! aide)|\bnhs\b", re.I)),
+    # work on a building site goes to a construction or trades desk, never a general 'skilled technical' one
+    (re.compile(r"bricklay|plaster|roofer|scaffold|labourer|laborer|groundwork|\btiler|carpent|joiner|decorator|builder|glazier|construction", re.I),
+     re.compile(r"construct|trade|build|property|labour", re.I)),
     (re.compile(r"^(?!.*(?:nursery|early years|childcare)).*\b(?:teacher|teaching|lecturer|tutor)", re.I),
      re.compile(r"teach|educat|school|tutor|academ|supply|\bsen\b|lectur", re.I)),
     (re.compile(r"\bnurse|\bnursing|midwi", re.I), re.compile(r"nurs|health|medic|clinic|nhs|midwi|care", re.I)),
 ]
 
 
+def _profession(role_text: str | None) -> tuple | None:
+    return next((p for p in _PROFESSIONS if p[1].search(str(role_text or ""))), None)
+
+
+def _profession_page(e: dict[str, Any], prof: tuple | None) -> str | None:
+    """The agency's own page for this profession ('Pulse' + doctor -> its doctors page), if it has one."""
+    return ((_data().get("profession_pages") or {}).get(prof[0]) or {}).get(e["agency"]) if prof else None
+
+
 def _desk_fits(e: dict[str, Any], role_text: str) -> bool:
     spec = str(e.get("specialism") or "")
+    prof = _profession(role_text)
+    if prof:
+        if _profession_page(e, prof) or prof[2].search(spec):
+            return True
+        # a general social care desk hires social workers too, but one for care staff doesn't
+        return (prof[0] == "social_worker" and bool(re.search(r"social care", spec, re.I))
+                and not _CARE_STAFF_DESK.search(f"{spec} {e.get('link')}"))
     return all(desk.search(spec) for role, desk in _DESK_NEEDS if role.search(role_text))
 
 
@@ -282,10 +316,25 @@ def _desk_pref(e: dict[str, Any], role_text: str) -> int:
     """0 when the desk's own label names this kind of job (a 'Payroll' desk for a payroll clerk, a 'Creative &
     design' desk for a UX designer), else 1."""
     spec = str(e.get("specialism") or "")
+    prof = _profession(role_text)
+    if prof:
+        return 0 if _profession_page(e, prof) or prof[2].search(spec) else 1
     if _DESIGN_ROLE.search(role_text) and _DESIGN_DESK.search(spec):
         return 0
     words = {w[:6] for w in re.findall(r"[a-z]{5,}", role_text.lower())} - {"assis", "assist", "senio", "junio", "manag"}
     return 0 if any(w in spec.lower() for w in words) else 1
+
+
+def _for_profession(e: dict[str, Any], prof: tuple, fam: str) -> dict[str, Any]:
+    """The entry as this profession should see it: its own page as the link and its own word on the button. Named
+    consultants and the desk inbox stay only when the desk's label names the profession."""
+    page, names_it = _profession_page(e, prof), bool(prof[2].search(str(e.get("specialism") or "")))
+    if not (page or names_it):
+        return e
+    out = dict(e, _desk=f"{prof[3]} desk", _word=prof[3], family=fam)
+    if page:
+        out.update(link=page, desk_url=page, link_kind="desk", people=[], specialism=prof[3])
+    return out
 
 
 def _covers(e: dict[str, Any], want: str) -> bool:
@@ -303,12 +352,15 @@ def recruiters_for(role_text: str | None, city: str | None = None, country: str 
         return []
     ckey = _country_key(country, city)
     design = bool(_DESIGN_ROLE.search(role_text or ""))
+    prof = _profession(role_text)
     # a UX/UI designer (a tech role) may also go to a marketing agency's creative & design desk
     pool = [e for e in entries() if (e["family"] == fam or design and fam == "tech" and e["family"] == "marketing"
             and _CREATIVE_DESK.search(str(e.get("specialism") or ""))) and e.get("country", "uk") == ckey
             and e.get("link") and not is_search_url(e["link"]) and _desk_fits(e, role_text or "")]
     if not pool:
         return []
+    if prof:
+        pool = [_for_profession(e, prof, fam) for e in pool]
     want = _fold(city)
     place = (city or "").strip()
     place = place.title() if place.islower() else place
@@ -317,7 +369,7 @@ def recruiters_for(role_text: str | None, city: str | None = None, country: str 
     if want:
         here = _coords(city, ckey)
         for e in pool:
-            spec = _short(e["specialism"])
+            spec = e.get("_desk") or _short(e["specialism"])
             # a country-wide desk with its office in (or near) the city counts like any local branch
             if e.get("city") and _fold(e.get("city")) == want:
                 ranked.append((0, breadth.get(e["agency"], 99), 0.0, e, "local", f"{spec}, {e.get('town')} office"))
@@ -333,7 +385,7 @@ def recruiters_for(role_text: str | None, city: str | None = None, country: str 
                                f"{spec}, covers {place}" + (f" (team in {e['town']})" if e.get("town") else "")))
     else:
         for e in pool:
-            spec = _short(e["specialism"])
+            spec = e.get("_desk") or _short(e["specialism"])
             if e.get("national"):
                 ranked.append((0, breadth.get(e["agency"], 99), 0.0, e, "national",
                                f"{spec}, {_COUNTRY_WIDE.get(ckey, 'nationwide')} team"))
@@ -347,7 +399,8 @@ def recruiters_for(role_text: str | None, city: str | None = None, country: str 
     for *_, e, match, why in sorted(ranked, key=lambda t: (t[0], _desk_pref(t[3], role_text or ""), t[1], t[2])):
         if e["agency"] not in seen:
             seen.add(e["agency"])
-            out.append(dict(_item(e, match, why), focus="design" if design else None))
+            it = dict(_item(e, match, why), focus="design" if design else None)
+            out.append(dict(it, desk=e["_desk"], desk_word=e["_word"]) if e.get("_desk") else it)
     return out[:limit]
 
 
@@ -358,6 +411,8 @@ def recruiters_summary(role_text: str | None, city: str | None = None, country: 
     items = recruiters_for(role_text, city, country, limit) if fam else []
     field = _data()["families"].get(fam, "this kind of") if fam else "this kind of"
     field = field[:1].lower() + field[1:]  # 'health & nursing', 'tech & IT'
+    prof = _profession(role_text) if fam else None
+    field = prof[4] if prof else field  # 'pharmacy agencies', never 'health & nursing agencies' for a pharmacist
     where = f" in or near {city}" if city else ""
     if not fam:
         msg = "I couldn't tell which field this job is in, so I'm not guessing at agencies."

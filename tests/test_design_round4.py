@@ -374,8 +374,10 @@ class StepAndTypoTests(Base):
         for a in ("hi", "United Kingdom", "London"):
             self.say(a)
         r = self.say("desiner")
-        self.assertEqual(agent._get_state(S)["intake"]["role"], "designer")
         self.assertIn("Noted: **designer** (from desiner).", r["text"])
+        self.assertIn("Graphic designer", self.card(r))  # a wide word: the closest jobs are offered first
+        self.say(tap("intake", "designer", step="role"))  # 'Any designer job'
+        self.assertEqual(agent._get_state(S)["intake"]["role"], "designer")
 
 
 class Top10MatchesMoreTests(Base):

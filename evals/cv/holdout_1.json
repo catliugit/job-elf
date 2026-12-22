@@ -1,0 +1,958 @@
+[
+ {
+  "id": "cv-h01",
+  "cv": "PRIYA RAGHUNATHAN\nNorwich  |  07700 900214  |  priya.r@example.com\nHCPC registered · PgDip Medical Ultrasound\n\nPROFILE\nSonographer with a background in diagnostic radiography. Confident running independent lists and writing my own reports.\n\nEMPLOYMENT\nSenior Sonographer — Broadland Community Diagnostic Centre\nSept 2022 – present\n• obstetric scanning (dating, anomaly and growth), plus gynaecological and general lists\n• mentor two trainee sonographers\n• audit lead for report quality\n\nSonographer, Wensum Valley NHS Trust\nOct 2018 – Aug 2022\n• abdominal ultrasound, DVT and small parts\n• on-call rota\n\nDiagnostic Radiographer, Wensum Valley NHS Trust\n2015 – 2018\n\nSKILLS\nobstetric scanning / abdominal ultrasound / gynaecological / PACS / patient consent / report writing\n\nReferences on request",
+  "role": "Sonographer",
+  "ok_roles": [
+   "Ultrasound Practitioner",
+   "Diagnostic Radiographer",
+   "Senior Sonographer"
+  ],
+  "city": "Norwich",
+  "country": "United Kingdom",
+  "years": 8,
+  "level": "senior",
+  "skills": [
+   "obstetric scanning",
+   "abdominal ultrasound",
+   "gynaecological",
+   "PACS",
+   "patient consent"
+  ],
+  "layout": "earlier radiographer years inflate total; current post is the line of work"
+ },
+ {
+  "id": "cv-h02",
+  "cv": "hi heres my cv\n\nKayleigh Thornber\nWigan WN3\n07700 900587\nkayleighthornber@example.com\n\nI am a caring and patient person looking for more hours in care. I looked after my nan for a long time which is what got me into it.\n\nCare assistant (bank) - Meadowbank House residential home   march 2026 to now\n- helping residents wash dress and eat\n- personal care, moving and handling, medication prompts\n- writing up daily notes on the tablet (record keeping)\n\nBefore that\nShop assistant, Quidsworth  2023-2026\ntills, stacking, closing up\n\nTraining: Care Certificate (finished June 2026), first aid 1 day course\nGCSEs inc English grade 4\n\nI dont drive yet but the bus is fine. Can do nights and weekends",
+  "role": "Care Assistant",
+  "ok_roles": [
+   "Healthcare Assistant",
+   "Support Worker",
+   "Carer",
+   "Senior Care Assistant"
+  ],
+  "city": "Wigan",
+  "country": "United Kingdom",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "personal care",
+   "moving and handling",
+   "medication prompts",
+   "record keeping"
+  ],
+  "layout": "chatty no-headings CV; retail job listed after care job"
+ },
+ {
+  "id": "cv-h03",
+  "cv": "Aoife Ní Bhriain\nCurriculum Vitae\n\nEducation & Registration\nProfessional Master of Education (Primary), 2023\nBA English and History, 2021\nTeaching Council registered\n\nTeaching Experience\nClass Teacher, 4th Class — St. Fiacra's National School, Cork (Aug 2024 - present)\n   Planning and teaching all subjects to 29 pupils. Coordinator for Maths Week.\n   Differentiation for a wide range of needs; work closely with the SEN team.\nClass Teacher, Junior Infants (substitute / fixed term) — Scoil Cnoc Rua, Cork (Sept 2023 - June 2024)\n   Aistear play-based learning, daily phonics.\n\nOther\nSummer camp leader 2019, 2020, 2022\nIrish (conversational), choir\n\nStrengths: classroom management, phonics, differentiation, parent communication\n\nContact: aoife.nibhriain@example.com\nLiving in Cork city.",
+  "role": "Primary School Teacher",
+  "ok_roles": [
+   "Primary Teacher",
+   "KS2 Teacher",
+   "Class Teacher",
+   "Year 4 Teacher",
+   "Maths Lead"
+  ],
+  "city": "Cork",
+  "country": "Ireland",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "differentiation",
+   "phonics",
+   "Aistear",
+   "classroom management",
+   "SEN"
+  ],
+  "layout": "qualifications first, Irish school terms, date after title"
+ },
+ {
+  "id": "cv-h04",
+  "cv": "Gary Pettifer\n12 years on your doorstep in Kettering - references from two head teachers\n\nTel 07700 900033. Email g.pettifer@example.com\n\nWORK\n\n2019 to date. Site Manager at Ashgrove Primary Academy.\nI open and lock up, look after the boiler and heating, do the weekly fire alarm testing and monthly legionella checks, book contractors and keep the logbook. I line manage 3 cleaners. Risk assessments for work at height and lettings.\n\n2014 to 2019. Caretaker at Rockingham Road Infants. General repairs, painting and decorating, gritting in winter, moving furniture for assemblies.\n\n2003 to 2014. Machine operator, packaging factory in Corby.\n\nTICKETS\nIOSH Managing Safely. Asbestos awareness. PASMA towers. Full clean driving licence. Enhanced DBS.",
+  "role": "School Caretaker",
+  "ok_roles": [
+   "Site Manager",
+   "Premises Officer",
+   "Caretaker",
+   "Facilities Assistant",
+   "Maintenance Operative"
+  ],
+  "city": "Kettering",
+  "country": "United Kingdom",
+  "years": 12,
+  "level": "senior",
+  "skills": [
+   "legionella checks",
+   "fire alarm testing",
+   "boiler",
+   "risk assessments",
+   "painting and decorating"
+  ],
+  "layout": "plain prose, dates as years only, earlier unrelated factory work"
+ },
+ {
+  "id": "cv-h05",
+  "cv": "Hamza Qureshi FBDO\nDispensing Optician\nPaisley • hamza.q@example.com • 07700 900461 • GOC registered\n\nSummary: Qualified 2025. I enjoy complex prescriptions and children's fittings.\n\nExperience\n09/2025 - Present   Dispensing Optician, Clearview Eyecare (Paisley)\n    - lens dispensing including high index and varifocals\n    - paediatric dispensing and adjustments\n    - resolving non-tolerance with the optometrist\n09/2022 - 08/2025   Trainee Dispensing Optician, Clearview Eyecare\n    - studied part time while working; focimeter checks, collections, NHS vouchers\n06/2021 - 08/2022   Optical Assistant, Lomond Opticians\n    - frame styling, pre-screening, reception\n\nEducation\nFBDO Level 6 Diploma in Ophthalmic Dispensing, 2025\nHighers: Biology, Maths, English\n\nInterests - five-a-side, cooking",
+  "role": "Dispensing Optician",
+  "ok_roles": [
+   "Optician",
+   "Optical Assistant",
+   "Optical Advisor",
+   "Contact Lens Optician"
+  ],
+  "city": "Paisley",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "frame styling",
+   "lens dispensing",
+   "focimeter",
+   "paediatric dispensing",
+   "NHS vouchers"
+  ],
+  "layout": "trainee and assistant years before qualifying; MM/YYYY dates first"
+ },
+ {
+  "id": "cv-h06",
+  "cv": "Dr Rhiannon Meredith-Okafor\nCardiff (open to hybrid roles with occasional London travel)\nrhiannon.mo@example.com | 029 — please email first | mobile 07700 900702\nPortfolio of published work: https://example.com/rmo/publications\n\nPERSONAL STATEMENT\nI am a policy professional with eleven years' experience across devolved government, a national charity and a think tank, working mainly on housing, homelessness prevention and the private rented sector. My strength is turning messy evidence into advice that ministers and boards can act on, and then staying with a policy long enough to see whether it works on the ground. I am now looking for a senior or lead role where I can shape a programme as well as advise on it. I speak Welsh (working proficiency) and am comfortable drafting bilingually with support from translation colleagues.\n\nCAREER HISTORY\n\nSenior Policy Adviser, Housing Division, devolved government directorate (Cardiff)\nFebruary 2021 – present\nI lead a small team of three advisers working on reform of the private rented sector. Over the past five years I have:\n• prepared ministerial briefings, oral statements and responses to committee inquiries, often at less than a day's notice;\n• run a twelve-week public consultation which received more than 900 responses, and authored the government's published response;\n• commissioned and quality-assured impact assessments, including equality, children's rights and regulatory assessments;\n• worked with lawyers to instruct and take through secondary legislation on fitness for habitation;\n• chaired a monthly forum of landlord bodies, tenant unions, local authorities and advice charities, where stakeholder engagement often meant holding a room together when interests were directly opposed;\n• managed a research and grants budget of roughly £1.2m.\n\nPolicy and Research Manager, Shelterline Cymru (fictional housing charity)\nMay 2018 – January 2021\n• Set the charity's policy priorities with trustees and frontline staff.\n• Wrote consultation responses, briefings for Senedd members and two campaign reports, one of which was cited in committee.\n• Built a lived-experience panel of twelve people who had been through temporary accommodation and made sure they were paid for their time.\n• Line managed one policy officer and two interns.\n• Acted as media spokesperson in Welsh and English.\n\nResearcher, Institute for Place and Public Services, London\nOctober 2015 – April 2018\n• Mixed-methods research on local authority allocations and homelessness prevention duties.\n• Interviewed housing officers in nine councils, analysed statutory returns and co-authored four reports.\n• Organised roundtables and a party conference fringe programme.\n\nGraduate Teaching Assistant (part time during PhD), 2012 – 2015\nSeminars in social policy and research methods for second-year undergraduates.\n\nEDUCATION\nPhD Social Policy, 2016 (thesis: conditionality in social housing allocations)\nMSc Social Research Methods, 2012\nBSc Econ Politics, first class, 2011\n\nSELECTED PUBLICATIONS AND TALKS\nMeredith-Okafor, R. (2020) \"Nowhere to move on to: temporary accommodation in rural Wales.\"\nMeredith-Okafor, R. and others (2017) \"Allocations after localism.\"\nPanel speaker, national housing conference, 2022 and 2024.\nGuest lecture on evidence in policymaking, annually since 2021.\n\nSKILLS\nPolicy development and options appraisal\nMinisterial briefings and correspondence\nConsultation design and analysis\nImpact assessments\nSecondary legislation\nStakeholder engagement and chairing\nQualitative and quantitative research (NVivo, Excel, some R)\nWelsh language\n\nVOLUNTARY ROLES\nTrustee, Cardiff tenants' advice project, 2022 – present. I sit on the finance and risk committee and helped rewrite the reserves policy.\nSchool governor, 2019 – 2023, with responsibility for safeguarding.\n\nWHAT I AM LOOKING FOR NEXT\nA post where policy and delivery sit close together: homelessness prevention, housing supply or tenant rights would be the obvious fits, although I am open to wider social policy if the problem is interesting. I would like to lead a team of between three and eight people, to have some say over research spending, and to work somewhere that lets advisers visit the services they write about. I am happy to travel within Wales and to London a few times a month, but I am not able to relocate. My notice period is three months.\n\nREFEREES\nAvailable on request. Please do not contact my current employer before speaking to me.",
+  "role": "Policy Adviser",
+  "ok_roles": [
+   "Senior Policy Adviser",
+   "Policy Manager",
+   "Policy Analyst",
+   "Policy Officer",
+   "Head of Policy",
+   "Public Affairs Manager"
+  ],
+  "city": "Cardiff",
+  "country": "United Kingdom",
+  "years": 11,
+  "level": "senior",
+  "skills": [
+   "stakeholder engagement",
+   "ministerial briefings",
+   "impact assessments",
+   "consultation",
+   "secondary legislation",
+   "Welsh"
+  ],
+  "layout": "very long (600+ words), career history plus publications and dense paragraphs"
+ },
+ {
+  "id": "cv-h07",
+  "cv": "THEO VASILAKIS\n\nBallarat VIC | theo.vasilakis@example.com\nAHPRA registered Paramedic | Drivers licence with LR\n\nKEY CAPABILITIES\n> Advanced life support (adult + paeds)\n> Trauma management\n> IV cannulation, 12-lead interpretation\n> Calm clinical handover under pressure\n\nCLINICAL EXPERIENCE\nParamedic, regional ambulance service - Ballarat branch\nJan 2024 to current\nRotating day/night roster, rural and highway jobs, often long transport times. Peer support volunteer.\n\nGraduate Paramedic (intern year), same service\nJan 2023 - Dec 2023\n\nOTHER WORK\nPatient Transport Officer, 2020-2022 (during degree)\nSurf lifesaver since 2016\n\nEDUCATION\nBachelor of Paramedicine, 2022",
+  "role": "Paramedic",
+  "ok_roles": [
+   "Emergency Care Practitioner",
+   "Ambulance Technician",
+   "Emergency Medical Technician",
+   "Clinical Triage Paramedic"
+  ],
+  "city": "Ballarat",
+  "country": "Australia",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "advanced life support",
+   "trauma management",
+   "cannulation",
+   "clinical handover"
+  ],
+  "layout": "Australian, registration line, patient transport job precedes paramedic years"
+ },
+ {
+  "id": "cv-h08",
+  "cv": "Shanice Adeyemi-Cole\nEarly Years Apprentice (Level 3)\nLuton | 07700 900129 | shanice.ac@example.com\n\nAbout me\nIm 18 and halfway through my level 3 apprentiship. I love working with the toddler room and want to stay in early years after I qualify.\n\nEducation\nLevel 3 Early Years Educator - in progress, due summer 2027\nGCSEs (2025) - 6 passes including English Language and Science\n\nWork\nApprentice Nursery Practitioner, Little Acorns Day Nursery, Luton    Sep '25 - present\n* plan activities linked to the EYFS\n* nappy changing, feeding, sleep checks\n* write observations on the parent app\n* key person for 2 children (with support)\n\nBabysitting for neighbors 2023 - 2025\n\nCertificates\npaediatric first aid (12hr), safeguarding level 2, food hygiene",
+  "role": "Early Years Apprentice",
+  "ok_roles": [
+   "Nursery Assistant",
+   "Nursery Practitioner",
+   "Early Years Practitioner",
+   "Childcare Assistant"
+  ],
+  "city": "Luton",
+  "country": "United Kingdom",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "safeguarding",
+   "paediatric first aid",
+   "nappy changing",
+   "observations",
+   "EYFS"
+  ],
+  "layout": "school leaver / apprentice, education above work, typos"
+ },
+ {
+  "id": "cv-h09",
+  "cv": "Marie-Claude Thibodeau, OT Reg. (NS)\nm.thibodeau@example.com  ·  (902) 555-0143  ·  Halifax, NS\n\nOccupational therapist focused on older adults and return-to-home.\n\nPROFESSIONAL EXPERIENCE\n\nHarbourview Home Care — Senior Occupational Therapist                 2021 – Present\n  Home safety assessments, adaptive equipment recommendations and funding applications.\n  Clinical supervision of 2 OTs and an OT assistant.\n\nFundy Regional Rehabilitation Centre — Occupational Therapist         2017 – 2021\n  Stroke and orthopaedic inpatients; discharge planning; splinting clinic on Fridays.\n  Cognitive screening (MoCA, cognitive performance tests).\n\nEDUCATION\nMSc Occupational Therapy, 2017\nBSc Kinesiology, 2014\n\nLanguages: English, French\nMemberships: national and provincial OT associations",
+  "role": "Occupational Therapist",
+  "ok_roles": [
+   "Senior Occupational Therapist",
+   "Specialist Occupational Therapist",
+   "Community OT",
+   "Reablement Therapist",
+   "Clinical Lead OT"
+  ],
+  "city": "Halifax",
+  "country": "Canada",
+  "years": 9,
+  "level": "senior",
+  "skills": [
+   "home safety assessments",
+   "cognitive screening",
+   "splinting",
+   "discharge planning",
+   "adaptive equipment"
+  ],
+  "layout": "Halifax is Nova Scotia not England; reverse order with dates on the right"
+ },
+ {
+  "id": "cv-h10",
+  "cv": "Edwin Pargeter\n\ncontact: edwin.pargeter@example.com or 07700 900845\nhome: Hereford\n\nLibrary Assistant (part time, 18 hrs)\nHerefordshire branch library (council)\nStarted February 2026\nIssuing and returns, shelving, running the under-5s Rhymetime, and digital help sessions for people stuck with online forms.\n\nVolunteer, county archive\n2025\nBox listing and basic cataloguing of parish records.\n\nDegree\nBA (Hons) History, 2:1, graduated 2025\n\nWhile studying: bar work (2023, 2024 summers) which taught me customer service and how to stay polite at closing time.\n\nThings I like: local history society, board games, I write a small zine.\n\nI'd like a full-time post in libraries or archives and eventually a postgraduate qualification.",
+  "role": "Library Assistant",
+  "ok_roles": [
+   "Library Customer Service Assistant",
+   "Information Assistant",
+   "Archive Assistant",
+   "Administrative Assistant",
+   "Learning Resource Centre Assistant"
+  ],
+  "city": "Hereford",
+  "country": "United Kingdom",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "shelving",
+   "Rhymetime",
+   "cataloguing",
+   "customer service",
+   "digital help sessions"
+  ],
+  "layout": "volunteer + short paid role; hobbies heavy"
+ },
+ {
+  "id": "cv-h11",
+  "cv": "Nikhil Bansal — Leeds\nnikhil.bansal@example.com // example.com/in/nikhilb\n\nTECH: SQL (Snowflake, Postgres) · Power BI · DAX · Python (pandas) · Excel · dbt (learning)\n\nWHERE I'VE WORKED\n\n'24–now | Data Analyst | Pennine Mutual (insurance)\n - built the claims dashboard in Power BI used by 60+ handlers\n - cut month end reporting from 3 days to half a day\n - A/B test analysis for the renewals team\n\n'22–'24 | Junior Insight Analyst | Kirkgate Retail Group\n - weekly trading packs, SQL queries for buyers\n - cleaned loyalty card data in Python\n\nSTUDY\nBSc Mathematics, 2022\n\nopen to hybrid, not fully on-site",
+  "role": "Data Analyst",
+  "ok_roles": [
+   "BI Analyst",
+   "Business Intelligence Developer",
+   "Reporting Analyst",
+   "Insight Analyst"
+  ],
+  "city": "Leeds",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "SQL",
+   "Power BI",
+   "DAX",
+   "Python",
+   "A/B test"
+  ],
+  "layout": "skills block first; apostrophe-year dates"
+ },
+ {
+  "id": "cv-h12",
+  "cv": "MARCUS DELGADO-WHITFIELD\nAustin, TX | (512) 555-0167 | mdw@example.com | example.com/mdw\n\nSUMMARY\nPlatform/DevOps engineer. 9+ yrs keeping production boring.\n\nEXPERIENCE\nStaff Platform Engineer, Ledgerline Inc.                      03/2023 - Present\n- Run multi-region Kubernetes on AWS (EKS), ~140 services\n- Terraform module library adopted by 11 teams\n- Own incident response process; MTTR down 40%\n\nSenior DevOps Engineer, Bluebonnet Health Tech                07/2020 - 02/2023\n- Migrated Jenkins to GitHub Actions CI/CD\n- Prometheus + Grafana observability from scratch\n\nSystems Administrator, Hill Country ISD                       08/2017 - 06/2020\n- Linux/Windows servers, backups, on-call\n\nCERTS\nCKA; AWS Solutions Architect Professional\n\nEDUCATION\nA.A.S. Network Administration, 2017",
+  "role": "DevOps Engineer",
+  "ok_roles": [
+   "Site Reliability Engineer",
+   "Platform Engineer",
+   "Cloud Engineer",
+   "Infrastructure Engineer",
+   "Systems Administrator"
+  ],
+  "city": "Austin",
+  "country": "United States",
+  "years": 9,
+  "level": "senior",
+  "skills": [
+   "Kubernetes",
+   "Terraform",
+   "AWS",
+   "CI/CD",
+   "Prometheus",
+   "incident response"
+  ],
+  "layout": "terse resume; title history spans sysadmin to platform"
+ },
+ {
+  "id": "cv-h13",
+  "cv": "freya lindqvist-baird\n3D environment / prop artist\nportfolio >> example.com/freyalb\nfreya.lb@example.com\nbased in Dundee\n\nSOFTWARE\nBlender, Maya, ZBrush, Substance Painter, Unreal Engine 5, Photoshop\n\nPROJECTS\n★ \"Saltmarsh\" (final year group project, 2026) — modular lighthouse kit, foliage, lighting pass. UE5.\n★ Game jam x3 — low-poly props, one build placed 2nd\n★ personal: weathered fishing boat hero asset (high to low bake)\n\nEDUCATION\nBA (Hons) Game Art, 2022 - 2026. First class.\n\nOTHER JOBS\nbartender, weekends, 2023 - now\n\nLooking for my first studio role. Happy to do an art test!",
+  "role": "Game Artist",
+  "ok_roles": [
+   "Junior 3D Artist",
+   "Environment Artist",
+   "Prop Artist",
+   "3D Modeller",
+   "Junior Game Artist"
+  ],
+  "city": "Dundee",
+  "country": "United Kingdom",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "Blender",
+   "Substance Painter",
+   "Unreal Engine 5",
+   "ZBrush",
+   "low-poly"
+  ],
+  "layout": "graduate portfolio-led; game jam and student projects only, bar job"
+ },
+ {
+  "id": "cv-h14",
+  "cv": "Lebenslauf / CV\n\nJonas Weidemann\nBerlin-Neukölln\nE-Mail: jonas.weidemann@example.com\n\nLanguages: German (native), English (C1), Turkish (A2)\n\nWork experience\n04/2025 – today      UX Researcher, Kiezkarte GmbH (mobility app)\n                     - interviews, usability testing and diary studies with riders\n                     - built the research repository; accessibility reviews\n01/2023 – 03/2025    UX Designer (research focus), Studio Halbmond\n                     - wireframes in Figma, moderated tests for public-sector clients\n\nInternship\n06/2022 – 12/2022    UX intern, a publishing house\n\nStudies\nM.A. Human Factors, 2022\nB.Sc. Psychology, 2020\n\nHobbies: bouldering, analogue photography",
+  "role": "UX Researcher",
+  "ok_roles": [
+   "User Researcher",
+   "UX Designer",
+   "Product Researcher",
+   "Service Designer",
+   "Design Researcher"
+  ],
+  "city": "Berlin",
+  "country": "Germany",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "usability testing",
+   "interviews",
+   "diary studies",
+   "Figma",
+   "accessibility"
+  ],
+  "layout": "German address, mixed research/design titles, languages section"
+ },
+ {
+  "id": "cv-h15",
+  "cv": "CHIDINMA EZE-BALOGUN\nMarketing Manager | FMCG and fintech\nLekki, Lagos, Nigeria\nchidinma.eb@example.com\n\nCAREER HIGHLIGHTS\n- Grew app sign-ups from 80k to 410k in 18 months\n- Launched a beverage brand in 5 states with a lean budget\n- Built and led a team of 7\n\nCORE COMPETENCIES\nBrand strategy | Media buying | CRM | SEO | Budget management | Team leadership | Agency management\n\nPROFESSIONAL EXPERIENCE\nPayNaija Labs — Marketing Manager (2022 – Date)\n  Own annual budget, performance channels, PR agency and CRM journeys.\nSunbird Beverages — Brand Manager (2019 – 2022)\n  Launch plans, trade marketing, field activation.\nKora Media — Digital Marketing Executive (2016 – 2019)\n  Social, SEO and campaign reporting.\n\nEDUCATION\nB.Sc. Mass Communication, 2015\nNYSC completed 2016",
+  "role": "Marketing Manager",
+  "ok_roles": [
+   "Head of Marketing",
+   "Digital Marketing Manager",
+   "Brand Manager",
+   "Senior Marketing Manager",
+   "Growth Marketing Manager"
+  ],
+  "city": "Lagos",
+  "country": "Nigeria",
+  "years": 10,
+  "level": "senior",
+  "skills": [
+   "brand strategy",
+   "media buying",
+   "CRM",
+   "SEO",
+   "team leadership",
+   "budget management"
+  ],
+  "layout": "achievements section before job list; reverse chronology mixed with years only"
+ },
+ {
+  "id": "cv-h16",
+  "cv": "Megan Holroyd\nGrimsby | megan.holroyd@example.com | 07700 900376\n\nProfile: food technologist in chilled seafood, happiest between the development kitchen and the factory floor.\n\nExperience\n\n2025 - present\nNPD Technologist, Northquay Foods\nOwn 30+ lines of fishcakes and ready meals from brief to launch. Sensory panels, shelf life testing, specs, retailer visits.\n\n2022 - 2025\nQA Technician, then Food Technologist (from 2023), Humber Catch Ltd\nHACCP reviews, allergen control, BRCGS audit prep (AA grade two years running), traceability mock recalls.\n\nQualifications\nBSc Food Science and Nutrition, 2022\nLevel 3 HACCP\nLevel 3 Food Safety\n\nFull driving licence",
+  "role": "Food Technologist",
+  "ok_roles": [
+   "NPD Technologist",
+   "Product Developer",
+   "Quality Assurance Technologist",
+   "Food Scientist",
+   "Technical Coordinator"
+  ],
+  "city": "Grimsby",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "HACCP",
+   "BRCGS",
+   "shelf life testing",
+   "sensory panels",
+   "allergen control"
+  ],
+  "layout": "title after dates; science + factory floor mix"
+ },
+ {
+  "id": "cv-h17",
+  "cv": "RESUME\n\nName: Arvind Subramaniam\nLocation: Bengaluru, Karnataka\nEmail: arvind.s@example.com\nGitHub: example.com/arvinds\n\nCAREER OBJECTIVE\nSeeking a challenging SDE-3 position where I can utilise my backend skills.\n\nTOTAL EXPERIENCE: 7+ years\n\nTECHNICAL SKILLS\nLanguages: Java, Go, SQL\nFrameworks: Spring Boot, gRPC\nOthers: Kafka, Redis, PostgreSQL, Docker, microservices\n\nORGANISATIONS\n1) Zentara Commerce Pvt Ltd — Senior Software Engineer (Jun 2022 to till date)\nProject: Order orchestration\n• Decomposed monolith into 9 microservices\n• Kafka pipeline handling 20k events/sec\n• Mentoring 4 engineers\n\n2) Quillsoft Technologies — Software Engineer (Jul 2019 to May 2022)\nProject: Banking APIs for a European client\n• REST APIs in Spring Boot, unit testing\n\nEDUCATION\nB.E. Computer Science, 2019, CGPA 8.4\n\nPERSONAL DETAILS\nLanguages known: English, Tamil, Kannada, Hindi\nDeclaration: I hereby declare that the above is true to the best of my knowledge.",
+  "role": "Software Engineer",
+  "ok_roles": [
+   "Backend Developer",
+   "Senior Software Engineer",
+   "Java Developer",
+   "Backend Engineer",
+   "Tech Lead"
+  ],
+  "city": "Bengaluru",
+  "country": "India",
+  "years": 7,
+  "level": "senior",
+  "skills": [
+   "Java",
+   "Spring Boot",
+   "Kafka",
+   "microservices",
+   "PostgreSQL",
+   "mentoring"
+  ],
+  "layout": "Indian resume format with personal details and dense project bullets"
+ },
+ {
+  "id": "cv-h18",
+  "cv": "oli marchetti (they/them)\nhello@example.com · example.com/olimakes · brighton\n\nwhat I do\nposters, menus, zines, gig flyers. I care about typography more than is healthy.\n\nwhere I've done it\nJunior Designer — Saltwater Print Co. — Mar 2026 → now\n  prepping print-ready artwork, layouts for local clients\nDesign intern — a charity comms team — summer 2025\nFreelance — 2024 onwards, on and off (bands, two cafés, a wedding)\n\ntools\nInDesign / Illustrator / Photoshop / a bit of After Effects\n\nschool\nFoundation diploma then BA Graphic Communication (2025)",
+  "role": "Junior Graphic Designer",
+  "ok_roles": [
+   "Graphic Designer",
+   "Digital Designer",
+   "Marketing Designer",
+   "Junior Designer",
+   "Artworker"
+  ],
+  "city": "Brighton",
+  "country": "United Kingdom",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "InDesign",
+   "Illustrator",
+   "Photoshop",
+   "typography",
+   "print-ready artwork"
+  ],
+  "layout": "no title line, freelance + internship overlap, creative headings"
+ },
+ {
+  "id": "cv-h19",
+  "cv": "Tendai Moyo\nSecurity+ | CySA+ | SC-200\nReading, Berkshire\nt.moyo@example.com\n07700 900918\n\nEXPERIENCE\n\nSOC Analyst (L2) @ Thamesgate Cyber          Nov 2024 - Present\nAlert investigation in Microsoft Sentinel and Splunk, phishing triage, writing playbooks, escalation lead on nights.\n\nSOC Analyst (L1) @ Thamesgate Cyber          Oct 2023 - Oct 2024\n\nIT Service Desk Technician @ a logistics firm    2020 - 2023\nPassword resets, laptop builds, started helping with vulnerability management which got me interested in security.\n\nEDUCATION\nHND Computing 2020\n\nALSO\nHome lab, CTF weekends, helped our ISO 27001 recertification with evidence gathering.",
+  "role": "Cyber Security Analyst",
+  "ok_roles": [
+   "SOC Analyst",
+   "Information Security Analyst",
+   "Security Engineer",
+   "Security Operations Analyst"
+  ],
+  "city": "Reading",
+  "country": "United Kingdom",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "Splunk",
+   "phishing triage",
+   "Microsoft Sentinel",
+   "vulnerability management",
+   "ISO 27001"
+  ],
+  "layout": "IT helpdesk years before security; certs up top"
+ },
+ {
+  "id": "cv-h20",
+  "cv": "Dr. TAN Wei Ling\nwl.tan@example.com | Singapore | example.com/weiling\n\nSUMMARY\nSenior data scientist, 8 years in industry, demand forecasting and pricing. Previously academic physics.\n\nINDUSTRY EXPERIENCE\nLead Data Scientist, Merlion Logistics Tech (Aug 2022 - present)\n • forecasting stack for 14 markets (PyTorch, LightGBM)\n • causal inference for pricing experiments\n • introduced MLOps practices: model registry, drift alerts\n • manage 5\n\nData Scientist, Orchid Bank (Dec 2018 - Jul 2022)\n • credit risk and churn models, Python + SQL\n\nACADEMIC\nPostdoctoral fellow, condensed matter physics, 2016-2018\nPhD Physics, 2016\nBSc (Hons) Physics, 2011\n\nSKILLS\nPython, SQL, PyTorch, forecasting, causal inference, MLOps, stakeholder management",
+  "role": "Data Scientist",
+  "ok_roles": [
+   "Senior Data Scientist",
+   "Machine Learning Engineer",
+   "Lead Data Scientist",
+   "Applied Scientist",
+   "Quantitative Analyst"
+  ],
+  "city": "Singapore",
+  "country": "Singapore",
+  "years": 8,
+  "level": "senior",
+  "skills": [
+   "forecasting",
+   "Python",
+   "PyTorch",
+   "causal inference",
+   "MLOps",
+   "SQL"
+  ],
+  "layout": "PhD then industry; physics postdoc should not count"
+ },
+ {
+  "id": "cv-h21",
+  "cv": "Daniel Ashworth MRICS\nSenior Quantity Surveyor\nSheffield / d.ashworth@example.com / 07700 900652\n\nTen years on the contractor side, mainly education and healthcare builds between £2m and £28m.\n\nSkills: cost planning; NEC4 and JCT forms; variations; final accounts; subcontractor procurement; CostX\n\nCareer\nSenior Quantity Surveyor | Brackenfield Construction | 2021-present\n- commercial lead on a £28m secondary school\n- monthly CVRs, mentoring 2 assistant QSs\nQuantity Surveyor | Brackenfield Construction | 2019-2021\nAssistant Quantity Surveyor | Moorside Civils | 2016-2019\n\nSelected projects\nHealth centre extension, £6.4m, NEC4 Option A\nPrimary school, £4.1m, JCT D&B\n\nBSc (Hons) Quantity Surveying 2016 · APC passed 2019\nCSCS black card",
+  "role": "Quantity Surveyor",
+  "ok_roles": [
+   "Senior Quantity Surveyor",
+   "Commercial Manager",
+   "Cost Consultant",
+   "Estimator",
+   "Cost Manager"
+  ],
+  "city": "Sheffield",
+  "country": "United Kingdom",
+  "years": 10,
+  "level": "senior",
+  "skills": [
+   "cost planning",
+   "NEC4",
+   "JCT",
+   "variations",
+   "final accounts",
+   "subcontractor procurement"
+  ],
+  "layout": "project list with values; chartership letters"
+ },
+ {
+  "id": "cv-h22",
+  "cv": "Farida Begum Chowdhury\n\nTailor and alterations specialist - 18 years\n\nLeicester\n07700 900289\nfarida.stitch@example.com\n\nWhat I can do:\nalterations (suits, bridal, leather not so much)\npattern cutting from measurements\nhand finishing, beading, invisible hems\nfittings with customers, giving honest advice on what will work\n\nWhere:\nMy own small alterations shop on Narborough Road area, 2017 till now. Around 40 jobs a week in wedding season.\nBefore this, sample machinist at a knitwear and garment factory, 2011-2017.\nBefore that I learned with my uncle who is a master tailor, from 2008.\n\nCity & Guilds sewing qualification (evening class)\nLanguages: Bengali, Sylheti, English, some Gujarati",
+  "role": "Tailor",
+  "ok_roles": [
+   "Alterations Tailor",
+   "Seamstress",
+   "Dressmaker",
+   "Pattern Cutter",
+   "Bespoke Tailor",
+   "Alterations Specialist"
+  ],
+  "city": "Leicester",
+  "country": "United Kingdom",
+  "years": 18,
+  "level": "senior",
+  "skills": [
+   "alterations",
+   "pattern cutting",
+   "hand finishing",
+   "bridal",
+   "fittings"
+  ],
+  "layout": "non-linear, no dates on some entries, stated total years"
+ },
+ {
+  "id": "cv-h23",
+  "cv": "Curtis Blenkinsop\nNottingham\ncurtis.b@example.com\n07700 900504\n\nTRAM DRIVER\n\nEmployment\n11/23 – date    Tram Driver, city light rail operator, Nottingham\n                Early/late/night turns. Radio procedures, passenger safety, reporting defects. No preventable incidents to date.\n02/22 – 10/23   (not driving - warehouse shift work)\n—\n05/21 – 01/22   Trainee then Bus Driver, regional bus company\n                Fare collection, route knowledge, school runs.\n\nLicences: PCV (D1 + D), Driver CPC valid to 2029, tram permit\nTraining: defensive driving, disability awareness, emergency first aid\nAlso 8 yrs as a delivery and forklift type jobs before 2021.",
+  "role": "Tram Driver",
+  "ok_roles": [
+   "Bus Driver",
+   "PCV Driver",
+   "Light Rail Driver",
+   "Coach Driver",
+   "Train Driver"
+  ],
+  "city": "Nottingham",
+  "country": "United Kingdom",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "route knowledge",
+   "fare collection",
+   "defensive driving",
+   "passenger safety",
+   "radio procedures"
+  ],
+  "layout": "bus driving before tram; 'PCV' and safety record; dates MM/YY"
+ },
+ {
+  "id": "cv-h24",
+  "cv": "LIAM STOCKDALE  welder/fabricator  Hartlepool\nmob 07700 900771   liam.stockdale@example.com\n\ncoded to BS EN ISO 9606-1 (135 and 136)\n\nJobs\nTees Offshore Fabrications   welder   Aug 2024 to now\n  structural steel for offshore modules mig and flux core mostly some tig on stainless\nSeaton Engineering   apprentice welder fabricator   Sept 2022 to Aug 2024\n  reading fabrication drawings, tacking, grinding, overhead crane, forklift\n\nCollege   Level 3 Fabrication and Welding 2024\n\nskills MIG TIG flux core reading fabrication drawings overhead crane\n\ndrive yes   offshore survival cert working on it",
+  "role": "Welder",
+  "ok_roles": [
+   "Welder Fabricator",
+   "MIG Welder",
+   "TIG Welder",
+   "Coded Welder",
+   "Metal Fabricator"
+  ],
+  "city": "Hartlepool",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "MIG",
+   "TIG",
+   "flux core",
+   "reading fabrication drawings",
+   "overhead crane"
+  ],
+  "layout": "minimal punctuation, certs as codes, apprenticeship counts as experience"
+ },
+ {
+  "id": "cv-h25",
+  "cv": "Ellie-Mae Portman\nellie.portman@example.com | 07700 900438 | Bristol BS5\n\nTrainee Lettings Negotiator\nRedland & Vale Lettings — September 2026 – Present\n • conducting viewings, chasing tenant referencing\n • listing properties on Rightmove and Zoopla\n • check-in inventories\n\nSales Advisor\nMobile phone shop, Broadmead — June 2022 – August 2026\n • regularly top 3 in region for monthly targets\n • upselling, negotiating, dealing with complaints\n\nBarista — 2021–2022\n\nA-Levels: Business (B), Media (B), Sociology (C)\nCurrently studying ARLA Propertymark Level 3\nFull UK licence + own car",
+  "role": "Lettings Negotiator",
+  "ok_roles": [
+   "Lettings Consultant",
+   "Estate Agent",
+   "Lettings Administrator",
+   "Property Consultant",
+   "Sales Negotiator"
+  ],
+  "city": "Bristol",
+  "country": "United Kingdom",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "viewings",
+   "tenant referencing",
+   "Rightmove",
+   "negotiating",
+   "inventories"
+  ],
+  "layout": "recently moved into lettings; phone-shop sales history dominates"
+ },
+ {
+  "id": "cv-h26",
+  "cv": "Seán Óg Mulkerrin\nChef - Galway\nsean.mulkerrin@example.com\n\nEXPERIENCE\n\nSous Chef, The Claddagh Larder (casual fine dining, 70 covers)\nMarch 2025 - Present\nRunning the pass 3 nights, menu costing, ordering & stock control, training commis.\n\nChef de Partie, Harbour House Hotel, Salthill\n2023 - 2025\nLarder then fish. Fish butchery daily.\n\nCommis Chef, same hotel\n2022 - 2023\nPastry section cover.\n\nEDUCATION\nCulinary Arts (Level 7), 2022\nHACCP cert\n\nSkills- menu costing, stock control, fish butchery, pastry, HACCP, calm in a busy service (mostly)",
+  "role": "Sous Chef",
+  "ok_roles": [
+   "Chef",
+   "Chef de Partie",
+   "Junior Sous Chef",
+   "Kitchen Manager",
+   "Head Chef"
+  ],
+  "city": "Galway",
+  "country": "Ireland",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "menu costing",
+   "stock control",
+   "pastry",
+   "HACCP",
+   "fish butchery"
+  ],
+  "layout": "total kitchen years longer than sous chef years; section-station jargon"
+ },
+ {
+  "id": "cv-h27",
+  "cv": "CV - Kacper Wiśniewski\nDoncaster\nphone 07700 900063\nemail kacper.w@example.com\n\nwarehouse work\n\n- Agency (Swift Staff) - warehouse operative, parcel hub, Jan 2026 - now. picking, packing, loading trailers, RF scanner\n- Agency - Christmas temp, Nov 2025 - Dec 2025\n- Kitchen porter 2025 (4 months)\n\nlicence: counterbalance forklift (RTITB) passed May 2026\nmanual handling training\nown safety boots, can start straight away, any shift\n\nenglish good, polish native",
+  "role": "Warehouse Operative",
+  "ok_roles": [
+   "Picker Packer",
+   "Forklift Driver",
+   "Stock Assistant",
+   "Warehouse Assistant",
+   "Goods-in Operative"
+  ],
+  "city": "Doncaster",
+  "country": "United Kingdom",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "counterbalance forklift",
+   "picking",
+   "packing",
+   "RF scanner",
+   "manual handling"
+  ],
+  "layout": "agency stints with gaps; short and repetitive"
+ },
+ {
+  "id": "cv-h28",
+  "cv": "Joanne Kettlewell\n12 months' notice? No - one month's notice.\nSwindon  •  joanne.kettlewell@example.com  •  07700 900820\n\nPayroll Administrator\nWestlea Housing Group (January 2024 to present)\nMonthly payroll for 650 staff, HMRC submissions, pension auto-enrolment, statutory pay queries, year end.\n\nAccounts Payable Assistant\nGreat Western Distribution (October 2022 - December 2023)\nInvoice matching, supplier reconciliations, payment runs.\n\nReceptionist\na dental practice (2019 - 2022)\n\nQualifications\nAAT Level 2, CIPP Payroll Technician Certificate (in progress)\n\nIT: Sage, Excel (VLOOKUP, pivot tables), iTrent",
+  "role": "Payroll Administrator",
+  "ok_roles": [
+   "Payroll Officer",
+   "Accounts Assistant",
+   "Accounts Payable Clerk",
+   "Finance Assistant",
+   "Payroll Specialist"
+  ],
+  "city": "Swindon",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "payroll",
+   "Sage",
+   "pension auto-enrolment",
+   "HMRC",
+   "reconciliations",
+   "VLOOKUP"
+  ],
+  "layout": "accounts payable then payroll; dates after employer in brackets"
+ },
+ {
+  "id": "cv-h29",
+  "cv": "Gabriela Ruiz-Santana\nChicago, IL · (312) 555-0118 · gruizsantana@example.com\n\nEDUCATION\nB.A. Political Science, minor Legal Studies — May 2025 — GPA 3.6\nParalegal Certificate (ABA-approved program) — Aug 2025\n\nEXPERIENCE\nParalegal | Kowalczyk & Ahn LLP (immigration and family law)\nOctober 2025 – Present\n • client intake in English and Spanish\n • assemble petitions and exhibits; e-filing\n • calendar court deadlines\n\nLegal Intern | Lakeview Tenant Law Clinic\nSummer 2024\n • legal research on Westlaw, bluebooking, drafted client letters\n\nADDITIONAL\nNotary public. Server at a restaurant 2022–2025.\nLSAT planned 2027.",
+  "role": "Paralegal",
+  "ok_roles": [
+   "Legal Assistant",
+   "Trainee Solicitor",
+   "Legal Administrator",
+   "Conveyancing Assistant",
+   "Caseworker"
+  ],
+  "city": "Chicago",
+  "country": "United States",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "legal research",
+   "e-filing",
+   "Westlaw",
+   "client intake",
+   "bluebooking"
+  ],
+  "layout": "US resume with education first and GPA; internship plus short job"
+ },
+ {
+  "id": "cv-h30",
+  "cv": "FIONA MACRAE-SUTHERLAND\nInverness · fiona.ms@example.com · 07700 900347\n\nSTORE MANAGER | outdoor & lifestyle retail\n\nWHAT I BRING\n§ P&L ownership (£3.2m store)\n§ rota planning around tourist season\n§ visual merchandising\n§ loss prevention\n§ coaching - 4 of my supervisors now run their own stores\n\nHISTORY\nCairngorm Outfitters, Inverness        Store Manager            2020–present\nCairngorm Outfitters, Aviemore         Assistant Manager        2017–2020\nHigh street fashion chain              Supervisor               2015–2017\n                                       Sales Assistant          2013–2015\n\nSQA HNC Retail Management",
+  "role": "Store Manager",
+  "ok_roles": [
+   "Retail Manager",
+   "Assistant Store Manager",
+   "Area Manager",
+   "Branch Manager",
+   "General Manager"
+  ],
+  "city": "Inverness",
+  "country": "United Kingdom",
+  "years": 13,
+  "level": "senior",
+  "skills": [
+   "P&L",
+   "rota planning",
+   "visual merchandising",
+   "loss prevention",
+   "coaching"
+  ],
+  "layout": "total retail vs manager years; bullet symbols broken"
+ },
+ {
+  "id": "cv-h31",
+  "cv": "Hannah Osei-Tutu\nCoventry  |  hannah.ot@example.com  |  example.com/hannah-ux\n\nCAREER CHANGE: seeking a Junior UX Designer role\n\nAfter 8 years teaching secondary geography I'm retraining. Lesson design is user research with a very honest audience.\n\nRETRAINING (2026)\nUX Design bootcamp, 24 weeks, completed Oct 2026\n- case study: redesign of a school parents' evening booking flow (user interviews, wireframing, prototyping in Figma)\n- case study: bus app for visually impaired riders\n\nPREVIOUS CAREER\nTeacher of Geography, then Head of Year\nStoke Heath Academy, 2018 - 2026\n- pastoral lead for 240 students, safeguarding, data tracking, parent meetings\n\nPGCE 2018; BSc Geography 2017",
+  "role": "Junior UX Designer",
+  "ok_roles": [
+   "UX Designer",
+   "Product Designer",
+   "UI Designer",
+   "Junior Product Designer",
+   "UX Researcher"
+  ],
+  "city": "Coventry",
+  "country": "United Kingdom",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "Figma",
+   "wireframing",
+   "user interviews",
+   "prototyping",
+   "safeguarding"
+  ],
+  "layout": "career changer: long teaching history, stated target is UX"
+ },
+ {
+  "id": "cv-h32",
+  "cv": "Rohan D'Souza\nMEng Mechanical Engineering (2:1) – graduating June 2026... graduated!\nGlasgow\nrohan.dsouza@example.com\n07700 900996\n\nI have not had an engineering placement yet (mine was cancelled) so my evidence is my projects.\n\nProjects\n• Formula Student: suspension upright design, SolidWorks + finite element analysis, 2024-25\n• Dissertation: heat exchanger modelling in MATLAB\n• Built my own 3D printing rig\n\nPart time\nCinema team member, 2022 – present. Teamwork, cash, cleaning screens.\n\nAlso: captain, uni badminton 2nd team\n\nLooking for graduate schemes or junior mechanical roles, willing to relocate but Glasgow preferred.",
+  "role": "Graduate Mechanical Engineer",
+  "ok_roles": [
+   "Junior Mechanical Engineer",
+   "Graduate Engineer",
+   "Mechanical Design Engineer",
+   "Trainee Engineer",
+   "Manufacturing Engineer"
+  ],
+  "city": "Glasgow",
+  "country": "United Kingdom",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "SolidWorks",
+   "MATLAB",
+   "finite element analysis",
+   "3D printing",
+   "teamwork"
+  ],
+  "layout": "graduate with no relevant work experience, only projects and a cinema job"
+ },
+ {
+  "id": "cv-h33",
+  "cv": "Alison Verma-Price\nHarrogate\nalison.vp@example.com / 07700 900155\n\nReturning to HR after a planned career break. Chartered MCIPD. Seeking HR Business Partner or senior advisory role, part time or 4 days.\n\n2022 - 2026   Career break: caring for my children and my father. Completed CIPD employment law update (2026), treasurer of school PTA.\n\n2017 - 2022   HR Business Partner, Ripon Valley Foods\n  partnered operations (400 staff); TUPE transfer of 60 people; redundancy consultation\n\n2015 - 2017   Senior HR Advisor, a county council\n\n2013 - 2015   HR Advisor, Dales Building Society\n\nKey skills\nemployee relations · absence management · TUPE · redundancy consultation · HR policy",
+  "role": "HR Business Partner",
+  "ok_roles": [
+   "HR Manager",
+   "Senior HR Advisor",
+   "People Partner",
+   "Employee Relations Manager",
+   "HR Advisor"
+  ],
+  "city": "Harrogate",
+  "country": "United Kingdom",
+  "years": 9,
+  "level": "senior",
+  "skills": [
+   "employee relations",
+   "TUPE",
+   "redundancy consultation",
+   "absence management",
+   "HR policy"
+  ],
+  "layout": "returner with 4-year caring break; years must exclude gap"
+ },
+ {
+  "id": "cv-h34",
+  "cv": "Sofia Andreou\nEvents Coordinator\n\nCurrently in Liverpool, relocating to Manchester in February 2027 - please consider me for Manchester roles.\nsofia.andreou@example.com\n\nExperience\nEvents Coordinator, Mersey Convention Partners, Liverpool | Jan 2025 – now\n   conferences up to 900 delegates, delegate registration on Cvent, budgets\nEvents Assistant, Bright Spark Agency, London | Sept 2022 – Dec 2024\n   venue sourcing, supplier negotiation; on-site in Birmingham, Edinburgh, Lisbon\n\nDegree: Events Management, Leeds, 2022\n\nSkills: venue sourcing, supplier negotiation, budgets, delegate registration, Cvent, patience",
+  "role": "Events Coordinator",
+  "ok_roles": [
+   "Event Manager",
+   "Events Executive",
+   "Conference Coordinator",
+   "Event Planner",
+   "Production Coordinator"
+  ],
+  "city": "Manchester",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "supplier negotiation",
+   "venue sourcing",
+   "budgets",
+   "delegate registration",
+   "Cvent"
+  ],
+  "layout": "multiple cities; lives in Liverpool history, wants Manchester"
+ },
+ {
+  "id": "cv-h35",
+  "cv": "Jayden Nguyen\nPerth WA\njayden.ng@example.com\n\nTwo jobs at the moment:\n\n(1) Personal Trainer (self-employed, out of a gym in Leederville)     Feb 2023 - present\n    ~20 clients a week, strength programming, group classes on Saturdays, client retention is my strong point\n\n(2) Bookkeeper, family plumbing business, 2 days a week               2021 - present\n    bookkeeping in Xero, BAS, chasing invoices\n\nI want to take the PT side full time, so please match me to fitness roles.\n\nCert IV in Fitness (2022)\nFirst aid + CPR current\nWorking With Children Check",
+  "role": "Personal Trainer",
+  "ok_roles": [
+   "Fitness Instructor",
+   "Gym Instructor",
+   "Fitness Coach",
+   "Sports Coach"
+  ],
+  "city": "Perth",
+  "country": "Australia",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "strength programming",
+   "group classes",
+   "client retention",
+   "first aid",
+   "bookkeeping"
+  ],
+  "layout": "two current jobs (PT and bookkeeper); Perth ambiguity"
+ },
+ {
+  "id": "cv-h36",
+  "cv": "Stuart Mason\nGold Card | 18th Edition | 2391\n07700 900601 — stu.mason@example.com\n\nElectrician. 15 yrs, time served. Happy to travel, van + full licence.\n\nBakers & Cooks Ltd (commercial kitchens) - Maintenance Electrician - 2019 on\n  fault finding on three phase equipment, planned maintenance, call outs\n\nCarpenter Electrical Services - Electrician - 2014 to 2019\n  new build and rewires, inspection and testing, EICR reports\n\nApprentice then improver, J. Butcher & Sons - 2011 to 2014\n\nNVQ 3 Electrotechnical",
+  "role": "Electrician",
+  "ok_roles": [
+   "Maintenance Electrician",
+   "Electrical Fitter",
+   "Electrical Supervisor",
+   "Electrical Engineer",
+   "Installation Electrician"
+  ],
+  "city": null,
+  "country": "United Kingdom",
+  "years": 15,
+  "level": "senior",
+  "skills": [
+   "fault finding",
+   "inspection and testing",
+   "18th Edition",
+   "three phase",
+   "EICR"
+  ],
+  "layout": "surname is a job (Mason) and first line could mislead; no city"
+ },
+ {
+  "id": "cv-h37",
+  "cv": "C I A R A N   M C A L E E S E\nciaran.mcaleese @example.com 07700 900733\nBel fast            SKILLS\n                    AutoCAD\nPROFILE             Civil 3D\nCivil engineer with four years' expe-   drainage design\nrience in highways and drain-          setting out\nage. Working toward char-              MicroDrainage\ntership (ICE).\nEMPLOYMEN T\nDesign Engineer Lagan Side Consult-\ning, Belfast                               Oct2024–Present\n• Preliminary and detailed drain\nage design for road schemes\n•Drawings in Civil3D , quantit ies\nPage 1 of 2\nC I A R A N   M C A L E E S E\nSite Engineer Antrim Groundworks\nSept 2022–Sept2024\n• setting out , as-built surveys , QA\nrecords\nEDUCATI ON\nBEng(Hons)Civil Engineering 2022\nPage 2 of 2",
+  "role": "Civil Engineer",
+  "ok_roles": [
+   "Highways Engineer",
+   "Design Engineer",
+   "Site Engineer",
+   "Civil Design Engineer",
+   "Drainage Engineer"
+  ],
+  "city": "Belfast",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "AutoCAD",
+   "Civil 3D",
+   "drainage design",
+   "setting out",
+   "MicroDrainage"
+  ],
+  "layout": "badly extracted PDF: spaced letters, broken wraps, merged columns, page footers"
+ },
+ {
+  "id": "cv-h38",
+  "cv": "Amara Okonjo-Leclair\nShe/Her · 2nd\nSenior Product Manager at Fernway | ex-fintech | I like messy problems\nToronto, Ontario, Canada · Contact info\n500+ connections\n\nAbout\nI build B2B products. Lately that means payments and scheduling tools for clinics. …see more\n\nExperience\n\nSenior Product Manager\nFernway · Full-time\nApr 2023 - Present · 3 yrs 9 mos\nToronto, Ontario · Hybrid\nOwn roadmapping, discovery and pricing for the scheduling suite.\n\nProduct Manager\nMaplepay · Full-time\nJan 2020 - Mar 2023 · 3 yrs 3 mos\nRan OKRs and A/B testing for onboarding.\n\nBusiness Analyst\nMaplepay · Full-time\nSep 2017 - Dec 2019 · 2 yrs 4 mos\n\nEducation\nUniversity of Ottawa\nBCom, Management · 2013 - 2017\n\nSkills\nProduct Roadmapping · Pricing · OKRs\nShow all 27 skills\n\nActivity\n1,204 followers",
+  "role": "Product Manager",
+  "ok_roles": [
+   "Senior Product Manager",
+   "Product Lead",
+   "Head of Product",
+   "Product Owner",
+   "Group Product Manager"
+  ],
+  "city": "Toronto",
+  "country": "Canada",
+  "years": 7,
+  "level": "senior",
+  "skills": [
+   "roadmapping",
+   "discovery",
+   "OKRs",
+   "pricing",
+   "A/B testing"
+  ],
+  "layout": "LinkedIn profile paste with durations, connections, 'Show more'"
+ },
+ {
+  "id": "cv-h39",
+  "cv": "CURRICULUM VITAE\n\nLucía Ferrandis Soler\nI live in Valencia (Spain).\nEmail: lucia.ferrandis@example.com\n\nAbout me:\nI am translator from English and French to Spanish and Catalan. I have finished my studies in the last year and I am searching the opportunity to work in one company of localisation.\n\nStudies:\n2021-2025 Degree in Translation and Interpreting\n2024 Erasmus exchange in Lyon (one semester)\n\nExperience:\nSince September 2025 I work as freelance translator. I have make subtitling for two documentaries, proofreading of tourist guides and translation of web pages.\n2025 (February - June): practices in a translation agency.\n\nInformatics: Trados, memoQ, Subtitle Edit\nLanguages: Spanish and Catalan (mother tongues), English C1, French B2\n\nI am a person very responsible and I learn fast. Thank you for your time.",
+  "role": "Translator",
+  "ok_roles": [
+   "Junior Translator",
+   "Localisation Assistant",
+   "Interpreter",
+   "Proofreader",
+   "Localisation Specialist"
+  ],
+  "city": "Valencia",
+  "country": "Spain",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "subtitling",
+   "proofreading",
+   "Trados",
+   "memoQ",
+   "localisation"
+  ],
+  "layout": "non-native English, freelance small jobs"
+ },
+ {
+  "id": "cv-h40",
+  "cv": "Noor. 19.\nlooking for barista job, no paid experience yet. helped on a charity coffee stall all summer, can do basic latte art, cash handling, have food hygiene level 2. free any day except tues. i am friendly, on time and i pick things up quick. happy to do a trial shift whenever.\nnoor.h@example.com\nfinished college June: A levels in art + psychology",
+  "role": "Barista",
+  "ok_roles": [
+   "Coffee Shop Assistant",
+   "Retail Assistant",
+   "Waiter",
+   "Catering Assistant",
+   "Team Member"
+  ],
+  "city": null,
+  "country": null,
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "latte art",
+   "cash handling",
+   "food hygiene"
+  ],
+  "layout": "very short, no city, no country, no contact beyond email, seeking first job"
+ }
+]

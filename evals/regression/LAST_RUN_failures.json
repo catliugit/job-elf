@@ -1,77 +1,61 @@
 {
  "failures": [
   {
-   "id": "malformed_tap-010",
-   "family": "malformed_tap",
+   "id": "nontech_role-051",
+   "family": "nontech_role",
    "check": "honest_none",
    "ok": false,
-   "detail": "says none, but index has: ['Senior Recruitment Consultant - Doctors Division @ Remote (United Kingdom)']",
+   "detail": "says none reach 70%, but exact-title level-ok jobs here: ['Teacher of RE and Geography @ Malvern, WR14 1WD, United Kingdom', 'EYFS & Year 1 Teacher @ Winscombe, BS25 5PA, United Kingdom', 'Maths Teacher @ Bristol, BS11 0QA, United Kingdom']",
    "turn": 0,
-   "say": "Senior doctor jobs remote in the UK",
-   "signature": "honest_none:index has matches"
+   "say": "physics teacher jobs in Bristol",
+   "signature": "honest_none:70% claim"
   },
   {
-   "id": "midflow_results-003",
-   "family": "midflow_results",
+   "id": "top10-004",
+   "family": "top10",
    "check": "honest_none",
    "ok": false,
-   "detail": "says none, but index has: ['Senior Recruitment Consultant - Doctors Division @ Remote (United Kingdom)']",
+   "detail": "says none reach 70%, but exact-title level-ok jobs here: ['Ophthalmology Specialty Doctor with Special Interest in Medical Retina @ Sidcup, DA14 6LT, United Kingdom', 'Urgent Primary Care Doctor (GP) - Bank @ Brighton, BN2 6AH, United Kingdom', 'Trust Resident Doctor, ST3+ (MN37)- Neurology @ Watfor",
    "turn": 0,
-   "say": "Doctor jobs remote UK",
-   "signature": "honest_none:index has matches"
+   "say": "Junior doctor London, GMC and Clinical",
+   "signature": "honest_none:70% claim"
   }
  ],
  "transcripts": {
-  "malformed_tap-010": [
+  "nontech_role-051": [
    {
-    "say": "Senior doctor jobs remote in the UK",
+    "say": "physics teacher jobs in Bristol",
     "kind": "search",
-    "title": "Job Elf · No live matches",
-    "latency_s": 0.3,
+    "title": "Job Elf · No close matches yet",
+    "latency_s": 0.59,
     "n_jobs": 0,
-    "text": "No strong remote **doctor** jobs right now, and I won't pad your results with other jobs. The closest related job with live ads is **physician**: tap below to see those, each marked *Related role*."
-   },
-   {
-    "say": "{\"action\": \"intake\", \"value\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-    "kind": "malformed",
-    "title": "Job Elf · Where do you want to work?",
-    "latency_s": 0.01,
-    "n_jobs": 0,
-    "text": "Sorry, I don't know **AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA…** as a place.\n\n**Step 1 · Place** · First, **where** do you want to work? Tap one, or type a city.\n\n_Options: UK, US, India, Germany, Canada, Australia, Remote / anywhere, Othe"
-   },
-   {
-    "say": "more",
-    "kind": "more",
-    "title": "Job Elf · No live doctor jobs to show",
-    "latency_s": 1.06,
-    "n_jobs": 0,
-    "text": "There are no live **remote doctor jobs open to the UK** right now, so there's nothing to show more of.\n\nTry a nearby city or a broader job title."
+    "text": "_No live physics teacher jobs in Bristol right now._\n\nNone of the live **physics teacher jobs in Bristol** reach 70% fit for you right now, and I won't pad your results with weak or off-role matches.\n\nTo be honest, I check Teaching Vacancie"
    }
   ],
-  "midflow_results-003": [
+  "top10-004": [
    {
-    "say": "Doctor jobs remote UK",
+    "say": "Junior doctor London, GMC and Clinical",
     "kind": "search",
-    "title": "Job Elf · No live matches",
-    "latency_s": 0.36,
+    "title": "Job Elf · No close matches yet",
+    "latency_s": 0.71,
     "n_jobs": 0,
-    "text": "No strong remote **doctor** jobs right now, and I won't pad your results with other jobs. The closest related job with live ads is **physician**: tap below to see those, each marked *Related role*."
+    "text": "_No live doctor jobs in London right now._\n\nNone of the live **doctor jobs in the UK** reach 70% fit for you right now, and I won't pad your results with weak or off-role matches. Tap **Show weaker matches** to see the closest ones anyway.\n"
    },
    {
-    "say": "thanks!",
-    "kind": "chat",
-    "title": "Job Elf · Still here when you need me",
+    "say": "{\"action\": \"top10\"}",
+    "kind": "top10",
+    "title": "Job Elf · No close matches yet",
     "latency_s": 0.0,
     "n_jobs": 0,
-    "text": "Anytime! Want to look for more? 🧝 Your **Doctor** search is still here."
+    "text": "None of the live **doctor jobs in the UK** reach 70% fit for you right now, and I won't pad your results with weak or off-role matches. Tap **Show weaker matches** to see the closest ones anyway.\n\nTo be honest, I check NHS Jobs directly, bu"
    },
    {
-    "say": "next",
+    "say": "show more",
     "kind": "more",
-    "title": "Job Elf · No live Doctor jobs to show",
-    "latency_s": 1.15,
+    "title": "Job Elf · No close matches yet",
+    "latency_s": 0.0,
     "n_jobs": 0,
-    "text": "There are no live **remote doctor jobs open to the UK** right now, so there's nothing to show more of.\n\nTry a nearby city or a broader job title."
+    "text": "None of the live **doctor jobs in the UK** reach 70% fit for you right now, and I won't pad your results with weak or off-role matches. Tap **Show weaker matches** to see the closest ones anyway.\n\nTo be honest, I check NHS Jobs directly, bu"
    }
   ]
  }

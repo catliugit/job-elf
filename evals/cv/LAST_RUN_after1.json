@@ -1,0 +1,3338 @@
+[
+ {
+  "id": "cv-a01",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Staff nurse",
+   "city": "Sunderland",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 5,
+   "role_last": "Registered Nurse",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Staff nurse",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.9926437090616673
+ },
+ {
+  "id": "cv-a02",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Midwife",
+   "city": "Galway",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Midwife",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Midwife",
+    "Registered nurse",
+    "Healthcare assistant",
+    "Mental health nurse",
+    "Community nurse",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.46778429206460714
+ },
+ {
+  "id": "cv-a03",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Care assistant",
+   "city": "Kettering",
+   "level": "junior",
+   "skills": 1,
+   "jobs_first": 6,
+   "role_last": "Care Assistant",
+   "jobs_last": 6,
+   "job_buttons": [
+    "Care assistant",
+    "Support worker",
+    "Healthcare assistant",
+    "Social worker",
+    "Nurse",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 2.893056249944493
+ },
+ {
+  "id": "cv-a04",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Mental health support worker",
+   "city": "Wrexham",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 3,
+   "role_last": "Support Worker",
+   "jobs_last": 13,
+   "job_buttons": [
+    "Mental health support worker",
+    "Assistant psychologist",
+    "Psychologist",
+    "Counsellor",
+    "Therapist",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.444846500060521
+ },
+ {
+  "id": "cv-a05",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Pharmacist",
+   "city": "Leicester",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 2,
+   "role_last": "Pharmacist",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Pharmacist",
+    "Pharmacy technician",
+    "Dispenser",
+    "Pharmacy assistant",
+    "Clinical research associate",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.4435270000249147
+ },
+ {
+  "id": "cv-a06",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Physiotherapist",
+   "city": "Brisbane",
+   "level": "junior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Physiotherapist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Physiotherapist",
+    "Healthcare assistant",
+    "Nurse",
+    "Pharmacist",
+    "Doctor",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.121984540950507
+ },
+ {
+  "id": "cv-a07",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "GP",
+   "city": "Inverness",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "General Practitioner",
+   "jobs_last": 0,
+   "job_buttons": [
+    "GP",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.200932375038974
+ },
+ {
+  "id": "cv-a08",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Dental nurse",
+   "city": null,
+   "level": "mid",
+   "skills": 1,
+   "jobs_first": 16,
+   "role_last": "Dental Nurse",
+   "jobs_last": 16,
+   "job_buttons": [
+    "Dental nurse",
+    "Dentist",
+    "Dental receptionist",
+    "Dental hygienist",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.8365452500293031
+ },
+ {
+  "id": "cv-a09",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Care paramedic",
+   "city": "Halifax, NS",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 1,
+   "role_last": "Paramedic",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Care paramedic",
+    "Care assistant",
+    "Support worker",
+    "Healthcare assistant",
+    "Social worker",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.785669417004101
+ },
+ {
+  "id": "cv-a10",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Occupational therapist",
+   "city": "Exeter",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Occupational Therapist",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Occupational therapist",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.8882923750206828
+ },
+ {
+  "id": "cv-a11",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Technologist",
+   "city": "Toledo",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 3,
+   "role_last": "Radiologic Technologist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Technologist",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.4844449160154909
+ },
+ {
+  "id": "cv-a12",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Healthcare assistant",
+   "city": "Belfast",
+   "level": "mid",
+   "skills": 1,
+   "jobs_first": 1,
+   "role_last": "Healthcare Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Healthcare assistant",
+    "Nurse",
+    "Pharmacist",
+    "Physiotherapist",
+    "Doctor",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 2.175117417005822
+ },
+ {
+  "id": "cv-a13",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Primary teacher",
+   "city": "Bradford",
+   "level": "senior",
+   "skills": 2,
+   "jobs_first": 2,
+   "role_last": "Primary Teacher",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Primary teacher",
+    "Teaching assistant",
+    "Nursery practitioner",
+    "Family support worker",
+    "Early years educator",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.063560666050762
+ },
+ {
+  "id": "cv-a14",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Maths teacher",
+   "city": "Cork",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Secondary School Maths Teacher",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Maths teacher",
+    "Data analyst",
+    "Accountant",
+    "Actuary",
+    "Economist",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.532501665991731
+ },
+ {
+  "id": "cv-a15",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Teaching assistant",
+   "city": "Hereford",
+   "level": "junior",
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Teaching Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Teaching assistant",
+    "Teacher",
+    "Tutor",
+    "Lecturer",
+    "Learning support assistant",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.4380588340573013
+ },
+ {
+  "id": "cv-a16",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Special educational needs teacher",
+   "city": "Croydon",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "SEN Teacher",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Special educational needs teacher",
+    "Teacher",
+    "Teaching assistant",
+    "Tutor",
+    "Lecturer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.2189817919861525
+ },
+ {
+  "id": "cv-a17",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Nursery practitioner",
+   "city": "Paisley",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Nursery Practitioner",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nursery practitioner",
+    "Teaching assistant",
+    "Primary teacher",
+    "Family support worker",
+    "Early years educator",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.5797390419756994
+ },
+ {
+  "id": "cv-a18",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Lecturer",
+   "city": "Melbourne",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Lecturer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Lecturer",
+    "Teacher",
+    "Teaching assistant",
+    "Tutor",
+    "Learning support assistant",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.9071729170391336
+ },
+ {
+  "id": "cv-a19",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Social worker",
+   "city": "Bristol",
+   "level": "mid",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Social Worker",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Social worker",
+    "Care assistant",
+    "Support worker",
+    "Healthcare assistant",
+    "Nurse",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.9825326669961214
+ },
+ {
+  "id": "cv-a20",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Youth worker",
+   "city": "Middlesbrough",
+   "level": "mid",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Youth Worker",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Youth worker",
+    "Teaching assistant",
+    "Nursery practitioner",
+    "Primary teacher",
+    "Family support worker",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.8696881249779835
+ },
+ {
+  "id": "cv-a21",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Community fundraiser",
+   "city": "Manchester",
+   "level": null,
+   "skills": 2,
+   "jobs_first": 0,
+   "role_last": "Fundraising Assistant",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Community fundraiser",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.5269570000236854
+ },
+ {
+  "id": "cv-a22",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Planning officer",
+   "city": "Shrewsbury",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Planning Officer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Planning officer",
+    "Policy advisor",
+    "Policy officer",
+    "Research assistant",
+    "Public affairs",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.30500074999872595
+ },
+ {
+  "id": "cv-a23",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Biomedical scientist",
+   "city": "Dundee",
+   "level": "junior",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Biomedical Scientist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Biomedical scientist",
+    "Research scientist",
+    "Lab technician",
+    "Research assistant",
+    "Clinical research associate",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.4413304579211399
+ },
+ {
+  "id": "cv-a24",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Psychologist",
+   "city": "Vancouver",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Psychologist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Psychologist",
+    "Assistant psychologist",
+    "Counsellor",
+    "Mental health support worker",
+    "Therapist",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.7826563749695197
+ },
+ {
+  "id": "cv-a25",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Youth services librarian",
+   "city": null,
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Librarian",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Youth services librarian",
+    "Teaching assistant",
+    "Nursery practitioner",
+    "Primary teacher",
+    "Family support worker",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.7734653750667349
+ },
+ {
+  "id": "cv-b01",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Software engineer",
+   "city": "Hyderabad",
+   "level": "senior",
+   "skills": 3,
+   "jobs_first": 2,
+   "role_last": "Software Engineer",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Software engineer",
+    "Frontend developer",
+    "Backend developer",
+    "Full stack developer",
+    "Web developer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.7677838749950752
+ },
+ {
+  "id": "cv-b02",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": false,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Web developer",
+   "city": "Swansea",
+   "level": "mid",
+   "skills": 6,
+   "jobs_first": 0,
+   "role_last": "Frontend Developer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Web developer",
+    "Software engineer",
+    "Frontend developer",
+    "Backend developer",
+    "Full stack developer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.8088300410890952
+ },
+ {
+  "id": "cv-b03",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Backend developer",
+   "city": "Leipzig",
+   "level": "mid",
+   "skills": 2,
+   "jobs_first": 1,
+   "role_last": "Backend Engineer",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Backend developer",
+    "Software engineer",
+    "Frontend developer",
+    "Full stack developer",
+    "Web developer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.925382416928187
+ },
+ {
+  "id": "cv-b04",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "DevOps engineer",
+   "city": "Galway",
+   "level": "senior",
+   "skills": 3,
+   "jobs_first": 0,
+   "role_last": "DevOps Engineer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "DevOps engineer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.7582682080101222
+ },
+ {
+  "id": "cv-b05",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "QA tester",
+   "city": "Columbus",
+   "level": "junior",
+   "skills": 1,
+   "jobs_first": 1,
+   "role_last": "QA Tester",
+   "jobs_last": 1,
+   "job_buttons": [
+    "QA tester",
+    "Game designer",
+    "3D artist",
+    "Producer",
+    "Community manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.0359689999604598
+ },
+ {
+  "id": "cv-b06",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Data analyst",
+   "city": "Leeds",
+   "level": "junior",
+   "skills": 4,
+   "jobs_first": 1,
+   "role_last": "Data Analyst",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Data analyst",
+    "Business analyst",
+    "Financial analyst",
+    "Operations analyst",
+    "Risk analyst",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.7141646250383928
+ },
+ {
+  "id": "cv-b07",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Engineering data engineer",
+   "city": "Utrecht",
+   "level": null,
+   "skills": 6,
+   "jobs_first": 1,
+   "role_last": "Data Engineer",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Engineering data engineer",
+    "Software engineer",
+    "Mechanical engineer",
+    "Electrical engineer",
+    "Civil engineer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.791383667034097
+ },
+ {
+  "id": "cv-b08",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Data scientist",
+   "city": "Waterloo",
+   "level": "mid",
+   "skills": 3,
+   "jobs_first": 1,
+   "role_last": "Data Scientist",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Data scientist",
+    "Data analyst",
+    "Data engineer",
+    "BI analyst",
+    "Analytics engineer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.48562983400188386
+ },
+ {
+  "id": "cv-b09",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Machine learning engineer",
+   "city": "Pune",
+   "level": "mid",
+   "skills": 3,
+   "jobs_first": 0,
+   "role_last": "Machine Learning Engineer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Machine learning engineer",
+    "AI engineer",
+    "Data scientist",
+    "Research scientist",
+    "Robotics engineer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.1904950420139357
+ },
+ {
+  "id": "cv-b10",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Cyber security analyst",
+   "city": "Reading",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Cyber Security Analyst",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Cyber security analyst",
+    "Security engineer",
+    "SOC analyst",
+    "Penetration tester",
+    "IT support",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.40928279201034456
+ },
+ {
+  "id": "cv-b11",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "IT support technician",
+   "city": "Dundee",
+   "level": "junior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "IT Support Technician",
+   "jobs_last": 0,
+   "job_buttons": [
+    "IT support technician",
+    "Software engineer",
+    "IT support",
+    "Data analyst",
+    "Product manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.4513720830436796
+ },
+ {
+  "id": "cv-b12",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Product manager",
+   "city": "Austin",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 17,
+   "role_last": "Group Product Manager",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Product manager",
+    "Product owner",
+    "Product designer",
+    "Product analyst",
+    "Product marketing manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.9545798340113834
+ },
+ {
+  "id": "cv-b13",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "UX designer",
+   "city": "Bristol",
+   "level": "mid",
+   "skills": 4,
+   "jobs_first": 3,
+   "role_last": "UX Designer",
+   "jobs_last": 3,
+   "job_buttons": [
+    "UX designer",
+    "Product designer",
+    "UX researcher",
+    "UI designer",
+    "Service designer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.94673799991142
+ },
+ {
+  "id": "cv-b14",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Graphic designer",
+   "city": "Norwich",
+   "level": "senior",
+   "skills": 4,
+   "jobs_first": 2,
+   "role_last": "Graphic Designer",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Graphic designer",
+    "UX designer",
+    "Product designer",
+    "Interior designer",
+    "Brand designer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.7026377500733361
+ },
+ {
+  "id": "cv-b15",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Graphic designer",
+   "city": "Sheffield",
+   "level": "junior",
+   "skills": 4,
+   "jobs_first": 2,
+   "role_last": "Graphic Designer",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Graphic designer",
+    "UX designer",
+    "Product designer",
+    "Interior designer",
+    "Brand designer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6703591670375317
+ },
+ {
+  "id": "cv-b16",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Illustrator",
+   "city": "Hamburg",
+   "level": null,
+   "skills": 3,
+   "jobs_first": 0,
+   "role_last": "Illustrator",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Illustrator",
+    "Graphic designer",
+    "Content creator",
+    "Copywriter",
+    "Video editor",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.1849089579191059
+ },
+ {
+  "id": "cv-b17",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Video editor",
+   "city": "Falmouth",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Video Editor",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Video editor",
+    "Photographer",
+    "Producer",
+    "Motion designer",
+    "Animator",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6144675420364365
+ },
+ {
+  "id": "cv-b18",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": false,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Head of copy",
+   "city": "Hebden Bridge",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 2,
+   "role_last": null,
+   "jobs_last": 0,
+   "job_buttons": [
+    "Head of copy",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.42138499999418855
+ },
+ {
+  "id": "cv-b19",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Social media manager",
+   "city": "London",
+   "level": "mid",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Social Media Manager",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Social media manager",
+    "Content creator",
+    "Community manager",
+    "Marketing assistant",
+    "Influencer marketing manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.7071939590387046
+ },
+ {
+  "id": "cv-b20",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Digital marketing executive",
+   "city": "Galway",
+   "level": "junior",
+   "skills": 2,
+   "jobs_first": 0,
+   "role_last": "Digital Marketing Executive",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Digital marketing executive",
+    "Marketing executive",
+    "Marketing assistant",
+    "Social media manager",
+    "Marketing manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6284900000318885
+ },
+ {
+  "id": "cv-b21",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "SEO specialist",
+   "city": "Halifax, Nova Scotia",
+   "level": "mid",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "SEO Specialist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "SEO specialist",
+    "Marketing executive",
+    "Marketing assistant",
+    "Social media manager",
+    "Marketing manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.593731417087838
+ },
+ {
+  "id": "cv-b22",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "PR account executive",
+   "city": "Stroud",
+   "level": "junior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "PR Account Executive",
+   "jobs_last": 0,
+   "job_buttons": [
+    "PR account executive",
+    "Communications officer",
+    "Communications manager",
+    "Content writer",
+    "Press officer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.8525038750376552
+ },
+ {
+  "id": "cv-b23",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": false,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Research scientist",
+   "city": "Eindhoven",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": null,
+   "jobs_last": 0,
+   "job_buttons": [
+    "Research scientist",
+    "Research assistant",
+    "Research associate",
+    "User researcher",
+    "Market research analyst",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.23508191702421755
+ },
+ {
+  "id": "cv-b24",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Lab technician",
+   "city": "Belfast",
+   "level": "junior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Lab Technician",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Lab technician",
+    "Biomedical scientist",
+    "Research assistant",
+    "Research scientist",
+    "Lab assistant",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.5671027909265831
+ },
+ {
+  "id": "cv-b25",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Environmental scientist",
+   "city": "Kendal",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Environmental Scientist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Environmental scientist",
+    "Sustainability manager",
+    "Environmental consultant",
+    "Ecologist",
+    "Park ranger",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.24235158297233284
+ },
+ {
+  "id": "cv-c01",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Retail assistant",
+   "city": "Wrexham",
+   "level": "junior",
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Retail Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Retail assistant",
+    "Sales assistant",
+    "Store manager",
+    "Visual merchandiser",
+    "Cashier",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 4.674793833051808
+ },
+ {
+  "id": "cv-c02",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Store manager",
+   "city": "Sunderland",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Store Manager",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Store manager",
+    "Retail assistant",
+    "Sales assistant",
+    "Visual merchandiser",
+    "Cashier",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.7714109169319272
+ },
+ {
+  "id": "cv-c03",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Visual merchandiser",
+   "city": "Manchester",
+   "level": "mid",
+   "skills": 2,
+   "jobs_first": 0,
+   "role_last": "Visual Merchandiser",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Visual merchandiser",
+    "Merchandiser",
+    "Stylist",
+    "Sales assistant",
+    "Garment technologist",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.511407749960199
+ },
+ {
+  "id": "cv-c04",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Barista",
+   "city": "Galway",
+   "level": "junior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Barista",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Barista",
+    "Waiter",
+    "Chef",
+    "Bartender",
+    "Restaurant manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.6056242919294164
+ },
+ {
+  "id": "cv-c05",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Head chef",
+   "city": "Falmouth",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 9,
+   "role_last": "Chef",
+   "jobs_last": 9,
+   "job_buttons": [
+    "Head chef",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.1158527499064803
+ },
+ {
+  "id": "cv-c06",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Waiter",
+   "city": "Brighton",
+   "level": "junior",
+   "skills": 0,
+   "jobs_first": 3,
+   "role_last": "Waiter",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Waiter",
+    "Barista",
+    "Chef",
+    "Bartender",
+    "Restaurant manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.9855327499099076
+ },
+ {
+  "id": "cv-c07",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Hotel receptionist",
+   "city": "Inverness",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Hotel Receptionist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Hotel receptionist",
+    "Barista",
+    "Waiter",
+    "Chef",
+    "Bartender",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.8417171669425443
+ },
+ {
+  "id": "cv-c08",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Electrician",
+   "city": "Doncaster",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 1,
+   "role_last": "Electrician",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Electrician",
+    "Plumber",
+    "Carpenter",
+    "Labourer",
+    "Maintenance technician",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.8322577090002596
+ },
+ {
+  "id": "cv-c09",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": false,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Plumber",
+   "city": "Toowoomba",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 2,
+   "role_last": "Plumber",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Plumber",
+    "Electrician",
+    "Carpenter",
+    "Labourer",
+    "Maintenance technician",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.7871833749813959
+ },
+ {
+  "id": "cv-c10",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Joiner",
+   "city": "Kendal",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Carpenter",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Joiner",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6713169170543551
+ },
+ {
+  "id": "cv-c11",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Warehouse operative",
+   "city": "Northampton",
+   "level": "junior",
+   "skills": 0,
+   "jobs_first": 3,
+   "role_last": "Warehouse Operative",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Warehouse operative",
+    "Production operative",
+    "Forklift driver",
+    "Machine operator",
+    "Warehouse supervisor",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.8275575001025572
+ },
+ {
+  "id": "cv-c12",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Van driver",
+   "city": "Luton",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 2,
+   "role_last": "Delivery Driver",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Van driver",
+    "Delivery driver",
+    "HGV driver",
+    "Bus driver",
+    "Transport manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.8116062909830362
+ },
+ {
+  "id": "cv-c13",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "HGV class 1 driver",
+   "city": "Carlisle",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 2,
+   "role_last": "HGV Driver",
+   "jobs_last": 3,
+   "job_buttons": [
+    "HGV class 1 driver",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.7134323340142146
+ },
+ {
+  "id": "cv-c14",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Security officer",
+   "city": "Birmingham",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Security Guard",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Security officer",
+    "Security manager",
+    "Fraud analyst",
+    "Door supervisor",
+    "Police officer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.9355224580504
+ },
+ {
+  "id": "cv-c15",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Cleaner",
+   "city": null,
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 47,
+   "role_last": "Cleaner",
+   "jobs_last": 47,
+   "job_buttons": [
+    "Cleaner",
+    "Housekeeper",
+    "Cleaning supervisor",
+    "Caretaker",
+    "Facilities assistant",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.40526995807886124
+ },
+ {
+  "id": "cv-c16",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Admin assistant",
+   "city": "Swansea",
+   "level": "junior",
+   "skills": 1,
+   "jobs_first": 1,
+   "role_last": "Admin Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Admin assistant",
+    "Receptionist",
+    "Office manager",
+    "Executive assistant",
+    "Data entry",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.1958841659361497
+ },
+ {
+  "id": "cv-c17",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Receptionist",
+   "city": "Dubai",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Receptionist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Receptionist",
+    "Admin assistant",
+    "Office manager",
+    "Executive assistant",
+    "Data entry",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6166547079337761
+ },
+ {
+  "id": "cv-c18",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Customer service advisor",
+   "city": "Belfast",
+   "level": "mid",
+   "skills": 2,
+   "jobs_first": 3,
+   "role_last": "Customer Service Advisor",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Customer service advisor",
+    "Customer support",
+    "Customer success manager",
+    "Receptionist",
+    "Technical support",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.7413572920486331
+ },
+ {
+  "id": "cv-c19",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Financial controller",
+   "city": "London",
+   "level": "senior",
+   "skills": 2,
+   "jobs_first": 2,
+   "role_last": "Financial Controller",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Financial controller",
+    "Accountant",
+    "Financial analyst",
+    "Accounts assistant",
+    "Bookkeeper",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.5489844169933349
+ },
+ {
+  "id": "cv-c20",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Bookkeeper",
+   "city": "Stroud",
+   "level": "mid",
+   "skills": 2,
+   "jobs_first": 0,
+   "role_last": "Bookkeeper",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Bookkeeper",
+    "Accountant",
+    "Financial analyst",
+    "Accounts assistant",
+    "Finance manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.715462833060883
+ },
+ {
+  "id": "cv-c21",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Payroll administrator",
+   "city": "Columbus",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Payroll Administrator",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Payroll administrator",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.5727017079479992
+ },
+ {
+  "id": "cv-c22",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "HR advisor",
+   "city": "Reading",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "HR Advisor",
+   "jobs_last": 1,
+   "job_buttons": [
+    "HR advisor",
+    "HR assistant",
+    "Recruiter",
+    "HR manager",
+    "Talent acquisition",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.0262218749849126
+ },
+ {
+  "id": "cv-c23",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Paralegal",
+   "city": "Cork",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Paralegal",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Paralegal",
+    "Legal assistant",
+    "Legal counsel",
+    "Compliance officer",
+    "Solicitor",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.275878707994707
+ },
+ {
+  "id": "cv-c24",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Sales representative",
+   "city": "Fremantle",
+   "level": "mid",
+   "skills": 1,
+   "jobs_first": 5,
+   "role_last": "Real Estate Sales Representative",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Sales representative",
+    "Sales executive",
+    "Account manager",
+    "Sales assistant",
+    "Business development manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.0315689579583704
+ },
+ {
+  "id": "cv-c25",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Project manager",
+   "city": "Abu Dhabi",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Construction Project Manager",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Project manager",
+    "Project coordinator",
+    "Programme manager",
+    "Delivery manager",
+    "Project assistant",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6198523750063032
+ },
+ {
+  "id": "cv-d01",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "UX designer",
+   "city": "Leeds",
+   "level": "junior",
+   "skills": 2,
+   "jobs_first": 4,
+   "role_last": "UX Designer",
+   "jobs_last": 4,
+   "job_buttons": [
+    "UX designer",
+    "Product designer",
+    "UX researcher",
+    "UI designer",
+    "Service designer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.3516025840071961
+ },
+ {
+  "id": "cv-d02",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Data analyst",
+   "city": "Bristol",
+   "level": "junior",
+   "skills": 4,
+   "jobs_first": 12,
+   "role_last": "Data Analyst",
+   "jobs_last": 12,
+   "job_buttons": [
+    "Data analyst",
+    "Business analyst",
+    "Financial analyst",
+    "Operations analyst",
+    "Risk analyst",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.0834060829365626
+ },
+ {
+  "id": "cv-d03",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "HR assistant",
+   "city": "Nottingham",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "HR Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "HR assistant",
+    "HR advisor",
+    "Recruiter",
+    "HR manager",
+    "Talent acquisition",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.9987694579176605
+ },
+ {
+  "id": "cv-d04",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Trial coordinator",
+   "city": "Cambridge",
+   "level": null,
+   "skills": 2,
+   "jobs_first": 0,
+   "role_last": "Clinical Research Nurse",
+   "jobs_last": 4,
+   "job_buttons": [
+    "Trial coordinator",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.841543750022538
+ },
+ {
+  "id": "cv-d05",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Project manager",
+   "city": "Plymouth",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Project Manager",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Project manager",
+    "Project coordinator",
+    "Programme manager",
+    "Delivery manager",
+    "Project assistant",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6091103750513867
+ },
+ {
+  "id": "cv-d06",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Laboratory technician",
+   "city": "Dundee",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Laboratory Technician",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Laboratory technician",
+    "Lab technician",
+    "Biomedical scientist",
+    "Research assistant",
+    "Research scientist",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6858748750528321
+ },
+ {
+  "id": "cv-d07",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Graphic designer",
+   "city": "Auckland",
+   "level": null,
+   "skills": 5,
+   "jobs_first": 0,
+   "role_last": "Graphic Designer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Graphic designer",
+    "UX designer",
+    "Product designer",
+    "Interior designer",
+    "Brand designer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.3012738330289721
+ },
+ {
+  "id": "cv-d08",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Retail Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Not sure yet"
+   ]
+  },
+  "secs": 4.461147792055272
+ },
+ {
+  "id": "cv-d09",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Software engineer",
+   "city": "Waterloo",
+   "level": "junior",
+   "skills": 8,
+   "jobs_first": 10,
+   "role_last": "Software Engineering Intern",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Software engineer",
+    "Frontend developer",
+    "Backend developer",
+    "Full stack developer",
+    "Web developer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.001856374903582
+ },
+ {
+  "id": "cv-d10",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Accountant",
+   "city": "Reading",
+   "level": "senior",
+   "skills": 4,
+   "jobs_first": 20,
+   "role_last": "Management Accountant",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Accountant",
+    "Financial analyst",
+    "Accounts assistant",
+    "Bookkeeper",
+    "Finance manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.3490603750105947
+ },
+ {
+  "id": "cv-d11",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Registered nurse",
+   "city": "Columbus",
+   "level": "mid",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Registered Nurse",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Registered nurse",
+    "Healthcare assistant",
+    "Midwife",
+    "Mental health nurse",
+    "Community nurse",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 1.202438542037271
+ },
+ {
+  "id": "cv-d12",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Marketing executive",
+   "city": "Manchester",
+   "level": "mid",
+   "skills": 3,
+   "jobs_first": 1,
+   "role_last": "Marketing Executive",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Marketing executive",
+    "Marketing assistant",
+    "Social media manager",
+    "Marketing manager",
+    "Content creator",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.9760852499166504
+ },
+ {
+  "id": "cv-d13",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Electrician",
+   "city": null,
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 7,
+   "role_last": "Electrician",
+   "jobs_last": 7,
+   "job_buttons": [
+    "Electrician",
+    "Plumber",
+    "Carpenter",
+    "Labourer",
+    "Maintenance technician",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.4327005420345813
+ },
+ {
+  "id": "cv-d14",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Accounts payable specialist",
+   "city": "Cork",
+   "level": "senior",
+   "skills": 3,
+   "jobs_first": 0,
+   "role_last": "Accounts Payable Specialist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Accounts payable specialist",
+    "Accountant",
+    "Financial analyst",
+    "Accounts assistant",
+    "Bookkeeper",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.236970541998744
+ },
+ {
+  "id": "cv-d15",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Florist",
+   "city": "Cardiff",
+   "level": "mid",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Florist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Florist",
+    "Gardener",
+    "Park ranger",
+    "Ecologist",
+    "Landscaper",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.27121995808556676
+ },
+ {
+  "id": "cv-d16",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Camera operator",
+   "city": "London",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Videographer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Camera operator",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.5587767499964684
+ },
+ {
+  "id": "cv-d17",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Engineer",
+   "city": "Sheffield",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 2,
+   "role_last": "Civil Engineer",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Engineer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6770064160227776
+ },
+ {
+  "id": "cv-d18",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Procurement manager",
+   "city": "Birmingham",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Procurement Manager",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Procurement manager",
+    "Operations manager",
+    "Logistics coordinator",
+    "Operations assistant",
+    "Buyer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.32620745804160833
+ },
+ {
+  "id": "cv-d19",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Backend developer",
+   "city": "Edinburgh",
+   "level": "mid",
+   "skills": 3,
+   "jobs_first": 0,
+   "role_last": "Backend Developer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Backend developer",
+    "Software engineer",
+    "Frontend developer",
+    "Full stack developer",
+    "Web developer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.45731874997727573
+ },
+ {
+  "id": "cv-d20",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Logistics coordinator",
+   "city": "Rotterdam",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Logistics Coordinator",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Logistics coordinator",
+    "Operations manager",
+    "Operations assistant",
+    "Buyer",
+    "Supply chain analyst",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6587925419444218
+ },
+ {
+  "id": "cv-d21",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Zookeeper",
+   "city": "Paignton",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Zookeeper",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Zookeeper",
+    "Dog groomer",
+    "Ecologist",
+    "Veterinary nurse",
+    "Animal care assistant",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.25094804202672094
+ },
+ {
+  "id": "cv-d22",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Funeral director",
+   "city": "Norwich",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Funeral Director",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Funeral director",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.23986720899119973
+ },
+ {
+  "id": "cv-d23",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Front desk receptionist",
+   "city": "Porto",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Hotel Receptionist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Front desk receptionist",
+    "Admin assistant",
+    "Receptionist",
+    "Office manager",
+    "Executive assistant",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.502851583994925
+ },
+ {
+  "id": "cv-d24",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Head of customer",
+   "city": "Melbourne",
+   "level": "senior",
+   "skills": 2,
+   "jobs_first": 1,
+   "role_last": "Operations Manager",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Head of customer",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6082783750025555
+ },
+ {
+  "id": "cv-d25",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Product manager",
+   "city": "Berlin",
+   "level": "mid",
+   "skills": 2,
+   "jobs_first": 3,
+   "role_last": "Product Manager",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Product manager",
+    "Product owner",
+    "Product designer",
+    "Product analyst",
+    "Product marketing manager",
+    "Something else",
+    "← Back"
+   ]
+  },
+  "secs": 0.6672054590890184
+ }
+]

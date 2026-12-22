@@ -1,0 +1,596 @@
+[
+  {
+    "id": "cv-a01",
+    "cv": "Adaeze Nwosu\n14 Hawthorn Terrace, Sunderland SR4 7TQ | 07700 900214 | adaeze.nwosu@example.com\nNMC registered (Adult)\n\nPROFILE\nAdult nurse with eight years post-registration experience across acute medicine and respiratory. Calm under pressure, happy taking charge of a shift and passionate about getting newly qualified colleagues through their first year without tears.\n\nEMPLOYMENT\n\nSenior Staff Nurse (Band 6) – Acute Medical Unit\nWearside General Hospital\nMarch 2022 – present\n• Nurse in charge of a 28 bed unit on alternate shifts, allocating staff and managing flow\n• Escalate deteriorating patients using NEWS2 and SBAR\n• Link nurse for sepsis; ran teaching that improved 1-hour antibiotic compliance\n• mentoring students and overseas nurses through OSCE prep\n\nStaff Nurse (Band 5), Respiratory Ward\nSt Cuthbert's Infirmary\nSept 2018 – Feb 2022\n• Cared for patients on NIV and high flow oxygen\n• IV medication administration, wound care, discharge planning\n• Redeployed to the respiratory high care bay during the pandemic\n\nHealthcare Assistant (bank), 2015 – 2018, while studying\n\nEDUCATION\nBSc (Hons) Adult Nursing, 2:1 – 2018\n\nCLINICAL SKILLS\nvenepuncture, cannulation, male catheterisation, ECG, syringe drivers\n\nREFERENCES\nAvailable on request",
+    "role": "Registered Nurse",
+    "ok_roles": [
+      "Staff Nurse",
+      "Senior Staff Nurse",
+      "Charge Nurse",
+      "Acute Medical Nurse"
+    ],
+    "city": "Sunderland",
+    "country": "United Kingdom",
+    "years": 8,
+    "level": "senior",
+    "skills": [
+      "venepuncture",
+      "cannulation",
+      "NEWS2",
+      "wound care",
+      "mentoring students",
+      "IV medication administration"
+    ],
+    "layout": "name first, pipe contact line, older HCA job could inflate years"
+  },
+  {
+    "id": "cv-a02",
+    "cv": "CURRICULUM VITAE\n\nName: Siobhán Ní Fhloinn\nAddress: 3 Cois Cuain, Salthill, Galway\nEmail: s.nifhloinn@example.com\nNMBI Registration: Registered Midwife\n\nPERSONAL STATEMENT\nI am a midwife who believes women should feel listened to at every stage. I have worked on a busy labour ward and in community teams and I am now looking for a post with more continuity of care.\n\nWORK EXPERIENCE\n\nStaff Midwife, Corrib Maternity Hospital, Galway\n10/2022 - Present\n- Rotate between labour ward, postnatal and antenatal clinics\n- Care for low and higher risk women; escalate concerns to the obstetric team promptly\n- CTG interpretation and fetal blood sampling assistance\n- perineal suturing following competency sign off in 2023\n- Preceptor to 2nd year student midwives\n\nCommunity midwifery rotation (part of the above), Jan 2025 - Dec 2025\n- Home visits, breastfeeding support, newborn screening\n- Helped set up an evening antenatal class for first time parents\n\nEDUCATION\n2018 - 2022   BSc Midwifery (4 year programme), University placement based\n2018          Leaving Certificate\n\nTRAINING\nPROMPT obstetric emergencies (2026)\nNeonatal Resuscitation Programme\nwaterbirth study day\nManual handling\n\nINTERESTS\nSea swimming, set dancing and my very elderly greyhound.\n\nReferees supplied on request.",
+    "role": "Midwife",
+    "ok_roles": [
+      "Staff Midwife",
+      "Registered Midwife",
+      "Community Midwife",
+      "Labour Ward Midwife"
+    ],
+    "city": "Galway",
+    "country": "Ireland",
+    "years": 4,
+    "level": "mid",
+    "skills": [
+      "CTG interpretation",
+      "perineal suturing",
+      "breastfeeding support",
+      "antenatal clinics",
+      "waterbirth"
+    ],
+    "layout": "CURRICULUM VITAE header then name; prior nursing-free but student placement dates"
+  },
+  {
+    "id": "cv-a03",
+    "cv": "Kayleigh Dobson\nkettering, 07700 900377, kayleigh.d@example.com\n\nI have been working as a care assistant at Meadow Lodge care home since january 2026. I help residents with personal care, meals and getting up in the morning, mostly on the dementia floor. Trained in hoisting and safeguarding. I am relaiable and dont mind nights or weekends.\n\nBefore that: Saturday job at a bakery, 2023-2025.\n\nCare Certificate completed\nGCSEs inc English and Maths\nFull driving licence, own car",
+    "role": "Care Assistant",
+    "ok_roles": [
+      "Healthcare Assistant",
+      "Support Worker",
+      "Senior Care Assistant",
+      "Home Carer"
+    ],
+    "city": "Kettering",
+    "country": "United Kingdom",
+    "years": 1,
+    "level": "junior",
+    "skills": [
+      "personal care",
+      "hoisting",
+      "dementia"
+    ],
+    "layout": "short, lowercase-ish informal, no section headings"
+  },
+  {
+    "id": "cv-a04",
+    "cv": "Rhys Pritchard\nMENTAL HEALTH SUPPORT WORKER\nWrexham LL11 | rhys.pritchard@example.com | 07700 900482\n\nAbout me\nSupport worker with 3 years experience in supported housing. I am a Welsh\nspeaker and I enjoy working alongside people at their own pace, whether that\nis sorting out a benefits letter or just getting out for a walk.\n\nCareer history\n\nMental Health Support Worker\nBryn Awel Supported Living\nJune 2024 to date\n* Key worker for six tenants with enduring mental health needs\n* Write support planning documents and review risk assessments every\nquarter\n* Liaise with CPNs, social workers and the local housing team\n* Help tenants with Universal Credit and PIP claims\n* lone working on sleep-in shifts\n\nSupport Worker (learning disabilities)\nClwyd Care Partnership\nJan 2024 to May 2024\n* Personal care and community activities for two adults\n\nNight Support Worker\nTy Gobaith Hostel\nAug 2023 to Dec 2023\n* Welfare checks, incident reports, de-escalation\n\nQualifications\nLevel 3 Diploma in Health and Social Care (2025)\nA Levels: Psychology, Welsh, Sociology (2021)\n\nOther\nMental Health First Aid. Medication awareness. Clean DBS on the update\nservice.",
+    "role": "Support Worker",
+    "ok_roles": [
+      "Mental Health Support Worker",
+      "Recovery Worker",
+      "Housing Support Officer",
+      "Learning Disability Support Worker"
+    ],
+    "city": "Wrexham",
+    "country": "United Kingdom",
+    "years": 3,
+    "level": "mid",
+    "skills": [
+      "risk assessments",
+      "lone working",
+      "de-escalation",
+      "support planning",
+      "Universal Credit"
+    ],
+    "layout": "title under name, asterisk bullets, broken line wraps from PDF"
+  },
+  {
+    "id": "cv-a05",
+    "cv": "HARPREET SANDHU MPharm\n\nPharmacist | Independent Prescriber in training\n\nSummary\nGPhC registered pharmacist with four years post-qualification experience in busy community settings, now looking to move into a primary care network role. Particularly interested in hypertension and deprescribing in older adults.\n\nExperience\n\nPharmacist Manager\nGreenfield Pharmacy, Leicester\nApr 2024 – Present\n- Responsible Pharmacist for a branch dispensing c. 11,000 items a month\n- Lead a team of two technicians, three dispensers and a trainee\n- Deliver Pharmacy First consultations, flu vaccinations and blood pressure checks\n- Maintain controlled drugs register and SOPs\n- Reduced owings by around a third by changing the ordering cycle\n\nRelief / Community Pharmacist\nMidshires Health Group\nSep 2022 – Mar 2024\n- Covered 14 branches across the East Midlands\n- Structured medication reviews and New Medicine Service\n\nFoundation Trainee Pharmacist\nUniversity hospital, 2021 – 2022\n\nEducation\nPostgraduate certificate in independent prescribing (ongoing, due summer 2027)\nMPharm, First Class, 2021\n\nSkills\nmedication reviews, independent prescribing (supervised), EMIS, SystmOne, PharmOutcomes, fluent Punjabi\n\nContact\nharpreet.sandhu@example.com\n07700 900155\nLeicester LE2",
+    "role": "Pharmacist",
+    "ok_roles": [
+      "Community Pharmacist",
+      "Clinical Pharmacist",
+      "Pharmacy Manager",
+      "Primary Care Pharmacist",
+      "Hospital Pharmacist"
+    ],
+    "city": "Leicester",
+    "country": "United Kingdom",
+    "years": 4,
+    "level": "mid",
+    "skills": [
+      "independent prescribing",
+      "medication reviews",
+      "Pharmacy First",
+      "flu vaccinations",
+      "controlled drugs",
+      "EMIS"
+    ],
+    "layout": "contact details at bottom; foundation year may or may not count"
+  },
+  {
+    "id": "cv-a06",
+    "cv": "Liam Tran\nPhysiotherapy Graduate\n\nliam.tran@example.com  ·  Paddington, Brisbane QLD 4064\nAHPRA general registration (from Dec 2026)\n\nOBJECTIVE\nSeeking a new graduate position in a private practice or public hospital where I can rotate, be mentored and build confidence in musculoskeletal and neuro rehab.\n\nEDUCATION\nDoctor of Physiotherapy\n2024 – Nov 2026\nBachelor of Exercise Science\n2021 – 2023\n\nCLINICAL PLACEMENTS (all 5 weeks, 2025–2026)\nAcute orthopaedics, metro public hospital\n  Early mobilisation after hip and knee replacement, discharge planning\nNeurological rehabilitation\n  gait retraining and task-specific practice following stroke\nPrivate MSK clinic\n  Assessment and treatment under supervision, manual therapy, exercise prescription\nCardiorespiratory ward\n  Airway clearance, pre-op education\nAged care facility\n  Falls prevention group classes\n\nOTHER WORK\nBarista, Little Fern Cafe, 2020 – present (weekends)\nVolunteer trainer, local rugby league club, 2023–2025 – sports taping and sideline first aid\n\nSKILLS\nCliniko, clinical reasoning, patient education, sports taping, Vietnamese (conversational)\n\nCERTIFICATIONS\nCPR (current), Blue Card, National Police Check\n\nReferees available on request",
+    "role": "Physiotherapist",
+    "ok_roles": [
+      "Graduate Physiotherapist",
+      "Junior Physiotherapist",
+      "Rehabilitation Physiotherapist",
+      "Physiotherapy Assistant"
+    ],
+    "city": "Brisbane",
+    "country": "Australia",
+    "years": 0,
+    "level": "junior",
+    "skills": [
+      "manual therapy",
+      "gait retraining",
+      "exercise prescription",
+      "sports taping",
+      "Cliniko"
+    ],
+    "layout": "new graduate: placements listed like jobs, unrelated long-running job"
+  },
+  {
+    "id": "cv-a07",
+    "cv": "Dr Fionnuala MacRae\nMBChB MRCGP DRCOG\nGMC: fully registered, on the GP Register\nInverness  fmacrae@example.com  07700 900731\n\nCurrent post\n\n2019 - now   GP Partner, Ness Bank Medical Practice\nList size 7,800 with a large rural catchment. Eight sessions a week.\nPractice lead for palliative care and safeguarding. GP trainer since 2021,\nsupervising ST1–ST3 registrars and FY2 doctors. Run a monthly minor surgery\nand joint injections clinic. Lead on quality improvement including a\nfrailty review programme that reduced unplanned admissions.\n\nPrevious\n\n2017 - 2019   Salaried GP and locum work across Highland and Moray\n2016 - 2017   Out of hours GP (part time), alongside locums\n2015 (Aug)    CCT in General Practice\n2012 - 2015   GP Specialty Training\n2010 - 2012   Foundation Programme\n\nSo: eleven years working as a qualified GP since CCT.\n\nDegrees and diplomas\nMBChB, 2010\nMRCGP 2015\nDRCOG 2014\n\nOther roles\n- Local Medical Committee member 2022 onwards\n- Occasional cover for the community hospital\n- BASICS responder training\n\nAudit and teaching\nCo-author of a practice audit on anticoagulant monitoring presented at a\nregional meeting. Regular small group teaching for medical students.\n\nOutside work: hill walking, fiddle, two children and a very patient spouse.",
+    "role": "General Practitioner",
+    "ok_roles": [
+      "GP",
+      "Salaried GP",
+      "GP Partner",
+      "Family Doctor",
+      "Locum GP"
+    ],
+    "city": "Inverness",
+    "country": "United Kingdom",
+    "years": 11,
+    "level": "senior",
+    "skills": [
+      "minor surgery",
+      "joint injections",
+      "GP trainer",
+      "quality improvement",
+      "palliative care"
+    ],
+    "layout": "years counted from qualification vs from CCT differ; reverse-chronological with year-only dates"
+  },
+  {
+    "id": "cv-a08",
+    "cv": "Jasmine Okafor\njas.okafor@example.com / 07700 900068\n\nWork\nBrightside Dental Practice (mixed NHS/private), Nov 2024 - now\nDental Nurse - chairside assisting for 2 dentists, infection control, taking impressions, charting on Dentally, ordering stock\n\nSmile Studio Orthodontics, Sept 2023 - Oct 2024\nTrainee Dental Nurse\n\nQualifications\nNEBDN National Diploma in Dental Nursing 2024\nGDC registered\nCurrently doing radiography certificate\n\nAvailable with 4 weeks notice. References on request.",
+    "role": "Dental Nurse",
+    "ok_roles": [
+      "Registered Dental Nurse",
+      "Orthodontic Nurse",
+      "Dental Receptionist",
+      "Oral Health Educator"
+    ],
+    "city": null,
+    "country": "United Kingdom",
+    "years": 3,
+    "level": "mid",
+    "skills": [
+      "infection control",
+      "impressions",
+      "Dentally",
+      "radiography"
+    ],
+    "layout": "short, no location, job title only in work history"
+  },
+  {
+    "id": "cv-a09",
+    "cv": "MARC-ANDRÉ LEBLANC\nHalifax, NS B3K 2T4\n(902) 555-0143 • mleblanc@example.com\n\nCERTIFICATIONS & LICENSURE\nAdvanced Care Paramedic (ACP), provincial registration in good standing\nACLS, PALS, ITLS\nClass 4 driver's licence\n\nPROFESSIONAL SUMMARY\nParamedic with nine years on the road in urban and rural Nova Scotia. Comfortable working with limited backup, experienced preceptor, fully bilingual (French/English).\n\nPROFESSIONAL EXPERIENCE\n\nAdvanced Care Paramedic | Harbour Region Emergency Health Services | 2021 – Present\n• Respond to 911 calls as lead clinician on a two-person unit\n• 12-lead ECG acquisition and interpretation, STEMI bypass\n• Advanced airway management, IO access, pharmacological interventions\n• preceptorship of 11 students and new hires to date\n• Member of peer support team\n\nPrimary Care Paramedic | Valley Ambulance Service | 2017 – 2021\n• Emergency and inter-facility transfers across a rural catchment\n• Completed incident command system training (ICS 100/200); acted as triage officer at a multi-vehicle collision on Highway 101\n• Vehicle and equipment checks, patient care reports\n\nEDUCATION\nAdvanced Care Paramedicine Diploma, 2021 (part time while working)\nPrimary Care Paramedicine Certificate, 2017\n\nVOLUNTEER\nCommunity CPR instructor, minor hockey first aid.",
+    "role": "Paramedic",
+    "ok_roles": [
+      "Advanced Care Paramedic",
+      "Primary Care Paramedic",
+      "Emergency Medical Technician",
+      "Clinical Preceptor"
+    ],
+    "city": "Halifax",
+    "country": "Canada",
+    "years": 9,
+    "level": "senior",
+    "skills": [
+      "12-lead ECG",
+      "airway management",
+      "ACLS",
+      "incident command",
+      "preceptorship"
+    ],
+    "layout": "Halifax could be UK or Canada; only province code gives country"
+  },
+  {
+    "id": "cv-a10",
+    "cv": "PERSONAL PROFILE\nHCPC registered Occupational Therapist, 3 years qualified, currently working in a community reablement team and hoping to specialise in neuro.\n\nThomas Achterberg\n27 Larkspur Close, Exeter, EX4 9JB\nTel 07700 900593   Email t.achterberg@example.com\n\nRELEVANT EXPERIENCE\n\nOccupational Therapist, Band 6 (promoted from Band 5 in Jan '26)\nCommunity Rehabilitation & Reablement Team, East Devon\nDec '23 – present\n· Caseload of around 25 adults in their own homes\n· home assessments, equipment prescription and minor adaptation referrals\n· functional assessment and goal setting using COPM\n· supervise two therapy support workers\n· MDT working with physios, district nurses and social care\n\nBand 5 rotational OT\nacute stroke ward / hand therapy / older adult mental health\nSept '23 - Dec '23  (short fixed term contract)\n\nBefore qualifying\nActivities Coordinator, Hollybrook Nursing Home, 2019 - 2020\n\nEDUCATION\nMSc Occupational Therapy (pre-registration), 2023\nBA Psychology 2:1, 2019\n\nSKILLS\ncognitive screening (MoCA, ACE-III), moving and handling, splinting basics, report writing, full clean driving licence",
+    "role": "Occupational Therapist",
+    "ok_roles": [
+      "Community Occupational Therapist",
+      "Rehabilitation Therapist",
+      "Band 6 Occupational Therapist",
+      "Reablement Therapist"
+    ],
+    "city": "Exeter",
+    "country": "United Kingdom",
+    "years": 3,
+    "level": "mid",
+    "skills": [
+      "home assessments",
+      "moving and handling",
+      "functional assessment",
+      "cognitive screening",
+      "equipment prescription"
+    ],
+    "layout": "profile first and name buried after it; month abbreviations"
+  },
+  {
+    "id": "cv-a11",
+    "cv": "Renée Castillo, R.T.(R)(CT)(ARRT)\nToledo, OH 43615  |  555-0127  |  renee.castillo@example.com\n\nSummary of Qualifications\nARRT certified radiologic technologist with 7 years of hospital experience, 4 of them in CT. Known for keeping the ED scanner moving and for being patient with anxious kids.\n\nLicenses / Certifications\n- ARRT Radiography (2019), Computed Tomography (2022)\n- Ohio Department of Health radiographer license\n- BLS\n\nExperience\n\nCT Technologist (Lead, night shift)                    08/2022 - Current\nMaumee Valley Medical Center\n- Perform 30-40 CT exams per shift including stroke alerts and CTA\n- IV starts and contrast administration, monitor for reactions\n- Protocol review with radiologists; dose optimization and radiation safety\n- Train new hires and clinical students\n\nRadiologic Technologist                                07/2019 - 08/2022\nLakeshore Community Hospital\n- General radiography, portables, C-arm in the OR\n- trauma imaging in a Level III emergency department\n- Maintained images in PACS and documented in Epic Radiant\n\nEducation\nAssociate of Applied Science, Radiologic Technology, 2019\n\nReferences available upon request",
+    "role": "Radiologic Technologist",
+    "ok_roles": [
+      "Radiographer",
+      "CT Technologist",
+      "Diagnostic Radiographer",
+      "Imaging Technician",
+      "Lead CT Technologist"
+    ],
+    "city": "Toledo",
+    "country": "United States",
+    "years": 7,
+    "level": "senior",
+    "skills": [
+      "CT",
+      "PACS",
+      "Epic Radiant",
+      "IV starts",
+      "trauma imaging",
+      "radiation safety"
+    ],
+    "layout": "US title differs from UK 'radiographer'; certs placed above experience"
+  },
+  {
+    "id": "cv-a12",
+    "cv": "Precious Moyo\n42 Ardmore Gardens\nBelfast\nBT7 3QN\nprecious.moyo@example.com\n07700 900836\n\nI am a hard working and compasionate person who enjoys looking after others. I am applying to start nursing training in the future and want to gain more experiance on a hospital ward or similar.\n\nEXPERIENCE\n\nLagan Private Clinic - Healthcare Assistant\nFebruary 2025 to present\nDuties include:\n- taking observations and reporting changes to the nurse in charge\n- blood glucose monitoring\n- assisting patients with washing, dressing and toileting\n- catheter care\n- restocking and cleaning, following infection prevention guidence\n\nRosehill Nursing Home - Care Assistant\nNovember 2023 - January 2025\n- personal care for up to 10 residents a shift\n- end of life care, sitting with residents and supporting familys\n- completing food and fluid charts\n\nShop assistant, Harare, 2019 - 2022\n\nTRAINING\nNVQ Level 2 Health & Social Care\nManual handling\nAdult safeguarding\nBasic Life Support\n\nLanguages: English, Shona\n\nHobbies: church choir, cooking",
+    "role": "Healthcare Assistant",
+    "ok_roles": [
+      "Health Care Assistant",
+      "Care Assistant",
+      "Nursing Assistant",
+      "Senior Healthcare Assistant",
+      "Support Worker"
+    ],
+    "city": "Belfast",
+    "country": "United Kingdom",
+    "years": 3,
+    "level": "mid",
+    "skills": [
+      "observations",
+      "blood glucose monitoring",
+      "catheter care",
+      "infection prevention",
+      "end of life care"
+    ],
+    "layout": "no title line at all; job only visible in history; typos"
+  },
+  {
+    "id": "cv-a13",
+    "cv": "Mrs Shabana Iqbal\nKey Stage 2 Teacher & English Lead\n\nBradford BD9 • shabana.iqbal@example.com • 07700 900302\n\nWhy I teach\nAfter twelve years in primary classrooms I still get a buzz when a reluctant reader asks to take a book home. I want every child to leave Year 6 able to read for pleasure and argue politely.\n\nTeaching posts\n\nOakwell Primary School\nYear 6 teacher and English Lead, September 2019 to present\nI teach a mixed ability class of 31 and lead English across the school. I rewrote our reading curriculum, introduced a consistent phonics approach into lower KS2 for children who were still catching up, and provide coaching for two early career teachers. Our Year 6 reading results have risen three years running. I am also deputy designated safeguarding lead.\n\nSt Aidan's CE Primary\nClass teacher (Years 2, 3 and 4), September 2014 to August 2019\nPlanned and delivered the full curriculum, ran the school council and the choir, and was maths link for a year.\n\nTraining and qualifications\nNPQ for Leading Literacy (2023)\nPGCE Primary, 2014\nBA (Hons) English Literature, 2013\nQTS\n\nStrengths\ncurriculum design, behaviour management, assessment and moderation, working with parents, Arbor, CPOMS\n\nReferees: Headteacher, Oakwell Primary (please ask before contacting)",
+    "role": "Primary School Teacher",
+    "ok_roles": [
+      "Primary Teacher",
+      "KS2 Teacher",
+      "Year Leader",
+      "Literacy Coordinator",
+      "Deputy Head of Primary"
+    ],
+    "city": "Bradford",
+    "country": "United Kingdom",
+    "years": 12,
+    "level": "senior",
+    "skills": [
+      "phonics",
+      "curriculum design",
+      "behaviour management",
+      "coaching",
+      "safeguarding",
+      "assessment"
+    ],
+    "layout": "role titles emphasise leadership; skills in prose"
+  },
+  {
+    "id": "cv-a14",
+    "cv": "Eoin Brennan\neoin.brennan@example.com\nCurrently living in Douglas, Cork\n\nEDUCATION & QUALIFICATIONS\n2022  Professional Master of Education (Mathematics)\n2019  BSc Mathematical Sciences, 2H1\nTeaching Council of Ireland registered (Post-Primary: Maths, Applied Maths)\n\nTEACHING EXPERIENCE\nGaelcholáiste na Laoi – Maths Teacher – Aug 2024 to date\n  • Junior Cycle and Leaving Cert classes, higher and ordinary level\n  • Teach Applied Mathematics to 5th and 6th years\n  • Year head assistant for 2nd years\n  • Started a lunchtime maths club, 3 students reached the national olympiad training\n\nMount Carrig Community School – Maths Teacher (fixed term) – Aug 2022 to Jun 2024\n  • Taught 22 class periods per week\n  • Used GeoGebra and Google Classroom to support mixed ability groups\n  • Form tutor, supervised after-school study\n\nPREVIOUS EMPLOYMENT\nJunior actuarial analyst, insurance firm, Dublin, 2019 – 2021\n\nSKILLS\nProject Maths syllabus, differentiation, formative assessment, Irish (fluent, can teach through Irish)\n\nOTHER\nGAA coach with the under 14s. Full clean licence.",
+    "role": "Secondary School Maths Teacher",
+    "ok_roles": [
+      "Mathematics Teacher",
+      "Maths Teacher",
+      "Post-Primary Teacher",
+      "Maths Tutor",
+      "Applied Maths Teacher"
+    ],
+    "city": "Cork",
+    "country": "Ireland",
+    "years": 4,
+    "level": "mid",
+    "skills": [
+      "differentiation",
+      "GeoGebra",
+      "Project Maths",
+      "Applied Mathematics",
+      "Google Classroom"
+    ],
+    "layout": "education listed before work; previous non-teaching career"
+  },
+  {
+    "id": "cv-a15",
+    "cv": "Chloe Whittall - Hereford\nchloe.w@example.com - 07700 900449\n\nLooking for: Teaching Assistant roles, KS1 or KS2.\n\nSince September 2025 I've been a TA at a small village primary, doing 1:1 support for a boy in Year 2 and running Read Write Inc groups in the mornings. I also cover lunch duty and help with the after school gardening club.\n\nPreviously receptionist (2022-2025) at a vets.\n\nLevel 2 Supporting Teaching and Learning. Paediatric first aid. Enhanced DBS.\nHappy to work term time only!",
+    "role": "Teaching Assistant",
+    "ok_roles": [
+      "Classroom Assistant",
+      "Learning Support Assistant",
+      "SEN Teaching Assistant",
+      "Nursery Assistant",
+      "Cover Supervisor"
+    ],
+    "city": "Hereford",
+    "country": "United Kingdom",
+    "years": 1,
+    "level": "junior",
+    "skills": [
+      "1:1 support",
+      "Read Write Inc",
+      "first aid"
+    ],
+    "layout": "short, prose, unrelated previous jobs"
+  },
+  {
+    "id": "cv-a16",
+    "cv": "CURRICULUM VITAE\n\nDANIEL ADEYEMI\nSpecial Educational Needs (SEN) Teacher\n\nAddress: 58 Brindle Road, Croydon, CR0 6PL\nMobile: 020 7946 0318\nE-mail: d.adeyemi@example.com\n\nWHAT I BRING\n* Six years as a qualified teacher in specialist provision\n* Confident with pupils with autism, SLD and behaviour that challenges\n* Calm, consistent, and quite good at building things out of cardboard\n\nWHERE I'VE WORKED\n\nThe Willows Special School, South London                   Sept 2022 - present\nClass Teacher and Autism Lead\n* Teach a class of 9 pupils aged 11-14 with a team of four support staff\n* Write and chair EHCP annual reviews with families and therapists\n* Lead staff training on TEACCH structures and visual timetables\n* Member of the positive behaviour support panel\n\nParkfield Academy - Resourced Base                         Sept 2020 - July 2022\nSEN Teacher\n* Small group literacy and numeracy\n* Introduced PECS and Makaton signing across the base\n\nParkfield Academy                                          2017 - 2019\nTeaching Assistant (before training)\n\nQUALIFICATIONS\nNational Award for SEN Coordination (in progress)\nPGCE with QTS, 2020\nBSc Sport and Education Studies, 2017\n\nEXTRA TRAINING\nsensory integration awareness, Team Teach, Attention Autism, paediatric first aid",
+    "role": "SEN Teacher",
+    "ok_roles": [
+      "Special Educational Needs Teacher",
+      "SENCO",
+      "Special School Teacher",
+      "Autism Specialist Teacher",
+      "Inclusion Lead"
+    ],
+    "city": "Croydon",
+    "country": "United Kingdom",
+    "years": 6,
+    "level": "senior",
+    "skills": [
+      "Makaton",
+      "PECS",
+      "EHCP annual reviews",
+      "TEACCH",
+      "sensory integration",
+      "Team Teach"
+    ],
+    "layout": "section headings unusual; years overlap with TA job before qualifying"
+  },
+  {
+    "id": "cv-a17",
+    "cv": "Morven Kerr\nPaisley | morven.kerr@example.com\n\nHNC Childhood Practice student, finishing June 2027. SSSC registered.\n\nPlacements\nLittle Acorns Nursery (Aug 2026 - now), 2 days a week, 2-3 yrs room: nappy changing, snack time, writing observations, outdoor play\nGlenfield Primary nursery class, 6 weeks, 2025\n\nAlso\nNPA Early Education and Childcare\nBabysitting for neighbours since I was 16\nLooking for part time nursery practitioner work around college",
+    "role": "Nursery Practitioner",
+    "ok_roles": [
+      "Early Years Practitioner",
+      "Nursery Nurse",
+      "Early Years Educator",
+      "Childcare Assistant"
+    ],
+    "city": "Paisley",
+    "country": "United Kingdom",
+    "years": 0,
+    "level": "junior",
+    "skills": [
+      "observations",
+      "nappy changing",
+      "SSSC",
+      "outdoor play"
+    ],
+    "layout": "short, student/trainee, placements only, Scottish qualification names"
+  },
+  {
+    "id": "cv-a18",
+    "cv": "Dr Priya Raghunathan\nSchool of Social Sciences\np.raghunathan@example.com\nBased in Melbourne, VIC\n\nACADEMIC APPOINTMENTS\n\nSenior Lecturer in Sociology, Yarra Metropolitan University          2022–present\nCoordinator of the Bachelor of Social Science (approx. 600 students). Teach undergraduate research methods and a third year unit on migration and work. Principal supervisor for four PhD and two Masters candidates.\n\nLecturer in Sociology, Southern Plains University                    2016–2021\nConvened three units per year; redesigned first year sociology for blended delivery. Chair of the faculty human research ethics subcommittee 2019–2021.\n\nSessional tutor (during candidature)                                 2012–2015\n\nEDUCATION\nPhD (Sociology), 2016\nMA Social Research, 2011\nBA (Hons), 2009\n\nSELECTED PUBLICATIONS\nRaghunathan, P. (2025). Care work and the second shift of paperwork. Journal article.\nRaghunathan, P. & Holt, J. (2022). Temporary visas, permanent lives. Book chapter.\nRaghunathan, P. (2019). Interviewing across languages. Journal article.\n\nGRANTS\nEarly career research grant (lead CI), 2021\nIndustry linkage project with a community legal centre (co-CI), 2024–2027\n\nTEACHING AND RESEARCH STRENGTHS\nqualitative methods, NVivo, curriculum development, HDR supervision, grant writing, community engaged research\n\nSERVICE\nPeer reviewer for several journals; mentor in the faculty women in research program.",
+    "role": "Lecturer",
+    "ok_roles": [
+      "Senior Lecturer",
+      "University Lecturer in Sociology",
+      "Associate Professor",
+      "Research Fellow",
+      "Course Coordinator"
+    ],
+    "city": "Melbourne",
+    "country": "Australia",
+    "years": 10,
+    "level": "senior",
+    "skills": [
+      "qualitative methods",
+      "NVivo",
+      "curriculum development",
+      "HDR supervision",
+      "grant writing"
+    ],
+    "layout": "academic CV with publications; PhD-era tutoring overlaps"
+  },
+  {
+    "id": "cv-a19",
+    "cv": "Amira Haddad BA MA\nSocial Work England registration: current\n\n07700 900617 // amira.haddad@example.com // Bristol (BS5)\n\nKEY SKILLS\n- child protection and child in need casework\n- Section 47 enquiries\n- court reports and giving evidence\n- Signs of Safety\n- multi-agency working\n- Mosaic case recording\n\nEXPERIENCE\n\nSocial Worker, Children & Families Assessment Team\nCity council - Jan 2025 to present\nHolding 18-22 cases. Complete single assessments, chair core groups and attend conferences. Practice educator stage 1 this year.\n\nSocial Worker, Safeguarding Locality Team\nNeighbouring unitary authority - Sept 2022 to Dec 2024\nCompleted my ASYE (2023). Managed CP and CIN plans, prepared PLO paperwork and worked closely with health visitors and schools.\n\nFamily Support Worker\nFamily centre charity - 2019 to 2020\nParenting sessions and home visits.\n\nEDUCATION\nMA Social Work, 2022\nBA Criminology, 2019\n\nArabic speaker (Levantine). Driver with business insurance.",
+    "role": "Social Worker",
+    "ok_roles": [
+      "Children and Families Social Worker",
+      "Child Protection Social Worker",
+      "Senior Social Worker",
+      "Family Support Worker",
+      "Looked After Children Social Worker"
+    ],
+    "city": "Bristol",
+    "country": "United Kingdom",
+    "years": 4,
+    "level": "mid",
+    "skills": [
+      "child protection",
+      "Section 47 enquiries",
+      "court reports",
+      "Signs of Safety",
+      "multi-agency working",
+      "Mosaic"
+    ],
+    "layout": "skills section at top before name-independent history; ASYE year"
+  },
+  {
+    "id": "cv-a20",
+    "cv": "JORDAN BELL\nyouth worker\n\njordanbell.yw@example.com\n07700 900958\nMiddlesbrough\n\nHiya - a bit about me. I grew up round here and got involved in youth clubs myself at 13, which is basically why I do this now. I'm good with the kids other services have given up on.\n\nwhat ive done\n\nYouth Worker, Riverside Youth Project (2024-now)\n  - detached youth work two nights a week in town centre and estates\n  - run a boys mental health group and a girls boxing session\n  - one to one mentoring for young people referred by school or YOT\n  - helped write funding bids, one got us £18k for a holiday programme\n\nSessional Youth Support Worker, council youth service (2023-2024)\n  - open access sessions, residential trips, group facilitation\n\nKickboxing coach (voluntary) 2021-present\n\nquals\nLevel 3 Youth Work (2024)\nsafeguarding level 3\nfirst aid\nminibus (D1)\n\nIm looking for full time, ideally with chance to do the degree.",
+    "role": "Youth Worker",
+    "ok_roles": [
+      "Youth Support Worker",
+      "Youth Engagement Worker",
+      "Youth and Community Worker",
+      "Mentor",
+      "Detached Youth Worker"
+    ],
+    "city": "Middlesbrough",
+    "country": "United Kingdom",
+    "years": 3,
+    "level": "mid",
+    "skills": [
+      "detached youth work",
+      "group facilitation",
+      "safeguarding",
+      "mentoring",
+      "funding bids"
+    ],
+    "layout": "casual voice, no dates on separate lines, years given as ranges"
+  },
+  {
+    "id": "cv-a21",
+    "cv": "Freya Lindqvist\nManchester, M14 | freya.lindqvist@example.com | 07700 900126\n\nProfile\nEnthusiastic early-career fundraiser with just over a year in a regional hospice charity, looking to step up to a Community Fundraiser role.\n\nWork Experience\nFundraising Assistant — Larchfield Hospice Care\nNovember 2025 – Present\n• Process donations and Gift Aid claims on Raiser's Edge\n• Support the Memory Walk and Santa Dash (event planning, volunteer rotas, on the day logistics)\n• Draft thank you letters and newsletter items; donor stewardship calls\n• Design posters and social graphics in Canva\n\nDoor-to-door Fundraiser (summer), a fundraising agency\nJune – September 2025\n• Signed up regular givers for two national charities\n\nRetail Assistant, 2021 – 2025 (part time)\n\nVolunteering\nStudent Union RAG committee, secretary 2023–24\nBefriending volunteer, older people's charity\n\nEducation\nBA English and History, 2:1, 2025\n\nSkills\ncopywriting, Excel, confident on the phone, Swedish",
+    "role": "Fundraising Assistant",
+    "ok_roles": [
+      "Community Fundraiser",
+      "Charity Fundraiser",
+      "Fundraising Officer",
+      "Supporter Care Assistant",
+      "Events Assistant"
+    ],
+    "city": "Manchester",
+    "country": "United Kingdom",
+    "years": 1,
+    "level": "junior",
+    "skills": [
+      "Raiser's Edge",
+      "event planning",
+      "donor stewardship",
+      "Canva",
+      "copywriting",
+      "Gift Aid"
+    ],
+    "layout": "graduate with volunteering and retail mixed with one year paid fundraising"
+  },
+  {
+    "id": "cv-a22",
+    "cv": "Gareth Owen-Hughes\nPlanning Officer (MRTPI)\n11 Abbey Mews, Shrewsbury SY2 6AE\ngareth.oh@example.com   07700 900784\n\nProfessional Profile\nChartered town planner with four years in local government develop-\nment management. Used to a mixed caseload from household exten-\nsions to 150 dwelling major applications in a largely rural\ncounty with a lot of listed buildings and flood constraints.\n\nCareer Summary\n\nPlanning Officer\nCounty unitary council          Oct 2024 – Present\n   o Case officer for minor and major applications\n   o Prepare committee reports and present to Planning Committee\n   o Negotiate S106 obligations with developers and legal\n   o Defend decisions at written representation planning appeals\n   o Provide pre-application advice\n\nPage 1 of 2\n\nAssistant Planning Officer\nDistrict council                Sept 2022 – Oct 2024\n   o Householder and change of use applications\n   o Site visits, neighbour consultation, enforcement support\n\nEducation\nMSc Spatial Planning, 2022 (RTPI accredited)\nBSc Geography, 2021\n\nSystems\nUniform, Idox, QGIS, the Planning Portal\n\nAdditional\nFull driving licence. Welsh (basic). Parish hall committee treasurer.",
+    "role": "Planning Officer",
+    "ok_roles": [
+      "Town Planner",
+      "Development Management Officer",
+      "Planning Policy Officer",
+      "Planning Consultant",
+      "Assistant Planner"
+    ],
+    "city": "Shrewsbury",
+    "country": "United Kingdom",
+    "years": 4,
+    "level": "mid",
+    "skills": [
+      "S106 obligations",
+      "planning appeals",
+      "pre-application advice",
+      "QGIS",
+      "enforcement",
+      "committee reports"
+    ],
+    "layout": "PDF paste with broken wraps and page footer in middle"
+  },
+  {
+    "id": "cv-a23",
+    "cv": "NAME: Wei Jie Lim\nEMAIL: weijie.lim@example.com\nPHONE: 07700 900541\nLOCATION: Dundee\n\nTARGET ROLE\nBiomedical Scientist (Band 5). HCPC application submitted following completion of IBMS registration portfolio.\n\nEMPLOYMENT\nTrainee Biomedical Scientist, Blood Sciences, teaching hospital laboratory\n12/2025 – present\nRotating through haematology, coagulation and blood transfusion. Load and maintain analysers, run internal quality control, review blood films with senior staff, log samples on LIMS and telephone urgent results. Working to UKAS ISO 15189 standards.\n\nMedical Laboratory Assistant (summer)\n06/2024 – 09/2024\nSpecimen reception and centrifugation.\n\nEDUCATION\nBSc (Hons) Biomedical Science (IBMS accredited), First, 2025\nDissertation: biomarkers of iron deficiency in pregnancy\n\nLAB SKILLS\npipetting, ELISA, PCR, gram staining, cell culture, Excel\n\nINTERESTS\nBadminton (university second team), baking.\n\nHappy to work a 24/7 shift rota including nights and bank holidays.",
+    "role": "Biomedical Scientist",
+    "ok_roles": [
+      "Trainee Biomedical Scientist",
+      "Medical Laboratory Scientist",
+      "Associate Practitioner",
+      "Laboratory Technician",
+      "Medical Laboratory Assistant"
+    ],
+    "city": "Dundee",
+    "country": "United Kingdom",
+    "years": 1,
+    "level": "junior",
+    "skills": [
+      "haematology",
+      "blood transfusion",
+      "LIMS",
+      "quality control",
+      "pipetting",
+      "UKAS"
+    ],
+    "layout": "trainee title; research placement and degree dominate"
+  },
+  {
+    "id": "cv-a24",
+    "cv": "Naomi Feldstein, Ph.D., R.Psych.\n\nVancouver, British Columbia\nnfeldstein@example.com | 604-555-0172\n\nCLINICAL INTERESTS: trauma, anxiety disorders, adult ADHD assessment\n\nREGISTRATION\nRegistered Psychologist, British Columbia, since 2018\n\nPOSITIONS HELD\n2021 to present: Private practice (part-time, 2 days/week)\nIndividual therapy and psycho-educational assessment for adults. CBT, EMDR and compassion focused approaches.\n\n2020 to present: Psychologist, Outpatient Mental Health Program, a regional hospital (3 days/week)\n- psychological assessment and diagnostic consultation to psychiatry\n- co-facilitate a DBT skills group\n- clinical supervision of practicum students and predoctoral residents\n- program evaluation\n\n2018 to 2020: Psychologist, Community Trauma Service\n- Brief and longer term therapy with adults\n- Consultation to counsellors and outreach workers\n\nEDUCATION AND TRAINING\nPredoctoral residency, 2017-2018\nPh.D. Clinical Psychology, 2018\nM.A. Clinical Psychology, 2013\nB.A. (Honours) Psychology, 2011\n\nASSESSMENT TOOLS\nWAIS-IV, WMS, PAI, MMPI-3, DIVA-5\n\nMEMBERSHIPS\nCanadian Psychological Association; EMDR Canada",
+    "role": "Psychologist",
+    "ok_roles": [
+      "Clinical Psychologist",
+      "Registered Psychologist",
+      "Senior Clinical Psychologist",
+      "Neuropsychologist",
+      "Psychotherapist"
+    ],
+    "city": "Vancouver",
+    "country": "Canada",
+    "years": 8,
+    "level": "senior",
+    "skills": [
+      "CBT",
+      "EMDR",
+      "psychological assessment",
+      "DBT",
+      "WAIS-IV",
+      "clinical supervision"
+    ],
+    "layout": "credentials after name; current private practice overlaps hospital job"
+  },
+  {
+    "id": "cv-a25",
+    "cv": "Hollis Greene\nhollis.greene@example.com  (555) 555-0186\n\nYouth Services Librarian, county public library, Jan 2024 - present\n* weekly story time, summer reading program, readers' advisory\n* cataloging in Koha, weeding the children's collection\n* grant for a teen makerspace\n\nLibrary Clerk, 2021 - 2022 (full time grad student 2022 - 2023)\n\nMLIS, 2023\nB.A. Comparative Literature\n\nComfortable at the reference desk, patient with printers. Seeking a public or school library position.",
+    "role": "Librarian",
+    "ok_roles": [
+      "Library Assistant",
+      "Youth Services Librarian",
+      "Reference Librarian",
+      "Public Services Librarian",
+      "Information Officer"
+    ],
+    "city": null,
+    "country": "United States",
+    "years": 3,
+    "level": "mid",
+    "skills": [
+      "readers' advisory",
+      "story time",
+      "Koha",
+      "cataloging"
+    ],
+    "layout": "short, no city or state; country only from phone and US spelling"
+  }
+]

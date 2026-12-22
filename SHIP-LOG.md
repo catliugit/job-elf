@@ -40,3 +40,10 @@ Public build history (may be summarized for Wrapped). Log every deployed version
 
 - **What shipped:** Fixes from the builder's own test in ASI:One ("admin in New York showed California, and my features were gone"): similar job titles in the same city come before the same title country-wide (admin, receptionist, office, customer service, bookkeeping, HR, operations families); the searched city is shown first on multi-city jobs; Events near me, Who to contact and quick recruiter/event links are visible on every results card again; "Top 10 (70%+ fit)" is back when there are more than 3 good matches, else "Show close matches".
 - **Verification:** 754 unit tests and 7 smoke tests pass; regression 700/701 (same data-dependent maths-teacher check as v3).
+
+## v3.6 (2026-12-22)
+
+- **Working public URL:** Agentverse profile for job-elf (agent1qgzc2v476qalsxh5yf0p3gd4djcv49hdff7h34u6hx0p6nxx4v8p5h9g42a)
+- **What shipped:** Typing works as well as tapping. "I'm looking for scientist or graphic design roles" now shows the closest job buttons first, then the other questions; "idk" asks what you enjoy and suggests jobs from there. Pasted CVs are read for the job, town and level. Doctors, pharmacists and social workers get agencies that hire for their profession, and trades get construction and trade desks only.
+- **User or peer signal:** A user typed what they wanted instead of tapping a button, and the agent didn't search properly for it.
+- **Verification:** 1,634 unit tests pass; 180 made-up CVs: 179 pass every check (on the first 100, the previous version passed 3); regression 699/701 (the other 2 also fail on v3.5 with today's jobs); 1,000-conversation test 988/1000, same as v3.5; independent code review.

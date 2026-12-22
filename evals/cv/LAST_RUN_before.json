@@ -1,0 +1,3502 @@
+[
+ {
+  "id": "cv-a01",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Sunderland",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 1,
+   "role_last": "Registered Nurse",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 5.62578925001435
+ },
+ {
+  "id": "cv-a02",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Galway",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Midwife",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.691995583008975
+ },
+ {
+  "id": "cv-a03",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Before that saturday",
+   "city": null,
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Care Assistant",
+   "jobs_last": 6,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 6.763803333044052
+ },
+ {
+  "id": "cv-a04",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "MENTAL HEALTH SUPPORT WORKER",
+   "city": null,
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 3,
+   "role_last": "Support Worker",
+   "jobs_last": 13,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 5.245449999929406
+ },
+ {
+  "id": "cv-a05",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Pharmacist",
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 2,
+   "role_last": "Pharmacist",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 4.032455959008075
+ },
+ {
+  "id": "cv-a06",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Brisbane",
+   "level": "entry",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Physiotherapist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 5.976309792022221
+ },
+ {
+  "id": "cv-a07",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Inverness",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "General Practitioner",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.0624969580676407
+ },
+ {
+  "id": "cv-a08",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 1,
+   "jobs_first": 16,
+   "role_last": "Dental Nurse",
+   "jobs_last": 16,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.7467240419937298
+ },
+ {
+  "id": "cv-a09",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 1,
+   "jobs_first": 1,
+   "role_last": "Paramedic",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.2358883749693632
+ },
+ {
+  "id": "cv-a10",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "HCPC registered occupational therapist",
+   "city": "Exeter",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Occupational Therapist",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.644177959067747
+ },
+ {
+  "id": "cv-a11",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Connecticut",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Radiologic Technologist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.0117332090158015
+ },
+ {
+  "id": "cv-a12",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Belfast",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 1,
+   "role_last": "Healthcare Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.1857743329601362
+ },
+ {
+  "id": "cv-a13",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Bradford",
+   "level": "senior",
+   "skills": 2,
+   "jobs_first": 2,
+   "role_last": "Primary Teacher",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.0187378330156207
+ },
+ {
+  "id": "cv-a14",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Cork",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Secondary School Maths Teacher",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 0.9914315000642091
+ },
+ {
+  "id": "cv-a15",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Teaching assistant",
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Teaching Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.5385886250296608
+ },
+ {
+  "id": "cv-a16",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Teacher",
+   "city": "Croydon",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 5,
+   "role_last": "SEN Teacher",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.4772097499808297
+ },
+ {
+  "id": "cv-a17",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": false,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Nursery Practitioner",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.9352039999794215
+ },
+ {
+  "id": "cv-a18",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Melbourne",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Lecturer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.4735154169611633
+ },
+ {
+  "id": "cv-a19",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Social Worker",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 4.239441666984931
+ },
+ {
+  "id": "cv-a20",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Youth worker",
+   "city": null,
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Youth Worker",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.7670043340185657
+ },
+ {
+  "id": "cv-a21",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Fundraising Assistant",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 6.245065708993934
+ },
+ {
+  "id": "cv-a22",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Planning officer",
+   "city": "Shrewsbury",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Planning Officer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 0.7625470421044156
+ },
+ {
+  "id": "cv-a23",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Dundee",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Biomedical Scientist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.4501983750378713
+ },
+ {
+  "id": "cv-a24",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Vancouver",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Psychologist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.7044995840406045
+ },
+ {
+  "id": "cv-a25",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Youth services librarian",
+   "city": "Reading",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 3,
+   "role_last": "Librarian",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.1764226659433916
+ },
+ {
+  "id": "cv-b01",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Software Engineer",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 7.6864822920178995
+ },
+ {
+  "id": "cv-b02",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Swansea",
+   "level": null,
+   "skills": 6,
+   "jobs_first": 0,
+   "role_last": "Frontend Developer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.523299374966882
+ },
+ {
+  "id": "cv-b03",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Backend Engineer",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.4859438750427216
+ },
+ {
+  "id": "cv-b04",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Galway",
+   "level": "senior",
+   "skills": 3,
+   "jobs_first": 0,
+   "role_last": "DevOps Engineer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.8263488329248503
+ },
+ {
+  "id": "cv-b05",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Software testing",
+   "city": null,
+   "level": "entry",
+   "skills": 1,
+   "jobs_first": 1,
+   "role_last": "QA Tester",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.8718567079631612
+ },
+ {
+  "id": "cv-b06",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Data Analyst",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 7.3129287919728085
+ },
+ {
+  "id": "cv-b07",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Data engineer",
+   "city": "Utrecht",
+   "level": "senior",
+   "skills": 6,
+   "jobs_first": 3,
+   "role_last": "Data Engineer",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.2156026249285787
+ },
+ {
+  "id": "cv-b08",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Data scientist",
+   "city": "Waterloo",
+   "level": null,
+   "skills": 3,
+   "jobs_first": 1,
+   "role_last": "Data Scientist",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.263977958005853
+ },
+ {
+  "id": "cv-b09",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Machine Learning Engineer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 5.753710875054821
+ },
+ {
+  "id": "cv-b10",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": false,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Reading",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Cyber Security Analyst",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.163690667017363
+ },
+ {
+  "id": "cv-b11",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "IT Support Technician",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 4.533459582948126
+ },
+ {
+  "id": "cv-b12",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Austin",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Group Product Manager",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 4.100866332999431
+ },
+ {
+  "id": "cv-b13",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "UX DESIGNER",
+   "city": "Bristol",
+   "level": null,
+   "skills": 4,
+   "jobs_first": 3,
+   "role_last": "UX Designer",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.2013874580152333
+ },
+ {
+  "id": "cv-b14",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Norwich",
+   "level": null,
+   "skills": 4,
+   "jobs_first": 2,
+   "role_last": "Graphic Designer",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.8490920839831233
+ },
+ {
+  "id": "cv-b15",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 4,
+   "jobs_first": 2,
+   "role_last": "Graphic Designer",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.5642003749962896
+ },
+ {
+  "id": "cv-b16",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Illustrator",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.7346749159041792
+ },
+ {
+  "id": "cv-b17",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Video editor",
+   "city": null,
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Video Editor",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.5223279999336228
+ },
+ {
+  "id": "cv-b18",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": false,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": null,
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.685497457976453
+ },
+ {
+  "id": "cv-b19",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Social media manager",
+   "city": "London",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Social Media Manager",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.72245879098773
+ },
+ {
+  "id": "cv-b20",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Digital Marketing Executive",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.2705693750176579
+ },
+ {
+  "id": "cv-b21",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "SEO Specialist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.4428379579912871
+ },
+ {
+  "id": "cv-b22",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "PR Account Executive",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.0027577079599723
+ },
+ {
+  "id": "cv-b23",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Research scientist",
+   "city": "Eindhoven",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Research Scientist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 0.7970599579857662
+ },
+ {
+  "id": "cv-b24",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Belfast",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Lab Technician",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.3294152920134366
+ },
+ {
+  "id": "cv-b25",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Environmental scientist",
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Environmental Scientist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 0.6566265419824049
+ },
+ {
+  "id": "cv-c01",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": false
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Retail Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 18.99492408405058
+ },
+ {
+  "id": "cv-c02",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Sunderland",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Store Manager",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.4197775840293616
+ },
+ {
+  "id": "cv-c03",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Visual merchandiser",
+   "city": "Manchester",
+   "level": null,
+   "skills": 2,
+   "jobs_first": 0,
+   "role_last": "Visual Merchandiser",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 6.2819464589701965
+ },
+ {
+  "id": "cv-c04",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Barista",
+   "city": "Galway",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Barista",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 6.358278124942444
+ },
+ {
+  "id": "cv-c05",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Falmouth",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 9,
+   "role_last": "Chef",
+   "jobs_last": 9,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 4.931612582993694
+ },
+ {
+  "id": "cv-c06",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Waiter",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 4.265959875076078
+ },
+ {
+  "id": "cv-c07",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Inverness",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Hotel Receptionist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.783105832990259
+ },
+ {
+  "id": "cv-c08",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Approved electrician",
+   "city": null,
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 1,
+   "role_last": "Electrician",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.49802358308807
+ },
+ {
+  "id": "cv-c09",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "LICENSED PLUMBER",
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 2,
+   "role_last": "Plumber",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.7027951669879258
+ },
+ {
+  "id": "cv-c10",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Carpenter",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.626754874945618
+ },
+ {
+  "id": "cv-c11",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 3,
+   "role_last": "Warehouse Operative",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 10.043490665964782
+ },
+ {
+  "id": "cv-c12",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Multi drop van driver",
+   "city": "Luton",
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Delivery Driver",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.624178459052928
+ },
+ {
+  "id": "cv-c13",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Driver",
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 4,
+   "role_last": "HGV Driver",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.612173125031404
+ },
+ {
+  "id": "cv-c14",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Security Guard",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.559358209022321
+ },
+ {
+  "id": "cv-c15",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Cleaner",
+   "city": null,
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 47,
+   "role_last": "Cleaner",
+   "jobs_last": 47,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.7250825840746984
+ },
+ {
+  "id": "cv-c16",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Swansea",
+   "level": "entry",
+   "skills": 1,
+   "jobs_first": 1,
+   "role_last": "Admin Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 6.743447749991901
+ },
+ {
+  "id": "cv-c17",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Receptionist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.2280712500214577
+ },
+ {
+  "id": "cv-c18",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Belfast",
+   "level": null,
+   "skills": 2,
+   "jobs_first": 3,
+   "role_last": "Customer Service Advisor",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 4.257617624942213
+ },
+ {
+  "id": "cv-c19",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "London",
+   "level": null,
+   "skills": 2,
+   "jobs_first": 2,
+   "role_last": "Financial Controller",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.1516247499966994
+ },
+ {
+  "id": "cv-c20",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 2,
+   "jobs_first": 0,
+   "role_last": "Bookkeeper",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 5.097407582914457
+ },
+ {
+  "id": "cv-c21",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": "mid",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Payroll Administrator",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.269145834026858
+ },
+ {
+  "id": "cv-c22",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "HR Advisor",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.942103917011991
+ },
+ {
+  "id": "cv-c23",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Cork",
+   "level": "entry",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Paralegal",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.5734313749708235
+ },
+ {
+  "id": "cv-c24",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Sales representative",
+   "city": null,
+   "level": null,
+   "skills": 1,
+   "jobs_first": 5,
+   "role_last": "Real Estate Sales Representative",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.648444709018804
+ },
+ {
+  "id": "cv-c25",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Project manager",
+   "city": "Abu Dhabi",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Construction Project Manager",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.4517653330694884
+ },
+ {
+  "id": "cv-d01",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Leeds",
+   "level": "junior",
+   "skills": 2,
+   "jobs_first": 4,
+   "role_last": "UX Designer",
+   "jobs_last": 4,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.386338665965013
+ },
+ {
+  "id": "cv-d02",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Bristol",
+   "level": "entry",
+   "skills": 4,
+   "jobs_first": 12,
+   "role_last": "Data Analyst",
+   "jobs_last": 12,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.2340880839619786
+ },
+ {
+  "id": "cv-d03",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "HR Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.028845499968156
+ },
+ {
+  "id": "cv-d04",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Clinical Research Nurse",
+   "jobs_last": 4,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.0327902090502903
+ },
+ {
+  "id": "cv-d05",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": false,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Plymouth",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Project Manager",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.4407632499933243
+ },
+ {
+  "id": "cv-d06",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Dundee",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Laboratory Technician",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.265602833009325
+ },
+ {
+  "id": "cv-d07",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Graphic designer",
+   "city": "Auckland",
+   "level": "entry",
+   "skills": 5,
+   "jobs_first": 0,
+   "role_last": "Graphic Designer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 6.566708000027575
+ },
+ {
+  "id": "cv-d08",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": false
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 1,
+   "role_last": "Retail Assistant",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 15.940973082906567
+ },
+ {
+  "id": "cv-d09",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Software Engineering Intern",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.479819000000134
+ },
+ {
+  "id": "cv-d10",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "TAYLOR COOK",
+   "city": "Reading",
+   "level": "senior",
+   "skills": 4,
+   "jobs_first": 2,
+   "role_last": "Management Accountant",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.643817833974026
+ },
+ {
+  "id": "cv-d11",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Mason baker",
+   "city": null,
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Registered Nurse",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.557197125046514
+ },
+ {
+  "id": "cv-d12",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Marketing executive",
+   "city": "Manchester",
+   "level": "mid",
+   "skills": 3,
+   "jobs_first": 1,
+   "role_last": "Marketing Executive",
+   "jobs_last": 1,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 4.465589916915633
+ },
+ {
+  "id": "cv-d13",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "electrician",
+   "city": "Chester",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 4,
+   "role_last": "Electrician",
+   "jobs_last": 7,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.631861125002615
+ },
+ {
+  "id": "cv-d14",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Cork",
+   "level": null,
+   "skills": 3,
+   "jobs_first": 0,
+   "role_last": "Accounts Payable Specialist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.1435631670756266
+ },
+ {
+  "id": "cv-d15",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Cardiff",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Florist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.7621708330698311
+ },
+ {
+  "id": "cv-d16",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Videographer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.8549549580784515
+ },
+ {
+  "id": "cv-d17",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Sheffield",
+   "level": null,
+   "skills": 1,
+   "jobs_first": 2,
+   "role_last": "Civil Engineer",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.101932125049643
+ },
+ {
+  "id": "cv-d18",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Procurement manager",
+   "city": "Birmingham",
+   "level": "senior",
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Procurement Manager",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 0.7391069170553237
+ },
+ {
+  "id": "cv-d19",
+  "checks": {
+   "saved": true,
+   "role": true,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Backend developer",
+   "city": "Edinburgh",
+   "level": "mid",
+   "skills": 3,
+   "jobs_first": 0,
+   "role_last": "Backend Developer",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.270719166030176
+ },
+ {
+  "id": "cv-d20",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 1,
+   "jobs_first": 0,
+   "role_last": "Logistics Coordinator",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.796667667105794
+ },
+ {
+  "id": "cv-d21",
+  "checks": {
+   "saved": false,
+   "role": false,
+   "city": false,
+   "level": true,
+   "finish": false,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": true,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": null,
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Zookeeper",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.0063306669471785
+ },
+ {
+  "id": "cv-d22",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Norwich",
+   "level": null,
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Funeral Director",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.0027865420561284
+ },
+ {
+  "id": "cv-d23",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Porto",
+   "level": "senior",
+   "skills": 0,
+   "jobs_first": 0,
+   "role_last": "Hotel Receptionist",
+   "jobs_last": 0,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 1.8048711250303313
+ },
+ {
+  "id": "cv-d24",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": null,
+   "city": "Melbourne",
+   "level": null,
+   "skills": 2,
+   "jobs_first": 2,
+   "role_last": "Operations Manager",
+   "jobs_last": 2,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 3.2175422919681296
+ },
+ {
+  "id": "cv-d25",
+  "checks": {
+   "saved": true,
+   "role": false,
+   "city": true,
+   "level": true,
+   "finish": true,
+   "on_role": true,
+   "keeps_role": true,
+   "job_buttons": false,
+   "no_crash": true,
+   "latency": true
+  },
+  "notes": {
+   "role": "Ex-customer success",
+   "city": "Berlin",
+   "level": "mid",
+   "skills": 2,
+   "jobs_first": 0,
+   "role_last": "Product Manager",
+   "jobs_last": 3,
+   "job_buttons": [
+    "Nurse",
+    "Teacher",
+    "Care assistant",
+    "Retail assistant",
+    "Chef",
+    "Admin assistant",
+    "Data analyst",
+    "Software engineer"
+   ]
+  },
+  "secs": 2.0088281250791624
+ }
+]

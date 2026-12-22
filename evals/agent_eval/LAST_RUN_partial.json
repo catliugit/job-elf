@@ -1,50 +1,94 @@
 {
- "when": "2026-12-15 12:40:20",
- "run": "push-rec-ids2",
+ "when": "2026-12-22 17:15:53",
+ "run": "v36fix",
  "full": false,
  "gate": false,
- "elapsed_s": 15.9,
- "scenarios": 6,
- "scenarios_passed": 5,
- "scenario_pass_rate": 0.8333,
- "turns": 17,
+ "elapsed_s": 10.7,
+ "scenarios": 7,
+ "scenarios_passed": 3,
+ "scenario_pass_rate": 0.4286,
+ "turns": 15,
  "location_truth": "/Users/catliu/code/job-elf/evals/location_truth.json (11685 strings)",
- "latency_p50_s": 0.09,
- "latency_p95_s": 6.31,
- "latency_max_s": 6.31,
+ "latency_p50_s": 0.56,
+ "latency_p95_s": 1.85,
+ "latency_max_s": 1.85,
  "latency_recovered_serial": 0,
  "by_check": {
-  "recruiters_links": {
-   "pass": 6,
+  "no_crash": {
+   "pass": 15,
    "fail": 0,
    "rate": 1.0
   },
-  "recruiters_match": {
-   "pass": 5,
+  "latency": {
+   "pass": 15,
+   "fail": 0,
+   "rate": 1.0
+  },
+  "no_fallthrough": {
+   "pass": 15,
+   "fail": 0,
+   "rate": 1.0
+  },
+  "understood": {
+   "pass": 11,
+   "fail": 2,
+   "rate": 0.8462
+  },
+  "place_echo": {
+   "pass": 10,
+   "fail": 3,
+   "rate": 0.7692
+  },
+  "location": {
+   "pass": 1,
+   "fail": 0,
+   "rate": 1.0
+  },
+  "role": {
+   "pass": 0,
    "fail": 1,
-   "rate": 0.8333
+   "rate": 0.0
+  },
+  "level": {
+   "pass": 1,
+   "fail": 0,
+   "rate": 1.0
+  },
+  "gap_none": {
+   "pass": 1,
+   "fail": 0,
+   "rate": 1.0
+  },
+  "buttons": {
+   "pass": 15,
+   "fail": 0,
+   "rate": 1.0
   }
  },
  "job_level": {
   "level": {
-   "jobs": 14,
+   "jobs": 1,
    "bad": 0
   },
   "location": {
-   "jobs": 14,
+   "jobs": 1,
    "bad": 0
   },
   "role": {
-   "jobs": 14,
+   "jobs": 1,
    "bad": 0
   }
  },
  "by_style": {
   "followup": {
-   "scenarios": 3,
-   "passed": 3
+   "scenarios": 2,
+   "passed": 1
   },
-  "recruiters": {
+  "intake": {
+   "scenarios": 2,
+   "passed": 0
+  },
+  "typo": {
    "scenarios": 3,
    "passed": 2
   }
@@ -52,108 +96,282 @@
  "by_place_cat": {
   "ambiguous": {
    "scenarios": 1,
+   "passed": 0
+  },
+  "continent": {
+   "scenarios": 2,
    "passed": 1
   },
-  "uk_city": {
-   "scenarios": 3,
-   "passed": 2
-  },
-  "uk_country": {
+  "remote": {
    "scenarios": 1,
    "passed": 1
   },
-  "us_city": {
+  "uk_nation": {
    "scenarios": 1,
+   "passed": 0
+  },
+  "us_state": {
+   "scenarios": 2,
    "passed": 1
   }
  },
  "by_role_group": {
-  "care": {
+  "design": {
    "scenarios": 1,
    "passed": 1
   },
-  "design": {
+  "grad": {
    "scenarios": 1,
    "passed": 0
   },
-  "finance": {
+  "hospitality": {
    "scenarios": 1,
-   "passed": 1
+   "passed": 0
   },
-  "nhs": {
+  "misc": {
    "scenarios": 1,
-   "passed": 1
-  },
-  "teaching": {
-   "scenarios": 1,
-   "passed": 1
+   "passed": 0
   },
   "tech": {
    "scenarios": 1,
-   "passed": 1
+   "passed": 0
+  },
+  "trades": {
+   "scenarios": 2,
+   "passed": 2
   }
  },
- "location_by_place_cat": {},
+ "location_by_place_cat": {
+  "ambiguous": {
+   "replies": 1,
+   "pass": 1
+  }
+ },
  "clusters": [
   {
-   "check": "recruiters_match",
-   "sig": "recruiter_link_wrong_role",
+   "check": "understood",
+   "sig": "asked_instead_of_search:continent",
    "count": 1,
    "scenarios": 1,
    "examples": [
     {
-     "id": "ae1909",
-     "say": "recruiters for this",
-     "detail": "3/5 links lack role words: ['🏢 Adecco UK Sheffield · IT ↗', '🏢 Hays Sheffield · IT & technology ↗', '🏢 Michael Page Sheffield · Technology ↗']",
-     "reply": "Job Elf · Who to contact for your top jobs | ### Recruiters who hire for ux designer jobs in Sheffield 5 tech & IT agencies in or near Sheffield. Pick one and call or send your CV. - 🏢 **[Reed](https://www.reed.com/offices/reed-recruitment-sheffield)** · Marke"
+     "id": "ae1099",
+     "say": "graduate analyst",
+     "detail": "title='Job Elf · Which job?' text='**Step 2 · Job** · You said **graduate analyst**. Which **job** is closest? Tap one, or type any job title.\\n\\n_Options: Data analyst, Business analyst, Financial'",
+     "reply": "Job Elf · Which job? | **Step 2 · Job** · You said **graduate analyst**. Which **job** is closest? Tap one, or type any job title. _Options: Data analyst, Business analyst, Financial analyst, Operations analyst, Risk analyst, Policy analyst, Any analyst job, S"
     }
    ],
-   "root_cause_hint": "extras.py role_recruiters link builder (city/role terms)"
+   "root_cause_hint": "agent.py intent parsing (_find_location / role+place extraction) and route_message"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:continent",
+   "count": 1,
+   "scenarios": 1,
+   "examples": [
+    {
+     "id": "ae1099",
+     "say": "graduate analyst",
+     "detail": "wanted one of ['oceania', 'australia', 'pacific']",
+     "reply": "Job Elf · Which job? | **Step 2 · Job** · You said **graduate analyst**. Which **job** is closest? Tap one, or type any job title. _Options: Data analyst, Business analyst, Financial analyst, Operations analyst, Risk analyst, Policy analyst, Any analyst job, S"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "understood",
+   "sig": "asked_instead_of_search:uk_nation",
+   "count": 1,
+   "scenarios": 1,
+   "examples": [
+    {
+     "id": "ae3017",
+     "say": "Researcher",
+     "detail": "title='Job Elf · Which job?' text='**Step 2 · Job** · You said **Researcher**. Which **job** is closest? Tap one, or type any job title.\\n\\n_Options: Research assistant, Research associate, Researc'",
+     "reply": "Job Elf · Which job? | **Step 2 · Job** · You said **Researcher**. Which **job** is closest? Tap one, or type any job title. _Options: Research assistant, Research associate, Research scientist, User researcher, Market research analyst, Policy researcher, Any "
+    }
+   ],
+   "root_cause_hint": "agent.py intent parsing (_find_location / role+place extraction) and route_message"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:uk_nation",
+   "count": 1,
+   "scenarios": 1,
+   "examples": [
+    {
+     "id": "ae3017",
+     "say": "Researcher",
+     "detail": "wanted one of ['northern ireland', 'northern ireland']",
+     "reply": "Job Elf · Which job? | **Step 2 · Job** · You said **Researcher**. Which **job** is closest? Tap one, or type any job title. _Options: Research assistant, Research associate, Research scientist, User researcher, Market research analyst, Policy researcher, Any "
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:us_state",
+   "count": 1,
+   "scenarios": 1,
+   "examples": [
+    {
+     "id": "ae3447",
+     "say": "qa engnieer jobs in Teas",
+     "detail": "wanted one of ['texas', 'texas']",
+     "reply": "Job Elf · No live matches | _I read *engnieer* as *engineer*._ I couldn't find any live **qa engineer jobs in Teas** in my sources today, and I won't pad your results with jobs you can't take. Try a nearby city or a broader job title."
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "role",
+   "sig": "role:hospitality/Hotel receptionist",
+   "count": 1,
+   "scenarios": 1,
+   "examples": [
+    {
+     "id": "ae3645",
+     "say": "hotel receptionist vacancies in Richmond",
+     "detail": "'Receptionist Part-Time 25 Hours per Week' @ Thornbury Road Centre for Health [sibling_specialism]",
+     "reply": "Job Elf · No hotel receptionist jobs in Richmond today · closest: receptionist | ⚠️ _No live hotel receptionist jobs in Richmond right now, so these are the closest match: receptionist jobs in Richmond._ 🎯 **Your best match: receptionist job in Richmond** **1.  JOBS: Receptionist Part-Time 25 Hours per Week @ Isleworth, TW7 4HQ, United Kingdom"
+    }
+   ],
+   "root_cause_hint": "matcher.py role/title matching (role synonyms, fit_tier) and sources.search_index title filter"
   }
  ],
  "failed_ids": {
-  "ae1909": [
-   "recruiters_match"
+  "ae1099": [
+   "place_echo",
+   "understood"
+  ],
+  "ae3017": [
+   "place_echo",
+   "understood"
+  ],
+  "ae3447": [
+   "place_echo"
+  ],
+  "ae3645": [
+   "role"
   ]
  },
  "filters": {
   "sample": 0,
-  "only": "recruiters_links,recruiters_match",
+  "only": "",
   "shard": ""
  },
  "diff": {
-  "prev_run": "push-rec-sample2",
-  "prev_when": "2026-12-15 12:39:46",
+  "prev_run": "v36fix",
+  "prev_when": "2026-12-22 17:15:27",
   "scenario_pass_rate": [
-   0.9933,
-   0.8333
+   0.4615,
+   0.4286
   ],
   "by_check": {
-   "recruiters_links": [
+   "no_crash": [
     1.0,
     1.0
    ],
-   "recruiters_match": [
-    0.8667,
-    0.8333
+   "latency": [
+    1.0,
+    1.0
+   ],
+   "no_fallthrough": [
+    1.0,
+    1.0
+   ],
+   "understood": [
+    0.7727,
+    0.8462
+   ],
+   "place_echo": [
+    0.8182,
+    0.7692
+   ],
+   "location": [
+    1.0,
+    1.0
+   ],
+   "role": [
+    0.0,
+    0.0
+   ],
+   "level": [
+    1.0,
+    1.0
+   ],
+   "gap_none": [
+    1.0,
+    1.0
+   ],
+   "buttons": [
+    1.0,
+    1.0
    ]
   },
   "clusters": [
    {
-    "check": "recruiters_match",
-    "sig": "recruiter_link_wrong_role",
+    "check": "understood",
+    "sig": "asked_instead_of_search:continent",
     "before": 2,
+    "after": 1
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:remote",
+    "before": 1,
+    "after": 0
+   },
+   {
+    "check": "understood",
+    "sig": "asked_instead_of_search:us_state",
+    "before": 1,
+    "after": 0
+   },
+   {
+    "check": "understood",
+    "sig": "asked_instead_of_search:remote",
+    "before": 1,
+    "after": 0
+   },
+   {
+    "check": "role",
+    "sig": "role:hospitality/Hotel receptionist",
+    "before": 1,
+    "after": 1
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:continent",
+    "before": 1,
+    "after": 1
+   },
+   {
+    "check": "understood",
+    "sig": "asked_instead_of_search:uk_nation",
+    "before": 1,
+    "after": 1
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:uk_nation",
+    "before": 1,
+    "after": 1
+   },
+   {
+    "check": "place_echo",
+    "sig": "place_not_echoed:us_state",
+    "before": 1,
     "after": 1
    }
   ],
-  "fixed": 2,
-  "newly_failing": 1,
+  "fixed": 3,
+  "newly_failing": 0,
   "fixed_ids": [
-   "ae3270",
-   "ae3369"
+   "ae0250",
+   "ae0828",
+   "ae3880"
   ],
-  "newly_failing_ids": [
-   "ae1909"
-  ]
+  "newly_failing_ids": []
  }
 }
