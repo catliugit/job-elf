@@ -11431,6 +11431,14 @@
 "title": "Contact Us | Medacs Healthcare",
 "why": ""
 },
+"https://www.medacs.com/doctors-jobs/": {
+"checked": "2026-12-22",
+"final": "https://www.medacs.com/doctors-jobs/",
+"ok": true,
+"status": 200,
+"title": "Doctor Jobs | Medacs Healthcare",
+"why": ""
+},
 "https://www.medacs.com/nursing-jobs/": {
 "checked": "2026-12-14",
 "final": "https://www.medacs.com/nursing-jobs/",
@@ -15879,12 +15887,28 @@
 "title": "Care Staff & Nursing Agency in York | Newcross Healthcare",
 "why": ""
 },
+"https://www.nhsprofessionals.nhs.uk/campaigns/ahp-hub/social-workers": {
+"checked": "2026-12-22",
+"final": "https://www.nhsprofessionals.nhs.uk/campaigns/ahp-hub/social-workers",
+"ok": true,
+"status": 200,
+"title": "Social Workers | NHS Professionals",
+"why": ""
+},
 "https://www.nhsprofessionals.nhs.uk/contact-us": {
 "checked": "2026-12-14",
 "final": "https://www.nhsprofessionals.nhs.uk/contact-us",
 "ok": true,
 "status": 200,
 "title": "Contact Us | NHS Professionals",
+"why": ""
+},
+"https://www.nhsprofessionals.nhs.uk/doctorsdirect": {
+"checked": "2026-12-22",
+"final": "https://www.nhsprofessionals.nhs.uk/doctorsdirect",
+"ok": true,
+"status": 200,
+"title": "Doctors Direct | Providing locum cover to the NHS | NHS Professionals",
 "why": ""
 },
 "https://www.nhsprofessionals.nhs.uk/joining-nhsp/nursing-and-midwifery-bank": {
@@ -17215,6 +17239,14 @@
 "title": "Latest Warehouse Jobs Across the UK",
 "why": ""
 },
+"https://www.pertempsmedical.co.uk/candidates/our-expertise/doctors/": {
+"checked": "2026-12-22",
+"final": "https://www.pertempsmedical.co.uk/candidates/our-expertise/doctors/",
+"ok": true,
+"status": 200,
+"title": "Doctors | www.pertempsmedical.co.uk",
+"why": ""
+},
 "https://www.pertempsmedical.co.uk/contact-us/": {
 "checked": "2026-12-14",
 "final": "https://www.pertempsmedical.co.uk/contact-us/",
@@ -18133,6 +18165,22 @@
 "ok": true,
 "status": 200,
 "title": "Nursing jobs York | Nursing Agency North Yorkshire - Pulse Jobs",
+"why": ""
+},
+"https://www.pulsejobs.com/specialisms/doctors/": {
+"checked": "2026-12-22",
+"final": "https://www.pulsejobs.com/specialisms/doctors/",
+"ok": true,
+"status": 200,
+"title": "Locum Doctor Agency - Find Doctor Jobs - Pulse Jobs",
+"why": ""
+},
+"https://www.pulsejobs.com/specialisms/healthcare-science/pharmacy-jobs/": {
+"checked": "2026-12-22",
+"final": "https://www.pulsejobs.com/specialisms/healthcare-science/pharmacy-jobs/",
+"ok": true,
+"status": 200,
+"title": "Locum Pharmacist Jobs | Pharmacy Jobs | Pulse",
 "why": ""
 },
 "https://www.pulsejobs.com/specialisms/nursing/": {
@@ -22767,6 +22815,22 @@
 "title": "Contact Us | Health & Social Care Recruitment - Sanctuary Personnel",
 "why": ""
 },
+"https://www.sanctuarypersonnel.com/jobs/adult-social-work/": {
+"checked": "2026-12-22",
+"final": "https://www.sanctuarypersonnel.com/jobs/adult-social-work/",
+"ok": true,
+"status": 200,
+"title": "Jobs - Sanctuary Personnel",
+"why": ""
+},
+"https://www.sanctuarypersonnel.com/jobs/doctors/": {
+"checked": "2026-12-22",
+"final": "https://www.sanctuarypersonnel.com/jobs/doctors/",
+"ok": true,
+"status": 200,
+"title": "Jobs - Sanctuary Personnel",
+"why": ""
+},
 "https://www.sanctuarypersonnel.com/jobs/education/": {
 "checked": "2026-12-14",
 "final": "https://www.sanctuarypersonnel.com/jobs/education/",
@@ -22778,6 +22842,14 @@
 "https://www.sanctuarypersonnel.com/jobs/general-nursing-jobs/": {
 "checked": "2026-12-14",
 "final": "https://www.sanctuarypersonnel.com/jobs/general-nursing-jobs/",
+"ok": true,
+"status": 200,
+"title": "Jobs - Sanctuary Personnel",
+"why": ""
+},
+"https://www.sanctuarypersonnel.com/jobs/pharmacy/": {
+"checked": "2026-12-22",
+"final": "https://www.sanctuarypersonnel.com/jobs/pharmacy/",
 "ok": true,
 "status": 200,
 "title": "Jobs - Sanctuary Personnel",
@@ -25309,6 +25381,22 @@
 "ok": true,
 "status": 200,
 "title": "- Your World",
+"why": ""
+},
+"https://www.yourworld.com/uk/professions/doctors": {
+"checked": "2026-12-22",
+"final": "https://www.yourworld.com/uk/professions/doctors",
+"ok": true,
+"status": 200,
+"title": "Locum Doctor Jobs UK | NHS & Private Roles - Your World",
+"why": ""
+},
+"https://www.yourworld.com/uk/professions/health-science-services/pharmacy": {
+"checked": "2026-12-22",
+"final": "https://www.yourworld.com/uk/professions/health-science-services/pharmacy",
+"ok": true,
+"status": 200,
+"title": "Pharmacy Jobs UK | Locum Pharmacist & Technician Roles - Your World",
 "why": ""
 },
 "https://www.yourworld.com/uk/professions/nursing": {

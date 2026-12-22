@@ -1,17 +1,17 @@
 {
- "when": "2026-12-15 11:44:48",
- "run": "ra-role-after4",
+ "when": "2026-12-22 17:51:54",
+ "run": "v36final3",
  "full": false,
  "gate": true,
- "elapsed_s": 285.4,
+ "elapsed_s": 328.5,
  "scenarios": 1000,
- "scenarios_passed": 991,
- "scenario_pass_rate": 0.991,
+ "scenarios_passed": 988,
+ "scenario_pass_rate": 0.988,
  "turns": 1546,
  "location_truth": "/Users/catliu/code/job-elf/evals/location_truth.json (11685 strings)",
- "latency_p50_s": 0.47,
- "latency_p95_s": 1.4,
- "latency_max_s": 6.35,
+ "latency_p50_s": 0.51,
+ "latency_p95_s": 1.64,
+ "latency_max_s": 7.24,
  "latency_recovered_serial": 0,
  "by_check": {
   "no_crash": {
@@ -20,42 +20,42 @@
    "rate": 1.0
   },
   "latency": {
-   "pass": 1664,
+   "pass": 1661,
    "fail": 0,
    "rate": 1.0
   },
   "no_fallthrough": {
-   "pass": 1664,
+   "pass": 1661,
    "fail": 0,
    "rate": 1.0
   },
   "understood": {
-   "pass": 1194,
+   "pass": 1186,
+   "fail": 2,
+   "rate": 0.9983
+  },
+  "place_echo": {
+   "pass": 1266,
+   "fail": 3,
+   "rate": 0.9976
+  },
+  "location": {
+   "pass": 474,
    "fail": 0,
    "rate": 1.0
   },
-  "place_echo": {
-   "pass": 1274,
-   "fail": 1,
-   "rate": 0.9992
-  },
-  "location": {
-   "pass": 488,
-   "fail": 1,
-   "rate": 0.998
-  },
   "role": {
-   "pass": 488,
+   "pass": 473,
    "fail": 1,
-   "rate": 0.998
+   "rate": 0.9979
   },
   "level": {
-   "pass": 489,
+   "pass": 474,
    "fail": 0,
    "rate": 1.0
   },
   "gap_none": {
-   "pass": 489,
+   "pass": 474,
    "fail": 0,
    "rate": 1.0
   },
@@ -65,61 +65,31 @@
    "rate": 1.0
   },
   "recruiters_links": {
-   "pass": 41,
+   "pass": 51,
    "fail": 0,
    "rate": 1.0
   },
   "recruiters_match": {
-   "pass": 20,
-   "fail": 6,
-   "rate": 0.7692
-  },
-  "events_date": {
-   "pass": 1,
-   "fail": 0,
-   "rate": 1.0
-  },
-  "events_link": {
-   "pass": 1,
-   "fail": 0,
-   "rate": 1.0
-  },
-  "events_time": {
-   "pass": 1,
-   "fail": 0,
-   "rate": 1.0
-  },
-  "events_where": {
-   "pass": 1,
-   "fail": 0,
-   "rate": 1.0
-  },
-  "events_relevance": {
-   "pass": 1,
-   "fail": 0,
-   "rate": 1.0
-  },
-  "events_dupes": {
-   "pass": 1,
-   "fail": 0,
-   "rate": 1.0
+   "pass": 29,
+   "fail": 8,
+   "rate": 0.7838
   }
  },
  "job_level": {
   "level": {
-   "jobs": 1121,
+   "jobs": 1055,
    "bad": 0
   },
   "location": {
-   "jobs": 1121,
-   "bad": 1
+   "jobs": 1055,
+   "bad": 0
   },
   "role": {
-   "jobs": 1121,
+   "jobs": 1055,
    "bad": 0
   },
   "unverifiable": {
-   "jobs": 7,
+   "jobs": 5,
    "bad": 0
   }
  },
@@ -142,7 +112,7 @@
   },
   "followup": {
    "scenarios": 170,
-   "passed": 165
+   "passed": 163
   },
   "grad": {
    "scenarios": 100,
@@ -150,7 +120,7 @@
   },
   "intake": {
    "scenarios": 60,
-   "passed": 59
+   "passed": 58
   },
   "plain": {
    "scenarios": 240,
@@ -180,7 +150,7 @@
  "by_place_cat": {
   "ambiguous": {
    "scenarios": 63,
-   "passed": 61
+   "passed": 62
   },
   "ca_city": {
    "scenarios": 41,
@@ -188,7 +158,7 @@
   },
   "continent": {
    "scenarios": 63,
-   "passed": 63
+   "passed": 62
   },
   "country": {
    "scenarios": 63,
@@ -200,7 +170,7 @@
   },
   "remote": {
    "scenarios": 121,
-   "passed": 118
+   "passed": 119
   },
   "uk_city": {
    "scenarios": 94,
@@ -216,15 +186,15 @@
   },
   "uk_nation": {
    "scenarios": 59,
-   "passed": 59
+   "passed": 58
   },
   "uk_town": {
    "scenarios": 81,
-   "passed": 80
+   "passed": 79
   },
   "us_city": {
    "scenarios": 90,
-   "passed": 90
+   "passed": 89
   },
   "us_state": {
    "scenarios": 57,
@@ -232,7 +202,7 @@
   },
   "world_city": {
    "scenarios": 86,
-   "passed": 86
+   "passed": 85
   }
  },
  "by_role_group": {
@@ -254,7 +224,7 @@
   },
   "engineering": {
    "scenarios": 38,
-   "passed": 38
+   "passed": 37
   },
   "finance": {
    "scenarios": 64,
@@ -262,7 +232,7 @@
   },
   "grad": {
    "scenarios": 54,
-   "passed": 53
+   "passed": 52
   },
   "hospitality": {
    "scenarios": 43,
@@ -282,11 +252,11 @@
   },
   "misc": {
    "scenarios": 48,
-   "passed": 48
+   "passed": 47
   },
   "nhs": {
    "scenarios": 68,
-   "passed": 67
+   "passed": 68
   },
   "office": {
    "scenarios": 70,
@@ -302,7 +272,7 @@
   },
   "tech": {
    "scenarios": 86,
-   "passed": 85
+   "passed": 84
   },
   "trades": {
    "scenarios": 76,
@@ -311,56 +281,56 @@
  },
  "location_by_place_cat": {
   "ambiguous": {
-   "replies": 35,
-   "pass": 35
+   "replies": 34,
+   "pass": 34
   },
   "ca_city": {
    "replies": 14,
    "pass": 14
   },
   "continent": {
-   "replies": 23,
-   "pass": 23
+   "replies": 21,
+   "pass": 21
   },
   "country": {
    "replies": 15,
    "pass": 15
   },
   "postcode": {
-   "replies": 50,
-   "pass": 50
+   "replies": 44,
+   "pass": 44
   },
   "remote": {
-   "replies": 56,
-   "pass": 55
+   "replies": 57,
+   "pass": 57
   },
   "uk_city": {
-   "replies": 64,
-   "pass": 64
+   "replies": 60,
+   "pass": 60
   },
   "uk_country": {
-   "replies": 55,
-   "pass": 55
+   "replies": 57,
+   "pass": 57
   },
   "uk_county": {
-   "replies": 21,
-   "pass": 21
+   "replies": 19,
+   "pass": 19
   },
   "uk_nation": {
    "replies": 26,
    "pass": 26
   },
   "uk_town": {
-   "replies": 56,
-   "pass": 56
+   "replies": 54,
+   "pass": 54
   },
   "us_city": {
-   "replies": 39,
-   "pass": 39
+   "replies": 37,
+   "pass": 37
   },
   "us_state": {
-   "replies": 22,
-   "pass": 22
+   "replies": 23,
+   "pass": 23
   },
   "world_city": {
    "replies": 13,
@@ -371,26 +341,26 @@
   {
    "check": "recruiters_match",
    "sig": "recruiter_link_wrong_role",
-   "count": 3,
-   "scenarios": 3,
+   "count": 6,
+   "scenarios": 6,
    "examples": [
+    {
+     "id": "ae1142",
+     "say": "recruiters for this",
+     "detail": "1/3 links lack role words: ['🏢 Adecco UK Colchester · Media ↗']",
+     "reply": "Job Elf · Recruiters who hire for digital marketing executive jobs in Colchester | ### Recruiters who hire for digital marketing executive jobs in Colchester 3 marketing & creative agencies in or near Colchester. Pick one and call or send your CV. 1. [Reed · M"
+    },
     {
      "id": "ae1529",
      "say": "who to contact",
-     "detail": "1/1 links lack role words: ['🏢 Hays near Lancaster,  · Marketing ↗']",
-     "reply": "Job Elf · Who to contact for your top jobs | ### Recruiters who hire for graphic designer jobs in Lancaster, England Only 1 verified marketing & creative agency in or near Lancaster, England. - 🏢 **[Hays](https://www.hays.co.uk/jobs/marketing)** · Marketing & "
+     "detail": "1/3 links lack role words: ['🏢 Hays near Lancaster, England · Marketing ↗']",
+     "reply": "Job Elf · Who to contact for your top jobs | ### Recruiters who hire for graphic designer jobs in Lancaster, England 3 marketing & creative agencies in or near Lancaster, England. Pick one and call or send your CV. - 🏢 **[Reed](https://www.reed.com/offices/ree"
     },
     {
      "id": "ae1909",
      "say": "recruiters for this",
-     "detail": "2/2 links lack role words: ['🏢 Hays Sheffield · Marketing ↗', '🏢 Pertemps Sheffield · Marketing ↗']",
-     "reply": "Job Elf · Who to contact for your top jobs | ### Recruiters who hire for ux designer jobs in Sheffield Only 2 verified tech & IT agencies in or near Sheffield. - 🏢 **[Hays](https://www.hays.co.uk/jobs/marketing)** · Marketing & digital desk, Sheffield office ·"
-    },
-    {
-     "id": "ae4648",
-     "say": "which recruiters should I contact?",
-     "detail": "4/4 links lack role words: ['🏢 Sellick Partnership Liverpool · Digital Technology ↗', '🏢 Michael Page Liverpool · Technology ↗', '🏢 Hays Liverpool · IT ↗']",
-     "reply": "Job Elf · Who to contact for your top jobs | ### Recruiters who hire for developer jobs in Liverpool 4 tech & IT agencies in or near Liverpool. Pick one and call or send your CV. - 🏢 **[Sellick Partnership](https://www.sellickpartnership.co.uk/contact/liverpoo"
+     "detail": "3/5 links lack role words: ['🏢 Adecco UK Sheffield · IT ↗', '🏢 Hays Sheffield · IT & technology ↗', '🏢 Michael Page Sheffield · Technology ↗']",
+     "reply": "Job Elf · Who to contact for your top jobs | ### Recruiters who hire for ux designer jobs in Sheffield 5 tech & IT agencies in or near Sheffield. Pick one and call or send your CV. - 🏢 **[Reed](https://www.reed.com/offices/reed-recruitment-sheffield)** · Marke"
     }
    ],
    "root_cause_hint": "extras.py role_recruiters link builder (city/role terms)"
@@ -404,8 +374,8 @@
     {
      "id": "ae0131",
      "say": "which recruiters should I contact?",
-     "detail": "5/5 links lack 'remote': ['🏢 Pulse · Nursing ↗', '🏢 Medacs Healthcare · Nurses ↗', '🏢 Your World Healthcare · Nursing ↗']",
-     "reply": "Job Elf · Who to contact for your top jobs | ### Recruiters who hire for pharmacist jobs 8 health & nursing agencies. Pick one and call or send your CV. - 🏢 **[Pulse](https://www.pulsejobs.com/get-in-touch/)** · Nursing desk, UK-wide team · 0333 577 3410 - 🏢 *"
+     "detail": "3/3 links lack 'remote': ['🏢 Pulse · Pharmacy ↗', '🏢 Your World Healthcare · Pharmacy ↗', '🏢 Sanctuary Personnel · Pharmacy ↗']",
+     "reply": "Job Elf · Who to contact for your top jobs | ### Recruiters who hire for pharmacist jobs 3 pharmacy agencies. Pick one and call or send your CV. - 🏢 **[Pulse](https://www.pulsejobs.com/specialisms/healthcare-science/pharmacy-jobs/)** · Pharmacy desk, UK-wide t"
     },
     {
      "id": "ae2799",
@@ -417,19 +387,64 @@
    "root_cause_hint": "extras.py role_recruiters link builder (city/role terms)"
   },
   {
-   "check": "recruiters_match",
-   "sig": "recruiter_desk_wrong_field",
+   "check": "understood",
+   "sig": "asked_instead_of_search:continent",
    "count": 1,
    "scenarios": 1,
    "examples": [
     {
-     "id": "ae1207",
-     "say": "recruiters",
-     "detail": "1/5 desks do not cover Social worker: ['🏢 Newcross Healthcare London · Support workers ↗']",
-     "reply": "Job Elf · Who to contact for your top jobs | ### Recruiters who hire for social worker jobs in London 5 social care & support work agencies in or near London. Pick one and call or send your CV. - 🏢 **[Newcross Healthcare](https://www.newcrosshealthcare.com/loc"
+     "id": "ae1099",
+     "say": "graduate analyst",
+     "detail": "title='Job Elf · Which job?' text='**Step 2 · Job** · You said **graduate analyst**. Which **job** is closest? Tap one, or type any job title.\\n\\n_Options: Data analyst, Business analyst, Financial'",
+     "reply": "Job Elf · Which job? | **Step 2 · Job** · You said **graduate analyst**. Which **job** is closest? Tap one, or type any job title. _Options: Data analyst, Business analyst, Financial analyst, Operations analyst, Risk analyst, Policy analyst, Any analyst job, S"
     }
    ],
-   "root_cause_hint": "extras.py role_recruiters link builder (city/role terms)"
+   "root_cause_hint": "agent.py intent parsing (_find_location / role+place extraction) and route_message"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:continent",
+   "count": 1,
+   "scenarios": 1,
+   "examples": [
+    {
+     "id": "ae1099",
+     "say": "graduate analyst",
+     "detail": "wanted one of ['oceania', 'australia', 'pacific']",
+     "reply": "Job Elf · Which job? | **Step 2 · Job** · You said **graduate analyst**. Which **job** is closest? Tap one, or type any job title. _Options: Data analyst, Business analyst, Financial analyst, Operations analyst, Risk analyst, Policy analyst, Any analyst job, S"
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
+  },
+  {
+   "check": "understood",
+   "sig": "asked_instead_of_search:uk_nation",
+   "count": 1,
+   "scenarios": 1,
+   "examples": [
+    {
+     "id": "ae3017",
+     "say": "Researcher",
+     "detail": "title='Job Elf · Which job?' text='**Step 2 · Job** · You said **Researcher**. Which **job** is closest? Tap one, or type any job title.\\n\\n_Options: Research assistant, Research associate, Researc'",
+     "reply": "Job Elf · Which job? | **Step 2 · Job** · You said **Researcher**. Which **job** is closest? Tap one, or type any job title. _Options: Research assistant, Research associate, Research scientist, User researcher, Market research analyst, Policy researcher, Any "
+    }
+   ],
+   "root_cause_hint": "agent.py intent parsing (_find_location / role+place extraction) and route_message"
+  },
+  {
+   "check": "place_echo",
+   "sig": "place_not_echoed:uk_nation",
+   "count": 1,
+   "scenarios": 1,
+   "examples": [
+    {
+     "id": "ae3017",
+     "say": "Researcher",
+     "detail": "wanted one of ['northern ireland', 'northern ireland']",
+     "reply": "Job Elf · Which job? | **Step 2 · Job** · You said **Researcher**. Which **job** is closest? Tap one, or type any job title. _Options: Research assistant, Research associate, Research scientist, User researcher, Market research analyst, Policy researcher, Any "
+    }
+   ],
+   "root_cause_hint": "agent.py reply text/title builders (cards.py headings) that name the searched place"
   },
   {
    "check": "place_echo",
@@ -460,28 +475,17 @@
     }
    ],
    "root_cause_hint": "matcher.py role/title matching (role synonyms, fit_tier) and sources.search_index title filter"
-  },
-  {
-   "check": "location",
-   "sig": "remote/remote:remote_wrong_scope ['US']->CA",
-   "count": 1,
-   "scenarios": 1,
-   "examples": [
-    {
-     "id": "ae4851",
-     "say": "marketing manager",
-     "detail": "'Field Marketing Manager, West' @ 'Remote (USA)' [remote_wrong_scope ['US']->CA]",
-     "reply": "Job Elf · Your top 3 marketing manager jobs anywhere (incl. remote) | 🎯 **Your top 3 marketing manager jobs anywhere (incl. remote)** **1. Growth Marketing Manager** · Eight Sleep · Remote Global +3 more ✅ Good fit · **74% fit** · Salary not listed · Posted 2   JOBS: Growth Marketing Manager @ Remote Global +3 more || AI Content and Creative Marketing Manager @ Remote (Canada, USA) || Field Marketing Manager, West @ Remote (USA)"
-    }
-   ],
-   "root_cause_hint": "remote jobs passing on-site filters or wrong remote scope: places.remote_open_to (root cause #5, #14, #15)"
   }
  ],
  "failed_ids": {
   "ae0131": [
    "recruiters_match"
   ],
-  "ae1207": [
+  "ae1099": [
+   "place_echo",
+   "understood"
+  ],
+  "ae1142": [
    "recruiters_match"
   ],
   "ae1529": [
@@ -490,8 +494,18 @@
   "ae1909": [
    "recruiters_match"
   ],
+  "ae1950": [
+   "recruiters_match"
+  ],
+  "ae2722": [
+   "recruiters_match"
+  ],
   "ae2799": [
    "recruiters_match"
+  ],
+  "ae3017": [
+   "place_echo",
+   "understood"
   ],
   "ae3447": [
    "place_echo"
@@ -501,9 +515,6 @@
   ],
   "ae4648": [
    "recruiters_match"
-  ],
-  "ae4851": [
-   "location"
   ]
  },
  "filters": {
@@ -512,11 +523,11 @@
   "shard": ""
  },
  "diff": {
-  "prev_run": "ra-role-after3",
-  "prev_when": "2026-12-15 11:36:03",
+  "prev_run": "v36final2",
+  "prev_when": "2026-12-22 17:46:10",
   "scenario_pass_rate": [
    0.988,
-   0.991
+   0.988
   ],
   "by_check": {
    "no_crash": [
@@ -532,20 +543,20 @@
     1.0
    ],
    "understood": [
+    0.9983,
+    0.9983
+   ],
+   "place_echo": [
+    0.9976,
+    0.9976
+   ],
+   "location": [
     1.0,
     1.0
    ],
-   "place_echo": [
-    0.9992,
-    0.9992
-   ],
-   "location": [
-    0.998,
-    0.998
-   ],
    "role": [
-    0.9919,
-    0.998
+    0.9979,
+    0.9979
    ],
    "level": [
     1.0,
@@ -564,69 +575,27 @@
     1.0
    ],
    "recruiters_match": [
-    0.7692,
-    0.7692
-   ],
-   "events_date": [
-    1.0,
-    1.0
-   ],
-   "events_link": [
-    1.0,
-    1.0
-   ],
-   "events_time": [
-    1.0,
-    1.0
-   ],
-   "events_where": [
-    1.0,
-    1.0
-   ],
-   "events_relevance": [
-    1.0,
-    1.0
-   ],
-   "events_dupes": [
-    1.0,
-    1.0
+    0.7838,
+    0.7838
    ]
   },
   "clusters": [
    {
-    "check": "role",
-    "sig": "role:teaching/Maths teacher",
-    "before": 2,
-    "after": 0
-   },
-   {
-    "check": "role",
-    "sig": "role:teaching/Science teacher",
+    "check": "place_echo",
+    "sig": "place_not_echoed:uk_nation",
     "before": 1,
-    "after": 0
-   },
-   {
-    "check": "location",
-    "sig": "remote/remote:remote_wrong_scope ['AL', 'AD', 'AT', 'BY']->CA",
-    "before": 1,
-    "after": 0
-   },
-   {
-    "check": "role",
-    "sig": "role:hospitality/Hotel receptionist",
-    "before": 0,
     "after": 1
    },
    {
-    "check": "role",
-    "sig": "role:teaching/Primary teacher",
+    "check": "understood",
+    "sig": "asked_instead_of_search:uk_nation",
     "before": 1,
-    "after": 0
+    "after": 1
    },
    {
-    "check": "location",
-    "sig": "remote/remote:remote_wrong_scope ['US']->CA",
-    "before": 0,
+    "check": "place_echo",
+    "sig": "place_not_echoed:continent",
+    "before": 1,
     "after": 1
    },
    {
@@ -642,28 +611,27 @@
     "after": 1
    },
    {
-    "check": "recruiters_match",
-    "sig": "recruiter_link_wrong_role",
-    "before": 3,
-    "after": 3
+    "check": "understood",
+    "sig": "asked_instead_of_search:continent",
+    "before": 1,
+    "after": 1
+   },
+   {
+    "check": "role",
+    "sig": "role:hospitality/Hotel receptionist",
+    "before": 1,
+    "after": 1
    },
    {
     "check": "recruiters_match",
-    "sig": "recruiter_desk_wrong_field",
-    "before": 1,
-    "after": 1
+    "sig": "recruiter_link_wrong_role",
+    "before": 6,
+    "after": 6
    }
   ],
-  "fixed": 4,
-  "newly_failing": 1,
-  "fixed_ids": [
-   "ae1000",
-   "ae1815",
-   "ae3369",
-   "ae3459"
-  ],
-  "newly_failing_ids": [
-   "ae3645"
-  ]
+  "fixed": 0,
+  "newly_failing": 0,
+  "fixed_ids": [],
+  "newly_failing_ids": []
  }
 }

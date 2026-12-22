@@ -414,7 +414,7 @@ def role_recruiters_element(rr: dict[str, Any], limit: int = 8) -> dict[str, Any
         link = str(it.get("link") or "")
         if not link.startswith(("http://", "https://")):
             continue
-        spec = _desk_word(str(it.get("specialism") or ""), str(it.get("focus") or it.get("family") or ""))
+        spec = it.get("desk_word") or _desk_word(str(it.get("specialism") or ""), str(it.get("focus") or it.get("family") or ""))
         where = f"near {place}" if it.get("match") == "nearby" and place else place
         label = " ".join(x for x in (str(it.get("agency") or "")[:22], where[:26]) if x) + (f" · {spec}" if spec else "")
         line = f"{it.get('agency')} · {it.get('why')}" + (f" · ☎ {it['phone']}" if it.get("phone") else "")

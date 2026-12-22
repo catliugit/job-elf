@@ -45,12 +45,17 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(sr.call_args.args[1]["location"], "Toronto")
 
     def test_role_only_skips_role_question(self):
-        r = agent.route_message("graphic design jobs", self.S)
+        r = agent.route_message("graphic designer jobs", self.S)
         self.assertIn("where", r["text"])
-        self.assertEqual(agent._get_state(self.S)["intake"]["role"].lower(), "graphic design")
+        self.assertEqual(agent._get_state(self.S)["intake"]["role"].lower(), "graphic designer")
+
+    def test_a_field_shows_its_jobs_first_then_the_place(self):
+        r = agent.route_message("graphic design jobs", self.S)  # a field, no single job: buttons first (22 Dec 2026)
+        self.assertIn("Graphic designer", r["metadata"]["card_payload"])
+        self.assertIn("where", agent.route_message("Graphic designer", self.S)["text"])
 
     def test_remote_skips_city(self):
-        agent.route_message("graphic design jobs", self.S)
+        agent.route_message("graphic designer jobs", self.S)
         self.assertIn("experience", agent.route_message("Remote / anywhere", self.S)["text"])  # skips city + industry
 
     def test_cancel(self):

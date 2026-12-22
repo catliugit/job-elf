@@ -161,7 +161,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     path = Path(args.path)
     data = json.loads(path.read_text())
-    urls = list(dict.fromkeys(u for e in data["entries"] for u in entry_urls(e)))
+    pages = [u for v in (data.get("profession_pages") or {}).values() if isinstance(v, dict) for u in v.values()]
+    urls = list(dict.fromkeys([u for e in data["entries"] for u in entry_urls(e)] + pages))
     res = check_many(urls, fresh=args.fresh, log=lambda m: print(m, file=sys.stderr))
     bad = {u: r for u, r in res.items() if not r["ok"]}
     for u, r in sorted(bad.items()):

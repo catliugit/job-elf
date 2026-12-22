@@ -1,0 +1,606 @@
+[
+ {
+  "id": "cv-c01",
+  "cv": "Kayleigh Pritchard\nWrexham  |  07700 900214  |  kayleigh.pritchard@example.com\n\nAbout me\nI am 18 and just finished college. I am friendly and on time and I like talking to people.\n\nWork\nSaturday assistant, Bargain Barn homeware shop\nMarch 2026 - now\n- serving on the till\n- filling shelves and facing up\n- helping customers find things\n\nEducation\nLevel 2 Retail Skills, 2024-2026\nGCSEs inc. English and Maths\n\nLooking for full time retail work. Can do weekends.",
+  "role": "Retail Assistant",
+  "ok_roles": [
+   "Sales Assistant",
+   "Shop Assistant",
+   "Customer Assistant",
+   "Cashier"
+  ],
+  "city": "Wrexham",
+  "country": "United Kingdom",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "till",
+   "filling shelves",
+   "facing up",
+   "helping customers"
+  ],
+  "layout": "very short, no job-title line, student with Saturday job only"
+ },
+ {
+  "id": "cv-c02",
+  "cv": "CURRICULUM VITAE\n\nName: Darren Okafor\nAddress: 14 Sea View Terrace, Sunderland SR6 9QT\nTel: 07700 900388\nEmail: d.okafor@example.com\n\nPERSONAL STATEMENT\nA hands-on Store Manager with over eleven years in high street and out of town retail. I lead from the shop floor, I know my numbers, and I have taken two underperforming branches back into profit. Now looking for a larger format store or a step up to area level.\n\nEMPLOYMENT HISTORY\n\nStore Manager - Northfield Home & Garden, Sunderland\nJune 2020 to present\n• Full P&L responsibility for a £4.2m store with 38 colleagues\n• Reduced shrinkage from 2.9% to 1.4% in 18 months\n• Recruitment, rota planning and performance reviews\n• Delivered the best mystery shop scores in the region two years running\n• Cover for Area Manager across 5 sites when required\n\nAssistant Store Manager - Pennyworth Stores, Durham\nSept 2017 - May 2020\n• Ran the store 3 days a week\n• Stock control and weekly ordering\n• Coached 6 team leaders, 3 of whom are now managers\n\nSupervisor - Pennyworth Stores, Durham\n2015 - 2017\n• Cash office, opening and closing, visual standards\n\nKEY SKILLS\nP&L management, loss prevention, rota planning, stock control, team leadership, merchandising\n\nEDUCATION\nILM Level 5 Leadership and Management (2021)\nA Levels: Business Studies, Sociology\n\nREFERENCES\nAvailable on request",
+  "role": "Store Manager",
+  "ok_roles": [
+   "Retail Manager",
+   "General Manager",
+   "Area Manager",
+   "Assistant Store Manager",
+   "Branch Manager"
+  ],
+  "city": "Sunderland",
+  "country": "United Kingdom",
+  "years": 11,
+  "level": "senior",
+  "skills": [
+   "P&L",
+   "loss prevention",
+   "rota planning",
+   "stock control",
+   "team leadership",
+   "merchandising"
+  ],
+  "layout": "CV heading first, Name:/Address: labels, stretch goal of area manager"
+ },
+ {
+  "id": "cv-c03",
+  "cv": "Priya Raman\nVisual Merchandiser\npriya.raman@example.com · 07700 900142 · Manchester M4\n\nProfile\nCreative and commercially minded visual merchandiser with a background in fashion retail. I turn head office guidelines into floors that actually sell, and I'm not precious about getting on a ladder at 6am.\n\nExperience\n\nVisual Merchandiser, Loom & Ledger (womenswear, 3 stores)\nFeb 2024 – Present\n* Plan and install window displays every fortnight\n* Build planograms and floor layouts from weekly sales reports\n* Train store teams on mannequin styling and product adjacencies\n* Lifted add-on sales of accessories by 11% after re-zoning the front of store\n\nSales Assistant → Visual Lead, Hartwell Department Store\nAug 2022 – Jan 2024\n* Started on the shop floor, moved into the VM team after 8 months\n* Seasonal windows, sale set-ups, ticketing\n\nSkills\nWindow displays | Planograms | Adobe Photoshop | SketchUp | Styling | Sales analysis\n\nEducation\nBTEC Extended Diploma, Art and Design, 2022",
+  "role": "Visual Merchandiser",
+  "ok_roles": [
+   "Retail Visual Merchandiser",
+   "Window Dresser",
+   "Merchandiser",
+   "Visual Merchandising Coordinator"
+  ],
+  "city": "Manchester",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "window displays",
+   "planograms",
+   "Adobe Photoshop",
+   "SketchUp",
+   "styling",
+   "sales analysis"
+  ],
+  "layout": "title under name, progression arrow in one job entry"
+ },
+ {
+  "id": "cv-c04",
+  "cv": "Ciara Ní Bhriain\nGalway city\nciara.nb@example.com\n\nBarista - Driftwood Coffee (June 2026 to date)\nmaking espresso drinks, latte art (still practising!), cash and card, cleaning the machine at close\n\nKitchen porter - The Quay Bistro, summer 2025\n\nStudent at university in Galway, 2nd year Arts. Available mornings mon wed fri and all weekend.\n\nFood hygiene cert. Good with customers, quick learner.",
+  "role": "Barista",
+  "ok_roles": [
+   "Coffee Shop Assistant",
+   "Cafe Assistant",
+   "Catering Assistant",
+   "Kitchen Porter"
+  ],
+  "city": "Galway",
+  "country": "Ireland",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "espresso",
+   "latte art",
+   "cash and card",
+   "food hygiene",
+   "customers"
+  ],
+  "layout": "no headings or phone, country only implied by Galway, very short"
+ },
+ {
+  "id": "cv-c05",
+  "cv": "MARCO DEVLIN\n3 Packhorse Lane, Falmouth, Cornwall TR11 3BH\n07700 900671 | chefmarco@example.com\n\nFifteen years in professional kitchens, the last five as head chef. Seafood is my thing. I run a calm kitchen, cost every dish and I wont put something on the menu I cant get locally.\n\nWhere I've worked\n\nHEAD CHEF — The Lantern & Gull, Falmouth   2021–now\n60 cover restaurant, brigade of 7. Menu development and costing, supplier relationships (day boat fish), GP held at 71%. 5 star food hygiene rating every inspection. Recruited and trained two apprentices.\n\nSOUS CHEF — Harbour Rooms Hotel, St Ives   2016–2021\nDeputised for head chef, ran the pass, ordering, allergen records, functions up to 140.\n\nCHEF DE PARTIE — various, Bristol   2013–2016\nSauce and fish sections.\n\nCOMMIS — Bristol   2011–2013\n\nTickets\nLevel 3 Food Safety, HACCP, allergen awareness, first aid\n\nAlso good at\nbutchery and filleting, menu costing, stock rotation, mentoring\n\nNVQ Level 2 Professional Cookery, City of Bristol College",
+  "role": "Head Chef",
+  "ok_roles": [
+   "Chef",
+   "Executive Chef",
+   "Sous Chef",
+   "Kitchen Manager"
+  ],
+  "city": "Falmouth",
+  "country": "United Kingdom",
+  "years": 15,
+  "level": "senior",
+  "skills": [
+   "menu development",
+   "costing",
+   "HACCP",
+   "butchery",
+   "filleting",
+   "stock rotation",
+   "mentoring"
+  ],
+  "layout": "multiple towns in history, all-caps job lines with em dashes, typos"
+ },
+ {
+  "id": "cv-c06",
+  "cv": "jordan bellamy\nbrighton\n07700 900059\njordanb@example.com\n\nhi im looking for waiting work. i did 1 year at Pebble Kitchen as a waiter (2025-2026) and before that some event shifts with an agency.\n\nwhat i can do\ntaking orders\ncarrying 3 plates\nusing the till system\nupselling wine and desserts\nbeing nice even when its mad busy\n\nschool - A levels drama and english 2025\ncan start straight away, evenings no problem",
+  "role": "Waiter",
+  "ok_roles": [
+   "Waiting Staff",
+   "Front of House Assistant",
+   "Food Service Assistant",
+   "Bartender",
+   "Events Staff"
+  ],
+  "city": "Brighton",
+  "country": "United Kingdom",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "taking orders",
+   "carrying 3 plates",
+   "till system",
+   "upselling"
+  ],
+  "layout": "all lowercase chat style, no section formatting"
+ },
+ {
+  "id": "cv-c07",
+  "cv": "Eilidh MacRae\nInverness, IV2\nMobile: 07700 900823\nE-mail: eilidh.macrae@example.com\n\nObjective\nTo continue my career in hotel front office, ideally progressing to a Front Office Supervisor position.\n\nCareer to date\n\nHotel Receptionist\nGlenmorven Lodge Hotel, Inverness (72 rooms)\nApril 2023 - present\n- Check in / check out, often 40+ arrivals on a summer shift\n- Manage bookings on Opera PMS and the online travel agents\n- Handle complaints and billing queries\n- Night audit cover two nights a month\n- Arrange tours, taxis and dinner reservations for guests\n\nFront of House Assistant\nThe Ferry Inn, Ullapool\nMay 2022 - March 2023\n- Bar, breakfast service and reception when short staffed\n\nQualifications\nHNC Hospitality Management, 2022\nHighers: English, French, Geography\n\nSkills\nOpera PMS, night audit, conversational French, Gaelic (basic), cash handling, complaint handling\n\nInterests\nHillwalking, shinty, and I volunteer at the community radio on Sundays.",
+  "role": "Hotel Receptionist",
+  "ok_roles": [
+   "Front Desk Agent",
+   "Front Office Receptionist",
+   "Guest Services Agent",
+   "Front Office Supervisor",
+   "Receptionist"
+  ],
+  "city": "Inverness",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "Opera PMS",
+   "night audit",
+   "French",
+   "cash handling",
+   "complaint handling"
+  ],
+  "layout": "objective names a promotion target; two towns in history"
+ },
+ {
+  "id": "cv-c08",
+  "cv": "Curriculum Vitae\nStephen Holroyd\nApproved Electrician\n\n22 Racecourse Mews\nDoncaster\nDN2 4RT\n07700 900517\nsholroyd.spark@example.com\n\nSummary\nTime served electrician, 14 years on the tools since finishing my apprenticeship in 2012. Domestic, commercial and light industrial. Full clean driving licence and own hand tools.\n\nCards & quals\nECS Gold Card\n18th Edition (BS 7671)\nCity & Guilds 2391 Inspection and Testing\nNVQ Level 3 Electrical Installation\nIPAF, PASMA\n\nWork\n2019 to date  Self employed / subcontract\nRewires, consumer unit changes, EICRs for letting agents, EV charger installs, fault finding. Most work is repeat or word of mouth.\n\n2012 to 2019  Brierley Electrical Contractors Ltd\nCommercial fit outs (schools, a GP surgery, retail units). Containment, SWA cable, three phase distribution boards. Supervised an apprentice for last 2 years.\n\n2008 to 2012  Apprentice, Brierley Electrical",
+  "role": "Electrician",
+  "ok_roles": [
+   "Approved Electrician",
+   "Electrical Installer",
+   "Electrical Testing Engineer",
+   "EV Charger Installer",
+   "Maintenance Electrician"
+  ],
+  "city": "Doncaster",
+  "country": "United Kingdom",
+  "years": 14,
+  "level": "senior",
+  "skills": [
+   "fault finding",
+   "EICRs",
+   "consumer unit",
+   "EV charger",
+   "three phase",
+   "containment",
+   "Inspection and Testing"
+  ],
+  "layout": "address block one item per line, apprenticeship years outside stated 14"
+ },
+ {
+  "id": "cv-c09",
+  "cv": "Tane Parata\nToowoomba QLD 4350\ntane.parata@example.com\n\nLICENSED PLUMBER & DRAINER\n\nBit about me: moved over from NZ, finished my apprenticeship in 2023 and been fully licensed since. Reliable, tidy, happy to do on call.\n\nExperience\n\nPlumber, Ridgeback Plumbing & Gas — Toowoomba\nJan 2024 – current\nMaintenance and new builds. Blocked drains, CCTV drain inspection, hot water system\nreplacements (gas, electric, heat pump), bathroom rough-in and fit off.\n\nApprentice plumber, D. Marsh Plumbing\n2020 – 2023\nResidential roofing and drainage, learned to read plans and use the pipe locator.\n\nTickets\nQBCC licence, White Card, Working at heights, Confined space, C class drivers licence\n\nSkills\nblocked drains / CCTV inspection / hot water systems / rough-in / roofing and drainage / backflow\n\nReferees on request.",
+  "role": "Plumber",
+  "ok_roles": [
+   "Plumber and Drainer",
+   "Maintenance Plumber",
+   "Drainage Technician",
+   "Gas Fitter"
+  ],
+  "city": "Toowoomba",
+  "country": "Australia",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "blocked drains",
+   "CCTV",
+   "hot water system",
+   "rough-in",
+   "drainage",
+   "backflow"
+  ],
+  "layout": "Australian terms, NZ mention, broken line wrap; apprenticeship excluded from years"
+ },
+ {
+  "id": "cv-c10",
+  "cv": "Gareth Lowe\nJoiner / Carpenter\nKendal, Cumbria\nT: 07700 900736   E: gaz.lowe@example.com\n\nI have worked with wood for over 20 years. Bench joinery and site work, both. I am particularly\nexperienced in listed buildings and barn conversions, where nothing is square and you cant buy\nit off the shelf.\n\n• Sash window repair and replacement\n• Hand cut roofs, oak framing\n• Staircases made in the workshop and fitted\n• First fix and second fix\n• Spindle moulder, panel saw, CNC (basic)\n\nEmployment\n\nOwn business - G. Lowe Joinery (2014 - present)\nPrivate clients and two local builders. Quoting, ordering timber, doing the job, invoicing.\n\nFellside Joinery Works, bench joiner (2008 - 2014)\n\nKirkbride Construction, carpenter (2005 - 2008)\n\nApprenticeship: City and Guilds Carpentry and Joinery, 2003-2005. CSCS card current.\n\nPortfolio photos available if you ask.",
+  "role": "Carpenter",
+  "ok_roles": [
+   "Joiner",
+   "Bench Joiner",
+   "Site Carpenter",
+   "Carpenter and Joiner"
+  ],
+  "city": "Kendal",
+  "country": "United Kingdom",
+  "years": 21,
+  "level": "senior",
+  "skills": [
+   "sash window",
+   "oak framing",
+   "first fix",
+   "second fix",
+   "spindle moulder",
+   "CNC",
+   "quoting"
+  ],
+  "layout": "skills as bulleted block with no heading, hard-wrapped paragraph"
+ },
+ {
+  "id": "cv-c11",
+  "cv": "Mihai Popescu\nNorthampton NN1\n07700 900445\nmihai.popescu@example.com\n\nWORK\nWarehouse operative (agency), Brackmills depot\nAug 2026 - present\npicking and packing, RF scanner, loading trailers, keep area clean\n\nIn Romania i worked in a furniture shop 2024-2025.\n\nLICENCE\nCounterbalance forklift training booked January.\n\nOTHER\nNight shift OK. Overtime OK. English - good speaking, writing improving. Safety boots own. I live near the depot, can walk to work.",
+  "role": "Warehouse Operative",
+  "ok_roles": [
+   "Warehouse Assistant",
+   "Picker Packer",
+   "Order Picker",
+   "Loader",
+   "Forklift Driver"
+  ],
+  "city": "Northampton",
+  "country": "United Kingdom",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "picking",
+   "packing",
+   "RF scanner",
+   "loading trailers"
+  ],
+  "layout": "very short, non-native English, forklift only booked not held"
+ },
+ {
+  "id": "cv-c12",
+  "cv": "Shaz Iqbal - Luton\nshaz.iqbal@example.com / 07700 900902\n\nMulti drop van driver, 3 yrs\n\nSwiftKart Couriers 2024-now: 120-150 parcels a day, own route planning, proof of delivery on handheld, daily van checks\n\nLocal pharmacy 2023-24: prescription delivery driver\n\nFull UK licence (3 points, 2025). Know Luton, Dunstable and St Albans very well. Honest, never missed a shift for no reason.",
+  "role": "Delivery Driver",
+  "ok_roles": [
+   "Van Driver",
+   "Multi Drop Driver",
+   "Courier",
+   "Parcel Delivery Driver"
+  ],
+  "city": "Luton",
+  "country": "United Kingdom",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "multi drop",
+   "route planning",
+   "proof of delivery",
+   "van checks",
+   "Full UK licence"
+  ],
+  "layout": "one-line header with name and city, compact entries"
+ },
+ {
+  "id": "cv-c13",
+  "cv": "WILLIAM (BILL) ARMSTRONG\nHGV Class 1 (C+E) Driver\nCarlisle CA3 | 07700 900128 | bill.armstrong@example.com\n\nLICENCES AND CARDS\nC+E held since 2009. Driver CPC valid to 2029. Digital tachograph card. ADR (packages and tankers). HIAB / lorry loader ticket. No points.\n\nPROFILE\nReliable long distance driver, seventeen years in the job. Used to nights out, tramping and ferry work to Ireland and the continent. I look after my unit and I keep my paperwork straight.\n\nDRIVING HISTORY\n\nSolway Freight Ltd — Trunk and tramping driver\n2018 – present\n- UK wide, 4 nights out typical\n- Curtainsiders and fridge trailers\n- Mentor new drivers on their first fortnight\n\nNorthern Fuel Carriers — ADR tanker driver\n2013 – 2018\n- Fuel deliveries to forecourts and farms\n\nJ. Little & Sons — Class 1 driver\n2009 – 2013\n- Livestock feed, rural drops, lots of reversing into places you shouldnt\n\nBEFORE THAT\nBritish Army, Royal Logistic Corps, 2003 – 2009 (driver)\n\nWill consider day work nearer home.",
+  "role": "HGV Driver",
+  "ok_roles": [
+   "HGV Class 1 Driver",
+   "LGV Driver",
+   "Truck Driver",
+   "ADR Tanker Driver",
+   "Long Distance Driver"
+  ],
+  "city": "Carlisle",
+  "country": "United Kingdom",
+  "years": 17,
+  "level": "senior",
+  "skills": [
+   "Driver CPC",
+   "ADR",
+   "HIAB",
+   "tramping",
+   "tachograph",
+   "C+E"
+  ],
+  "layout": "licences before profile; army driving adds ambiguity to years"
+ },
+ {
+  "id": "cv-c14",
+  "cv": "Abdi Warsame\nFlat 8, Carriage House, Birmingham B16 8LD\n07700 900366\nabdi.warsame@example.com\n\nProfessional Summary\nSIA licensed security officer with experience in retail, corporate reception and event security. Calm under pressure and able to de-escalate situations without things getting physical.\n\nLicences\nSIA Door Supervisor (expires 2028)\nSIA CCTV (Public Space Surveillance)\nEmergency First Aid at Work\n\nEmployment\n\nSentinel Gate Security\nSecurity Officer, corporate site, Colmore Row\n03/2024 – Present\n  Access control and visitor passes\n  CCTV monitoring from the control room\n  Hourly patrols, incident report writing\n  Fire warden\n\nVarious agencies\nDoor supervisor and event steward\n01/2023 – 02/2024\n  Football matches, arena concerts, city centre bars at weekends\n\nSkills: access control, CCTV monitoring, conflict management, incident report writing, patrols\nLanguages: English, Somali, Arabic (some)\n\nI hold a full driving licence and can work a 4 on 4 off pattern.",
+  "role": "Security Guard",
+  "ok_roles": [
+   "Security Officer",
+   "Door Supervisor",
+   "CCTV Operator",
+   "Event Security"
+  ],
+  "city": "Birmingham",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "access control",
+   "CCTV monitoring",
+   "conflict management",
+   "incident report",
+   "patrols"
+  ],
+  "layout": "indented lines without bullets, MM/YYYY dates"
+ },
+ {
+  "id": "cv-c15",
+  "cv": "CV\nRosa Ferreira\nrosa.ferreira@example.com\n\nI am cleaner for 9 years. I clean offices, school and private houses. I am careful and trust with keys.\n\n2021 - now: school cleaner, evenings\n2017 - 2021: office cleaning company, also some houses\n\nI know how to use floor buffer, COSHH training, colour code cloths, deep cleaning.\n\nI want day time hours if possible. References from head teacher.",
+  "role": "Cleaner",
+  "ok_roles": [
+   "School Cleaner",
+   "Office Cleaner",
+   "Domestic Cleaner",
+   "Housekeeper",
+   "Cleaning Operative"
+  ],
+  "city": null,
+  "country": null,
+  "years": 9,
+  "level": "senior",
+  "skills": [
+   "floor buffer",
+   "COSHH",
+   "colour code",
+   "deep cleaning"
+  ],
+  "layout": "no location or phone, no employer names, simple English"
+ },
+ {
+  "id": "cv-c16",
+  "cv": "Megan Vaughan\n47 Heol y Parc, Swansea SA2 7HN | 07700 900274 | megan.vaughan@example.com\n\nPersonal statement\nI am a recent business administration apprentice who enjoys being organised and keeping an office running smoothly. I am now looking for a permanent administrative position where I can keep learning.\n\nExperience\n\nBusiness Admin Apprentice, Tawe Valley Housing Association\nSeptember 2025 – September 2026\n• Data entry into the tenancy system\n• Took minutes at the fortnightly team meeting\n• Sorted and scanned incoming post\n• Booked meeting rooms and ordered stationery\n• Answered the shared inbox and passed queries to the right officer\n\nTemporary Admin Assistant, Swansea (agency)\nOctober 2026 – present\n• Filing, mail merges and updating spreadsheets for a school admissions team\n\nEducation\nLevel 3 Business Administration, completed September 2026\nA Levels: Welsh Baccalaureate, ICT, Media\n\nSkills\nMicrosoft Word, Excel, Outlook, minute taking, data entry, mail merge\nWelsh speaker (second language)",
+  "role": "Admin Assistant",
+  "ok_roles": [
+   "Administrative Assistant",
+   "Office Administrator",
+   "Administrator",
+   "Data Entry Clerk",
+   "Office Junior"
+  ],
+  "city": "Swansea",
+  "country": "United Kingdom",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "Excel",
+   "Outlook",
+   "minute taking",
+   "data entry",
+   "mail merge"
+  ],
+  "layout": "personal statement first, apprenticeship plus current temp job"
+ },
+ {
+  "id": "cv-c17",
+  "cv": "AISHA NASSER\nDubai, UAE\nEmail: aisha.nasser@example.com\nVisa status: residence visa (family sponsored), available immediately\n\nCAREER OBJECTIVE\nSeeking a Receptionist position in a reputable organisation where I can utilise my communication skills.\n\nWORK EXPERIENCE\n\nFront Desk Trainee\nPalm Crest Medical Centre, Dubai\nJan 2026 to Dec 2026\n- Greeting patients and visitors\n- Answering multi-line telephone system\n- Scheduling appointments\n- Maintaning patient files with confidentiality\n\nPromoter (part time)\nMall events, Sharjah\n2025\n\nEDUCATION\nDiploma in Business Studies, 2025\n\nSKILLS\nMS Office\nAppointment scheduling\nTelephone etiquette\nArabic and English (fluent), Hindi (basic)\n\nPERSONAL DETAILS\nNationality: Jordanian\nMarital status: Single",
+  "role": "Receptionist",
+  "ok_roles": [
+   "Front Desk Receptionist",
+   "Medical Receptionist",
+   "Front Office Assistant",
+   "Front Desk Officer"
+  ],
+  "city": "Dubai",
+  "country": "United Arab Emirates",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "MS Office",
+   "Appointment scheduling",
+   "Telephone etiquette",
+   "multi-line telephone",
+   "Arabic"
+  ],
+  "layout": "Gulf style with visa and personal details, second city in history"
+ },
+ {
+  "id": "cv-c18",
+  "cv": "Connor McAleese\nBelfast, BT7\n07700 900593 ~ connor.mcaleese@example.com\n\nWHAT I DO\nContact centre all rounder. Phones, webchat, email. I'm the one who gets the calls nobody else wants and I don't mind.\n\nWHERE\n\nLagan Broadband - Customer Service Advisor (Retentions)\nNov 2024 to now\nHandle 50-60 calls a day. Save rate consistently above target (42% v 35%). De-escalation, billing adjustments, raising faults with engineers. Buddy for new starters.\n\nOrchard Mutual Insurance - Customer Services Representative\nJul 2023 - Oct 2024\nPolicy changes and renewals by phone and email. Data protection checks. QA score average 94%.\n\nPhone shop, weekend sales, 2022-2023\n\nTOOLS\nSalesforce, Zendesk, Genesys, typing 55wpm\n\nALSO\nNVQ Level 2 Customer Service\nLooking for hybrid or remote, would do team leader if the chance came up.",
+  "role": "Customer Service Advisor",
+  "ok_roles": [
+   "Customer Service Representative",
+   "Call Centre Agent",
+   "Contact Centre Advisor",
+   "Retention Specialist",
+   "Customer Support Advisor"
+  ],
+  "city": "Belfast",
+  "country": "United Kingdom",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "De-escalation",
+   "Salesforce",
+   "Zendesk",
+   "Genesys",
+   "typing",
+   "billing adjustments"
+  ],
+  "layout": "informal section headings, tilde separator, team leader aspiration"
+ },
+ {
+  "id": "cv-c19",
+  "cv": "Ngozi Adeyemi ACA\nLondon SE15  |  07700 900640  |  ngozi.adeyemi@example.com\n\nPROFILE\nChartered accountant (ICAEW, 2017) with a practice background and six years in industry. Currently Financial Controller of a £30m turnover food distribution group. Strengths are month end discipline, cash, and explaining numbers to people who would rather not hear them.\n\nPROFESSIONAL EXPERIENCE\n\nFinancial Controller | Marrowfield Foods Group | London\nJanuary 2023 – present\n• Own the month end close; reduced it from 12 working days to 5\n• Statutory accounts, consolidation of 3 entities under FRS 102\n• 13-week cash flow forecasting and covenant reporting to the bank\n• Lead a finance team of 6\n• Led migration from Sage 200 to NetSuite\n\nFinance Manager | Cobalt Leisure Ltd | London\nOctober 2020 – December 2022\n• Management accounts, budgets and reforecasts for 14 sites\n• VAT returns and corporation tax liaison with external advisers\n\nAudit Senior → Assistant Manager | Penrose Kale LLP | Reading\nSeptember 2014 – September 2020\n• Audits of owner-managed businesses up to £50m turnover\n• Trained and reviewed junior staff\n\nEDUCATION AND QUALIFICATIONS\nACA, ICAEW – qualified 2017\nBSc (Hons) Economics, 2:1, 2014\n\nTECHNICAL\nNetSuite, Sage 200, advanced Excel (Power Query), FRS 102, consolidation, cash flow forecasting",
+  "role": "Financial Controller",
+  "ok_roles": [
+   "Accountant",
+   "Chartered Accountant",
+   "Finance Manager",
+   "Senior Accountant",
+   "Head of Finance"
+  ],
+  "city": "London",
+  "country": "United Kingdom",
+  "years": 12,
+  "level": "senior",
+  "skills": [
+   "month end",
+   "consolidation",
+   "FRS 102",
+   "cash flow forecasting",
+   "NetSuite",
+   "Sage 200",
+   "Power Query"
+  ],
+  "layout": "current title differs from generic 'accountant'; postcode district only"
+ },
+ {
+  "id": "cv-c20",
+  "cv": "Helen Cartwright\nStroud, Gloucestershire\nhelen.cartwright@example.com\n07700 900187\n\nI keep the books for small businesses who would rather be doing anything else. AAT Level 3, working towards Level 4.\n\nCurrent\nFreelance bookkeeper (March 2023 onwards) - 7 clients incl. a florist, two builders and a yoga studio. Xero and QuickBooks, bank reconciliation, VAT returns under MTD, CIS for the builders, chasing late invoices politely but firmly, year end pack for their accountants.\n\nPrevious\nAccounts assistant, Frome Timber Supplies, 2022-2023. Purchase ledger, supplier statements.\n\nBefore that I was at home with my children and before that a teaching assistant (2012-2016).\n\nSoftware: Xero, QuickBooks, Dext, Excel\n\nI work from home or at your office one day a week. Happy to take on one or two more clients, or a part time role (20 hrs) for the right small firm.",
+  "role": "Bookkeeper",
+  "ok_roles": [
+   "Accounts Assistant",
+   "Freelance Bookkeeper",
+   "Accounts Clerk",
+   "Finance Assistant",
+   "Accounting Technician"
+  ],
+  "city": "Stroud",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "Xero",
+   "QuickBooks",
+   "bank reconciliation",
+   "VAT returns",
+   "CIS",
+   "Purchase ledger"
+  ],
+  "layout": "no section for skills beyond software line; career break and unrelated earlier job"
+ },
+ {
+  "id": "cv-c21",
+  "cv": "DeShawn Carter\nColumbus, OH 43206\n(614) 555-0147\ndeshawn.carter@example.com\n\nSUMMARY\nDetail-oriented Payroll Administrator with 4 years of experience processing multi-state payroll. Comfortable with deadlines and confidential information.\n\nEXPERIENCE\n\nPayroll Administrator — Buckeye Ridge Logistics, Columbus, OH\n05/2024 – Present\n• Process biweekly payroll for 640 hourly and salaried employees in 6 states\n• Administer garnishments, child support orders and 401(k) deductions\n• Reconcile payroll to the general ledger each pay period\n• Prepare quarterly 941 filings and assist with year-end W-2s\n• Cut off-cycle checks by 35% by fixing timekeeping errors at the source\n\nPayroll Clerk — Ashgrove Senior Living, Dublin, OH\n01/2023 – 04/2024\n• Collected and audited timecards for 3 communities\n• Answered employee pay questions\n\nEDUCATION\nAssociate of Applied Science, Accounting — 2022\n\nSKILLS\nADP Workforce Now, Kronos, multi-state payroll, garnishments, VLOOKUP and pivot tables\n\nCERTIFICATION\nStudying for the Certified Payroll Professional (CPP) exam, spring 2027",
+  "role": "Payroll Administrator",
+  "ok_roles": [
+   "Payroll Specialist",
+   "Payroll Clerk",
+   "Payroll Coordinator",
+   "Payroll Analyst"
+  ],
+  "city": "Columbus",
+  "country": "United States",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "multi-state payroll",
+   "garnishments",
+   "ADP Workforce Now",
+   "Kronos",
+   "pivot tables"
+  ],
+  "layout": "US format; Dublin, Ohio could be mistaken for Ireland"
+ },
+ {
+  "id": "cv-c22",
+  "cv": "Curriculum Vitae\n\nSimran Kaur Bhandal\n\nsimran.bhandal@example.com\n07700 900859\nReading, RG1\n\nHR Advisor  |  Assoc CIPD (Level 5)\n\nKey strengths\n- employee relations casework (disciplinary, grievance, absence)\n- coaching line managers\n- TUPE support\n- recruitment and onboarding\n- HR systems (Workday, iTrent)\n\nEmployment History\n\nHR Advisor\nKennet Valley Care Group\nAug 2025 - Present\nAdvise managers across 9 care homes (approx 420 staff). Carried around 25 live ER cases, reduced average time to close from 9 weeks to 5. Re-wrote the absence policy with the union reps.\n\nHR Coordinator\nSilverlake Software\nJun 2023 - Jul 2025\nContracts, right to work checks, onboarding, exit interviews, monthly HR reporting.\n\nHR Administrator\nSilverlake Software\nSept 2022 - Jun 2023\n\nEducation\nBA (Hons) Sociology, 2022\nCIPD Level 5 Associate Diploma in People Management, 2025\n\nInterests: netball, baking, mentoring students",
+  "role": "HR Advisor",
+  "ok_roles": [
+   "HR Business Partner",
+   "Employee Relations Advisor",
+   "People Advisor",
+   "HR Officer",
+   "HR Generalist"
+  ],
+  "city": "Reading",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "employee relations",
+   "grievance",
+   "TUPE",
+   "onboarding",
+   "Workday",
+   "iTrent"
+  ],
+  "layout": "name after CV heading with blank lines; job title, company and dates on separate lines"
+ },
+ {
+  "id": "cv-c23",
+  "cv": "Oisín Gallagher\nDouglas, Cork • oisin.gallagher@example.com\n\nLaw graduate seeking a paralegal or legal executive role (conveyancing or litigation preferred).\n\nEDUCATION\nLLB (Hons), 2.1 — graduated 2026\nModules included Land Law, Equity, Company Law, Evidence\nFE-1 exams: 3 passed, sitting the rest in 2027\n\nLEGAL EXPERIENCE\nLegal Intern, Harrington Doyle Solicitors, Cork — June to August 2026\n  Drafted attendance notes and routine letters; prepared booklets for court;\n  Land Registry searches; sat in on client consultations.\nVolunteer, Student Law Clinic — 2025/26\n  Researched tenancy and employment queries under supervision.\n\nOTHER WORK\nLifeguard, summers 2023–2025\n\nSKILLS\nLegal research (Westlaw, LexisNexis), drafting, document management, Irish (good), attention to detail\n\nINTERESTS\nDebating society (treasurer 2025/26), sea swimming, and playing camogie with my local club.\n\nReferees available on request",
+  "role": "Paralegal",
+  "ok_roles": [
+   "Legal Assistant",
+   "Legal Executive",
+   "Trainee Solicitor",
+   "Conveyancing Assistant",
+   "Legal Intern"
+  ],
+  "city": "Cork",
+  "country": "Ireland",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "Legal research",
+   "Westlaw",
+   "LexisNexis",
+   "drafting",
+   "document management",
+   "Land Registry"
+  ],
+  "layout": "no job title line, education before experience, target role only in objective"
+ },
+ {
+  "id": "cv-c24",
+  "cv": "Brooke Tennant\nSales Representative (Licensed) – Real Estate\nFremantle WA\nbrooke.tennant@example.com\n\nLocal, competitive and very good with people. 2 and a half years selling residential property in the southern suburbs, after a couple of years in car sales.\n\nHighlights\n» 31 settlements in FY2026\n» Median days on market 19 vs suburb average 27\n» Agency Rookie of the Year 2024\n\nExperience\nSales Representative, Cray & Sandford Realty, Fremantle | mid 2024 - now\nProspecting and door knocking, appraisals, listing presentations, open homes, private treaty\nand auction campaigns, negotiating offers, keeping vendors updated (the bit most agents\nforget).\n\nSales Consultant, Westgate Motors, Rockingham | 2022 - mid 2024\n\nQuals\nCertificate IV in Real Estate Practice\nWA sales representative registration\n\nTools\nRex CRM, realestate portals, Canva\n\nDriver's licence + own reliable car",
+  "role": "Real Estate Sales Representative",
+  "ok_roles": [
+   "Estate Agent",
+   "Real Estate Agent",
+   "Sales Negotiator",
+   "Property Consultant",
+   "Sales Consultant"
+  ],
+  "city": "Fremantle",
+  "country": "Australia",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "Prospecting",
+   "appraisals",
+   "open homes",
+   "auction",
+   "negotiating",
+   "Rex CRM",
+   "Canva"
+  ],
+  "layout": "Australian wording for estate agent, » bullets, years given as 2.5 plus prior sales"
+ },
+ {
+  "id": "cv-c25",
+  "cv": "RAJESH MENON, PMP\nAbu Dhabi, United Arab Emirates\nrajesh.menon@example.com\n\nSenior Project Manager – Building Construction\n\nEXECUTIVE SUMMARY\nCivil engineer with 19 years in construction, 11 of them managing projects in the GCC. Delivered residential towers, a 220-key hotel and two schools. Experienced on both contractor and consultant side, comfortable with FIDIC contracts and demanding clients.\n\nCORE COMPETENCIES\nProject planning (Primavera P6) · Cost control · FIDIC contract administration · Subcontractor management · HSE · Authority approvals · Value engineering · Stakeholder management\n\nCAREER\n\nAl Noor Crest Contracting — Senior Project Manager\nAbu Dhabi | 2021 – Present\n• Lead delivery of a AED 410m mixed-use development (2 towers, G+24)\n• Manage a site team of 35 and more than 20 subcontractors\n• Recovered a 14 week delay through resequencing of MEP and facade works\n• Chair weekly progress meetings with client and consultant\n\nMeridian Gulf Consultants — Project Manager\nDubai | 2015 – 2021\n• Resident management of hotel and school projects from mobilisation to handover\n• Reviewed variations, payment certificates and extension of time claims\n\nLarchwood Infra Pvt Ltd — Site Engineer, later Planning Engineer\nKochi, India | 2007 – 2015\n\nEDUCATION\nB.Tech Civil Engineering, 2007\nPMP (PMI), 2016\nNEBOSH IGC, 2018",
+  "role": "Construction Project Manager",
+  "ok_roles": [
+   "Senior Project Manager",
+   "Project Manager",
+   "Construction Manager",
+   "Project Director"
+  ],
+  "city": "Abu Dhabi",
+  "country": "United Arab Emirates",
+  "years": 19,
+  "level": "senior",
+  "skills": [
+   "Primavera P6",
+   "Cost control",
+   "FIDIC",
+   "Subcontractor management",
+   "Value engineering",
+   "Stakeholder management"
+  ],
+  "layout": "three countries in history, competencies separated by middle dots"
+ }
+]

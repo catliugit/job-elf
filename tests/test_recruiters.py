@@ -227,6 +227,71 @@ class DeskAccuracyTest(unittest.TestCase):
         self.assertEqual(cards._desk_word("Nurses (RGN/RMN), healthcare assistants", "health"), "Nurses")
 
 
+class ProfessionTest(unittest.TestCase):
+    """Doctors, pharmacists, social workers and site trades only see desks that hire them (22 Dec 2026)."""
+
+    def labels(self, role, city, country="United Kingdom"):
+        import cards
+        rr = recruiters.recruiters_summary(role, city, country)
+        el = cards.role_recruiters_element(dict(rr, heading="h", place=city or ""))
+        return rr, [b["label"] for k in el["children"] for b in k.get("children") or []]
+
+    def test_doctor_gets_doctor_pages_and_buttons(self):
+        for role in ("Doctor", "GP", "Locum doctor"):
+            rr, labels = self.labels(role, "Birmingham")
+            self.assertTrue(labels, role)
+            for it, label in zip(rr["items"], labels):
+                self.assertIn("Doctors", label)
+                self.assertNotRegex(it["link"], r"nurs", label)
+                self.assertNotRegex(it["why"], r"(?i)nurs", label)
+            self.assertIn("doctor", rr["message"])
+
+    def test_pharmacist_gets_pharmacy_pages_never_retail_or_nursing(self):
+        for role in ("Pharmacist", "Pharmacy technician"):
+            rr, labels = self.labels(role, "London")
+            self.assertTrue(labels, role)
+            for it, label in zip(rr["items"], labels):
+                self.assertIn("Pharmacy", label)
+                self.assertRegex(it["link"], r"pharmac")
+                self.assertEqual(it["family"], "health")
+        self.assertIn("pharmacy agencies", recruiters.recruiters_summary("Pharmacist", "Houston", "United States")["message"])
+
+    def test_social_worker_never_gets_a_care_staff_desk(self):
+        for city, country in (("London", "United Kingdom"), ("Bristol", "United Kingdom"), ("Dublin", "Ireland"), ("Chicago", "United States")):
+            for it in recruiters.recruiters_for("Social worker", city, country, 20):
+                self.assertNotRegex(f"{it['specialism']} {it['link']}", r"(?i)support worker(?!.*social worker)|care-staff|complex-care|caregiver|^social care workers")
+        self.assertIn("Social work", self.labels("Social worker", "Bristol")[1][0])  # the desk that names it comes first
+
+    def test_support_worker_is_unchanged(self):
+        self.assertGreaterEqual(len(recruiters.recruiters_for("Support worker", "Bristol", "United Kingdom")), 5)
+
+    def test_bricklayer_gets_construction_or_trades_only(self):
+        for role in ("Bricklayer", "Plasterer", "Labourer", "Carpenter"):
+            for it in recruiters.recruiters_for(role, "Houston", "United States"):
+                self.assertRegex(it["specialism"], r"(?i)construct|trade|build|property", role)
+        self.assertIn("Skilled technical", [i["specialism"] for i in recruiters.recruiters_for("Maintenance technician", "Houston", "United States")])
+
+    def test_other_jobs_with_doctor_words_never_get_doctor_desks(self):
+        for role in ("GP receptionist", "GP practice nurse", "Dental surgeon", "Medical secretary"):
+            for it in recruiters.recruiters_for(role, "Leeds", "United Kingdom"):
+                self.assertNotIn("Doctors", it["desk"], role)
+        self.assertEqual(recruiters.role_family("GP receptionist"), "admin")
+        for role in ("Veterinary surgeon", "Tree surgeon", "Veterinary nurse"):
+            self.assertEqual(recruiters.recruiters_for(role, "Leeds", "United Kingdom"), [], role)
+
+    def test_dentist_never_gets_a_nurses_only_desk(self):
+        for it in recruiters.recruiters_for("Dentist", "Manchester", "United Kingdom"):
+            self.assertNotRegex(it["specialism"], r"^Nurses \(")
+
+    def test_profession_pages_are_checked_links(self):
+        pages = recruiters._data()["profession_pages"]
+        agencies = {e["agency"] for e in recruiters.entries()}
+        for key in ("doctor", "pharmacist", "social_worker"):
+            for agency, url in pages[key].items():
+                self.assertIn(agency, agencies)
+                self.assertFalse(recruiters.is_search_url(url), url)
+
+
 class AutoExtrasWordingTest(unittest.TestCase):
     """'Recruitment agencies near you' only when the agencies are in or near the user's place."""
 

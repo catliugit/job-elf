@@ -34,9 +34,11 @@ except ImportError:
     pass
 
 import coach
+import cv_reader
 import matcher
 import memory
 import places
+import role_ideas
 import sources
 import visa
 from cards import (button_rows, cap_buttons, events_card, people_card, question_card, quick_actions_card, results_card,
@@ -1821,13 +1823,23 @@ _IAM_TITLE_RE = re.compile(r"^\s*(?:i am|i'm|im)\s+(?:an?\s+)?(.{3,60}?)(?=\s+(?
 def _cv_profile(text: str) -> dict:
     """What a pasted CV tells us: header job title, header city, skills from the WHOLE text, level."""
     text = str(text or "")
-    header = "\n".join([ln for ln in text.splitlines() if ln.strip()][:4])
-    years = re.search(r"(\d{1,2})\s*\+?\s*(?:years?|yrs?)", text, re.I)
-    return {"role": _cv_role(text),
-            "location": (parse_request(header).get("location") if "\n" in text.strip()
-                         else matcher._find_location(text[:600])),
-            "skills": _vocab_skills(text[:20000]),  # skills before the text is cut down for storage
-            "level": _level_from(header, int(years.group(1)) if years else None)}
+    skills = _vocab_skills(text[:20000])  # skills before the text is cut down for storage
+    if "\n" in text.strip():  # a whole CV: cv_reader reads it section by section; anything unclear is asked
+        read = cv_reader.read(text, _resolve_place)
+        place = read["place"] or {}
+        return {"role": read["role"] or _cv_role(text), "place": read["place"], "location": place.get("city"),
+                "skills": skills, "level": read["level"]}
+    years = re.search(r"(\d{1,2})\s*\+?\s*(?:years?|yrs?)", text, re.I)  # a one-line 'about me'
+    where = matcher._find_location(text[:600])
+    return {"role": _cv_role(text), "place": _resolve_place(where) if where else None, "location": where,
+            "skills": skills, "level": _level_from(text.strip(), int(years.group(1)) if years else None)}
+
+
+def _is_cv_paste(text: str) -> bool:
+    """A pasted CV, whatever words it holds ('event planning', 'recruitment', a portfolio link): read as a CV before
+    anything else looks at it. Never a pasted job advert."""
+    return len(text) >= 90 and "\n" in text.strip() and (cv_reader.is_cv(text) or _looks_like_cv(text)) \
+        and (cv_reader.says_cv(text) or not (cv_reader.is_advert(text) or coach.looks_like_job_ad(text)))
 
 
 def _save_cv(state: dict, text: str) -> dict:
@@ -1925,7 +1937,80 @@ WANT_MORE_CHIPS = list(WANT_MORE)
 
 
 def _intake_next(it: dict):
+    if it.get("_ideas") and "role" not in it:
+        return "role"  # job buttons for what they typed come first, then the other questions
     return next((s for s in INTAKE_STEPS if s not in it), None)
+
+
+def _index_titles():
+    with sources._LOCK:
+        pools = [list(f.get("jobs") or []) for f in sources._FEEDS.values()]
+    return (j.get("title") for pool in pools for j in pool)
+
+
+def _has_live_jobs(role: str) -> bool:
+    return bool(role_ideas.live_counts(_index_titles, wait=False).get(role.lower()))
+
+
+def _ideas_from(text: str) -> dict | None:
+    """Job buttons for typed text ('scientist or graphic deisgn roles', 'idk', 'i like animals'), or None when it's
+    one clear job title or something else. Spelling is fixed first."""
+    text = str(text or "")
+    if not text.strip() or len(text) > 240 or "\n" in text.strip():
+        return None
+    has = _has_live_jobs if sources.index_stats()[0] else None
+    idea = role_ideas.ideas(text, _looks_like_role, has)
+    fixed, fixes = _typo_fixed(text)
+    better = role_ideas.ideas(fixed, _looks_like_role, has) if fixes else None
+    if better and (idea is None or int(better.get("n") or 0) > int(idea.get("n") or 0)):
+        # only when the fix reads more of it: 'animals' is never 'fixed' to 'animal'
+        return {**better, "fixed": [[w, new] for w, new in fixes]}
+    return idea
+
+
+def _offer_ideas(it: dict, idea: dict) -> None:
+    """Put the choice on the job question. Not sure yet -> what they enjoy; still not sure -> popular jobs."""
+    if idea["kind"] == "unsure":
+        asked = (it.get("_ideas") or {}).get("kind")
+        idea = {"kind": "enjoy" if asked is None else "popular"}
+    it["_ideas"] = idea
+    it.pop("role", None)
+
+
+# 'chef or baker full time', 'teacher or tutor near me': never part of a job title
+_TAIL_NOISE_RE = re.compile(r"(?:[\s,]+(?:full[\s-]?time|part[\s-]?time|near\s+me|near\s?by|abroad|overseas))+[\s.!?]*$", re.I)
+
+
+def _split_place(text: str) -> tuple[str, str]:
+    """'scientist or graphic designer in London' -> ('scientist or graphic designer', 'London'); no place -> (text, '')."""
+    m = re.search(r"^(?P<what>.{3,}?)[\s,]+(?:based\s+)?(?:in|near|around)\s+(?P<where>[^?!]{2,50}?)\s*(?:please|pls|area)?[.!?]*$",
+                  text.strip(), re.I)
+    if m and not _sector_of(m.group("where")) and _resolve_place(m.group("where")):
+        return m.group("what"), m.group("where")
+    if re.search(r"\b(?:remote(?:ly)?|from\s+home|anywhere)\b", text, re.I):
+        rest = re.sub(r"\b(?:fully\s+)?(?:remote(?:ly)?(?:\s+only)?|(?:working\s+|work\s+)?from\s+home|anywhere)\b", " ", text,
+                      flags=re.I)
+        return re.sub(r"\s+(?:in|at|from|or|and)$", "", " ".join(rest.split()), flags=re.I), "remote"
+    text = _TAIL_NOISE_RE.sub("", text) or text
+    ws = text.strip(" .!?").split()  # 'chef or baker Leeds', 'barista, waiter London': a place with no 'in'
+    if len(ws) > 1 and ws[-1].lower() == "reading" and _looks_like_role(ws[-2].strip(",")):
+        return " ".join(ws[:-1]).rstrip(" ,"), ws[-1]  # 'chef or baker Reading': the town, never the hobby
+    for n in (3, 2, 1):
+        tail = ws[-n:]
+        if len(ws) > n and not any(w.lower().strip(",") in _typo_vocab()[0] or w.lower() in ("or", "and", "in", "with", "reading") for w in tail) \
+                and _resolve_place(" ".join(tail)):
+            what, where = " ".join(ws[:-n]).rstrip(" ,"), " ".join(tail)
+            rest = re.sub(r"[\s,]+(?:or|and)$", "", what, flags=re.I)
+            before, first = _split_place(rest)
+            if first and first != "remote":  # 'London UK', 'London Ontario': one place; 'leeds or york': the first
+                return _TAIL_NOISE_RE.sub("", before), f"{first}, {where}" if rest == what and _resolve_place(f"{first}, {where}") else first
+            return _TAIL_NOISE_RE.sub("", what), where
+    return text, ""
+
+
+def _cv_ideas(role: str) -> dict:
+    """A CV pasted at the job question: its own job first, then the closest ones."""
+    return {"kind": "cv", "said": role, "roles": role_ideas.related(role, _has_live_jobs if sources.index_stats()[0] else None)}
 
 
 _STEP_TOPICS = {"country": "Place", "city": "City", "role": "Job", "level": "Experience", "cv": "Last step (optional)"}
@@ -1939,6 +2024,27 @@ def _intake_tag(step: str, it: dict) -> str:
         it["_n"] = int(it.get("_n") or 0) + 1
         it["_shown"] = step
     return f"Step {int(it.get('_n') or 1)} · {_STEP_TOPICS.get(step, 'Question')}"
+
+
+def _ideas_question(idea: dict) -> tuple[str, str, list[str], dict[str, str]]:
+    """(title, prompt, options, labels) for the job question when there's something to choose from."""
+    kind, said = idea.get("kind"), _short(str(idea.get("said") or ""))
+    other = [role_ideas.OTHER_LABEL]
+    if kind == "enjoy":
+        return ("What do you enjoy?", "No problem, let's find you some ideas. What do you **enjoy**? Tap one and I'll "
+                "suggest jobs, or paste your CV and I'll read it for you.", list(role_ideas.ENJOY), {})
+    if kind == "popular":
+        return ("Which job?", "Here are some popular **jobs**. Tap one to see what's out there (you can change it any "
+                "time), or type anything you've done or enjoyed.", list(POPULAR_ROLES), {})
+    roles = list(idea.get("roles") or [])
+    if kind == "cv":
+        return ("Which job?", f"Your CV reads like **{_lc(said)}**. Which **job** should I look for? Tap one, or type "
+                "any job title.", roles + other, {})
+    any_role = idea.get("any")
+    labels = {any_role: f"Any {_lc(str(any_role))} job"} if any_role else {}
+    lead = f"Jobs for **{_lc(said)}**" if idea.get("felt") else f"You said **{said}**"
+    return ("Which job?", f"{lead}. Which **job** is closest? Tap one, or type any job title.",
+            roles + ([any_role] if any_role else []) + other, labels)
 
 
 def _intake_question(step: str, it: dict, prefix: str = "", extra_opts=(), greet: bool | None = None) -> dict:
@@ -1960,7 +2066,8 @@ def _intake_question(step: str, it: dict, prefix: str = "", extra_opts=(), greet
             if greet is None:
                 greet = not prefix and int(it.get("_n") or 1) <= 1
             prompt = (INTRO_LINE if greet else "") + \
-                     ("First, **where** do you want to work? Tap one, or type a city." if prefix else
+                     ("Next, **where** do you want to work? Tap one, or type a city." if prefix and it.get("role")
+                      and int(it.get("_n") or 1) > 1 else "First, **where** do you want to work? Tap one, or type a city." if prefix else
                       "**Where** do you want to work? Tap one, or type a city.")
             opts = TOP_PLACES
             labels = TOP_PLACE_LABELS
@@ -1971,13 +2078,15 @@ def _intake_question(step: str, it: dict, prefix: str = "", extra_opts=(), greet
     elif step == "level":
         title, prompt, opts = ("How much experience?",
                                "How many **years of experience** do you have in this kind of work?", LEVEL_BUTTONS)
+    elif step == "role" and (it.get("_ideas") or {}).get("kind"):
+        title, prompt, opts, labels = _ideas_question(it["_ideas"])
     elif step == "role" and it.get("sector"):
         title = "Which job?"
         prompt = f"Which **{it['sector']}** job? Tap one, or type any job title."
         opts = SECTOR_ROLES.get(it["sector"].lower(), [])
     elif step == "role":
         title, prompt = "Which job?", "What **job** are you looking for? Tap one, or type any job title."
-        opts = POPULAR_ROLES
+        opts = POPULAR_ROLES[:7] + [role_ideas.UNSURE_LABEL]
     else:
         title = "Last step (optional)"
         prompt = ("Last one, optional: what do you want **more of** in your next job? Tap one, or paste your CV for "
@@ -2092,6 +2201,59 @@ def _place_first_reply(sender: str, state: dict, loc: str, text: str) -> dict:
     return out
 
 
+# 'I want to work with animals in Leeds': an interest with a place, so its jobs are offered; 'marketing jobs in London' searches
+_WANTS_TO_RE = re.compile(r"\b(?:work(?:ing)?|jobs?|something|anything)\s+(?:with|involving|around)\b|\b(?:i\s+(?:really\s+)?(?:like|love|enjoy))\b", re.I)
+
+
+def _job_then_skills(text: str) -> bool:
+    """'Store manager Munich, customer service, leadership and retail': one job, then their skills. That's a search,
+    never a choice of jobs ('chef, baker or barista' is)."""
+    first, *rest = [p for p in re.split(r"\s*,\s*|\s+and\s+", text) if p.strip()]
+    if not rest or "," not in text or re.search(r"\bor\b|/", text, re.I):
+        return False
+    req = parse_request(first)
+    return bool(req.get("role") and _looks_like_role(str(req["role"]))) and (
+        bool(req.get("location")) or any(not role_ideas._parts(p, _looks_like_role) for p in rest))
+
+
+def _ideas_first_reply(sender: str, state: dict, text: str) -> dict | None:
+    """A message that opens a choice of jobs, outside the questions: the job buttons first, keeping any place and
+    level it names; the other questions follow. None for one clear job, or anything that isn't about a job."""
+    if len(text) > 240 or "\n" in text.strip() or _faq_answer(text):
+        return None
+    what, where = _split_place(text)
+    what = visa.SPONSOR_QUERY_RE.sub(" ", what).strip() or what  # 'visa sponsor data analyst or engineer jobs'
+    idea = _ideas_from(what)
+    if idea is None or (idea["kind"] == "pick" and not idea.get("felt") and _job_then_skills(text)):
+        return None
+    searched = bool(state.get("role"))
+    if idea["kind"] == "unsure":
+        wants_job = bool(re.search(r"\b(?:jobs?|roles?|careers?|work)\b", what, re.I))
+        lost = re.search(r"\b(?:idk|dunno|unsure|undecided|not\s+(?:\w+\s+)?sure|no\s+(?:idea|clue)|do\s*n[o']?t\s+know|dont\s+know)\b", what, re.I)
+        if (where and not lost) or (searched and not wants_job) or _SKIP_RE.match(text):
+            return None
+    elif idea.get("n") == 1 and not idea.get("felt") and not _WANTS_TO_RE.search(what) and (where or searched or visa.SPONSOR_QUERY_RE.search(text)):
+        return None  # 'marketing jobs in London': one field and a place is a search already
+    known: dict = {}
+    if where:
+        place = {"country": "", "city": ""} if places.is_remote(where) else _resolve_place(where) or {}
+        known["country"] = place.get("country") or ""
+        if place.get("city") is not None:
+            known["city"] = "Remote" if places.is_remote(where) else place["city"]
+    elif searched and (state.get("city") or state.get("country")):
+        known["country"], known["city"] = state.get("country") or "", state.get("city") or ""
+    level = parse_request(what).get("level") or (state.get("level") if searched else None)
+    if level:
+        known["level"] = level
+    if visa.SPONSOR_QUERY_RE.search(text):
+        known["sponsors"] = True
+    fixed = idea.pop("fixed", None)
+    note = "I read " + ", ".join(f"*{a}* as *{b}*" for a, b in fixed) + ". " if fixed else ""
+    _offer_ideas(known, idea)
+    known["sector"] = ""
+    return _intake_start(sender, state, known, ("" if searched else INTRO_LINE) + note)
+
+
 def _trailing_place(text: str, request: dict) -> dict:
     """'acccount manager jobs Columbus', 'Veterinary nurse Lancashire': a role and a bare place with no 'in' parse the
     place as a skill. The last skill, when it ends the message, is capitalised, is no known skill and names a town,
@@ -2174,6 +2336,8 @@ def _plausible_title(text: str) -> bool:
     if _looks_like_role(a):
         return True
     last = (re.findall(r"[^\W\d_]+", a) or [""])[-1]
+    if last.lower() in cv_reader._NOUNS or re.match(r"^(?:head|director|vp)\s+of\s+\w{2,}", a, re.I):
+        return True  # 'Tailor', 'Deputy ward sister', 'Head of Copy'
     if len(last) >= 5 and _TITLE_SUFFIX_RE.search(last):
         return True
     n_jobs, _ = sources.index_stats()
@@ -2234,9 +2398,13 @@ def _resolve_place(text: str) -> dict | None:
             import geo  # 'London, Ontario', 'Portland, Maine', 'Newport, Wales': the state or nation picks the town
 
             full, alone = geo.parse_place(a), geo.parse_place(head)
+            by_name = _resolve_place(head) or {}  # what the bare name means here: the UK town when there is one
             if full.get("kind") == "city" and full.get("country") in geo._db().countries and (
                     nation or alone.get("kind") != "city"
-                    or (full.get("country"), full.get("admin1")) != (alone.get("country"), alone.get("admin1"))):
+                    or (full.get("country"), full.get("admin1")) != (alone.get("country"), alone.get("admin1"))
+                    # 'Halifax, Nova Scotia', 'Hamilton, Ontario', 'Richmond, Virginia': never the UK namesake
+                    or (by_name.get("city") and places.fold(by_name.get("country") or "")
+                        != places.fold(_country_name(geo._db().countries[full["country"]][1])))):
                 town = head.title() if head.islower() else head
                 return {"city": f"{town}, {tail.title() if tail.islower() else tail}",
                         "country": _country_name(geo._db().countries[full["country"]][1])}
@@ -2566,11 +2734,12 @@ def _intake_answer(sender: str, state: dict, answer: str) -> dict:
     it = state.get("intake")
     if it is None:
         it = state["intake"] = {}
-    keys = INTAKE_STEPS + ("continent", "_other", "sector", "skills", "sponsors")
+    keys = INTAKE_STEPS + ("continent", "_other", "sector", "skills", "sponsors", "_ideas")
     before = {k: it.get(k, "<unset>") for k in keys}
     snap = {k: (list(v) if isinstance(v, list) else v) for k, v in it.items() if k != "_undo"}
     undo = it.setdefault("_undo", [])
     undo.append(snap)
+    del undo[:-40]  # 'back' goes 40 answers deep; an endless chat never grows the memory
     reply = _intake_answer_step(sender, state, answer)
     cur = state.get("intake")
     if cur is it and {k: it.get(k, "<unset>") for k in keys} == before and undo and undo[-1] is snap:
@@ -2601,12 +2770,42 @@ def _intake_answer_step(sender: str, state: dict, answer: str) -> dict:
     skip = bool(_SKIP_RE.match(a))
     if not a and step:
         return _intake_question(step, it)
+    cv_paste = _is_cv_paste(str(answer or ""))
 
     def ask(prefix: str = "", extra=()) -> dict:
         nxt = _intake_next(it)
         state["intake"] = it
         _set_state(sender, state)
         return _intake_question(nxt, it, prefix, extra)
+
+    if step == "role" and not cv_paste:
+        picked = _ideas_answer(it, a)
+        if picked is not None:  # buttons to choose from, first; the other questions follow
+            return ask(picked)
+        choice = it.get("_ideas") or {}
+        if "country" not in it and _ANYWHERE_RE.search(a) and not parse_request(a).get("role"):
+            it["country"] = it["city"] = ""  # 'remote' typed at the job question: that's the place
+            return ask("Got it: remote or anywhere. ")
+        if "country" not in it and not _looks_like_role(a) and _resolve_place(a):
+            place = _resolve_place(a) or {}  # 'London' typed at the job question: noted, the job is still open
+            it["country"] = place.get("country") or ""
+            if place.get("city"):
+                it["city"] = place["city"]
+            return ask(f"Got it: **{_short(place.get('city') or places.country_display(place.get('country') or a))}**. ")
+        offered = [*(choice.get("roles") or []), *(POPULAR_ROLES if choice.get("kind") == "popular" else []),
+                   *([choice["any"]] if choice.get("any") else [])]
+        tapped = next((r for r in offered if r.lower() == a.lower().strip(" .!")), None)
+        if tapped:
+            return _role_chosen(sender, state, it, tapped, ask)
+    elif step in ("country", "city") and not cv_paste and "role" not in it and not _resolve_place(a):
+        idea = _ideas_from(a)
+        wants_job = bool(re.search(r"\b(?:jobs?|roles?|careers?|work)\b", a, re.I))
+        if idea and (idea["kind"] == "pick" and not _sector_of(a) or idea["kind"] == "unsure" and wants_job and not skip):
+            # 'scientist or graphic design', 'idk what job i want' at 'Where?': the job buttons now, the place next
+            idea.pop("fixed", None)
+            _offer_ideas(it, idea)
+            it.setdefault("sector", "")
+            return ask()
 
     faq = _faq_answer(a) if step and step != "cv" else ""
     if faq:  # 'are these real jobs?', 'save this job': answer, then ask the same question again
@@ -2645,16 +2844,29 @@ def _intake_answer_step(sender: str, state: dict, answer: str) -> dict:
         if not rest or not re.search(r"[^\W\d_]{2,}", rest):
             return ask("🛂 Noted: I'll only show jobs at **UK visa sponsors**. ")
         a, skip = rest, bool(_SKIP_RE.match(rest))
-    unsure_place = step in ("country", "city") and bool(_UNSURE_RE.match(a))
+    unsure_place = step in ("country", "city") and bool(_UNSURE_RE.match(a) or (
+        role_ideas.is_unsure(a) and not re.search(r"\b(?:other|else|these|those|them)\b", a, re.I)))
     if step and step != "cv" and (_is_thanks(a) or _is_chitchat(a)) and not skip and not _ANYWHERE_RE.search(a) \
-            and not unsure_place and not (step == "level" and _UNSURE_RE.match(a)) \
+            and not unsure_place and not (step == "level" and (_UNSURE_RE.match(a) or role_ideas.is_unsure(a))) \
             and not parse_request(a).get("role") and not (step in ("country", "city") and _resolve_place(a)):
         return ask(OFF_TOPIC + "Let's keep going. ")
 
-    if step != "cv" and _looks_like_cv(a) and len(_vocab_skills(a[:20000])) >= 2:
-        _save_cv(state, a)  # a CV pasted early: keep it for the % fit (no CV step later), carry on with this question
+    if step != "cv" and (cv_paste or (_looks_like_cv(a) and len(_vocab_skills(a[:20000])) >= 2)):
+        # a CV pasted early: keep it for the % fit (no CV step later) and let it answer what it can
+        if step == "country" and not it.get("continent") and cv_paste:
+            kept = {k: it[k] for k in ("role", "level", "sponsors", "sector") if k in it}
+            return _cv_reply(sender, state, str(answer), known=kept)
+        profile = _save_cv(state, str(answer) if cv_paste else a)
         it["cv"] = state["cv"]
-        return ask("📝 Thanks, I've saved your CV for your personal % fit. ")
+        if profile["role"] and "role" not in it:
+            it["_cv_role"], it["_cv_level"] = profile["role"], profile["level"]
+            if step == "role":
+                it["_ideas"] = _cv_ideas(profile["role"])
+        extra = []
+        place = profile.get("place") or {}
+        if step == "city" and place.get("city") and places.fold(place.get("country") or "") == places.fold(it.get("country") or ""):
+            extra = [place["city"]]
+        return ask("📝 Thanks, I've saved your CV for your personal % fit. ", extra)
     if step == "level":  # "two years" -> "2 years"
         nums = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
         a = re.sub(r"\b(" + "|".join(nums) + r")\b", lambda m: str(nums.index(m.group(1).lower()) + 1), a, flags=re.I)
@@ -2673,6 +2885,10 @@ def _intake_answer_step(sender: str, state: dict, answer: str) -> dict:
                 it["city"] = "" if (skip or unsure_place) else a.title() if a.islower() else a  # "Remote" keeps the country
         elif step == "country" and a.lower() in {"other country", "other", "other countries", "somewhere else"}:
             it["_other"] = True
+            return ask()
+        elif step == "city" and a.lower() == DIFFERENT_JOB.lower() and it.get("role"):
+            it["_cv_role"], it["_cv_level"], it["_cv_again"] = it["role"], it.pop("level", None), True
+            it["_ideas"] = _cv_ideas(it.pop("role"))
             return ask()
         elif step == "city" and a.lower() in {"somewhere else", "other country", "another country"}:
             it.pop("country", None)
@@ -2742,6 +2958,8 @@ def _intake_answer_step(sender: str, state: dict, answer: str) -> dict:
         if not role:
             return ask(f"Sorry, I couldn't spot a job title in **{_short(a)}**. ")
         it["role"] = role
+        it.pop("_ideas", None)
+        _cv_level_for(it, role)
         parsed = parse_request(a)
         if parsed.get("level") and "level" not in it:  # 'graduate marketing assistant': the level is answered too
             it["level"] = parsed["level"]
@@ -2752,8 +2970,8 @@ def _intake_answer_step(sender: str, state: dict, answer: str) -> dict:
         want = _want_more_of(a)
         if want is not None:  # a 'more of' chip: noted, and it's the last step (the CV stays optional)
             it["want_more"], it["cv"] = want, ""
-        elif skip or _CV_SKIP_RE.match(a) or _SHOW_JOBS_RE.match(a):
-            it["cv"] = ""
+        elif skip or _CV_SKIP_RE.match(a) or _SHOW_JOBS_RE.match(a) or _UNSURE_RE.match(a) or role_ideas.is_unsure(a):
+            it["cv"] = ""  # 'idk' at an optional question: straight to the jobs
         elif len(a) >= 40 and (_looks_like_cv(a) or _vocab_skills(a) or len(a) >= 120):
             # the chosen role, place and level stay; the CV only adds skills (pulled from all of it)
             _save_cv(state, a)
@@ -2764,9 +2982,13 @@ def _intake_answer_step(sender: str, state: dict, answer: str) -> dict:
                 it["role"] = role
                 return ask(f"Got it: **{_short(role)}**. ")
             return ask("Paste your CV text here, or tap **Show my jobs**. ")
-    nxt = _intake_next(it)
-    if nxt:
+    if _intake_next(it):
         return ask(done_prefix)
+    return _intake_finish(sender, state, it)
+
+
+def _intake_finish(sender: str, state: dict, it: dict) -> dict:
+    """Every question answered: search."""
     state.pop("intake", None)
     edit_from = state.pop("edit_from", None)
     if edit_from and edit_from.get("what") == "level" and not it.get("level"):
@@ -2791,6 +3013,55 @@ def _intake_answer_step(sender: str, state: dict, answer: str) -> dict:
     return reply
 
 
+def _ideas_answer(it: dict, a: str) -> str | None:
+    """At the job question: turn what was typed into a set of job buttons on `it`. Returns the line to say first
+    ('' for none), or None when the answer is an ordinary one (a job title, a tap on an offered job)."""
+    choice = it.get("_ideas") or {}
+    low = a.lower().strip(" .!")
+    offered = [r.lower() for r in [*(choice.get("roles") or []), choice.get("any") or ""] if r]
+    if choice.get("any") and low in (f"any {choice['any']} job".lower(), f"any {choice['any']}".lower()):
+        return None
+    if low in offered or (choice.get("kind") == "popular" and low in {r.lower() for r in POPULAR_ROLES}):
+        return None
+    if low == role_ideas.OTHER_LABEL.lower():
+        it["_ideas"] = {"kind": "popular"}
+        return "No problem. "
+    if _sector_of(a) and low not in {e.lower() for e in role_ideas.ENJOY}:
+        it.pop("_ideas", None)  # one industry word ('tech', 'healthcare') has its own list
+        return None
+    idea = _ideas_from(a)
+    if idea is None or (idea["kind"] == "unsure" and _SKIP_RE.match(a) and not re.search(r"\bany\b", a, re.I)):
+        return None
+    _offer_ideas(it, idea)
+    level = parse_request(a).get("level") if idea["kind"] == "pick" else None
+    if level and "level" not in it:
+        it["level"] = level
+    fixed = idea.pop("fixed", None)
+    return f"Noted: **{_short(idea['said'])}** (from {', '.join(w for w, _ in fixed)}). " if fixed and idea.get("said") else ""
+
+
+def _cv_level_for(it: dict, role: str) -> None:
+    """The experience read from their CV counts when they pick the same kind of job; any other job: it's asked."""
+    if it.get("_cv_level") and "level" not in it and cv_reader._same_field(role, str(it.get("_cv_role") or "")):
+        it["level"] = it["_cv_level"]
+
+
+def _role_chosen(sender: str, state: dict, it: dict, role: str, ask: Callable) -> dict:
+    """A job tapped (or typed) from the buttons: taken exactly as it reads, then the next question."""
+    it["role"] = role
+    it.pop("_ideas", None)
+    it.setdefault("sector", "")
+    _cv_level_for(it, role)
+    if _intake_next(it) is None:
+        return _intake_finish(sender, state, it)
+    if it.get("_cv_again") and it.get("_cv_city") and _intake_next(it) == "city":
+        it.pop("_cv_again")
+        state["intake"] = it
+        _set_state(sender, state)
+        return _cv_city_question(it, f"Got it: **{_lc(role)}** in **{it['_cv_city']}**. Search there? ", it["_cv_city"])
+    return ask(f"Got it: **{_lc(role)}**. ")
+
+
 _NUM_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
 _YEARS_ANSWER_RE = re.compile(r"^\s*(?:about |around |over |nearly |almost )?(\d{1,2}|" + "|".join(_NUM_WORDS) +
                               r")\s*\+?\s*(?:years?|yrs?)(?:\s+(?:of\s+)?(?:experience|exp))?\s*[.!]*\s*$", re.I)
@@ -2804,7 +3075,7 @@ def _role_words_fixed(text: str) -> tuple[str, list[tuple[str, str]]]:
     fixes, out = [], text
     for w in dict.fromkeys(re.findall(r"[A-Za-z]{5,}", text[:120])):
         low = w.lower()
-        if low in known or low in _COMMON_WORDS:
+        if low in known or low in _COMMON_WORDS or (low == "chief" and _CHIEF_OF_RE.search(text)):
             continue
         hit = difflib.get_close_matches(low, vocab_sorted, n=1, cutoff=0.74)
         if hit and hit[0] != low and hit[0][0] == low[0] and not low.startswith(hit[0]) and not hit[0].startswith(low):
@@ -3927,7 +4198,7 @@ def _related_tap(sender: str, state: dict, related: str) -> dict:
     return reply
 
 
-def _cv_reply(sender: str, state: dict, text: str) -> dict:
+def _cv_reply(sender: str, state: dict, text: str, known: dict | None = None) -> dict:
     """A pasted CV. Only its extracted skills/level/title are used, never the raw text in a job search.
     - after a search: same role and the place the user chose, re-ranked with the CV's skills;
     - no search yet: the title comes from the CV header (not the person's name), then we ask where."""
@@ -3937,16 +4208,19 @@ def _cv_reply(sender: str, state: dict, text: str) -> dict:
         state["cv_skills"] = profile["skills"]
     cv_role = re.sub(r"^(?:experienced|skilled|qualified)\s+", "", str(profile["role"] or ""), flags=re.I) or None
     if not state.get("role"):
+        answered = dict(known or {})  # what they already told me wins over the CV
+        cv_role = answered.get("role") or cv_role
         known = {"cv": state["cv"], "skills": list(profile["skills"])}
         if cv_role:
             known.update({"sector": "", "role": cv_role})
         if profile["level"]:
             known["level"] = profile["level"]
-        place = _resolve_place(profile["location"]) if profile["location"] else None
+        known.update(answered)
+        place = profile.get("place") or (_resolve_place(profile["location"]) if profile["location"] else None)
         if place and place.get("city"):
             # 'Got your CV: junior data analyst in London. Search there?' -> one tap to jobs
             lvl = {"entry": "entry-level ", "junior": "junior ", "mid": "mid-level ", "senior": "senior "}.get(
-                profile["level"] or "", "")
+                known.get("level") or "", "")
             known.update({"country": place["country"] or _city_country(place["city"]), "_cv_city": place["city"]})
             what = f"**{lvl}{_lc(cv_role)}**" if cv_role else "your CV"
             prefix = f"📝 Thanks, I've saved your CV: {what} in **{place['city']}**. Search there? "
@@ -3973,12 +4247,15 @@ def _cv_reply(sender: str, state: dict, text: str) -> dict:
     return _place_search(sender, request, state, cv_text=text, city=city, country=country, note=note)
 
 
+DIFFERENT_JOB = "Different job"
+
+
 def _cv_city_question(it: dict, prefix: str, city: str) -> dict:
     """CV pasted first: 'Search there?' [📍 Yes, London] [🏠 Remote] [🌍 Somewhere else]."""
     _intake_tag("city", it)
     meta = question_card(f"Search in {city}?", "Tap one, or type another city.",
-                         [f"Yes, {city}", "Remote", "Somewhere else"],
-                         {f"Yes, {city}": "📍", "Remote": "🏠", "Somewhere else": "🌍"}, step="city", prefix=prefix,
+                         [f"Yes, {city}", "Remote", "Somewhere else"] + ([DIFFERENT_JOB] if it.get("role") else []),
+                         {f"Yes, {city}": "📍", "Remote": "🏠", "Somewhere else": "🌍", DIFFERENT_JOB: "🔁"}, step="city", prefix=prefix,
                          values={f"Yes, {city}": city})
     return _reply("Job Elf · Search there?", prefix + "\n\n" + "Tap one, or type another city.", [],
                   metadata=meta, narration=prefix)
@@ -4132,6 +4409,20 @@ _REAL_WORDS = {"nursery", "nurseries", "nursing", "teaching", "caring", "cleanin
                "degree", "finished", "finishing", "summer", "winter", "really", "into", "something", "lifeguard"}
 
 
+# 'chief of staff', 'chief executive' are real; a lone 'chief' or 'sous chief' still means chef
+_CHIEF_OF_RE = re.compile(r"\bchief\s+(?!jobs?\b|roles?\b|work\b|in\b|at\b|near\b|for\b|or\b|and\b)\w+", re.I)
+
+
+def _job_title_words() -> set:
+    """Real words from live job titles (data/job_words.txt): 'law' is never 'lawn', 'freelance' never 'France'."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "job_words.txt"), encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except OSError:
+        return set()
+    return {w for ln in lines if not ln.startswith("#") for w in ln.split()}
+
+
 def _typo_vocab() -> tuple:
     """(job words, the same sorted, every word never to 'fix'), built once."""
     if not _TYPO_VOCAB:
@@ -4143,7 +4434,7 @@ def _typo_vocab() -> tuple:
                 vocab.update(w for w in re.findall(r"[a-z]+", r.lower()) if len(w) > 3)
         known = vocab | set(_ROLE_STOPWORDS) | set(_LEVEL_WORDS) | set(SKILL_VOCAB) | places.known_place_names() \
             | {"with", "and", "near", "around", "from", "only", "jobs", "senior", "junior", "remote"} \
-            | _REAL_WORDS
+            | _REAL_WORDS | _job_title_words()
         _TYPO_VOCAB[:] = [vocab, sorted(vocab), known]
     return tuple(_TYPO_VOCAB)
 
@@ -4193,6 +4484,8 @@ def _typo_fixed(text: str) -> tuple[str, list[tuple[str, str]]]:
                      or places.fold(w) in place_words)]
     for w in words[:_TYPO_MAX_FIXES]:
         low = w.lower()
+        if low == "chief" and _CHIEF_OF_RE.search(text):
+            continue
         swapped = _swapped_letters(low, _COMMON_WORDS)
         if swapped:  # 'jbos' -> 'jobs': a common word, fixed quietly (never saved as a skill)
             out = re.sub(rf"\b{re.escape(w)}\b", swapped[0], out)
@@ -5853,12 +6146,16 @@ def _route_message(user_text: str, sender: str) -> dict:
             if not _CHECK_CMD_RE.sub("", text, count=1).strip():
                 return _check_prompt_reply(sender, state)
             return _check_job_reply(sender, state, text)
+        if _is_cv_paste(text):  # before any command: a CV can say 'events', 'recruitment', 'delete' anywhere
+            return _intake_answer(sender, state, text)
         one = parse_request(text)
         import extras as _ex
         is_command = bool(_DELETE_RE.search(text) or _MORE_RE.match(text) or _TOP10_RE.match(text)
                           or _EVENTS_RE.match(text) or _RECRUITERS_RE.match(text) or _RESTART_RE.match(text)
                           # 'networking events next month' mid-questions is a request, never a place or a job
-                          or (len(text) <= 120 and (_ex.wants_events(text) or (
+                          or (len(text) <= 120 and not (_intake_next(state["intake"]) in ("country", "city", "role")
+                                                        and (_ideas_from(text) or {}).get("kind") == "pick")
+                              and (_ex.wants_events(text) or (
                               _ex.wants_recruiters(text) and not _recruiter_job_search(text)))
                               and not _resolve_place(text)))
         step = _intake_next(state["intake"])
@@ -5900,6 +6197,8 @@ def _route_message(user_text: str, sender: str) -> dict:
         else:
             return _intake_answer(sender, state, text)
 
+    if _is_cv_paste(text):  # before events, recruiters, visas or tools read a word of it
+        return _cv_reply(sender, state, text)
     if state.get("nfm_job"):
         jid = state.pop("nfm_job")
         _set_state(sender, state)
@@ -5967,6 +6266,9 @@ def _route_message(user_text: str, sender: str) -> dict:
     tool = _tools_route(sender, state, text)  # why %, prep, not for me, my preferences, what's new, check a job
     if tool is not None:
         return tool
+    chosen = _ideas_first_reply(sender, state, text)  # 'scientist or graphic design', 'idk what job i want'
+    if chosen is not None:
+        return chosen
     try:
         import extras as _extras
     except ImportError:

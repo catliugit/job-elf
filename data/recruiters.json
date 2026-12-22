@@ -3,6 +3,25 @@
  "verified": "2026-12-15",
  "user_agent": "JobElf/1.0 (job search agent)",
  "about": "Recruitment agencies by role family and office town. Each link is the agency's own branch/team page or specialist desk page (never a search page). Public agency pages only. Emails are branch or desk inboxes the agency publishes; people are consultants the agency's own site lists for that desk and office (name, title, profile on the agency site, source_url, checked date) and nothing else. Re-check with scripts/check_recruiter_links.py.",
+ "profession_pages": {
+  "checked": "2026-12-22",
+  "doctor": {
+   "NHS Professionals": "https://www.nhsprofessionals.nhs.uk/doctorsdirect",
+   "Pulse": "https://www.pulsejobs.com/specialisms/doctors/",
+   "Medacs Healthcare": "https://www.medacs.com/doctors-jobs/",
+   "Your World Healthcare": "https://www.yourworld.com/uk/professions/doctors",
+   "Pertemps Medical": "https://www.pertempsmedical.co.uk/candidates/our-expertise/doctors/",
+   "Sanctuary Personnel": "https://www.sanctuarypersonnel.com/jobs/doctors/"
+  },
+  "pharmacist": {
+   "Pulse": "https://www.pulsejobs.com/specialisms/healthcare-science/pharmacy-jobs/",
+   "Your World Healthcare": "https://www.yourworld.com/uk/professions/health-science-services/pharmacy",
+   "Sanctuary Personnel": "https://www.sanctuarypersonnel.com/jobs/pharmacy/"
+  },
+  "social_worker": {
+   "Sanctuary Personnel": "https://www.sanctuarypersonnel.com/jobs/adult-social-work/"
+  }
+ },
  "families": {
   "health": "Health & nursing",
   "social_care": "Social care & support work",

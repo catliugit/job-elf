@@ -11,7 +11,7 @@ Job Elf is a Fetch.ai uAgent built for the Merry Shipmas hackathon. Tell it the 
 | **Agent name** | Job Elf |
 | **Agent address** | `agent1qgzc2v476qalsxh5yf0p3gd4djcv49hdff7h34u6hx0p6nxx4v8p5h9g42a` |
 | **Agentverse profile** | https://agentverse.ai/agents/details/agent1qgzc2v476qalsxh5yf0p3gd4djcv49hdff7h34u6hx0p6nxx4v8p5h9g42a/profile |
-| **Version** | v3.5 (15 Dec 2026) · online 24/7 |
+| **Version** | v3.6 (22 Dec 2026) · online 24/7 |
 
 ## 🎄 Built at Merry Shipmas 2026
 
@@ -90,12 +90,13 @@ Reply as an Interactive Card: top jobs, recruiters, events, buttons
 
 Job Elf was tested much more heavily than a typical hackathon build:
 
-| Test | Result (v3.5) |
+| Test | Result (v3.6) |
 |---|---|
 | 1,000-conversation test (every check on every turn must pass) | **98.8%** (up from 53% at the start of the week) |
 | Jobs in the right place / right role / right level | 99.8% / 100% / 100% of 1,109 jobs checked |
-| Regression suite (701 past conversations) | 700 / 701 |
-| Unit tests | 1,567 passing |
+| Regression suite (701 past conversations) | 699 / 701 |
+| Pasted CVs (180 made-up CVs, read and then used in a chat) | 179 / 180 |
+| Unit tests | 1,634 passing |
 | Recruiter links that work | 100% (1,837 checked) |
 | Crashes | 0 |
 

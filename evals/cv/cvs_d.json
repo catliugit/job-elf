@@ -1,0 +1,631 @@
+[
+  {
+    "id": "cv-d01",
+    "cv": "Priya Raman\nLeeds, UK  |  priya.raman@example.com  |  07700 900114\nPortfolio: example.com/priyadesigns\n\nLooking for: Junior UX Designer\n\nAfter eight years teaching Year 4 and Year 5, I'm moving into UX design. Teaching taught me to watch how people actually get stuck, which is rarely where you expect. I finished a part-time UX bootcamp in October 2026 and have three case studies in my portfolio.\n\nProjects\n- Parents' evening booking app (bootcamp capstone): 11 user interviews, journey mapping, wireframes and a clickable Figma prototype. Usability testing with 6 parents cut booking errors in the second round.\n- Redesign of a local library's reservation page (volunteer, 4 weeks): accessibility audit against WCAG, card sorting.\n\nExperience\nClass Teacher, Oakfield Lane Primary School, Leeds\nSeptember 2018 - July 2026\n- Planned and taught a class of 30\n- Computing lead for two years; ran staff training on the new learning platform\n\nEducation\nUX Design Certificate (part-time), 2026\nPGCE Primary, 2018\nBA English Literature, 2017",
+    "role": "UX Designer",
+    "ok_roles": [
+      "Junior UX Designer",
+      "Product Designer",
+      "UX Researcher",
+      "UI/UX Designer",
+      "Teacher"
+    ],
+    "city": "Leeds",
+    "country": "United Kingdom",
+    "years": 0,
+    "level": "junior",
+    "skills": [
+      "user interviews",
+      "journey mapping",
+      "wireframes",
+      "Figma",
+      "Usability testing",
+      "accessibility audit",
+      "card sorting"
+    ],
+    "layout": "career changer: eight years of teaching outweighs the stated UX target"
+  },
+  {
+    "id": "cv-d02",
+    "cv": "MARCUS OYELARAN\nBristol · 07700 900227 · marcus.oyelaran@example.com\n\nCAREER OBJECTIVE\nTrainee / junior Data Analyst. I have spent 11 years in professional kitchens and for the last 4 of them I was the one doing the numbers: food cost, waste, rotas, supplier prices. I want that to be the whole job now.\n\nWHAT I CAN DO\nExcel (pivot tables, XLOOKUP, a bit of VBA), SQL, Power BI, Python (pandas, still learning)\n\nSELF-DIRECTED WORK\nKitchen waste dashboard - logged 9 months of waste by item and shift, built a Power BI report, the team used it to cut veg waste by about a fifth.\nData Skills Bootcamp (evenings), March - August 2026.\n\nWORK\nHead Chef, The Copper Ladle, Bristol (2022 - now)\nMenu costing, stock control, managing a brigade of 7.\nSous Chef, Harbourside Dining Rooms, Bristol (2018 - 2022)\nChef de Partie / Commis, various restaurants, Bath (2015 - 2018)\n\nEDUCATION\nNVQ Level 3 Professional Cookery",
+    "role": "Data Analyst",
+    "ok_roles": [
+      "Junior Data Analyst",
+      "Reporting Analyst",
+      "Business Intelligence Analyst",
+      "Head Chef",
+      "Operations Analyst"
+    ],
+    "city": "Bristol",
+    "country": "United Kingdom",
+    "years": 0,
+    "level": "junior",
+    "skills": [
+      "Excel",
+      "pivot tables",
+      "SQL",
+      "Power BI",
+      "Python",
+      "stock control",
+      "Menu costing"
+    ],
+    "layout": "career changer: current title is Head Chef, target is data"
+  },
+  {
+    "id": "cv-d03",
+    "cv": "Shannon Doyle\nNottingham\nshannon.doyle@example.com / 07700 900341\n\nI am applying for HR Assistant roles. I've worked in retail since I was 19 and as a supervisor I found the part I enjoyed most was the people side - hiring, inductions, rota disputes, return to work chats. I passed my CIPD Level 3 this summer.\n\nEmployment\n\nFloor Supervisor - Brightwell Department Store, Nottingham\nApril 2021 to present\n* interview and onboard seasonal staff (around 25 each Christmas)\n* keep absence records and do return-to-work meetings\n* first point of contact for rota and holiday queries\n* GDPR training for my team\n\nSales Assistant - Penny & Pine Homeware, Nottingham\nJune 2019 to March 2021\n* till, stockroom, customer complaints\n\nQualifications\nCIPD Level 3 Foundation Certificate in People Practice (2026)\n3 A-levels\n\nSkills: recruitment, onboarding, absence records, conflict resolution, Microsoft Office",
+    "role": "HR Assistant",
+    "ok_roles": [
+      "HR Administrator",
+      "People Assistant",
+      "Recruitment Assistant",
+      "Floor Supervisor",
+      "Retail Supervisor",
+      "HR Coordinator"
+    ],
+    "city": "Nottingham",
+    "country": "United Kingdom",
+    "years": 0,
+    "level": "junior",
+    "skills": [
+      "recruitment",
+      "onboarding",
+      "absence records",
+      "conflict resolution",
+      "Microsoft Office",
+      "GDPR"
+    ],
+    "layout": "career changer: retail supervisor applying for HR"
+  },
+  {
+    "id": "cv-d04",
+    "cv": "Grace Mwale RN\nCambridge | grace.mwale@example.com | 07700 900458\n\nProfile\nRegistered adult nurse (NMC) with 7 years on acute medical and oncology wards, now seeking a move into clinical research as a Clinical Research Nurse or Trial Coordinator. In 2025 I was the ward link nurse for two oncology trials, which is where this started.\n\nClinical experience\nStaff Nurse, Oncology Ward, Fenland General Hospital, Cambridge - Jan 2022 to present\n  - chemotherapy administration, venepuncture, cannulation\n  - ward link for research team: screening patients, informed consent support, adverse event reporting\nStaff Nurse, Acute Medical Unit, St Aldhelm's Hospital, Coventry - Sept 2019 to Dec 2021\n\nTraining\nGood Clinical Practice (GCP) certificate, renewed March 2026\nBSc (Hons) Adult Nursing, 2019\n\nOther\nComfortable with electronic patient records and data entry. Full UK driving licence.",
+    "role": "Clinical Research Nurse",
+    "ok_roles": [
+      "Clinical Trial Coordinator",
+      "Research Nurse",
+      "Clinical Research Coordinator",
+      "Staff Nurse",
+      "Oncology Nurse"
+    ],
+    "city": "Cambridge",
+    "country": "United Kingdom",
+    "years": 1,
+    "level": "junior",
+    "skills": [
+      "venepuncture",
+      "cannulation",
+      "informed consent",
+      "adverse event reporting",
+      "Good Clinical Practice",
+      "data entry",
+      "chemotherapy administration"
+    ],
+    "layout": "career changer within health; two cities; one year of research exposure inside 7 years of nursing"
+  },
+  {
+    "id": "cv-d05",
+    "cv": "Sergeant (retd.) Daniel Pritchard\nPlymouth\nEmail: d.pritchard@example.com\nMobile: 07700 900562\n\nTARGET ROLE: PROJECT MANAGER\n\n12 years in the British Army (Royal Engineers), discharged August 2026. PRINCE2 Practitioner gained during resettlement.\n\nIn civilian terms:\n- Led teams of up to 30 people\n- Planned and delivered construction tasks (bridging, roads, temporary accommodation) to fixed deadlines, often with kit arriving late\n- Owned risk assessments and method statements\n- Looked after stores and equipment worth over £2m\n- Briefed senior officers weekly on progress and budget\n\nService history\n2021-2026  Sergeant, Troop projects lead\n2017-2021  Corporal, section commander\n2014-2017  Sapper\n\nQualifications\nPRINCE2 Practitioner (2026)\nNEBOSH General Certificate\nSMSTS\nFull driving licence incl. C+E",
+    "role": "Project Manager",
+    "ok_roles": [
+      "Construction Project Manager",
+      "Assistant Project Manager",
+      "Project Coordinator",
+      "Site Manager",
+      "Operations Manager"
+    ],
+    "city": "Plymouth",
+    "country": "United Kingdom",
+    "years": 0,
+    "level": "junior",
+    "skills": [
+      "PRINCE2",
+      "risk assessments",
+      "method statements",
+      "NEBOSH",
+      "SMSTS",
+      "budget"
+    ],
+    "layout": "career changer from the army; military job titles; long service but new to civilian PM"
+  },
+  {
+    "id": "cv-d06",
+    "cv": "Ailsa Nguyen\nailsa.nguyen@example.com    07700 900673    Dundee\n\nBSc (Hons) Biological Sciences, 2:1, University of Tayside, graduated June 2026\n\nI'm looking for a laboratory technician or research assistant post. I don't have paid work experience yet but I've had plenty of bench time through my degree.\n\nFinal year project: \"Antibiotic resistance in soil bacteria from urban allotments\" - 16S rRNA PCR, gel electrophoresis, aseptic technique, disc diffusion assays. Mark: 68.\n\nLab modules: molecular biology, microbiology, biochemistry\nTechniques: PCR, gel electrophoresis, pipetting, ELISA, light microscopy, serial dilution\nSoftware: Excel, R (basic), GraphPad\n\nAlso\n- Treasurer, University Allotment Society (2024-25)\n- Volunteer at Dundee science festival, two summers\n\nReferences on request.",
+    "role": "Laboratory Technician",
+    "ok_roles": [
+      "Research Assistant",
+      "Lab Assistant",
+      "Microbiology Technician",
+      "Graduate Scientist",
+      "Research Technician"
+    ],
+    "city": "Dundee",
+    "country": "United Kingdom",
+    "years": 0,
+    "level": "junior",
+    "skills": [
+      "PCR",
+      "gel electrophoresis",
+      "aseptic technique",
+      "pipetting",
+      "ELISA",
+      "serial dilution",
+      "GraphPad"
+    ],
+    "layout": "graduate with no work experience"
+  },
+  {
+    "id": "cv-d07",
+    "cv": "kiri tamatea\ngraphic designer (graduate)\n\nAuckland, New Zealand\nkiri.tamatea@example.com\nfolio → example.com/kiri\n\nBachelor of Design (Visual Communication), completed November 2026\n\nselected work\n— \"Harbour Lines\" – wayfinding system for a ferry terminal (student brief)\n— A 48-page risograph zine about my nan's garden\n— Rebrand for a fictional kombucha company: logo, packaging, poster series\n\ntools\nInDesign / Illustrator / Photoshop / Figma / After Effects (beginner)\n\ni'm good at\ntypography, layout, branding, print production, taking feedback without sulking\n\nno paid design jobs yet. keen on studio, in-house or print shop work.",
+    "role": "Graphic Designer",
+    "ok_roles": [
+      "Junior Graphic Designer",
+      "Visual Designer",
+      "Design Assistant",
+      "Production Artist",
+      "Brand Designer"
+    ],
+    "city": "Auckland",
+    "country": "New Zealand",
+    "years": 0,
+    "level": "junior",
+    "skills": [
+      "InDesign",
+      "Illustrator",
+      "Photoshop",
+      "typography",
+      "branding",
+      "print production",
+      "After Effects"
+    ],
+    "layout": "lowercase, informal, graduate with no employment section"
+  },
+  {
+    "id": "cv-d08",
+    "cv": "Jayden Holt\nSunderland\n07700 900719\njayden.holt@example.com\n\nI left school this summer (GCSEs: English 4, Maths 5, PE 6). I want any job in a shop. Im reliable, friendly and can work weekends and evenings. I help at my uncles market stall sometimes with cash handling.\n\nHobbies: football, gaming",
+    "role": "Retail Assistant",
+    "ok_roles": [
+      "Sales Assistant",
+      "Shop Assistant",
+      "Store Assistant",
+      "Shelf Filler",
+      "Customer Assistant"
+    ],
+    "city": "Sunderland",
+    "country": "United Kingdom",
+    "years": 0,
+    "level": "junior",
+    "skills": [
+      "cash handling",
+      "reliable",
+      "friendly"
+    ],
+    "layout": "very short (about 50 words), school leaver, missing apostrophes"
+  },
+  {
+    "id": "cv-d09",
+    "cv": "Arjun Mehta\nWaterloo, Ontario, Canada\narjun.mehta@example.com | example.com/arjunm\n\nOBJECTIVE: Software engineering internship, Summer 2027\n\nEDUCATION\nB.CompSc., final year (expected April 2028 with co-op extension), Grand River University\nCoursework: Data Structures, Operating Systems, Databases, Distributed Systems, Intro to Machine Learning\n\nPROJECTS\nStudySlot | React, Node.js, PostgreSQL\n  Booking app for library study rooms; ~300 students signed up during exam season.\ntinyshell | C\n  Unix shell with pipes and job control for OS course.\nPlant Watering Bot | Python, Raspberry Pi\n  Won \"most likely to flood a dorm\" at a campus hackathon.\n\nSKILLS\nPython, Java, C, TypeScript, React, Node.js, PostgreSQL, Git, Docker\n\nACTIVITIES\nCS Club mentorship volunteer (2025-present)",
+    "role": "Software Engineering Intern",
+    "ok_roles": [
+      "Software Developer Intern",
+      "Software Engineer",
+      "Junior Software Developer",
+      "Web Developer Intern",
+      "Full Stack Developer"
+    ],
+    "city": "Waterloo",
+    "country": "Canada",
+    "years": 0,
+    "level": "junior",
+    "skills": [
+      "Python",
+      "Java",
+      "TypeScript",
+      "React",
+      "PostgreSQL",
+      "Git",
+      "Docker"
+    ],
+    "layout": "final-year student seeking internship; no work section"
+  },
+  {
+    "id": "cv-d10",
+    "cv": "TAYLOR COOK\nAccountant | ACCA\n\nReading, Berkshire\ntaylor.cook@example.com · 020 7946 0182\n\nSummary\nACCA-qualified management accountant, 6 years in practice and industry.\n\nExperience\n\nManagement Accountant\nKingsmead Catering Supplies Ltd, Reading\nFeb 2023 – Present\nMonthly management accounts, budgeting and forecasting for 4 cost centres, VAT returns, month-end close down from 9 days to 5.\n\nAssistant Accountant → Accounts Senior\nButcher Hale & Partners, Slough\nSept 2020 – Jan 2023\nStatutory accounts for small companies, bookkeeping, payroll for 12 clients.\n\nEducation\nACCA (qualified 2023)\nBSc Accounting and Finance, 2020\n\nSystems: Xero, Sage 50, advanced Excel",
+    "role": "Management Accountant",
+    "ok_roles": [
+      "Accountant",
+      "Finance Analyst",
+      "Senior Accountant",
+      "Finance Manager",
+      "Accounts Senior"
+    ],
+    "city": "Reading",
+    "country": "United Kingdom",
+    "years": 6,
+    "level": "senior",
+    "skills": [
+      "management accounts",
+      "forecasting",
+      "VAT returns",
+      "bookkeeping",
+      "payroll",
+      "Xero",
+      "Sage 50"
+    ],
+    "layout": "name is Taylor Cook; catering employer and 'Butcher' firm invite wrong trade"
+  },
+  {
+    "id": "cv-d11",
+    "cv": "Mason Baker, BSN, RN\nColumbus, Ohio\nmason.baker@example.com\n(614) 555-0143\n\nLICENSURE & CERTIFICATIONS\nOhio RN license (active) | BLS | ACLS | PALS\n\nPROFESSIONAL EXPERIENCE\nRegistered Nurse – Emergency Department\nRiverbend Medical Center, Columbus, OH | 06/2023 – present\n- Level II trauma center, 4:1 ratio on a good day\n- Triage, IV insertion, cardiac monitoring\n- Precepted 5 new graduate nurses\n- Epic charting\n\nPatient Care Technician\nMaple Court Rehabilitation, Dayton, OH | 05/2021 – 05/2023\n(worked while completing BSN)\n\nEDUCATION\nBSN, Scioto Valley University, May 2023",
+    "role": "Registered Nurse",
+    "ok_roles": [
+      "Emergency Room Nurse",
+      "ER Nurse",
+      "Staff Nurse",
+      "Trauma Nurse",
+      "Charge Nurse"
+    ],
+    "city": "Columbus",
+    "country": "United States",
+    "years": 3,
+    "level": "mid",
+    "skills": [
+      "Triage",
+      "IV insertion",
+      "cardiac monitoring",
+      "ACLS",
+      "Epic charting",
+      "BLS"
+    ],
+    "layout": "surname Baker is a job; earlier technician role should not count as RN years"
+  },
+  {
+    "id": "cv-d12",
+    "cv": "Paris London\nparis.london@example.com | 07700 900836 | Manchester\n\nMarketing Executive with 3 years in B2C brands. Yes, that is my real name; no, I've never worked in travel.\n\nExperience\nMarketing Executive — Northwick Drinks Co., Manchester (Mar 2025 – present)\n  Run the email programme (Klaviyo), paid social and the content calendar. Email revenue up 31% year on year.\nMarketing Assistant — Florence & Vale Cosmetics, Liverpool (Jan 2024 – Feb 2025)\n  Influencer seeding, copywriting, Google Analytics reporting\nEvents Intern — York House Venues, Manchester (Jan 2023 – Dec 2023)\n\nEducation\nBA Marketing, 2022\n\nSkills: Klaviyo, paid social, copywriting, Google Analytics, SEO, Canva",
+    "role": "Marketing Executive",
+    "ok_roles": [
+      "Digital Marketing Executive",
+      "CRM Executive",
+      "Marketing Coordinator",
+      "Social Media Executive",
+      "Content Marketing Executive"
+    ],
+    "city": "Manchester",
+    "country": "United Kingdom",
+    "years": 3,
+    "level": "mid",
+    "skills": [
+      "Klaviyo",
+      "paid social",
+      "copywriting",
+      "Google Analytics",
+      "SEO",
+      "Canva"
+    ],
+    "layout": "name is two cities; employers include Florence and York; several city words"
+  },
+  {
+    "id": "cv-d13",
+    "cv": "Jordan Chester\njordan.chester@example.com\n\nQualified electrician (domestic and light commercial)\n\nWork\nElectrician, Whitlock & Sons Electrical, 2020 - present\nRewires, consumer unit upgrades, fault finding, EV charger installation, testing and inspection. I supervise one apprentice.\n\nApprentice electrician, Whitlock & Sons Electrical, 2017 - 2020\n\nQualifications\nLevel 3 Electrical Installation\n18th Edition\nInspection and testing certificate\nECS card\n\nClean driving licence, own hand tools. Happy to travel.",
+    "role": "Electrician",
+    "ok_roles": [
+      "Domestic Electrician",
+      "Electrical Installer",
+      "Maintenance Electrician",
+      "Electrical Fitter",
+      "EV Charger Installer"
+    ],
+    "city": null,
+    "country": null,
+    "years": 6,
+    "level": "senior",
+    "skills": [
+      "consumer unit upgrades",
+      "fault finding",
+      "EV charger installation",
+      "testing and inspection",
+      "18th Edition",
+      "Rewires"
+    ],
+    "layout": "no city or country anywhere; surname Chester is a city"
+  },
+  {
+    "id": "cv-d14",
+    "cv": "hi here is my cv can you find me a job\n\nSiobhán Kearney\nCork, Ireland\nsiobhan.kearney@example.com\n\nProfile\nAccounts payable specialist returning to work after a five year career break to look after my children and my dad. Updated my skills in 2026 with a part-time payroll and bookkeeping course.\n\nCareer break: 2021 - 2026\n(Volunteered as treasurer for the school parents' association 2023-2025)\n\nAccounts Payable Team Lead, Lee Valley Pharma Services, Cork\n2017 - 2021\nLed a team of 4, supplier reconciliations, SAP, month end.\n\nAccounts Payable Clerk, Harrington Freight, Limerick\n2012 - 2017\nInvoice processing (approx 600 a month), query handling.\n\nCourses: Payroll & Bookkeeping certificate 2026\nSkills: SAP, supplier reconciliations, invoice processing, month end, Excel, payroll",
+    "role": "Accounts Payable Specialist",
+    "ok_roles": [
+      "Accounts Payable Team Lead",
+      "Accounts Assistant",
+      "Accounts Payable Clerk",
+      "Payroll Administrator",
+      "Bookkeeper"
+    ],
+    "city": "Cork",
+    "country": "Ireland",
+    "years": 9,
+    "level": "senior",
+    "skills": [
+      "SAP",
+      "supplier reconciliations",
+      "invoice processing",
+      "month end",
+      "Excel",
+      "payroll"
+    ],
+    "layout": "chat message before the CV; five-year career break; two cities"
+  },
+  {
+    "id": "cv-d15",
+    "cv": "Megan Pugh\nCardiff\nmegan.pugh@example.com / 07700 900905\n\nCurrently (both part time)\n\nFlorist - Petal & Stem, Roath, Cardiff. Tues, Fri, Sat. Since May 2022.\nHand-tied bouquets, wedding and funeral arrangements, conditioning stock, ordering from the Dutch market, window displays.\n\nReceptionist - Parkview Dental Practice, Cardiff. Mon and Thurs. Since January 2025.\nBooking appointments, taking payments, answering the phone.\n\nBefore\nGarden centre assistant, Greenfingers, Newport, 2020-2022\n\nI would like a full time floristry job, ideally somewhere with a lot of wedding work.\n\nLevel 2 Certificate in Floristry (2022)\nSkills: hand-tied bouquets, wedding and funeral arrangements, window displays, customer service",
+    "role": "Florist",
+    "ok_roles": [
+      "Senior Florist",
+      "Floral Designer",
+      "Wedding Florist",
+      "Receptionist",
+      "Floristry Assistant"
+    ],
+    "city": "Cardiff",
+    "country": "United Kingdom",
+    "years": 4,
+    "level": "mid",
+    "skills": [
+      "Hand-tied bouquets",
+      "wedding and funeral arrangements",
+      "window displays",
+      "customer service",
+      "conditioning stock"
+    ],
+    "layout": "two concurrent part-time jobs; states floristry preference"
+  },
+  {
+    "id": "cv-d16",
+    "cv": "ADE BALOGUN — freelance camera operator / videographer\nLondon (SE15) | ade.balogun@example.com | 07700 900988 | showreel: example.com/ade-reel\n\nKit: Sony FX6, DJI Ronin, own lighting. Skills: multi-camera, live streaming, Premiere Pro, DaVinci Resolve, drone (A2 CofC), lighting\n\nSELECTED CREDITS (most recent first)\nNov 2026   2nd camera, charity gala, 1 night\nOct 2026   Shooter/editor, trainer launch for a sportswear startup, 3 days\nSept 2026  Multi-cam op, tech conference in Birmingham, 2 days\nJul 2026   Festival recap films, 4 days\nApr 2026   Corporate interviews x 14 for a law firm\nJan-Mar 2026  Camera assistant, factual TV pilot, 6 wks\n2025       ~40 bookings: weddings, music videos, council comms\nJun 2024   Live stream op, esports final, Glasgow\n2023-24    Wedding videography (own bookings), about 25 weddings\nSep 2021 - Dec 2022   Junior videographer (staff), Lantern Media\n\nBefore that: BA Film Production, 2021",
+    "role": "Videographer",
+    "ok_roles": [
+      "Camera Operator",
+      "Video Producer",
+      "Shooter Editor",
+      "Content Creator",
+      "Video Editor"
+    ],
+    "city": "London",
+    "country": "United Kingdom",
+    "years": 5,
+    "level": "senior",
+    "skills": [
+      "multi-camera",
+      "live streaming",
+      "Premiere Pro",
+      "DaVinci Resolve",
+      "drone",
+      "lighting"
+    ],
+    "layout": "many short freelance gigs; job cities that aren't home"
+  },
+  {
+    "id": "cv-d17",
+    "cv": "Geoffrey R. Whitworth CEng MICE\n14 Larch Close, Sheffield\ng.whitworth@example.com\n07700 900047\nDate of birth: 1967\n\nPERSONAL STATEMENT\nChartered civil engineer with over thirty years in highways, drainage and flood defence, in both local authority and consultancy. I am looking for a senior role, three or four days a week, where I can also bring on younger engineers.\n\nCAREER HISTORY\n2011 - date    Principal Engineer, Hallam Vale Consulting, Sheffield\n               Design lead on flood alleviation schemes up to £18m. NEC contract supervision. Public consultation.\n2001 - 2011    Senior Engineer, Highways, a South Yorkshire local authority\n1994 - 2001    Civil Engineer, Brampton Stott Partnership, Doncaster\n1989 - 1994    Graduate / Assistant Engineer, water authority\n\nQUALIFICATIONS\nBEng Civil Engineering, 1989\nChartered Engineer (MICE), 1995\n\nCOMPETENCIES\nFlood defence, highway design, drainage, NEC contracts, AutoCAD, Civil 3D, mentoring",
+    "role": "Principal Civil Engineer",
+    "ok_roles": [
+      "Civil Engineer",
+      "Senior Civil Engineer",
+      "Flood Risk Engineer",
+      "Highways Engineer",
+      "Drainage Engineer",
+      "Engineering Manager"
+    ],
+    "city": "Sheffield",
+    "country": "United Kingdom",
+    "years": 37,
+    "level": "senior",
+    "skills": [
+      "Flood defence",
+      "highway design",
+      "drainage",
+      "NEC contracts",
+      "AutoCAD",
+      "Civil 3D",
+      "mentoring"
+    ],
+    "layout": "over 55, 37-year history; old-style layout with date of birth"
+  },
+  {
+    "id": "cv-d18",
+    "cv": "Farah Siddiqui\nfarah.siddiqui@example.com | 07700 900152\nHome: Birmingham (happy to commute up to an hour; hybrid fine)\n\nProcurement Manager, 9 years\n\nCalder & Roe Retail — LONDON (hybrid, 2 days on site)\nProcurement Manager, 2023–present\nIndirect spend of £40m, supplier negotiation, tendering, contract management.\n\nPennine Utilities — Leeds\nCategory Buyer, 2020–2023\nIT and facilities categories. Saved £1.2m over three years.\n\nAshby Motor Components — Manchester\nBuyer → Senior Buyer, 2017–2020\n\nEducation: BA Business Management (University in Leicester), 2017\nMCIPS\n\nKey skills: supplier negotiation, tendering, contract management, category strategy, SAP Ariba",
+    "role": "Procurement Manager",
+    "ok_roles": [
+      "Category Manager",
+      "Senior Buyer",
+      "Procurement Lead",
+      "Sourcing Manager",
+      "Supply Chain Manager"
+    ],
+    "city": "Birmingham",
+    "country": "United Kingdom",
+    "years": 9,
+    "level": "senior",
+    "skills": [
+      "supplier negotiation",
+      "tendering",
+      "contract management",
+      "category strategy",
+      "SAP Ariba"
+    ],
+    "layout": "several employer cities; lives in Birmingham, listed only in header"
+  },
+  {
+    "id": "cv-d19",
+    "cv": "Wanjiru Kamau\nCurrently in Nairobi, Kenya. Relocating to Edinburgh in February 2027 (visa sorted, partner already there).\nwanjiru.kamau@example.com | example.com/wkamau\n\nBackend developer, 4 years\n\nExperience\nSoftware Engineer, Savanna Pay (fintech), Nairobi — Mar 2024 to present\n- Go and Python services for mobile money settlement\n- PostgreSQL, Kafka, AWS\n- On-call rota; wrote most of the incident runbooks\n\nJunior Developer, Tumaini Health Tech, Nairobi — Jan 2023 to Feb 2024\n- Django REST APIs for clinic scheduling\n\nEducation\nBSc Computer Science, 2022\n\nLooking for backend or platform roles in Edinburgh or remote within the UK.\n\nStack: Go, Python, Django, PostgreSQL, Kafka, AWS, Docker",
+    "role": "Backend Developer",
+    "ok_roles": [
+      "Software Engineer",
+      "Backend Engineer",
+      "Python Developer",
+      "Platform Engineer",
+      "Go Developer"
+    ],
+    "city": "Edinburgh",
+    "country": "United Kingdom",
+    "years": 4,
+    "level": "mid",
+    "skills": [
+      "Go",
+      "Python",
+      "Django",
+      "PostgreSQL",
+      "Kafka",
+      "AWS",
+      "Docker"
+    ],
+    "layout": "lives abroad, moving to a named UK city"
+  },
+  {
+    "id": "cv-d20",
+    "cv": "Page 1 of 2\nEDUCATION\nMBO Logistics\n2017\nSKILLS\nCustoms\ndocumentation\nIncoterms\nSAP\nTMS\nDutch,\nEnglish,\nGerman\nforklift certificate\n1\nSanne\nde\nVries\nLogistics\nCoordinator\nRotterdam,\nThe\nNetherlands\nsanne.devries@example.com\nWORK EXPERI ENCE\nLogistics Coordinator\nMaasport Forwarding B.V.\n2021 –\npresent\n• Plan sea and road\nfreight for 30+ cus-\ntomers\n• Prepare customs docu-\nmentation and track\nshipments\nPROFILE\nOrganised coordinator who likes\na busy desk.\nPage 2 of 2\nWarehouse Planner\nVan Dijk Cold Stores\n2017 – 2021\n• Scheduled inbound\nand outbound loads\n2",
+    "role": "Logistics Coordinator",
+    "ok_roles": [
+      "Freight Forwarder",
+      "Transport Planner",
+      "Supply Chain Coordinator",
+      "Shipping Coordinator",
+      "Warehouse Planner"
+    ],
+    "city": "Rotterdam",
+    "country": "Netherlands",
+    "years": 9,
+    "level": "senior",
+    "skills": [
+      "Customs",
+      "Incoterms",
+      "SAP",
+      "TMS",
+      "forklift certificate",
+      "German"
+    ],
+    "layout": "badly extracted PDF: words split across lines, headers out of order, page numbers"
+  },
+  {
+    "id": "cv-d21",
+    "cv": "ELOISE FERNSBY\nZOOKEEPER\nPAIGNTON, DEVON | ELOISE.FERNSBY@EXAMPLE.COM | 07700 900263\n\nAbout me\nI have been a keeper for five years, mostly primates and small mammals, and I am now looking for a senior keeper position.\n\nCurrent role: Keeper (Primates), Redcliff Wildlife Park, Paignton, April 2023 - present\nDaily husbandry, diet preparation, positive reinforcement training (lemurs and tamarins), enrichment design, keeper talks to the public, ZIMS records.\n\nPrevious: Trainee Keeper then Keeper, Moorland Animal Sanctuary, November 2021 - March 2023\n\nVolunteer: wildlife rescue, weekends, 2019 - 2021\n\nQualifications\nDiploma in Management of Zoo and Aquarium Animals (DMZAA), 2024\nBSc Zoology, 2021\nAlso: emergency first aid, driving licence",
+    "role": "Zookeeper",
+    "ok_roles": [
+      "Senior Zookeeper",
+      "Animal Keeper",
+      "Primate Keeper",
+      "Animal Care Technician",
+      "Wildlife Keeper"
+    ],
+    "city": "Paignton",
+    "country": "United Kingdom",
+    "years": 5,
+    "level": "senior",
+    "skills": [
+      "husbandry",
+      "diet preparation",
+      "positive reinforcement training",
+      "enrichment design",
+      "keeper talks",
+      "ZIMS records",
+      "first aid"
+    ],
+    "layout": "all-capitals header; unusual job"
+  },
+  {
+    "id": "cv-d22",
+    "cv": "Curriculum Vitae\tHarold Penn\nTown\tNorwich\nEmail\tharold.penn@example.com\nPhone\t07700 900374\n\nFrom\tTo\tJob title\tEmployer\tMain duties\n2019\tPresent\tFuneral Director\tAlderton & Daughter Funeral Services\tArranging funerals, supporting bereaved families, coroner and crematorium liaison\n2014\t2019\tFuneral Arranger\tAlderton & Daughter Funeral Services\tFirst meetings with families, paperwork, pre-paid plans\n2011\t2014\tFuneral Operative\tBroadland Memorials\tBearer, driving, care of the deceased\n\nQualification\tAwarding body\tYear\nDiploma in Funeral Directing\ttrade association\t2018\nFull clean driving licence\t\t2009\n\nSkills\tArranging funerals; supporting bereaved families; coroner and crematorium liaison; pre-paid plans; driving",
+    "role": "Funeral Director",
+    "ok_roles": [
+      "Funeral Arranger",
+      "Funeral Service Manager",
+      "Funeral Home Manager",
+      "Bereavement Coordinator"
+    ],
+    "city": "Norwich",
+    "country": "United Kingdom",
+    "years": 15,
+    "level": "senior",
+    "skills": [
+      "Arranging funerals",
+      "supporting bereaved families",
+      "coroner and crematorium liaison",
+      "pre-paid plans",
+      "driving"
+    ],
+    "layout": "table pasted with tabs; unusual job"
+  },
+  {
+    "id": "cv-d23",
+    "cv": "My name is Beatriz Carvalho Matos\nI live in Porto, Portugal\nemail: beatriz.matos@example.com\n\nI am looking a job in hotel. I am working since 6 years in hotels and I have many experience with guests.\n\nEXPERIENCE\nFrom 2022 until now - Front desk receptionist in Hotel Ribeira Azul, Porto. I make the check-in and check-out, I answer for the reservations in Opera system and when guest have a problem I resolve it. Sometimes I am doing the night shift alone.\n\n2020 to 2022 - I worked as housekeeper and after in the breakfast, in a guesthouse in Lisboa.\n\nSTUDIES\nCourse of tourism, finished in 2019\n\nLANGUAGES\nPortuguese (mother), English (good, I am still improving), Spanish (very good), French (little)\n\nI am person very responsible and I learn fast. Skills: check-in and check-out, Opera system, reservations, team work",
+    "role": "Hotel Receptionist",
+    "ok_roles": [
+      "Front Desk Receptionist",
+      "Front Office Agent",
+      "Guest Relations Agent",
+      "Night Receptionist",
+      "Guest Service Agent"
+    ],
+    "city": "Porto",
+    "country": "Portugal",
+    "years": 6,
+    "level": "senior",
+    "skills": [
+      "check-in and check-out",
+      "Opera system",
+      "reservations",
+      "team work",
+      "Spanish"
+    ],
+    "layout": "non-native English with grammar mistakes"
+  },
+  {
+    "id": "cv-d24",
+    "cv": "CHRISTOPHER ANAND-WELLS\nMelbourne, VIC, Australia\nchris.anandwells@example.com\nexample.com/in/canandwells\n\nEXECUTIVE PROFILE\nI am an operations leader with eighteen years in contact centres and customer service, the last eight of them running multi-site operations. I started on the phones at twenty-two selling home broadband, was bad at it for about three months, and have been interested ever since in why some teams make it easy for people to do good work and others don't. My strengths are turning around underperforming sites, building workforce plans that people can actually live with, and getting frontline insight in front of executives in a form they will act on. I am now looking for a Head of Customer Operations role in an organisation that treats service as part of the product and not as a cost to be squeezed.\n\nCORE CAPABILITIES\nContact centre operations | workforce planning | vendor management | change management | NPS and quality frameworks | P&L ownership | industrial relations | coaching and leadership development\n\nPROFESSIONAL EXPERIENCE\n\nSenior Operations Manager, Customer Care\nSouthern Cross Energy Retail, Melbourne | March 2021 - present\nAccountable for 260 staff across two sites (Melbourne and Geelong) plus an outsourced partner in Manila.\n- Lifted transactional NPS from -12 to +24 over two and a half years by redesigning the complaints pathway and giving team leaders authority to resolve billing disputes without escalation.\n- Reduced average speed to answer from 11 minutes to under 3 during the winter billing peak through a new workforce planning model and voluntary flexible rosters.\n- Own an annual operating budget of A$22 million. Delivered under budget three years running while improving attrition from 41% to 23%.\n- Led the migration to a cloud telephony platform and a new CRM with no unplanned outage. Change management was the hard part, not the technology.\n- Renegotiated the outsourcing contract, moving from cost per call to outcome-based measures.\n\nOperations Manager\nKookaburra Telecommunications, Melbourne | July 2018 - February 2021\n- Ran a 110-seat technical support floor.\n- Moved the whole operation to working from home in nine days in March 2020, including equipment, security sign-off and a daily huddle that survived long after it was needed.\n- Introduced a quality framework built around customer outcomes, replacing a 47-item checklist that nobody believed in.\n- Sat on the enterprise bargaining working group.\n\nTeam Leader, then Call Centre Manager (acting)\nBlueGum Insurance, Sydney | January 2013 - June 2018\n- Managed teams of 15 to 60 across claims and sales.\n- Built the graduate team leader program, which by 2018 had produced seven of the site's managers.\n- Acting manager for fourteen months during a restructure; kept engagement scores flat while headcount fell by a fifth, which I still count as one of the harder things I have done.\n\nCustomer Service Consultant and Senior Consultant\nKookaburra Telecommunications, Adelaide | 2008 - 2012\n- Inbound sales and retention; top ten retention consultant nationally in 2011.\n\nEDUCATION AND DEVELOPMENT\nGraduate Certificate in Business Administration, 2020\nDiploma of Leadership and Management, 2015\nLean Six Sigma Green Belt, 2019\nMental Health First Aid, refreshed 2025\n\nCOMMUNITY\nVolunteer phone counsellor training support for a regional helpline (2022 - present). Coach of an under-12s netball team that has not won a final but has a very good attendance rate.\n\nHOW I WORK\nI spend at least half a day a fortnight listening to live calls, and I ask my managers to do the same. It is the cheapest research any company has and the one most often skipped. I prefer a small number of measures that a new starter can understand on day one over a dashboard nobody reads. When something goes wrong on a shift I want to know what made the mistake easy to make before I want to know who made it. I am direct with vendors and unions alike, and I have found that sharing the numbers early, including the unflattering ones, saves weeks of argument later. Outside peak season I protect training time on the roster, because it is always the first thing to be borrowed and the last to be paid back.\n\nSELECTED ACHIEVEMENTS\n- Speaker, customer service industry forum, 2024: \"Stop measuring handle time first\"\n- Internal CEO award for the billing complaints redesign, 2023\n- Mentor to six team leaders, four since promoted\n\nREFEREES\nAvailable on request, including a former direct report, which I think is the more useful reference.",
+    "role": "Senior Operations Manager",
+    "ok_roles": [
+      "Head of Customer Operations",
+      "Customer Service Manager",
+      "Contact Centre Manager",
+      "Operations Manager",
+      "Head of Customer Service",
+      "Call Centre Manager"
+    ],
+    "city": "Melbourne",
+    "country": "Australia",
+    "years": 18,
+    "level": "senior",
+    "skills": [
+      "workforce planning",
+      "vendor management",
+      "change management",
+      "P&L ownership",
+      "industrial relations",
+      "coaching",
+      "Contact centre operations"
+    ],
+    "layout": "very long (700+ words); several cities; volunteer and coaching noise"
+  },
+  {
+    "id": "cv-d25",
+    "cv": "Leila Haddad\nProduct Manager @ Fernweh Software | B2B SaaS | ex-Customer Success\nBerlin, Germany · Contact info\n500+ connections\n\nAbout\nI build tools for people who'd rather not be using them (expense software, mostly). Previously in customer success, so I still read every support ticket.\n…see more\n\nExperience\nProduct Manager\nFernweh Software · Full-time\nJan 2024 - Present · 3 yrs\nBerlin, Germany · Hybrid\nRoadmapping, user research and A/B testing for the expenses module.\n\nCustomer Success Manager\nKettle Cloud · Full-time\nAug 2020 - Dec 2023 · 3 yrs 5 mos\nAmsterdam, Netherlands\n\nEducation\nMSc Management\n2018 - 2020\n\nSkills\nProduct Management\nEndorsed by 14 colleagues\nRoadmapping\nUser Research\nSQL\nShow all 12 skills\n\nActivity\n1,204 followers\nLeila reposted this\n\"Hiring! We're looking for a Senior UX Designer in Hamburg...\"\n\nPeople also viewed",
+    "role": "Product Manager",
+    "ok_roles": [
+      "Product Owner",
+      "Senior Product Manager",
+      "Technical Product Manager",
+      "Customer Success Manager"
+    ],
+    "city": "Berlin",
+    "country": "Germany",
+    "years": 3,
+    "level": "mid",
+    "skills": [
+      "Product Management",
+      "Roadmapping",
+      "User Research",
+      "A/B testing",
+      "SQL"
+    ],
+    "layout": "LinkedIn profile paste with UI clutter and a reposted job ad"
+  }
+]

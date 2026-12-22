@@ -1,0 +1,609 @@
+[
+ {
+  "id": "cv-b01",
+  "cv": "Priyanka Raghunathan\nSenior Software Engineer\n\nHyderabad, India | priyanka.raghunathan@example.com | github: example.com/praghu\n\nSUMMARY\nEngineer with 9 years building payment and ledger systems. I like boring, reliable code and I am happiest when an on-call week is quiet.\n\nEXPERIENCE\n\nSenior Software Engineer, Kestrelpay Technologies (Hyderabad)\nMar 2021 – Present\n• Led a team of 4 rewriting the settlement service in Java and Spring Boot; nightly run went from 5 hrs to 40 min\n• Introduced contract testing between 11 microservices\n• Mentor two graduate hires\n\nSoftware Engineer, Bluepeak Softworks, Pune\nJul 2017 – Feb 2021\n• Built REST APIs for a logistics client, PostgreSQL, Redis, Kafka\n• Migrated legacy cron jobs to event-driven consumers\n\nSKILLS\nJava, Spring Boot, Kafka, PostgreSQL, Redis, Docker, Kubernetes (working knowledge), system design\n\nEDUCATION\nB.Tech Computer Science, 2017 — 8.6 CGPA",
+  "role": "Senior Software Engineer",
+  "ok_roles": [
+   "Software Engineer",
+   "Backend Engineer",
+   "Java Developer",
+   "Engineering Lead"
+  ],
+  "city": "Hyderabad",
+  "country": "India",
+  "years": 9,
+  "level": "senior",
+  "skills": [
+   "Java",
+   "Spring Boot",
+   "Kafka",
+   "PostgreSQL",
+   "Redis",
+   "system design"
+  ],
+  "layout": "two Indian cities, older job in Pune, current city Hyderabad"
+ },
+ {
+  "id": "cv-b02",
+  "cv": "RESUME\n\nCallum Pryce\n14 Brynmor Terrace, Swansea SA2 0QH\n07700 900214   callum.pryce@example.com\nPortfolio - example.com/callumbuilds\n\nAbout me\nSelf taught front end developer, finished a 16 week bootcamp in June 2026. Before that I worked in a phone shop for three years which taught me to explain tecnical stuff to people who dont care about it. Looking for my first developer role in Swansea or remote.\n\nProjects\n- Gig listings site for local bands (React, TypeScript, Tailwind CSS)\n- Recipe scaler that works offline, plain JavaScript and HTML/CSS\n- Rebuilt my uncles garage website, now loads in under 2 secs\n\nWork\nFreelance web developer (part time)  Jul 2026 - now\nTwo small client sites, Git and Netlify\n\nSales Advisor, Dial Up Mobile, 2023 - 2026\nTill, upgrades, complaints\n\nEducation\nFront-End Web Development Bootcamp, Harbourside Code School, 2026\nA levels: Maths (C), ICT (B), Media (B)\n\nHobbies: bass guitar, 5-a-side",
+  "role": "Junior Frontend Developer",
+  "ok_roles": [
+   "Frontend Developer",
+   "Web Developer",
+   "Junior Web Developer",
+   "React Developer"
+  ],
+  "city": "Swansea",
+  "country": "United Kingdom",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "React",
+   "TypeScript",
+   "Tailwind CSS",
+   "JavaScript",
+   "Git"
+  ],
+  "layout": "career changer; most work history is retail sales"
+ },
+ {
+  "id": "cv-b03",
+  "cv": "Tobias Lindqvist-Meyer\ntobias.lm@example.com · Leipzig · example.com/tlm\n\nWork history\n\n04/2023 – today\nBackend developer, Havelwerk GmbH, Leipzig\nOrder management platform for mid-sized furniture retailers. Go services behind gRPC, PostgreSQL, RabbitMQ. I own the inventory service\nand the nightly reconciliation. Cut p95 latency of the stock endpoint from\n900ms to 120ms mostly by fixing three bad queries.\n\n09/2022 – 03/2023\nWorking student, Havelwerk GmbH\nInternal tooling in Python. Wrote a script that compared warehouse exports with the order database, which the\nsupport team still uses every morning.\n\nStudies\nM.Sc. Informatics, 2020–2022\nB.Sc. Informatics, 2017–2020\n\nTechnologies\nGo, Python, gRPC, PostgreSQL, RabbitMQ, Docker, GitLab CI, Terraform (a bit)\n\nLanguages\nGerman (native), English (C1), Swedish (B1)\n\nOther\nI help run a monthly Go meetup in Leipzig and sometimes give short talks, mostly about mistakes I\nhave made with database indexes.",
+  "role": "Backend Engineer",
+  "ok_roles": [
+   "Backend Developer",
+   "Software Engineer",
+   "Go Developer",
+   "Software Developer"
+  ],
+  "city": "Leipzig",
+  "country": "Germany",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "Go",
+   "Python",
+   "gRPC",
+   "PostgreSQL",
+   "RabbitMQ",
+   "Docker"
+  ],
+  "layout": "no title line, broken line wraps, numeric month dates"
+ },
+ {
+  "id": "cv-b04",
+  "cv": "Niamh O'Sullivan-Barry | DevOps / Platform\nGalway, Ireland | niamh.osb@example.com\n\n10+ yrs keeping things up.\n\nNow: Lead DevOps Engineer, Atlantic Cloudworks (2020-present). AWS, Terraform, Kubernetes, Argo CD. Run the incident process for 6 teams.\nBefore: Systems Administrator, Corrib Data Services (2016-2020). Linux, Ansible, Jenkins.\n\nCerts: AWS Solutions Architect Professional, CKA\n\nHappy to talk about on-call culture, cost cutting (took 30% off one cloud bill) and hiring.",
+  "role": "Lead DevOps Engineer",
+  "ok_roles": [
+   "DevOps Engineer",
+   "Platform Engineer",
+   "Site Reliability Engineer",
+   "Cloud Engineer",
+   "Infrastructure Lead"
+  ],
+  "city": "Galway",
+  "country": "Ireland",
+  "years": 10,
+  "level": "senior",
+  "skills": [
+   "AWS",
+   "Terraform",
+   "Kubernetes",
+   "Argo CD",
+   "Linux",
+   "Ansible",
+   "Jenkins"
+  ],
+  "layout": "very short, inline 'Now/Before' history"
+ },
+ {
+  "id": "cv-b05",
+  "cv": "Devon Ashworth - Columbus, OH 43201 - devon.ashworth@example.com - (614) 555-0142\n\nObjective: entry level QA / software testing position\n\nGame tester (contract), Pixel Orchard, May 2026–Aug 2026. Logged 200+ bugs in Jira, wrote repro steps, regression passes before each build.\nBarista, 2023–2026.\n\nISTQB Foundation certificate (2026). Some Selenium and Postman from online courses. Associate degree in IT, 2025.\nAvailable immediately, fine with onsite or hybrid.",
+  "role": "QA Tester",
+  "ok_roles": [
+   "Junior QA Tester",
+   "Software Tester",
+   "QA Analyst",
+   "Games Tester",
+   "Junior Test Engineer"
+  ],
+  "city": "Columbus",
+  "country": "United States",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "Jira",
+   "Selenium",
+   "Postman",
+   "regression"
+  ],
+  "layout": "short; only 4 months relevant work, barista job alongside"
+ },
+ {
+  "id": "cv-b06",
+  "cv": "AMARA OKONJO-BLAKE\nLeeds LS6  •  amara.ob@example.com  •  07700 900587  •  linkedin: example.com/in/amaraob\n\nPROFILE\nMaths graduate who enjoys turning messy spreadsheets into something a manager can actually read. Nine months in my first analyst role.\n\nEMPLOYMENT\n\nJunior Data Analyst                                                 Mar 2026 - Present\nNorthgate Homes Housing Association, Leeds\n* Weekly repairs dashboard in Power BI used by 30 staff\n* Wrote SQL to find duplicate tenancy records (about 1,400 of them!)\n* Automated a monthly Excel report that used to take two days\n\nStudent Ambassador                                                  2023 - 2025\nUniversity open days, campus tours\n\nEDUCATION\nBSc Mathematics, 2:1, 2025\nDissertation: modelling bus punctuality with regression in R\n\nSKILLS\nSQL | Power BI | Excel (pivot tables, Power Query) | R | basic Python\n\nINTERESTS\nNetball, baking, pub quizzes",
+  "role": "Junior Data Analyst",
+  "ok_roles": [
+   "Data Analyst",
+   "Reporting Analyst",
+   "BI Analyst",
+   "Business Intelligence Analyst"
+  ],
+  "city": "Leeds",
+  "country": "United Kingdom",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "SQL",
+   "Power BI",
+   "Excel",
+   "Power Query",
+   "Python"
+  ],
+  "layout": "right-aligned dates padded with spaces"
+ },
+ {
+  "id": "cv-b07",
+  "cv": "Sanne de Vries-Hakimi                                  sanne.dvh@example.com\nUtrecht, Netherlands                                   example.com/sannedata\n\nProfile\nData engineer, 7 years. I build pipelines that analysts trust.\n\nExperience\n\nSenior Data Engineer — Meerkoet Energy\nJan 2022 - present\n• Designed the lakehouse on Databricks for smart-meter data (2bn rows/month)\n• Replaced 60 hand-written scripts with dbt models and tests\nSKILLS\nPython\nSQL\nApache Spark\nAirflow\ndbt\nDatabricks\nAzure\nLANGUAGES\nDutch, English, Farsi\nCERTIFICATIONS\nAzure Data Engineer Associate\n• Own the Airflow deployment and the on-call rota\n• Coach two analysts moving into engineering\n\nData Engineer — Lumen Retail Group\nSept 2019 - Dec 2021\n• Spark jobs for stock forecasting inputs\n• Moved warehouse from on-prem SQL Server to Azure\n\nEducation\nMSc Business Informatics, 2019\nBSc Information Science, 2017",
+  "role": "Senior Data Engineer",
+  "ok_roles": [
+   "Data Engineer",
+   "Analytics Engineer",
+   "Big Data Engineer",
+   "Data Platform Engineer"
+  ],
+  "city": "Utrecht",
+  "country": "Netherlands",
+  "years": 7,
+  "level": "senior",
+  "skills": [
+   "Python",
+   "SQL",
+   "Apache Spark",
+   "Airflow",
+   "dbt",
+   "Databricks",
+   "Azure"
+  ],
+  "layout": "two-column PDF: sidebar lands mid-way through a job's bullets"
+ },
+ {
+  "id": "cv-b08",
+  "cv": "Wei-Lin Chaudhry\nData Scientist\nWaterloo, ON  N2L 3G1\nwlchaudhry@example.com | example.com/wlc | (519) 555-0177\n\nWHAT I DO\nI build and ship models that help an insurer price risk and spot odd claims.\n\nWHERE I'VE DONE IT\n\nData Scientist, Maplecrest Mutual — August 2023 to present\n  - Gradient boosted claim-severity model (XGBoost), now in production\n  - Ran A/B tests on renewal letter wording; 3.1% lift in retention\n  - Present results to underwriting monthly\n\nResearch Assistant, university statistics lab — 2022 to 2023\n  - Bayesian hierarchical models in Stan\n  - Tutored second year probability, two terms\n\nSIDE THINGS\nI keep a small blog about forecasting mistakes and volunteer once a month doing analysis for a local food bank (mostly working out when the donations dip).\n\nEDUCATION\nMMath Statistics, 2023\nBSc Actuarial Science, 2021\n\nTOOLBOX\nPython, pandas, scikit-learn, XGBoost, SQL, Stan, MLflow, A/B testing",
+  "role": "Data Scientist",
+  "ok_roles": [
+   "Statistician",
+   "Machine Learning Engineer",
+   "Quantitative Analyst",
+   "Risk Analyst"
+  ],
+  "city": "Waterloo",
+  "country": "Canada",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "Python",
+   "pandas",
+   "scikit-learn",
+   "XGBoost",
+   "SQL",
+   "Stan",
+   "MLflow"
+  ],
+  "layout": "country only implied by province code ON"
+ },
+ {
+  "id": "cv-b09",
+  "cv": "Arjun Venkataraman\narjunv@example.com  |  Pune  |  example.com/arjun-ml\n\nEXPERIENCE\n\nMachine Learning Engineer\nSaffron Vision Labs | 06/2023 - Present\n- trained defect detection models (PyTorch) for a textile manufacturer, recall 0.94\n- served with TorchServe on Kubernetes, added drift monitoring\n- quantised models with ONNX to run on edge devices\n\nSoftware Engineer Intern\nSaffron Vision Labs | 01/2023 - 05/2023\n- labelling tool in FastAPI\n- cleaned and annotated 40k fabric images with the QA floor staff\n\nPROJECTS\nCrop leaf disease classifier for a college competition, finished second. Small Android demo, runs offline on a cheap phone.\n\nPUBLICATIONS\nCo-author, workshop paper on synthetic data for fabric defects (2025)\n\nSKILLS\nPython, PyTorch, OpenCV, ONNX, Kubernetes, FastAPI, MLOps\n\nEDUCATION\nB.E. Electronics & Telecommunication, 2023",
+  "role": "Machine Learning Engineer",
+  "ok_roles": [
+   "Computer Vision Engineer",
+   "ML Engineer",
+   "AI Engineer",
+   "Data Scientist",
+   "MLOps Engineer"
+  ],
+  "city": "Pune",
+  "country": "India",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "Python",
+   "PyTorch",
+   "OpenCV",
+   "ONNX",
+   "Kubernetes",
+   "FastAPI",
+   "MLOps"
+  ],
+  "layout": "country never written, only the city Pune"
+ },
+ {
+  "id": "cv-b10",
+  "cv": "CURRICULUM VITAE\n\nName: Farhan Siddiqui-Rowe\nAddress: 3 Cobden Court, Reading RG1 7XS\nEmail: farhan.sr@example.com\nMobile: 07700 900836\n\nKey skills\nSplunk, Microsoft Sentinel, incident response, phishing analysis, vulnerability management, Nessus, Wireshark, PowerShell\n\nCareer\n\nCyber Security Analyst (SOC Tier 2)\nIronvale Managed Services, Reading\nOctober 2024 to date\nTriage and escalate alerts for 14 clients. Wrote Sentinel detection rules that cut false positives by a third. Run phishing simulation campaigns.\n\nSOC Analyst (Tier 1)\nIronvale Managed Services\nSeptember 2023 to September 2024\n\nIT Helpdesk Assistant\nThamesfield Academy Trust\n2021 to 2023\n\nQualifications\nCompTIA Security+ (2023)\nBlue Team Level 1 (2025)\nHND Computing\n\nOther information\nRight to work in the UK, eligible for SC clearance. I run a home lab and do TryHackMe most weekends. Happy to work a shift pattern including nights, though I would prefer a move towards detection engineering over the next couple of years.",
+  "role": "Cyber Security Analyst",
+  "ok_roles": [
+   "SOC Analyst",
+   "Information Security Analyst",
+   "Security Operations Analyst",
+   "Cyber Security Engineer"
+  ],
+  "city": "Reading",
+  "country": "United Kingdom",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "Splunk",
+   "Microsoft Sentinel",
+   "incident response",
+   "phishing analysis",
+   "Nessus",
+   "Wireshark",
+   "PowerShell"
+  ],
+  "layout": "earlier helpdesk years should not count toward security; 'Reading' is also a verb"
+ },
+ {
+  "id": "cv-b11",
+  "cv": "Kacper Wiśniewski\nDundee\nkacper.w@example.com\n07700 900462\n\nI fix laptops, printers, and passwords. IT apprentice at Tayside Print Co since Feb 2026: Windows 11, Microsoft 365 admin, Active Directory, ticketing in Freshdesk, imaging new machines.\nBefore: warehouse picker.\nCollege: HNC Computing (part time, ongoing). CompTIA A+.\nFull driving licence.\nLooking to stay in first line support and work towards networking later on.",
+  "role": "IT Support Technician",
+  "ok_roles": [
+   "IT Apprentice",
+   "IT Helpdesk Technician",
+   "1st Line Support Engineer",
+   "Desktop Support Technician",
+   "Service Desk Analyst"
+  ],
+  "city": "Dundee",
+  "country": "United Kingdom",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "Windows 11",
+   "Microsoft 365 admin",
+   "Active Directory",
+   "Freshdesk",
+   "CompTIA A+"
+  ],
+  "layout": "short, no title line or headings, job buried in prose"
+ },
+ {
+  "id": "cv-b12",
+  "cv": "Marisol Echeverría-Grant\nAustin, TX | marisol.eg@example.com | 512-555-0119 | example.com/in/marisoleg\n\nAbout\nProduct leader who came up through customer support, so I still read the tickets. 8 years in product.\n\nExperience\nGroup Product Manager\nFernlight Health · Full-time\nApr 2023 - Present · 3 yrs 9 mos\nAustin, Texas (Hybrid)\nOwn the patient scheduling and billing product lines. Manage 3 PMs. Set quarterly OKRs with engineering and design. Launched self-serve rescheduling, which reduced no-shows 18%.\n\nSenior Product Manager\nFernlight Health · Full-time\nJan 2021 - Mar 2023 · 2 yrs 3 mos\n\nProduct Manager\nCartwheel Commerce\nDec 2018 - Dec 2020 · 2 yrs 1 mo\nCheckout and payments. Ran discovery interviews and a lot of A/B testing.\n\nCustomer Support Lead\nCartwheel Commerce\n2016 - 2018\n\nEducation\nBA Sociology\n\nSkills\nRoadmapping · OKRs · User research · A/B testing · SQL · Stakeholder management\n\nShow all 23 skills",
+  "role": "Group Product Manager",
+  "ok_roles": [
+   "Product Manager",
+   "Senior Product Manager",
+   "Head of Product",
+   "Product Lead"
+  ],
+  "city": "Austin",
+  "country": "United States",
+  "years": 8,
+  "level": "senior",
+  "skills": [
+   "Roadmapping",
+   "OKRs",
+   "A/B testing",
+   "SQL",
+   "Stakeholder management"
+  ],
+  "layout": "LinkedIn paste with durations, repeated employer, 'Show all skills' junk"
+ },
+ {
+  "id": "cv-b13",
+  "cv": "Hollis Adebayo-Finch\nUX DESIGNER\n\nBristol  .  hollis.af@example.com  .  portfolio: example.com/hollisux\n\nPROFILE\nI design services that don't make people phone up to ask what happens next.\n\nEXPERIENCE\n\nUX Designer, Severnside Digital Agency (2024 – present)\n• End to end design for council and charity clients\n• Moderated usability testing with 60+ participants, incl.\nTOOLS\nFigma\nFigJam\nMiro\nMaze\nHTML & CSS basics\nSTRENGTHS\nAccessibility (WCAG 2.2)\nFacilitation\nscreen reader users\n• Built a shared component library in Figma\n\nJunior UX Designer, Tallow & Co (2022 – 2024)\n• Wireframes and prototypes for a banking app onboarding flow\n• Ran card sorting and user interviews\n• Wrote up findings in plain English so developers would read them\n\nEDUCATION\nBA (Hons) Psychology, 2021\nUX Design diploma, evening course, 2022\n\nSIDE PROJECT\nRedesigned the booking form for my local community pool. They actually used it.",
+  "role": "UX Designer",
+  "ok_roles": [
+   "Product Designer",
+   "UX/UI Designer",
+   "UX Researcher",
+   "Interaction Designer",
+   "Service Designer"
+  ],
+  "city": "Bristol",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "Figma",
+   "Miro",
+   "usability testing",
+   "prototypes",
+   "WCAG 2.2",
+   "card sorting"
+  ],
+  "layout": "two-column: sidebar splits a sentence in half"
+ },
+ {
+  "id": "cv-b14",
+  "cv": "THEA MARCHBANKS\ngraphic design / art direction\nNorwich, NR2\nthea@example.com — example.com/thea-makes\n\nSELECTED CLIENTS: regional breweries, two museums, a seed company, the odd festival\n\nPOSITIONS\n\nSenior Graphic Designer, Wensum Studio, 2019–now\nLead on branding and packaging. Art direct photo shoots. Look after two juniors.\n\nGraphic Designer, Fieldfare Publishing, 2014–2019\nBook covers, catalogues, point of sale\n\nFreelance, 2013–2014\nPosters, menus, a surprising number of wedding invitations\n\nSOME THINGS I'M PROUD OF\nA can range that got a brewery into two national supermarkets.\nWayfinding and exhibition graphics for a small maritime museum, delivered on a tiny budget.\nBringing our proofing process down from five rounds to two.\n\nTRAINING\nBA Graphic Communication, 2013\nShort course in letterpress, 2018\n\nSOFTWARE & CRAFT\nInDesign, Illustrator, Photoshop, typography, packaging, print production, a bit of After Effects",
+  "role": "Senior Graphic Designer",
+  "ok_roles": [
+   "Graphic Designer",
+   "Art Director",
+   "Brand Designer",
+   "Packaging Designer",
+   "Design Lead"
+  ],
+  "city": "Norwich",
+  "country": "United Kingdom",
+  "years": 13,
+  "level": "senior",
+  "skills": [
+   "InDesign",
+   "Illustrator",
+   "Photoshop",
+   "typography",
+   "packaging",
+   "print production"
+  ],
+  "layout": "'Illustrator' is software here, not the job; lowercase title line"
+ },
+ {
+  "id": "cv-b15",
+  "cv": "hey here's my cv\n\nJaylen Mbeki-Carter\njaylen.mc@example.com\n07700 900095\nSheffield S3\n\nJunior Graphic Designer looking for studio role!!\n\nEducation\nBA Graphic Design, 2:1, graduated July 2026\n\nExperiance\nDesign Intern - Steel City Signs (Aug 2026 - Oct 2026)\nmade vinyl and shopfront artwork, prepared files for print, delt with customers proofs\n\nVolunteer - student radio, posters and merch (2024-2026)\ndid about 25 posters and a tshirt that sold out (only 40 but still)\n\nPart time at a cinema (still there)\n\nSkills\nAdobe Illustrator\nPhotoshop\nInDesign\nscreen printing\nCanva\nlettering\n\nPortfolio: example.com/jaylendraws\n\nI am happy to start at the bottom, do artworking, resizing, whatever is needed. I learn fast and take feedback well. Can get to Leeds or Rotherham too, no problem.",
+  "role": "Junior Graphic Designer",
+  "ok_roles": [
+   "Graphic Designer",
+   "Junior Designer",
+   "Design Intern",
+   "Artworker",
+   "Junior Artworker"
+  ],
+  "city": "Sheffield",
+  "country": "United Kingdom",
+  "years": 0,
+  "level": "junior",
+  "skills": [
+   "Adobe Illustrator",
+   "Photoshop",
+   "InDesign",
+   "screen printing",
+   "Canva"
+  ],
+  "layout": "chatty preamble, typos, current job is unrelated cinema work"
+ },
+ {
+  "id": "cv-b16",
+  "cv": "Ines Carvalho-Brandt\nillustrator + 2D animator\nBased in Hamburg · available for remote work\nines.cb@example.com · example.com/inesanimates\n\nRecent work\n\n2025  Character animation, 'The Tide Clock', 6 x 4 min children's shorts (Toon Boom)\n2024  Editorial illustrations for a science magazine, 11 issues\n2024  Explainer animations for a public transport company\n2023  Picture book, 32 pages, for a small independent press\n2022  Junior animator, Studio Kranich (Jun 2022 – Dec 2022)\n\nFreelance since January 2023. I usually work directly with producers or art editors, from rough boards through to final files, and I am used to tight print and broadcast deadlines.\n\nExhibitions & extras\nGroup show of picture book art, Hamburg, 2025. Occasional workshop leader for teenagers (flipbooks, mostly chaos).\n\nTools: Toon Boom Harmony, After Effects, Procreate, Photoshop, storyboarding, character design\nLanguages: Portuguese, German, English\nTraining: Diploma in Animation, 2021",
+  "role": "Illustrator",
+  "ok_roles": [
+   "2D Animator",
+   "Animator",
+   "Freelance Illustrator",
+   "Motion Designer",
+   "Storyboard Artist"
+  ],
+  "city": "Hamburg",
+  "country": "Germany",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "Toon Boom Harmony",
+   "After Effects",
+   "Procreate",
+   "storyboarding",
+   "character design"
+  ],
+  "layout": "project list by year instead of jobs; country not stated"
+ },
+ {
+  "id": "cv-b17",
+  "cv": "Rhys Pemberton, video editor, Falmouth\nrhyspem@example.com\nreel: example.com/rhyscuts\n\nEditor at Gullwing Films since summer 2023. Promos, short docs, social cut-downs. Premiere Pro, DaVinci Resolve, colour grading, some After Effects. Previously runner / edit assistant there for a year (2022-23). Film degree 2022. I own a drone (A2 CofC).\nHappy to travel for shoots, quick turnarounds are fine, day rate if freelance stuff comes up.",
+  "role": "Video Editor",
+  "ok_roles": [
+   "Editor",
+   "Video Producer",
+   "Content Editor",
+   "Post-Production Editor",
+   "Videographer"
+  ],
+  "city": "Falmouth",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "Premiere Pro",
+   "DaVinci Resolve",
+   "colour grading",
+   "After Effects"
+  ],
+  "layout": "very short, comma header, vague dates"
+ },
+ {
+  "id": "cv-b18",
+  "cv": "Rosalind Achterberg\nHebden Bridge, West Yorkshire HX7\nrosalind.writes@example.com\n07700 900678\n\nWords for brands that would like to sound like people.\n\nWhere I've been\n\nHead of Copy — Moorland & Main, Manchester (hybrid). 2021 to present.\nI set tone of voice for around a dozen accounts, edit a team of four writers, and still write the headlines when nobody else wants to. Recent: a campaign for a building society that got letters. Nice ones.\n\nSenior Copywriter — Brightmoss Creative. 2017 – 2021.\nRetail and charity. Direct mail, radio scripts, web.\n\nCopywriter — in-house at a garden centre chain. 2013 – 2017.\nCatalogues, packaging, 4,000 plant descriptions.\n\nBefore all that: bookseller.\n\nThings I'm good at\ntone of voice · long-form · scriptwriting · editing · UX writing · pitching\n\nEducation: BA English Literature, 2011\nPortfolio on request or at example.com/rosalind",
+  "role": "Head of Copy",
+  "ok_roles": [
+   "Senior Copywriter",
+   "Copywriter",
+   "Content Lead",
+   "Creative Copywriter",
+   "Content Writer"
+  ],
+  "city": "Hebden Bridge",
+  "country": "United Kingdom",
+  "years": 13,
+  "level": "senior",
+  "skills": [
+   "tone of voice",
+   "scriptwriting",
+   "editing",
+   "UX writing",
+   "pitching"
+  ],
+  "layout": "no name-adjacent title; employer city Manchester differs from home town"
+ },
+ {
+  "id": "cv-b19",
+  "cv": "Zainab Hussain-Whitlock\nSocial Media Manager | Content Creator | Community\nLondon E8\n07700 900301 | zainab.hw@example.com | example.com/zainabsocial\n\n• Grew a skincare brand's Instagram from 12k to 85k in 18 months\n• Short-form video, shot and edited on phone\n• £40k/quarter paid social budget\n\nEXPERIENCE\n\nSocial Media Manager\nPetal & Pore, London\nMay 2024 – Present\n\nSocial Media Executive\nThe Loud Fork (restaurant group)\nJune 2022 – April 2024\n\nMarketing intern, summer 2021\n\nIn my current role I plan the month, shoot twice a week, reply to DMs, brief creators and report to the founder every Monday. Previously I looked after six restaurant accounts at once, including openings and the odd angry review.\n\nSKILLS\ncontent calendars, community management, Meta Business Suite, paid social, influencer outreach, CapCut, Sprout Social, copywriting\n\nEDUCATION\nBA Media and Communications, 2022",
+  "role": "Social Media Manager",
+  "ok_roles": [
+   "Social Media Executive",
+   "Content Creator",
+   "Community Manager",
+   "Social Media Strategist",
+   "Digital Marketing Manager"
+  ],
+  "city": "London",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "content calendars",
+   "community management",
+   "Meta Business Suite",
+   "paid social",
+   "influencer outreach",
+   "CapCut"
+  ],
+  "layout": "multi-title headline; achievements above experience"
+ },
+ {
+  "id": "cv-b20",
+  "cv": "Curriculum Vitae\n------------------\nSiobhan Mac Giolla\n22 Harbour View, Galway, H91 XY00, Ireland\nsiobhan.macg@example.com\n\nCareer objective\nTo secure a role as a Digital Marketing Executive where I can use my degree and placement experience.\n\nEducation\n2022 - 2026   BComm (Marketing), second class honours grade 1\n\nWork experience\nDigital Marketing Assistant, Clada Outdoor Gear\nSept 2026 - present (6 month contract)\n- Schedule email campaigns in Mailchimp\n- Report on Google Analytics 4 each Friday\n- Update product pages in Shopify\n\nMarketing Placement Student, a regional credit union\nJan 2025 - Aug 2025\n- Social posts, event stands, member survey\n\nWaitress, summers 2021-2024\n\nSkills\nMailchimp, Google Analytics 4, Google Ads (Skillshop certified), Shopify, Canva, SEO basics\n\nInterests\nSea swimming, camogie, running the social page for my local club\n\nReferees available on request",
+  "role": "Digital Marketing Executive",
+  "ok_roles": [
+   "Digital Marketing Assistant",
+   "Marketing Executive",
+   "Marketing Assistant",
+   "Email Marketing Executive",
+   "Marketing Coordinator"
+  ],
+  "city": "Galway",
+  "country": "Ireland",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "Mailchimp",
+   "Google Analytics 4",
+   "Google Ads",
+   "Shopify",
+   "Canva",
+   "SEO"
+  ],
+  "layout": "stated target role differs slightly from current assistant title"
+ },
+ {
+  "id": "cv-b21",
+  "cv": "Bartholomew Okafor\nbart.okafor@example.com\nHalifax, Nova Scotia\n\nSEO Specialist, Saltbox Digital (2023-present): technical audits, keyword research, Screaming Frog, Ahrefs, Search Console. Took a tourism client from page 4 to top 3 for 40 terms.\nContent writer, freelance (2021-2023).\nBA Journalism, 2021.\n\nLooking to stay in Halifax or go fully remote. Comfortable presenting results to clients who don't care what a canonical tag is.",
+  "role": "SEO Specialist",
+  "ok_roles": [
+   "SEO Executive",
+   "SEO Analyst",
+   "Digital Marketing Specialist",
+   "SEO Consultant"
+  ],
+  "city": "Halifax",
+  "country": "Canada",
+  "years": 3,
+  "level": "mid",
+  "skills": [
+   "technical audits",
+   "keyword research",
+   "Screaming Frog",
+   "Ahrefs",
+   "Search Console"
+  ],
+  "layout": "short; Halifax is Nova Scotia, not West Yorkshire"
+ },
+ {
+  "id": "cv-b22",
+  "cv": "Imogen Vasquez-Holloway\nStroud, Glos  |  imogen.vh@example.com  |  07700 900749\n\nPR Account Executive\n\nI'm an account exec at a small agency with mostly food, farming and sustainability clients. I write press releases that journalists actually open (sometimes) and I'm not scared of picking up the phone.\n\nCurrent role\nAccount Executive, Hedgerow Communications, Stroud — January 2026 – present\n o Drafted 30+ press releases; coverage in regional press and two trade titles\n o Build media lists, monitor coverage, write the monthly client report\n o Helped run a farm open day with 900 visitors\n\nPreviously\nComms Intern, a wildlife charity, June–Sept 2025\nBar staff, 2022–2025\n\nEducation\nBA Public Relations, 1st class, 2025\n\nSkills\npress releases, media relations, Cision, coverage reports, event support, AP and house style, Canva",
+  "role": "PR Account Executive",
+  "ok_roles": [
+   "Account Executive",
+   "PR Assistant",
+   "Communications Assistant",
+   "Communications Officer",
+   "Press Officer"
+  ],
+  "city": "Stroud",
+  "country": "United Kingdom",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "press releases",
+   "media relations",
+   "Cision",
+   "coverage reports",
+   "event support",
+   "Canva"
+  ],
+  "layout": "'Account Executive' could be misread as sales; 'o' used as bullet"
+ },
+ {
+  "id": "cv-b23",
+  "cv": "Dr. Anneliese Koroma-Fischer\nResearch Scientist — Synthetic & Materials Chemistry\nEindhoven | a.koroma-fischer@example.com\n\nResearch experience\n\nSenior Research Scientist, Volta Polymers B.V., 2021–present\nLead a group of five developing recyclable vitrimer coatings. Three patent filings. Scale-up from 5 g to 2 kg batches.\n\nPostdoctoral Researcher, university polymer chemistry group, 2018–2021\nRAFT polymerisation, self-healing networks.\n\nPhD Chemistry, 2014–2018\nThesis: dynamic covalent bonds in thermosetting materials.\n\nMSc Chemistry, 2014\n\nTechniques\nNMR, GPC/SEC, FTIR, DSC, TGA, rheology, Schlenk line, RAFT polymerisation, design of experiments\n\nPublications\n14 peer-reviewed papers (h-index 11). Selected list available.\n\nLanguages: German, English, Dutch (A2)\n\nOther\nSupervised 6 MSc students. Lab safety representative since 2022. Reviewer for two polymer journals. Happy to move towards an R&D management post in the next step.",
+  "role": "Senior Research Scientist",
+  "ok_roles": [
+   "Research Scientist",
+   "Polymer Chemist",
+   "Materials Scientist",
+   "R&D Chemist",
+   "R&D Team Lead"
+  ],
+  "city": "Eindhoven",
+  "country": "Netherlands",
+  "years": 8,
+  "level": "senior",
+  "skills": [
+   "NMR",
+   "GPC/SEC",
+   "FTIR",
+   "rheology",
+   "RAFT polymerisation",
+   "design of experiments"
+  ],
+  "layout": "academic layout; years depend on whether PhD counts"
+ },
+ {
+  "id": "cv-b24",
+  "cv": "resume\n\nTanisha Bell-Ramaswamy\n\nBelfast BT7\ntanisha.br@example.com\n07700 900523\n\nI am currently a trainee lab technician at a water testing laboratory and I want to move into a permanant technician job in a pharma or hospital lab.\n\nTrainee Laboratory Technician - Lagan Analytical (March 2026 to now)\nsample booking and prep, pH and conductivity, microbiology plate counts, calibrating balances and pipettes, LIMS data entry, follow SOPs, COSHH\n\nA level placement - school science department, prep room, 2 weeks\n\nA levels Biology Chemistry (2023)\nFoundation degree Applied Science (2023-2025)\n\nwhat I liked so far: finding out why a result looks wrong, keeping the bench tidy, getting the paperwork right first time. I passed our internal audit observation in October.\n\nother: retail weekends, St John Ambulance volunteer, can start with 4 weeks notice",
+  "role": "Lab Technician",
+  "ok_roles": [
+   "Trainee Laboratory Technician",
+   "Laboratory Technician",
+   "Laboratory Assistant",
+   "Science Technician",
+   "Quality Control Technician"
+  ],
+  "city": "Belfast",
+  "country": "United Kingdom",
+  "years": 1,
+  "level": "junior",
+  "skills": [
+   "pH and conductivity",
+   "plate counts",
+   "pipettes",
+   "LIMS",
+   "SOPs",
+   "COSHH"
+  ],
+  "layout": "lowercase headers, no section headings, typo"
+ },
+ {
+  "id": "cv-b25",
+  "cv": "Ewan Strachan-Oyelaran\nKendal, Cumbria\newan.so@example.com\n\nEnvironmental Scientist\n\nProfile: Four years in environmental consultancy, mostly contaminated land and water quality. Comfortable in waders.\n\nKey Experience\nEnvironmental Scientist | Fellside Environmental Consultants | Jan 2023 – Present\n- Phase 1 desk studies and Phase 2 site investigations\n- Surface and groundwater monitoring across 20+ sites\n- Draft risk assessments and reports for planning applications\n\nGraduate Environmental Consultant | Fellside | Sept 2022 – Dec 2022\n\nField Assistant (seasonal) | a rivers trust | 2021\n- electrofishing surveys, invertebrate sampling\n\nEducation\nMSc Environmental Management, 2022\nBSc Geography, 2020\n\nSkills\nQGIS, ArcGIS Pro, groundwater monitoring, risk assessments, report writing, CSCS card, clean driving licence\n\nMemberships: IEMA (Associate)\n\nInterests\nFell running, and counting dippers on the river Kent for a local survey group.",
+  "role": "Environmental Scientist",
+  "ok_roles": [
+   "Environmental Consultant",
+   "Geo-environmental Consultant",
+   "Contaminated Land Consultant",
+   "Hydrologist"
+  ],
+  "city": "Kendal",
+  "country": "United Kingdom",
+  "years": 4,
+  "level": "mid",
+  "skills": [
+   "QGIS",
+   "ArcGIS Pro",
+   "groundwater monitoring",
+   "risk assessments",
+   "report writing"
+  ],
+  "layout": "seasonal and graduate roles beside main job; country only implied"
+ }
+]

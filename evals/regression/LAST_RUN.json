@@ -1,15 +1,15 @@
 {
- "when": "2026-12-15 11:29:43",
- "elapsed_s": 184.3,
+ "when": "2026-12-22 17:50:50",
+ "elapsed_s": 266.9,
  "seed": 20261213,
  "scenarios": 701,
  "scenarios_passed": 699,
  "turns": 1803,
- "checks": 17403,
+ "checks": 16866,
  "failed_checks": 2,
- "latency_p50_s": 0.01,
- "latency_p95_s": 1.02,
- "latency_max_s": 5.21,
+ "latency_p50_s": 0.02,
+ "latency_p95_s": 1.53,
+ "latency_max_s": 7.25,
  "by_check": {
   "no_crash": {
    "pass": 1803,
@@ -32,55 +32,55 @@
    "fail": 0
   },
   "understood": {
-   "pass": 800,
+   "pass": 792,
    "fail": 0
   },
   "role_family": {
-   "pass": 1371,
+   "pass": 1269,
    "fail": 0
   },
   "location": {
-   "pass": 1371,
+   "pass": 1269,
    "fail": 0
   },
   "level": {
-   "pass": 1371,
+   "pass": 1269,
    "fail": 0
   },
   "one_per_company": {
-   "pass": 555,
+   "pass": 528,
    "fail": 0
   },
   "more_no_repeat": {
-   "pass": 176,
+   "pass": 148,
    "fail": 0
   },
   "fit_cap": {
-   "pass": 1371,
+   "pass": 1269,
    "fail": 0
   },
   "why_skills": {
-   "pass": 79,
+   "pass": 71,
    "fail": 0
   },
   "currency": {
-   "pass": 1371,
+   "pass": 1269,
    "fail": 0
   },
   "honest_none": {
-   "pass": 655,
+   "pass": 700,
    "fail": 2
   },
   "sponsors_rule": {
-   "pass": 42,
+   "pass": 34,
    "fail": 0
   },
   "top10_rule": {
-   "pass": 18,
+   "pass": 17,
    "fail": 0
   },
   "state_kept": {
-   "pass": 339,
+   "pass": 347,
    "fail": 0
   },
   "intake_kept": {
@@ -106,25 +106,25 @@
   "buttons": {
    "scenarios": 55,
    "passed": 55,
-   "checks": 2551,
+   "checks": 2523,
    "failed_checks": 0
   },
   "change_city": {
    "scenarios": 15,
    "passed": 15,
-   "checks": 470,
+   "checks": 438,
    "failed_checks": 0
   },
   "change_remote": {
    "scenarios": 15,
    "passed": 15,
-   "checks": 514,
+   "checks": 512,
    "failed_checks": 0
   },
   "change_role": {
    "scenarios": 15,
    "passed": 15,
-   "checks": 469,
+   "checks": 451,
    "failed_checks": 0
   },
   "check_job": {
@@ -136,25 +136,25 @@
   "cv_long": {
    "scenarios": 15,
    "passed": 15,
-   "checks": 397,
+   "checks": 398,
    "failed_checks": 0
   },
   "cv_short": {
    "scenarios": 15,
    "passed": 15,
-   "checks": 431,
+   "checks": 421,
    "failed_checks": 0
   },
   "events": {
    "scenarios": 18,
    "passed": 18,
-   "checks": 388,
+   "checks": 383,
    "failed_checks": 0
   },
   "filler": {
    "scenarios": 35,
    "passed": 35,
-   "checks": 476,
+   "checks": 445,
    "failed_checks": 0
   },
   "followup_kept": {
@@ -172,31 +172,31 @@
   "freetext": {
    "scenarios": 95,
    "passed": 95,
-   "checks": 1091,
+   "checks": 1050,
    "failed_checks": 0
   },
   "malformed_tap": {
    "scenarios": 20,
-   "passed": 19,
+   "passed": 20,
    "checks": 356,
-   "failed_checks": 1
+   "failed_checks": 0
   },
   "midflow_intake": {
    "scenarios": 20,
    "passed": 20,
-   "checks": 906,
+   "checks": 893,
    "failed_checks": 0
   },
   "midflow_results": {
    "scenarios": 20,
-   "passed": 19,
-   "checks": 523,
-   "failed_checks": 1
+   "passed": 20,
+   "checks": 510,
+   "failed_checks": 0
   },
   "more_x3": {
    "scenarios": 40,
    "passed": 40,
-   "checks": 1732,
+   "checks": 1644,
    "failed_checks": 0
   },
   "no_search_cmd": {
@@ -207,14 +207,14 @@
   },
   "nontech_role": {
    "scenarios": 58,
-   "passed": 58,
-   "checks": 766,
-   "failed_checks": 0
+   "passed": 57,
+   "checks": 720,
+   "failed_checks": 1
   },
   "not_for_me": {
    "scenarios": 19,
    "passed": 19,
-   "checks": 1161,
+   "checks": 1144,
    "failed_checks": 0
   },
   "offtopic": {
@@ -226,7 +226,7 @@
   "people": {
    "scenarios": 18,
    "passed": 18,
-   "checks": 409,
+   "checks": 404,
    "failed_checks": 0
   },
   "preferences": {
@@ -244,13 +244,13 @@
   "returning": {
    "scenarios": 12,
    "passed": 12,
-   "checks": 307,
+   "checks": 302,
    "failed_checks": 0
   },
   "sponsors": {
    "scenarios": 35,
    "passed": 35,
-   "checks": 892,
+   "checks": 844,
    "failed_checks": 0
   },
   "stale_chain": {
@@ -267,14 +267,14 @@
   },
   "top10": {
    "scenarios": 30,
-   "passed": 30,
-   "checks": 995,
-   "failed_checks": 0
+   "passed": 29,
+   "checks": 877,
+   "failed_checks": 1
   },
   "typo": {
    "scenarios": 35,
    "passed": 35,
-   "checks": 413,
+   "checks": 395,
    "failed_checks": 0
   },
   "why_fit": {
@@ -285,19 +285,19 @@
   }
  },
  "failure_groups": {
-  "honest_none:index has matches": {
+  "honest_none:70% claim": {
    "count": 2,
    "scenarios": 2,
    "examples": [
     {
-     "id": "malformed_tap-010",
-     "say": "Senior doctor jobs remote in the UK",
-     "detail": "says none, but index has: ['Senior Recruitment Consultant - Doctors Division @ Remote (United Kingdom)']"
+     "id": "nontech_role-051",
+     "say": "physics teacher jobs in Bristol",
+     "detail": "says none reach 70%, but exact-title level-ok jobs here: ['Teacher of RE and Geography @ Malvern, WR14 1WD, United Kingdom', 'EYFS & Year 1 Teacher @ Winscombe, BS25 5PA, United Kingdom', 'Maths Teacher @ Bristol, BS11 0QA, United Kingdom']"
     },
     {
-     "id": "midflow_results-003",
-     "say": "Doctor jobs remote UK",
-     "detail": "says none, but index has: ['Senior Recruitment Consultant - Doctors Division @ Remote (United Kingdom)']"
+     "id": "top10-004",
+     "say": "Junior doctor London, GMC and Clinical",
+     "detail": "says none reach 70%, but exact-title level-ok jobs here: ['Ophthalmology Specialty Doctor with Special Interest in Medical Retina @ Sidcup, DA14 6LT, United Kingdom', 'Urgent Primary Care Doctor (GP) - Bank @ Brighton, BN2 6AH, United Kingdom', 'Trust Resident Doctor, ST3+ (MN37)- Neurology @ Watfor"
     }
    ]
   }
